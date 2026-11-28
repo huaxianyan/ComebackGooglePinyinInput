@@ -1,5 +1,6 @@
 package com.google.android.inputmethod.pinyin.modernsettings.compose
 
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
@@ -18,6 +19,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -26,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 
 /**
@@ -38,6 +41,10 @@ import androidx.compose.ui.unit.dp
 internal fun QuickBarSettingsScreen(onNavigateBack: () -> Unit) {
     val context = LocalContext.current
     var entries by remember { mutableStateOf(QuickBarSetting.entries(context)) }
+    // 进入这一页时把超出上限的旧配置写回去，键盘那边下次读到的就是同一份。
+    LaunchedEffect(Unit) {
+        entries = QuickBarSetting.normalize(context)
+    }
 
     Scaffold(
         topBar = {
@@ -56,11 +63,11 @@ internal fun QuickBarSettingsScreen(onNavigateBack: () -> Unit) {
             )
         },
     ) { innerPadding ->
+        val atLimit = entries.count { it.enabled } >= QuickBarSetting.MAX_ENABLED
         LazyColumn(
             modifier = Modifier.padding(innerPadding),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            val atLimit = entries.count { it.enabled } >= QuickBarSetting.MAX_ENABLED
             if (atLimit) {
                 item {
                     Text(
@@ -76,15 +83,24 @@ internal fun QuickBarSettingsScreen(onNavigateBack: () -> Unit) {
             }
             items(entries, key = { it.id }) { entry ->
                 val label = stringResource(entry.labelRes)
+                // A switched-on row can always be switched off, which is what keeps the limit from
+                // trapping an entry that is already on.
+                val canToggle = entry.enabled || !atLimit
                 ListItem(
+                    modifier = Modifier.toggleable(
+                        value = entry.enabled,
+                        enabled = canToggle,
+                        role = Role.Switch,
+                        onValueChange = { checked ->
+                            entries = QuickBarSetting.setEnabled(context, entry.id, checked)
+                        },
+                    ),
                     headlineContent = { Text(label) },
                     leadingContent = {
                         Switch(
                             checked = entry.enabled,
-                            onCheckedChange = { checked ->
-                                entries = QuickBarSetting.setEnabled(context, entry.id, checked)
-                            },
-                            enabled = entry.enabled || !atLimit,
+                            onCheckedChange = null,
+                            enabled = canToggle,
                         )
                     },
                     trailingContent = {

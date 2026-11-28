@@ -26,34 +26,45 @@ object QuickBarSetting {
     /** One shortcut. [id] is the access point id the patch side matches against. */
     data class Entry(val id: String, val labelRes: Int, val enabled: Boolean)
 
-    /** Every shortcut the toolbar knows about, in its default order, all enabled. */
+    /**
+     * Every shortcut the toolbar knows about, in its default order.
+     *
+     * The floating entry starts off. The stock bar already shows four entries without it, and this
+     * list has to obey [MAX_ENABLED] on its own rather than rely on the screen to clamp it.
+     */
     val catalog: List<Entry> = listOf(
         Entry("access_point_theme_setting", R.string.modern_settings_quick_bar_theme, true),
         Entry("access_point_one_handed", R.string.modern_settings_quick_bar_one_handed, true),
         Entry("access_point_settings", R.string.modern_settings_quick_bar_settings, true),
         Entry("access_point_textediting", R.string.modern_settings_quick_bar_text_editing, true),
-        Entry("access_point_floating", R.string.modern_settings_quick_bar_floating, true),
+        Entry("access_point_floating", R.string.modern_settings_quick_bar_floating, false),
     )
 
     fun preferences(context: Context): SharedPreferences =
         context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
 
     /**
-     * Reads the stored list, falling back to [catalog] when nothing usable is saved.
+     * Reads the stored list, using [catalog] as the default when nothing usable is saved.
      *
      * Unknown ids are dropped and missing ones are appended in their catalog order, so an entry
-     * added in a later build shows up without the user having to reset anything.
+     * added in a later build shows up without the user having to reset anything. A list written by
+     * an older build that switched on more than [MAX_ENABLED] is clamped here too, so this screen
+     * and the toolbar never disagree about what is on.
+     *
+     * Read-only: callers that change the list persist it themselves.
      */
     fun entries(context: Context): List<Entry> {
         val raw = preferences(context).getString(SHORTCUTS_KEY, null)
-        if (raw.isNullOrEmpty()) return catalog
-        val stored = raw.split("|").mapNotNull { item ->
-            val parts = item.split(":")
-            if (parts.size != 2) return@mapNotNull null
-            val known = catalog.firstOrNull { it.id == parts[0] } ?: return@mapNotNull null
-            known.copy(enabled = parts[1] == "1")
+        val stored = if (raw.isNullOrEmpty()) {
+            emptyList()
+        } else {
+            raw.split("|").mapNotNull { item ->
+                val parts = item.split(":")
+                if (parts.size != 2) return@mapNotNull null
+                val known = catalog.firstOrNull { it.id == parts[0] } ?: return@mapNotNull null
+                known.copy(enabled = parts[1] == "1")
+            }
         }
-        if (stored.isEmpty()) return catalog
         val missing = catalog.filter { known -> stored.none { it.id == known.id } }
         // An entry added in a later build starts off, not on, when the toolbar is already full.
         var room = MAX_ENABLED - stored.count { it.enabled }
@@ -62,16 +73,41 @@ object QuickBarSetting {
             if (on) room--
             entry.copy(enabled = on)
         }
-        val normalized = stored + appended
-        // Written back so the toolbar and this screen agree on an entry added after the fact.
-        if (missing.isNotEmpty()) setEntries(context, normalized)
-        return normalized
+        return limit(stored + appended)
+    }
+
+    /** Switches off everything past [MAX_ENABLED], keeping the first ones in stored order. */
+    private fun limit(entries: List<Entry>): List<Entry> {
+        var on = 0
+        return entries.map { entry ->
+            val keep = entry.enabled && on < MAX_ENABLED
+            if (keep) on++
+            if (keep == entry.enabled) entry else entry.copy(enabled = false)
+        }
+    }
+
+    /**
+     * Reads the list and persists it when reading changed anything.
+     *
+     * The bar clamps the same way, but a list from an older build can hold more entries than
+     * [MAX_ENABLED] and the bar would lay all of them out. Writing the clamped copy back once the
+     * user has opened this screen keeps the two sides agreeing.
+     */
+    fun normalize(context: Context): List<Entry> {
+        val entries = entries(context)
+        val encoded = encode(entries)
+        if (preferences(context).getString(SHORTCUTS_KEY, null) != encoded) {
+            preferences(context).edit().putString(SHORTCUTS_KEY, encoded).apply()
+        }
+        return entries
     }
 
     fun setEntries(context: Context, entries: List<Entry>) {
-        val encoded = entries.joinToString("|") { "${it.id}:${if (it.enabled) 1 else 0}" }
-        preferences(context).edit().putString(SHORTCUTS_KEY, encoded).apply()
+        preferences(context).edit().putString(SHORTCUTS_KEY, encode(entries)).apply()
     }
+
+    private fun encode(entries: List<Entry>): String =
+        entries.joinToString("|") { "${it.id}:${if (it.enabled) 1 else 0}" }
 
     /** Moves one shortcut one place up or down, leaving the rest untouched. */
     fun move(context: Context, id: String, up: Boolean): List<Entry> {
@@ -84,13 +120,6 @@ object QuickBarSetting {
         entries.add(to, moved)
         setEntries(context, entries)
         return entries
-    }
-
-    /** Whether [id] can be switched on without going past [MAX_ENABLED]. */
-    fun canEnable(context: Context, id: String): Boolean {
-        val entries = entries(context)
-        if (entries.any { it.id == id && it.enabled }) return true
-        return entries.count { it.enabled } < MAX_ENABLED
     }
 
     fun setEnabled(context: Context, id: String, enabled: Boolean): List<Entry> {

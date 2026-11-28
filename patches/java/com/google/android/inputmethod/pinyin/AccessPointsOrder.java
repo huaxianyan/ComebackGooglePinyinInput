@@ -30,6 +30,18 @@ public final class AccessPointsOrder {
      */
     private static final String ONE_HANDED = "access_point_one_handed";
 
+    /**
+     * How many shortcuts the bar shows at once.
+     *
+     * <p>Same number as {@code QuickBarSetting.MAX_ENABLED}. The settings screen refuses to switch
+     * on a fifth one, but the stored list can still hold five when it was written by an older
+     * build or by hand, and the bar would lay all of them out. Keep the two in step.
+     */
+    private static final int MAX_ENABLED = 4;
+
+    /** Entry that starts off; the stock bar already fills up without it. */
+    private static final String FLOATING = "access_point_floating";
+
     private AccessPointsOrder() {
     }
 
@@ -43,9 +55,15 @@ public final class AccessPointsOrder {
         if (context == null || ids == null || ids.isEmpty()) return;
 
         boolean floating = FloatingKeyboardCompat.isEnabled(context);
+        String raw = readShortcuts(context);
 
         String raw = readShortcuts(context);
         if (raw == null || raw.isEmpty()) {
+            // Nothing stored yet, so the stock list is the default. The stock bar already fills
+            // MAX_ENABLED slots on its own, and the floating entry is the newest addition, so it
+            // starts off here exactly as it does in the settings screen's catalog.
+            ids.remove(FLOATING);
+            if (known != null) known.remove(FLOATING);
             if (floating) dropOneHanded(ids, known);
             return;
         }
@@ -64,6 +82,11 @@ public final class AccessPointsOrder {
             }
         }
         if (enabled.isEmpty() && disabled.isEmpty()) return;
+
+        // The stored list is the user's own order, so the ones past the limit are the tail of it.
+        while (enabled.size() > MAX_ENABLED) {
+            enabled.remove(enabled.size() - 1);
+        }
 
         List<String> result = new ArrayList<String>();
         for (String id : enabled) {
