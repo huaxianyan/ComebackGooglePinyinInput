@@ -68,18 +68,17 @@ internal fun QuickBarSettingsScreen(onNavigateBack: () -> Unit) {
             modifier = Modifier.padding(innerPadding),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            if (atLimit) {
-                item {
-                    Text(
-                        text = stringResource(
-                            R.string.modern_settings_quick_bar_limit,
-                            QuickBarSetting.MAX_ENABLED,
-                        ),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                    )
-                }
+            // 一直显示：开满才出现会让下面的行整体跳一下。
+            item {
+                Text(
+                    text = stringResource(
+                        R.string.modern_settings_quick_bar_limit,
+                        QuickBarSetting.MAX_ENABLED,
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                )
             }
             items(entries, key = { it.id }) { entry ->
                 val label = stringResource(entry.labelRes)
