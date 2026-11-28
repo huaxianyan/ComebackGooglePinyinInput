@@ -16,6 +16,27 @@
 from pathlib import Path
 
 COMPAT = "Lcom/google/android/inputmethod/pinyin/AccessPointsOrder;"
+NL = chr(10)
+BAR = (
+    "smali/com/google/android/apps/inputmethod/libs/framework/keyboard/widget/"
+    "AccessPointsBar.smali"
+)
+ACTIVATED = (
+    "    invoke-virtual {v4, v2}, "
+    "Lcom/google/android/apps/inputmethod/libs/framework/keyboard/SoftKeyView;->"
+    "setActivated(Z)V"
+)
+# 图标位是复用的。某个入口被当成「当前项」时会连带被隐藏，之后这个位置复用来放别的入口时
+# 没有谁负责改回来，于是列表里有它、位置也在，就是画不出来。完整渲染时逐个置为可见。
+SHOW = NL.join(
+    [
+        "    invoke-virtual {v4, v2}, "
+        "Lcom/google/android/apps/inputmethod/libs/framework/keyboard/SoftKeyView;->"
+        "setVisibility(I)V",
+        "",
+    ]
+)
+
 MANAGER = (
     "smali/com/google/android/apps/inputmethod/libs/framework/core/AccessPointsManager.smali"
 )
@@ -41,7 +62,6 @@ PROLOGUE = ".prologue"
 REFRESH_CONSTANTS = ("    const/4 v6, 0x0", "    const/4 v5, 0x1")
 TOGGLE_CONSTANTS = ("    const/4 v5, 0x1", "    const/4 v4, 0x0")
 
-NL = chr(10)
 
 
 def apply_floating_toolbar(decoded: Path) -> None:
@@ -53,6 +73,17 @@ def apply_floating_toolbar(decoded: Path) -> None:
     source = _hook(source, REFRESH_SIGNATURE, REFRESH_CONSTANTS)
     source = _hook(source, TOGGLE_SIGNATURE, TOGGLE_CONSTANTS)
     path.write_text(source, encoding="utf-8")
+
+    _restore_icon_visibility(decoded)
+
+
+def _restore_icon_visibility(decoded: Path) -> None:
+    path = decoded / BAR
+    source = path.read_text(encoding="utf-8")
+    if SHOW.strip() in source or ACTIVATED not in source:
+        return
+    spot = source.index(ACTIVATED) + len(ACTIVATED)
+    path.write_text(source[:spot] + NL + SHOW + source[spot:], encoding="utf-8")
 
 
 def _hook(source: str, signature: str, constants) -> str:
