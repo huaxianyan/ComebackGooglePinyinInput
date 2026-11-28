@@ -184,6 +184,7 @@
     <string name="modern_settings_quick_bar_summary">显示哪些入口，以及先后顺序</string>
     <string name="modern_settings_quick_bar_theme">主题</string>
     <string name="modern_settings_quick_bar_one_handed">单手模式</string>
+    <string name="modern_settings_quick_bar_one_handed_hint">悬浮键盘开启时不显示，不受这里的开关影响</string>
     <string name="modern_settings_quick_bar_settings">设置</string>
     <string name="modern_settings_quick_bar_text_editing">文本编辑</string>
     <string name="modern_settings_quick_bar_floating">悬浮键盘</string>

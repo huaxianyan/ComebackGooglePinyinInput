@@ -24,7 +24,12 @@ object QuickBarSetting {
     const val MAX_ENABLED = 4
 
     /** One shortcut. [id] is the access point id the patch side matches against. */
-    data class Entry(val id: String, val labelRes: Int, val enabled: Boolean)
+    data class Entry(
+        val id: String,
+        val labelRes: Int,
+        val enabled: Boolean,
+        val hintRes: Int? = null,
+    )
 
     /**
      * Every shortcut the toolbar knows about, in its default order.
@@ -34,7 +39,12 @@ object QuickBarSetting {
      */
     val catalog: List<Entry> = listOf(
         Entry("access_point_theme_setting", R.string.modern_settings_quick_bar_theme, true),
-        Entry("access_point_one_handed", R.string.modern_settings_quick_bar_one_handed, true),
+        Entry(
+            "access_point_one_handed",
+            R.string.modern_settings_quick_bar_one_handed,
+            true,
+            R.string.modern_settings_quick_bar_one_handed_hint,
+        ),
         Entry("access_point_settings", R.string.modern_settings_quick_bar_settings, true),
         Entry("access_point_textediting", R.string.modern_settings_quick_bar_text_editing, true),
         Entry("access_point_floating", R.string.modern_settings_quick_bar_floating, false),

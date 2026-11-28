@@ -96,6 +96,9 @@ internal fun QuickBarSettingsScreen(onNavigateBack: () -> Unit) {
                         },
                     ),
                     headlineContent = { Text(label) },
+                    supportingContent = entry.hintRes?.let { hint ->
+                        @Composable { Text(stringResource(hint)) }
+                    },
                     leadingContent = {
                         Switch(
                             checked = entry.enabled,
