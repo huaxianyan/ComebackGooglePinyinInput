@@ -12,6 +12,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -59,6 +60,20 @@ internal fun QuickBarSettingsScreen(onNavigateBack: () -> Unit) {
             modifier = Modifier.padding(innerPadding),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
+            val atLimit = entries.count { it.enabled } >= QuickBarSetting.MAX_ENABLED
+            if (atLimit) {
+                item {
+                    Text(
+                        text = stringResource(
+                            R.string.modern_settings_quick_bar_limit,
+                            QuickBarSetting.MAX_ENABLED,
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                    )
+                }
+            }
             items(entries, key = { it.id }) { entry ->
                 val label = stringResource(entry.labelRes)
                 ListItem(
@@ -69,6 +84,7 @@ internal fun QuickBarSettingsScreen(onNavigateBack: () -> Unit) {
                             onCheckedChange = { checked ->
                                 entries = QuickBarSetting.setEnabled(context, entry.id, checked)
                             },
+                            enabled = entry.enabled || !atLimit,
                         )
                     },
                     trailingContent = {

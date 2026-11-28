@@ -80,6 +80,12 @@ public interface IAccessPointFeatureHandler {
 `collapseAccessPoints()` 调它，`apply_patches.py` 负责注入，stub 里声明同名空方法。
 handler 在翻转开关后调用，外层套 `try` 兜住，收起失败不能影响开关本身。
 
+## 快捷栏最多四个
+
+bar 把图标等分铺开，四个是还能各自点准的上限，再多就变成要瞄准的细缝。设置页的开关按这个数
+卡住：开启数达到 4 后，其余开关置灰；关掉一个才能开别的。悬浮键盘默认不在列表里——它是后来
+加的，旧配置已经有四项时不能让它把别人挤掉。
+
 ## 复用的图标位会保留隐藏状态
 
 `AccessPointsBar.a(List)` 逐个把入口摆到图标位上，位子是复用的。当某个入口被当成「当前项」时，
