@@ -22,7 +22,6 @@ DRAWABLE = "ic_access_point_floating"
 
 NL = chr(10)
 
-# 悬浮小窗：外框实线，里面一块实心小方，右下角一条横线表示把手。
 VECTOR = """<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
@@ -31,13 +30,11 @@ VECTOR = """<?xml version="1.0" encoding="utf-8"?>
     android:viewportHeight="24">
     <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M3,4h18v13H3zM5,6v9h14V6z" />
+        android:fillType="evenOdd"
+        android:pathData="M5.55,5.02H18.45A2.2,2.2 0 0 1 20.65,7.22V12.28A2.2,2.2 0 0 1 18.45,14.48H5.55A2.2,2.2 0 0 1 3.35,12.28V7.22A2.2,2.2 0 0 1 5.55,5.02ZM6.1,6.88H8.1A0.3,0.3 0 0 1 8.4,7.17V9.17A0.3,0.3 0 0 1 8.1,9.47H6.1A0.3,0.3 0 0 1 5.8,9.17V7.17A0.3,0.3 0 0 1 6.1,6.88ZM11,6.88H13A0.3,0.3 0 0 1 13.3,7.17V9.17A0.3,0.3 0 0 1 13,9.47H11A0.3,0.3 0 0 1 10.7,9.17V7.17A0.3,0.3 0 0 1 11,6.88ZM15.9,6.88H17.9A0.3,0.3 0 0 1 18.2,7.17V9.17A0.3,0.3 0 0 1 17.9,9.47H15.9A0.3,0.3 0 0 1 15.6,9.17V7.17A0.3,0.3 0 0 1 15.9,6.88ZM6.1,10.72H17.9A0.3,0.3 0 0 1 18.2,11.03V12.32A0.3,0.3 0 0 1 17.9,12.62H6.1A0.3,0.3 0 0 1 5.8,12.32V11.03A0.3,0.3 0 0 1 6.1,10.72Z" />
     <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M8,8h8v5H8z" />
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M11,19h2v3h-2z" />
+        android:pathData="M5,17.08H19A0.95,0.95 0 0 1 19.95,18.03V18.03A0.95,0.95 0 0 1 19,18.98H5A0.95,0.95 0 0 1 4.05,18.03V18.03A0.95,0.95 0 0 1 5,17.08Z" />
 </vector>
 """
 
