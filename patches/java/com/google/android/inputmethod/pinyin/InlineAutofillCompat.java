@@ -29,6 +29,8 @@ import com.google.android.inputmethod.pinyin.headerplatform.HeaderRemoteSurfaceC
 import com.google.android.inputmethod.pinyin.headerplatform.InlineAutofillHeaderModule;
 
 import androidx.autofill.inline.UiVersions;
+
+import com.google.android.inputmethod.pinyin.headerplatform.HeaderAudit;
 import androidx.autofill.inline.common.TextViewStyle;
 import androidx.autofill.inline.common.ViewStyle;
 import androidx.autofill.inline.v1.InlineSuggestionUi;
@@ -80,20 +82,21 @@ public final class InlineAutofillCompat {
         generation++;
         activeInputSession = true;
         cancelPendingLocked();
-        Log.i(DIAGNOSTIC_TAG, "inline session started generation=" + generation);
+        HeaderAudit.log("inline session started generation=" + generation);
     }
 
     public static synchronized InlineSuggestionsRequest createRequest(
             Context context, Bundle uiExtras) {
+        HeaderAudit.remember(context);
         if (Build.VERSION.SDK_INT < API_R || context == null) {
-            Log.i(DIAGNOSTIC_TAG, "inline request rejected api/context");
+            HeaderAudit.log("inline request rejected api/context");
             return null;
         }
         generation++;
         activeInputSession = true;
         cancelPendingLocked();
         InlineAutofillHeaderModule module = findModule(context);
-        Log.i(DIAGNOSTIC_TAG, "inline request generation=" + generation
+        HeaderAudit.log("inline request generation=" + generation
                 + " module=" + (module != null)
                 + " session=" + (module != null && module.isSessionAvailable())
                 + " header=" + (module != null && module.getHeaderToken() > 0L));
@@ -122,7 +125,7 @@ public final class InlineAutofillCompat {
                     context, ATTR_COLOR_LABEL_CANDIDATE);
         }
         activeRequestCandidateTextColor = nativeCandidateColor;
-        Log.i(DIAGNOSTIC_TAG, "inline request geometry orientation="
+        HeaderAudit.log("inline request geometry orientation="
                 + resources.getConfiguration().orientation
                 + " night=" + (resources.getConfiguration().uiMode
                         & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
@@ -174,13 +177,13 @@ public final class InlineAutofillCompat {
     public static synchronized boolean handleResponse(
             final Context context, final InlineSuggestionsResponse response) {
         if (!activeInputSession || context == null || response == null) {
-            Log.i(DIAGNOSTIC_TAG, "inline response rejected active/context/response");
+            HeaderAudit.log("inline response rejected active/context/response");
             return false;
         }
 
         final InlineAutofillHeaderModule module = findModule(context);
         if (module == null || !module.isSessionAvailable()) {
-            Log.i(DIAGNOSTIC_TAG, "inline response rejected module/session module="
+            HeaderAudit.log("inline response rejected module/session module="
                     + (module != null));
             return false;
         }
@@ -193,7 +196,7 @@ public final class InlineAutofillCompat {
             // flight. Once no inflation is pending, an empty response is an
             // explicit invalidation of any published remote Surfaces (for
             // example when a password vault is locked).
-            Log.i(DIAGNOSTIC_TAG, "inline empty response pending=" + (pendingViews != null)
+            HeaderAudit.log("inline empty response pending=" + (pendingViews != null)
                     + " published=" + published);
             if (pendingViews == null) {
                 module.clearRemoteViews();
@@ -205,7 +208,7 @@ public final class InlineAutofillCompat {
         generation++;
         cancelPendingLocked();
         module.clearRemoteViews();
-        Log.i(DIAGNOSTIC_TAG, "inline response accepted count=" + count
+        HeaderAudit.log("inline response accepted count=" + count
                 + " generation=" + generation + " header=" + (module.getHeaderToken() > 0L));
         final int callbackGeneration = generation;
         final WeakReference<InlineAutofillHeaderModule> moduleReference =
@@ -240,7 +243,7 @@ public final class InlineAutofillCompat {
                             }
                         });
             } catch (RuntimeException failure) {
-                Log.i(DIAGNOSTIC_TAG, "inline inflate threw index=" + index
+                HeaderAudit.log("inline inflate threw index=" + index
                         + " type=" + failure.getClass().getSimpleName());
                 acceptInflated(callbackGeneration, moduleReference.get(), index, null);
             }
@@ -267,7 +270,7 @@ public final class InlineAutofillCompat {
         completedInflations[index] = true;
         pendingViews[index] = view;
         ViewGroup.LayoutParams params = view == null ? null : view.getLayoutParams();
-        Log.i(DIAGNOSTIC_TAG, "inline inflate callback index=" + index
+        HeaderAudit.log("inline inflate callback index=" + index
                 + " view=" + (view != null)
                 + " size=" + (view == null ? "none" : view.getWidth() + "x" + view.getHeight())
                 + " measured=" + (view == null ? "none"
@@ -298,7 +301,7 @@ public final class InlineAutofillCompat {
     private static void publishLocked(
             int callbackGeneration, InlineAutofillHeaderModule module) {
         if (!isCurrentLocked(callbackGeneration, module) || published) {
-            Log.i(DIAGNOSTIC_TAG, "inline publish skipped stale/published");
+            HeaderAudit.log("inline publish skipped stale/published");
             return;
         }
         published = true;
@@ -315,12 +318,12 @@ public final class InlineAutofillCompat {
         pendingHeaderToken = 0L;
         pendingCount = 0;
         if (views.isEmpty()) {
-            Log.i(DIAGNOSTIC_TAG, "inline publish empty");
+            HeaderAudit.log("inline publish empty");
             module.clearRemoteViews();
         } else {
             boolean accepted = module.setRemoteViews(
                     views, REMOTE_CLIPPER, activeRequestCandidateTextColor);
-            Log.i(DIAGNOSTIC_TAG, "inline publish views=" + views.size()
+            HeaderAudit.log("inline publish views=" + views.size()
                     + " accepted=" + accepted + " header=" + (module.getHeaderToken() > 0L));
         }
     }
