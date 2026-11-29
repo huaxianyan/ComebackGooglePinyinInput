@@ -33,6 +33,32 @@
 
 补上悬浮键盘整节。这是本分支最大的用户可见变化，之前 CHANGELOG 和 README 都没记。
 
+## 补上的门禁（提交 `b6da54fb`）
+
+上节列的 7 条里补了 5 条：
+
+| 契约 | 门禁 | 类型 |
+| --- | --- | --- |
+| `aon` 的 String 字段 | `verify_native_contracts.py` | 解码树 |
+| `softkey_candidate.xml` 层级 | `verify_native_contracts.py` | 解码树 |
+| 悬浮与单手互斥 | `verify_floating_exclusion.py` | 源码 |
+| 缩放常量两侧一致 | `verify_floating_exclusion.py` | 源码 |
+| 编辑态三条退出路径 | `verify_floating_exclusion.py` | 源码 |
+| 快捷栏解析与配额 | `QuickBarSettingResolveTest`（11 例） | 单元测试 |
+| 词库跳过非正权重 | `SafetyHostTest` 补两条 | 单元测试 |
+
+还剩第 1 条「悬浮键盘的完整行为」（拖拽、缩放、待机淡出、几何恢复）没有覆盖。这些
+需要模拟触摸和布局，静态门禁做不了，要真机或 instrumentation 测试。
+
+### 补充时发现的两条独立写路径
+
+设置页走 Kotlin 的 `FloatingKeyboardSetting.setEnabled`，工具栏走 Java 的
+`FloatingKeyboardCompat.setEnabled`，**互不经过对方**。所以互斥在两处各有一份，不是冗余。
+后来者若只看到 Java 那份，会以为设置页也该删掉自己的清理，那样设置页开悬浮就不会关单
+手了。`verify_floating_exclusion.py` 同时断言两处都在，就是防这个。
+
+### 仍然存在的问题
+
 ## 没有门禁钉住的关键契约
 
 reviewer 单列了一节，这些目前没有任何静态门禁或单元测试：
