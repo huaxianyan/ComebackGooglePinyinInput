@@ -75,8 +75,8 @@ public final class AccessPointsOrder {
      * are opaque objects, not ids, so each one's id is read reflectively off its public {@code a}
      * field. Anything whose id cannot be read is left alone.
      *
-     * <p>Entries the configuration never mentions keep their relative position, so ones this
-     * screen does not know about stay where they are instead of disappearing.
+     * <p>Entries the configuration never mentions keep their order relative to each other, but
+     * they are placed after the configured ones and can therefore be pushed past the limit.
      */
     public static void apply(Context context, List ids) {
         if (context == null || ids == null || ids.isEmpty()) return;
@@ -90,18 +90,27 @@ public final class AccessPointsOrder {
                     disabled.add(entry.id);
                 }
             }
+            if (enabled.isEmpty()) {
+                android.util.Log.i("AccessPointsOrder", "every shortcut is off, leaving the bar alone");
+                return;
+            }
 
+            int count = ids.size();
+            String[] idsOfItems = new String[count];
+            for (int i = 0; i < count; i++) idsOfItems[i] = idOf(ids.get(i));
+
+            boolean[] taken = new boolean[count];
             List<Object> ordered = new ArrayList<Object>();
             for (String id : enabled) {
-                for (Object item : ids) {
-                    if (ordered.contains(item)) continue;
-                    if (id.equals(idOf(item))) ordered.add(item);
+                for (int i = 0; i < count; i++) {
+                    if (taken[i] || !id.equals(idsOfItems[i])) continue;
+                    ordered.add(ids.get(i));
+                    taken[i] = true;
                 }
             }
-            for (Object item : ids) {
-                if (ordered.contains(item)) continue;
-                if (disabled.contains(idOf(item))) continue;
-                ordered.add(item);
+            for (int i = 0; i < count; i++) {
+                if (taken[i] || disabled.contains(idsOfItems[i])) continue;
+                ordered.add(ids.get(i));
             }
 
             ids.clear();
@@ -149,16 +158,19 @@ public final class AccessPointsOrder {
     /**
      * Parses the stored file, repairs it, and writes it back when anything changed.
      *
-     * <p>Unknown ids are dropped, entries past {@link #MAX_ENABLED} are switched off rather than
-     * forgotten, and ids the file never mentioned are appended so a newly added entry shows up
-     * without a reset. An empty or unreadable file becomes {@link #DEFAULT_ENABLED}.
+     * <p>Entries past {@link #MAX_ENABLED} are switched off rather than forgotten, known ids the
+     * file never mentioned are appended so a newly added entry shows up without a reset, and ids
+     * this build does not recognise are passed through untouched. An empty or unreadable file
+     * becomes {@link #DEFAULT_ENABLED}.
      */
     private static List<Entry> normalize(Context context) {
         String raw = readShortcuts(context);
         List<Entry> entries = new ArrayList<Entry>();
 
+        // Unknown ids are kept as they are: dropping them would delete a newer build's setting
+        // the moment an older one starts, and the user would lose it for good.
         for (Entry stored : parse(raw)) {
-            if (!isKnown(stored.id) || indexOf(entries, stored.id) >= 0) continue;
+            if (indexOf(entries, stored.id) >= 0) continue;
             entries.add(stored);
         }
         for (String id : KNOWN_IDS) {
@@ -202,13 +214,6 @@ public final class AccessPointsOrder {
             builder.append(entry.id).append(':').append(entry.enabled ? '1' : '0');
         }
         return builder.toString();
-    }
-
-    private static boolean isKnown(String id) {
-        for (String known : KNOWN_IDS) {
-            if (known.equals(id)) return true;
-        }
-        return false;
     }
 
     private static boolean isDefaultOn(String id) {

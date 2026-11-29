@@ -15,6 +15,7 @@
 否则看到的永远是上一次留下的视图。
 """
 
+import re
 from pathlib import Path
 
 COMPAT = "Lcom/google/android/inputmethod/pinyin/AccessPointsOrder;"
@@ -40,18 +41,23 @@ SHOW = NL.join(
     ]
 )
 
-# 渲染点：管理器把重建好的列表交给工具栏那一刻。这里 v0 是 List<String>（id 列表），
-# v1 是同一批 id 的 Set。挂在工具栏里不行——那边的列表装的是 aon 对象，按 id 过滤不了。
+# 渲染点：管理器把重建好的列表交给工具栏那一刻。
+# v0 是 List<aon>（入口对象，不是 id），v1 是同一批 id 的 Set。想按 id 过滤只能从对象上
+# 反射读字段，见 AccessPointsOrder.idOf。挂到工具栏那边更糟——那里的列表同样是 aon 对象，
+# 而且拿不到可用的 context。
 CONTEXT_FIELD = (
     "Lcom/google/android/apps/inputmethod/libs/framework/core/AccessPointsManager;"
     "->a:Landroid/content/Context;"
+)
+RENDER_CONTEXT_FIELD = (
+    ".field public final a:Landroid/content/Context;"
 )
 RENDER_ANCHOR = (
     "    invoke-virtual {v2, v0}, "
     "Lcom/google/android/apps/inputmethod/libs/framework/keyboard/widget/AccessPointsBar;"
     "->a(Ljava/util/List;)I"
 )
-# v7 在这个方法里没有别的用途（只用到 v0-v6），借它装一下 context。
+# v7 在这个插入点不活跃（本方法里首次使用在更靠后的位置），借它装一下 context。
 RENDER_HOOK = NL.join(
     [
         f"    iget-object v7, p0, {CONTEXT_FIELD}",
@@ -120,6 +126,18 @@ def _hook_render(decoded: Path) -> None:
             "拒绝猜测插入点"
         )
     spot = source.index(RENDER_ANCHOR)
+
+    # 钩子借两样东西，缺一样就会产出校验不过的 smali，表现是「一展开就崩」：
+    # 上下文来自管理器自己的字段，暂存寄存器来自本方法的 .locals 余量。
+    if RENDER_CONTEXT_FIELD not in source:
+        raise SystemExit(f"{MANAGER}: 找不到 Context 字段，钩子拿不到 context")
+    method_start = source.rindex(".method", 0, spot)
+    locals_match = re.search(r"\.locals (\d+)", source[method_start:spot])
+    if not locals_match or int(locals_match.group(1)) < 8:
+        raise SystemExit(
+            f"{MANAGER}: a(Z)V 的 .locals 不足 8 个，v7 不可用，拒绝产出会崩的 smali"
+        )
+
     path.write_text(source[:spot] + RENDER_HOOK + source[spot:], encoding="utf-8")
 
 
