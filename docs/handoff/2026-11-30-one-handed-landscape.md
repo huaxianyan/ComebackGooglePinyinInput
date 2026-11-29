@@ -23,25 +23,52 @@
 上面的结论是行为对比得出的，不是从代码读出来的。要改这个行为（让横屏也能单手），
 得先把这个过滤点找出来，风险不小，没有用户明确要求不做。
 
-## 结论二：悬浮入口是好的，之前看错了
+## 结论二：悬浮入口确实是坏的，已修
 
-排查过程中判断错过一次，记录原因以免下次重犯。
+这条前面的判断错了两次，记下来以免再犯。
 
-点悬浮入口后偏好确实翻转（`enabled: true → false`），但键盘看起来没变。加了临时日志
-确认执行链路：
+**第一次错**：点悬浮入口后偏好确实翻转（`enabled: true → false`），但键盘看起来没变，
+我判断「点了没反应」。加临时日志后确认 insets 确实跑到了，`scale=0.72`，region 也对得上，
+像素测量显示候选栏那行的变化点在 `x=63` 和 `x=841`，正是 region 的 64..842。
+真实原因是**键盘背景色和设置页背景色几乎一样**（都在 `24,25,32` 附近），卡片边界看不出来。
+换白底页面（百度）再点，边界一目了然。
 
+**第二次错**：据此在交接里写「悬浮入口是好的，之前看错了」。这个结论也错了。
+用户随后报告「又点不动了」，复查发现是真的坏了。
+
+### 根因
+
+`FloatingAccessPointHandler.register` 用了一个进程级的一次性标志：
+
+```java
+private static boolean registered;
+if (registered || context == null || manager == null) return;
+registered = true;
+instance = new FloatingAccessPointHandler(context, resolveId(context), manager);
+if (instance.id != null) manager.a(instance);
 ```
-scale=0.72 region=[64,936][842,1469] area=FrameLayout@1080x740 scaleX=0.72 shown=true
+
+handler 只注册到**当时那一个** `AccessPointsManager` 上，然后永远不再注册。而 manager 会
+跟着键盘和配置变化重建，新实例的 handler 列表是空的，`registered` 仍是 `true`，于是悬浮
+入口在新 manager 上没人接。⚙、单手、文本编辑都是原生的，跟 manager 一起重建，所以一直好用。
+
+这也解释了「时好时不好」：进程刚起来、首次注册的那个 manager 还在时能用，manager 重建过之后就死。
+
+### 修法
+
+按 manager 实例去重，不再用一次性标志：
+
+```java
+private static AccessPointsManager registeredManager;
+if (manager == registeredManager) return;
+registeredManager = manager;
 ```
 
-像素测量也对得上：候选栏那一行的颜色变化点在 `x=63` 和 `x=841`，正是 region 的 64..842。
+注册点本来就在 `GoogleInputMethodService.a(Configuration)V` 里，每次配置变化都会跑到，
+拿的也是当前 manager。实机来回点可以在普通键盘和悬浮卡片之间切换。
 
-真正的原因是**键盘背景色和设置页背景色几乎一样**（都在 `24,25,32` 附近），卡片边界看不出来。
-换白底页面（百度）再点，卡片边界一目了然：竖屏 x≈40..850，横屏居中 x≈500..2033，
-开关两个方向都正常。
-
-**教训**：判断「点了没反应」之前，先确认视觉差异是不是被背景色吃掉了。深色主题下
-缩放、位移这类变化很难看出来，要换一个对比色明显的宿主页面。
+**教训**：判断「点了没反应」时，先确认点击有没有到达；只看到偏好翻转就下结论是不够的，
+偏好写成功不等于 UI 生效，也不等于这次写成功就意味着下次还能写。
 
 ## 另外两个容易误判的点
 
