@@ -23,6 +23,8 @@ public final class DictionaryOperationsCompat {
   private static Object clearController;
   private static ClearCallback clearCallback;
   private static Boolean pendingClearResult;
+  /** Kept so the post-clear reset does not depend on a settings screen still being alive. */
+  private static Context clearContext;
 
   private DictionaryOperationsCompat() {}
 
@@ -68,6 +70,7 @@ public final class DictionaryOperationsCompat {
     Object controller = null;
     try {
       Context app = context.getApplicationContext();
+      clearContext = app;
       // Account dictionary sync was removed; preserve the legacy page's forced-off state
       // so the authoritative clear task remains local and never revives that obsolete path.
       preferences(app).edit().putBoolean("sync", false).apply();
@@ -133,18 +136,45 @@ public final class DictionaryOperationsCompat {
       if (callback == null) pendingClearResult = success;
     }
     if (success) {
-      // Safety cleanup belongs on the native clear path, not on whether a UI callback is still
-      // alive: if the settings screen is destroyed first, an old copy revives the cleared
-      // dictionary. The controller is not a Context, so callers still call forget() themselves.
-      try {
-        Class<?> guard = Class.forName(
-            "com.google.android.inputmethod.pinyin.dictsafety.DictionarySafetyGuard");
-        java.lang.reflect.Method forget = guard.getMethod("forget", android.content.Context.class);
-      } catch (Throwable ignored) {
-        // A build without the safety module must still be able to clear the dictionary.
-      }
+      resetBaselinesAfterClear();
     }
     if (callback != null) callback.onClearFinished(success);
+  }
+
+  /**
+   * Drops every high-water mark that the clear invalidated.
+   *
+   * <p>Three modules keep their own history: the safety guard's baseline, the auto-backup entry
+   * high-water, and the health page's record count. Leaving any of them behind makes a cleared
+   * dictionary look collapsed, so automatic backup skips it and the health page reports a drop
+   * that the user caused on purpose.
+   *
+   * <p>Runs here rather than in a UI callback because the settings screen may already be gone.
+   */
+  private static void resetBaselinesAfterClear() {
+    Context context = clearContext;
+    if (context == null) return;
+    try {
+      Class.forName("com.google.android.inputmethod.pinyin.dictsafety.DictionarySafetyGuard")
+          .getMethod("forget", Context.class)
+          .invoke(null, context);
+    } catch (Throwable ignored) {
+      // A build without the safety module still has to clear the dictionary.
+    }
+    try {
+      preferences(context).edit()
+          .putInt("dictionary_auto_backup_high_water_entry_count", 0)
+          .apply();
+    } catch (Throwable ignored) {
+      // Preferences being unavailable must not fail the clear.
+    }
+    try {
+      Class.forName("com.google.android.inputmethod.pinyin.DictionaryHealthStatusCompat")
+          .getMethod("forgetHistory", Context.class)
+          .invoke(null, context);
+    } catch (Throwable ignored) {
+      // Same as above.
+    }
   }
 
   private static SharedPreferences preferences(Context context) {

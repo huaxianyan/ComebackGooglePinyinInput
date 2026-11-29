@@ -182,7 +182,7 @@
         }
     .end annotation
 
-    .line 264
+    .line 301
     const-string v0, "Bridge temporary snapshot was not created"
 
     :try_start_0
@@ -198,16 +198,16 @@
 
     move-result-object p1
 
-    .line 266
+    .line 303
     if-eqz p1, :cond_0
 
-    .line 267
+    .line 304
     invoke-direct {p0, p1, p2}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSafStore;->verifyDisplayName(Landroid/net/Uri;Ljava/lang/String;)V
 
-    .line 268
+    .line 305
     return-object p1
 
-    .line 266
+    .line 303
     :cond_0
     new-instance p1, Ljava/io/IOException;
 
@@ -217,11 +217,11 @@
     :try_end_0
     .catch Ljava/lang/RuntimeException; {:try_start_0 .. :try_end_0} :catch_0
 
-    .line 269
+    .line 306
     :catch_0
     move-exception p1
 
-    .line 270
+    .line 307
     new-instance p2, Ljava/io/IOException;
 
     invoke-direct {p2, v0, p1}, Ljava/io/IOException;-><init>(Ljava/lang/String;Ljava/lang/Throwable;)V
@@ -237,7 +237,7 @@
         }
     .end annotation
 
-    .line 287
+    .line 324
     const-string v0, "Rime snapshot cleanup failed"
 
     :try_start_0
@@ -249,13 +249,13 @@
 
     if-eqz p1, :cond_0
 
-    .line 292
+    .line 329
     nop
 
-    .line 293
+    .line 330
     return-void
 
-    .line 288
+    .line 325
     :cond_0
     new-instance p1, Ljava/io/IOException;
 
@@ -265,11 +265,11 @@
     :try_end_0
     .catch Ljava/lang/RuntimeException; {:try_start_0 .. :try_end_0} :catch_0
 
-    .line 290
+    .line 327
     :catch_0
     move-exception p1
 
-    .line 291
+    .line 328
     new-instance v1, Ljava/io/IOException;
 
     invoke-direct {v1, v0, p1}, Ljava/io/IOException;-><init>(Ljava/lang/String;Ljava/lang/Throwable;)V
@@ -280,7 +280,7 @@
 .method private deleteQuietly(Landroid/net/Uri;)V
     .locals 1
 
-    .line 297
+    .line 334
     :try_start_0
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSafStore;->resolver:Landroid/content/ContentResolver;
 
@@ -288,14 +288,14 @@
     :try_end_0
     .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
 
-    .line 299
+    .line 336
     goto :goto_0
 
-    .line 298
+    .line 335
     :catch_0
     move-exception p1
 
-    .line 300
+    .line 337
     :goto_0
     return-void
 .end method
@@ -303,7 +303,7 @@
 .method private documentUri(Ljava/lang/String;)Landroid/net/Uri;
     .locals 1
 
-    .line 348
+    .line 385
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSafStore;->rootTree:Landroid/net/Uri;
 
     invoke-static {v0, p1}, Landroid/provider/DocumentsContract;->buildDocumentUriUsingTree(Landroid/net/Uri;Ljava/lang/String;)Landroid/net/Uri;
@@ -433,7 +433,7 @@
         }
     .end annotation
 
-    .line 304
+    .line 341
     invoke-direct {p0, p1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSafStore;->listChildren(Ljava/lang/String;)Ljava/util/List;
 
     move-result-object p1
@@ -448,7 +448,7 @@
 .method private hasPersistedReadWriteAccess()Z
     .locals 4
 
-    .line 369
+    .line 406
     :try_start_0
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSafStore;->resolver:Landroid/content/ContentResolver;
 
@@ -473,7 +473,7 @@
 
     check-cast v1, Landroid/content/UriPermission;
 
-    .line 370
+    .line 407
     iget-object v2, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSafStore;->rootTree:Landroid/net/Uri;
 
     invoke-virtual {v1}, Landroid/content/UriPermission;->getUri()Landroid/net/Uri;
@@ -492,7 +492,7 @@
 
     if-eqz v2, :cond_0
 
-    .line 371
+    .line 408
     invoke-virtual {v1}, Landroid/content/UriPermission;->isWritePermission()Z
 
     move-result v1
@@ -505,22 +505,275 @@
 
     return v0
 
-    .line 372
+    .line 409
     :cond_0
     goto :goto_0
 
-    .line 374
+    .line 411
     :cond_1
     goto :goto_1
 
-    .line 373
+    .line 410
     :catch_0
     move-exception v0
 
-    .line 375
+    .line 412
     :goto_1
     const/4 v0, 0x0
 
+    return v0
+.end method
+
+.method private isReadable(Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSafStore$DocumentInfo;)Z
+    .locals 4
+
+    .line 258
+    nop
+
+    .line 259
+    nop
+
+    .line 261
+    const/4 v0, 0x0
+
+    const/4 v1, 0x0
+
+    :try_start_0
+    iget-object v2, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSafStore;->resolver:Landroid/content/ContentResolver;
+
+    iget-object p1, p1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSafStore$DocumentInfo;->documentId:Ljava/lang/String;
+
+    invoke-direct {p0, p1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSafStore;->documentUri(Ljava/lang/String;)Landroid/net/Uri;
+
+    move-result-object p1
+
+    invoke-virtual {v2, p1}, Landroid/content/ContentResolver;->openInputStream(Landroid/net/Uri;)Ljava/io/InputStream;
+
+    move-result-object p1
+    :try_end_0
+    .catch Ljava/io/IOException; {:try_start_0 .. :try_end_0} :catch_9
+    .catch Ljava/lang/RuntimeException; {:try_start_0 .. :try_end_0} :catch_8
+    .catchall {:try_start_0 .. :try_end_0} :catchall_2
+
+    .line 262
+    if-nez p1, :cond_1
+
+    .line 269
+    nop
+
+    .line 275
+    if-eqz p1, :cond_0
+
+    .line 277
+    :try_start_1
+    invoke-virtual {p1}, Ljava/io/InputStream;->close()V
+    :try_end_1
+    .catch Ljava/io/IOException; {:try_start_1 .. :try_end_1} :catch_0
+
+    .line 280
+    goto :goto_0
+
+    .line 278
+    :catch_0
+    move-exception p1
+
+    .line 262
+    :cond_0
+    :goto_0
+    return v0
+
+    .line 263
+    :cond_1
+    :try_start_2
+    new-instance v2, Ljava/io/InputStreamReader;
+
+    sget-object v3, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSafStore;->UTF_8:Ljava/nio/charset/Charset;
+
+    invoke-direct {v2, p1, v3}, Ljava/io/InputStreamReader;-><init>(Ljava/io/InputStream;Ljava/nio/charset/Charset;)V
+    :try_end_2
+    .catch Ljava/io/IOException; {:try_start_2 .. :try_end_2} :catch_5
+    .catch Ljava/lang/RuntimeException; {:try_start_2 .. :try_end_2} :catch_4
+    .catchall {:try_start_2 .. :try_end_2} :catchall_1
+
+    .line 264
+    :try_start_3
+    invoke-static {v2}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeUserDbSnapshot;->read(Ljava/io/Reader;)Lcom/google/android/inputmethod/pinyin/rimesync/RimeUserDbSnapshot;
+    :try_end_3
+    .catch Ljava/io/IOException; {:try_start_3 .. :try_end_3} :catch_3
+    .catch Ljava/lang/RuntimeException; {:try_start_3 .. :try_end_3} :catch_2
+    .catchall {:try_start_3 .. :try_end_3} :catchall_0
+
+    .line 265
+    nop
+
+    .line 269
+    nop
+
+    .line 271
+    :try_start_4
+    invoke-virtual {v2}, Ljava/io/Reader;->close()V
+    :try_end_4
+    .catch Ljava/io/IOException; {:try_start_4 .. :try_end_4} :catch_1
+
+    .line 274
+    :goto_1
+    goto :goto_2
+
+    .line 272
+    :catch_1
+    move-exception p1
+
+    goto :goto_1
+
+    .line 265
+    :goto_2
+    const/4 p1, 0x1
+
+    return p1
+
+    .line 269
+    :catchall_0
+    move-exception v0
+
+    move-object v1, v2
+
+    goto :goto_4
+
+    .line 266
+    :catch_2
+    move-exception v1
+
+    goto :goto_3
+
+    :catch_3
+    move-exception v1
+
+    :goto_3
+    move-object v1, v2
+
+    goto :goto_8
+
+    .line 269
+    :catchall_1
+    move-exception v0
+
+    goto :goto_4
+
+    .line 266
+    :catch_4
+    move-exception v2
+
+    goto :goto_8
+
+    :catch_5
+    move-exception v2
+
+    goto :goto_8
+
+    .line 269
+    :catchall_2
+    move-exception v0
+
+    move-object p1, v1
+
+    :goto_4
+    if-nez v1, :cond_2
+
+    .line 275
+    if-eqz p1, :cond_3
+
+    .line 277
+    :try_start_5
+    invoke-virtual {p1}, Ljava/io/InputStream;->close()V
+    :try_end_5
+    .catch Ljava/io/IOException; {:try_start_5 .. :try_end_5} :catch_6
+
+    .line 280
+    goto :goto_6
+
+    .line 278
+    :catch_6
+    move-exception p1
+
+    goto :goto_6
+
+    .line 271
+    :cond_2
+    :try_start_6
+    invoke-virtual {v1}, Ljava/io/Reader;->close()V
+    :try_end_6
+    .catch Ljava/io/IOException; {:try_start_6 .. :try_end_6} :catch_7
+
+    .line 274
+    :goto_5
+    goto :goto_6
+
+    .line 272
+    :catch_7
+    move-exception p1
+
+    goto :goto_5
+
+    .line 282
+    :cond_3
+    :goto_6
+    throw v0
+
+    .line 266
+    :catch_8
+    move-exception p1
+
+    goto :goto_7
+
+    :catch_9
+    move-exception p1
+
+    :goto_7
+    move-object p1, v1
+
+    .line 267
+    :goto_8
+    nop
+
+    .line 269
+    if-eqz v1, :cond_4
+
+    .line 271
+    :try_start_7
+    invoke-virtual {v1}, Ljava/io/Reader;->close()V
+    :try_end_7
+    .catch Ljava/io/IOException; {:try_start_7 .. :try_end_7} :catch_a
+
+    .line 274
+    :goto_9
+    goto :goto_a
+
+    .line 272
+    :catch_a
+    move-exception p1
+
+    goto :goto_9
+
+    .line 275
+    :cond_4
+    if-eqz p1, :cond_5
+
+    .line 277
+    :try_start_8
+    invoke-virtual {p1}, Ljava/io/InputStream;->close()V
+    :try_end_8
+    .catch Ljava/io/IOException; {:try_start_8 .. :try_end_8} :catch_b
+
+    .line 280
+    goto :goto_a
+
+    .line 278
+    :catch_b
+    move-exception p1
+
+    .line 267
+    :cond_5
+    :goto_a
     return v0
 .end method
 
@@ -543,17 +796,17 @@
         }
     .end annotation
 
-    .line 319
+    .line 356
     const-string v1, "Rime directory could not be listed"
 
     new-instance v0, Ljava/util/ArrayList;
 
     invoke-direct {v0}, Ljava/util/ArrayList;-><init>()V
 
-    .line 320
+    .line 357
     nop
 
-    .line 322
+    .line 359
     const/4 v2, 0x0
 
     :try_start_0
@@ -563,7 +816,7 @@
 
     move-result-object v5
 
-    .line 324
+    .line 361
     iget-object v4, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSafStore;->resolver:Landroid/content/ContentResolver;
 
     const/4 p1, 0x3
@@ -598,10 +851,10 @@
 
     move-result-object v2
 
-    .line 329
+    .line 366
     if-eqz v2, :cond_3
 
-    .line 330
+    .line 367
     :goto_0
     invoke-interface {v2}, Landroid/database/Cursor;->moveToNext()Z
 
@@ -609,39 +862,39 @@
 
     if-eqz p1, :cond_1
 
-    .line 331
+    .line 368
     invoke-interface {v2, v3}, Landroid/database/Cursor;->getString(I)Ljava/lang/String;
 
     move-result-object p1
 
-    .line 332
+    .line 369
     invoke-interface {v2, v10}, Landroid/database/Cursor;->getString(I)Ljava/lang/String;
 
     move-result-object v4
 
-    .line 333
+    .line 370
     invoke-interface {v2, v11}, Landroid/database/Cursor;->getString(I)Ljava/lang/String;
 
     move-result-object v5
 
-    .line 334
+    .line 371
     if-eqz p1, :cond_0
 
     if-eqz v4, :cond_0
 
     if-eqz v5, :cond_0
 
-    .line 337
+    .line 374
     new-instance v6, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSafStore$DocumentInfo;
 
     invoke-direct {v6, p1, v4, v5}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSafStore$DocumentInfo;-><init>(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
 
     invoke-interface {v0, v6}, Ljava/util/List;->add(Ljava/lang/Object;)Z
 
-    .line 338
+    .line 375
     goto :goto_0
 
-    .line 335
+    .line 372
     :cond_0
     new-instance p1, Ljava/io/IOException;
 
@@ -654,17 +907,17 @@
     .catch Ljava/lang/RuntimeException; {:try_start_0 .. :try_end_0} :catch_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
-    .line 342
+    .line 379
     :cond_1
     if-eqz v2, :cond_2
 
     invoke-interface {v2}, Landroid/database/Cursor;->close()V
 
-    .line 344
+    .line 381
     :cond_2
     return-object v0
 
-    .line 329
+    .line 366
     :cond_3
     :try_start_1
     new-instance p1, Ljava/io/IOException;
@@ -676,7 +929,7 @@
     .catch Ljava/lang/RuntimeException; {:try_start_1 .. :try_end_1} :catch_0
     .catchall {:try_start_1 .. :try_end_1} :catchall_0
 
-    .line 342
+    .line 379
     :catchall_0
     move-exception v0
 
@@ -684,13 +937,13 @@
 
     goto :goto_1
 
-    .line 339
+    .line 376
     :catch_0
     move-exception v0
 
     move-object p1, v0
 
-    .line 340
+    .line 377
     :try_start_2
     new-instance v0, Ljava/io/IOException;
 
@@ -700,13 +953,13 @@
     :try_end_2
     .catchall {:try_start_2 .. :try_end_2} :catchall_0
 
-    .line 342
+    .line 379
     :goto_1
     if-eqz v2, :cond_4
 
     invoke-interface {v2}, Landroid/database/Cursor;->close()V
 
-    .line 343
+    .line 380
     :cond_4
     goto :goto_3
 
@@ -720,7 +973,7 @@
 .method private previousName()Ljava/lang/String;
     .locals 2
 
-    .line 379
+    .line 416
     new-instance v0, Ljava/lang/StringBuilder;
 
     invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
@@ -893,15 +1146,26 @@
 
     invoke-direct {p0, p1, v0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSafStore;->rename(Landroid/net/Uri;Ljava/lang/String;)Landroid/net/Uri;
 
+    .line 243
+    return-void
+
+    .line 245
+    :cond_3
+    if-eqz v0, :cond_6
+
+    if-nez v1, :cond_4
+
     goto :goto_1
 
-    .line 243
-    :cond_3
-    if-eqz v0, :cond_4
+    .line 249
+    :cond_4
+    invoke-direct {p0, v0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSafStore;->isReadable(Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSafStore$DocumentInfo;)Z
 
-    if-eqz v1, :cond_4
+    move-result p1
 
-    .line 244
+    if-eqz p1, :cond_5
+
+    .line 250
     iget-object p1, v1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSafStore$DocumentInfo;->documentId:Ljava/lang/String;
 
     invoke-direct {p0, p1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSafStore;->documentUri(Ljava/lang/String;)Landroid/net/Uri;
@@ -910,8 +1174,37 @@
 
     invoke-direct {p0, p1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSafStore;->delete(Landroid/net/Uri;)V
 
-    .line 246
-    :cond_4
+    .line 251
+    return-void
+
+    .line 253
+    :cond_5
+    iget-object p1, v0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSafStore$DocumentInfo;->documentId:Ljava/lang/String;
+
+    invoke-direct {p0, p1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSafStore;->documentUri(Ljava/lang/String;)Landroid/net/Uri;
+
+    move-result-object p1
+
+    invoke-direct {p0, p1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSafStore;->deleteQuietly(Landroid/net/Uri;)V
+
+    .line 254
+    iget-object p1, v1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSafStore$DocumentInfo;->documentId:Ljava/lang/String;
+
+    invoke-direct {p0, p1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSafStore;->documentUri(Ljava/lang/String;)Landroid/net/Uri;
+
+    move-result-object p1
+
+    iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSafStore;->configuration:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncConfiguration;
+
+    iget-object v0, v0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncConfiguration;->snapshotFileName:Ljava/lang/String;
+
+    invoke-direct {p0, p1, v0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSafStore;->rename(Landroid/net/Uri;Ljava/lang/String;)Landroid/net/Uri;
+
+    .line 255
+    return-void
+
+    .line 245
+    :cond_6
     :goto_1
     return-void
 .end method
@@ -924,7 +1217,7 @@
         }
     .end annotation
 
-    .line 276
+    .line 313
     const-string v0, "Rime snapshot rename failed"
 
     :try_start_0
@@ -934,16 +1227,16 @@
 
     move-result-object p1
 
-    .line 277
+    .line 314
     if-eqz p1, :cond_0
 
-    .line 278
+    .line 315
     invoke-direct {p0, p1, p2}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSafStore;->verifyDisplayName(Landroid/net/Uri;Ljava/lang/String;)V
 
-    .line 279
+    .line 316
     return-object p1
 
-    .line 277
+    .line 314
     :cond_0
     new-instance p1, Ljava/io/IOException;
 
@@ -953,11 +1246,11 @@
     :try_end_0
     .catch Ljava/lang/RuntimeException; {:try_start_0 .. :try_end_0} :catch_0
 
-    .line 280
+    .line 317
     :catch_0
     move-exception p1
 
-    .line 281
+    .line 318
     new-instance p2, Ljava/io/IOException;
 
     invoke-direct {p2, v0, p1}, Ljava/io/IOException;-><init>(Ljava/lang/String;Ljava/lang/Throwable;)V
@@ -985,10 +1278,10 @@
         }
     .end annotation
 
-    .line 309
+    .line 346
     nop
 
-    .line 310
+    .line 347
     invoke-interface {p0}, Ljava/util/List;->iterator()Ljava/util/Iterator;
 
     move-result-object p0
@@ -1008,7 +1301,7 @@
 
     check-cast v1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSafStore$DocumentInfo;
 
-    .line 311
+    .line 348
     iget-object v2, v1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSafStore$DocumentInfo;->displayName:Ljava/lang/String;
 
     invoke-virtual {p1, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -1019,19 +1312,19 @@
 
     goto :goto_0
 
-    .line 312
+    .line 349
     :cond_0
     if-nez v0, :cond_1
 
-    .line 313
+    .line 350
     nop
 
-    .line 314
+    .line 351
     move-object v0, v1
 
     goto :goto_0
 
-    .line 312
+    .line 349
     :cond_1
     new-instance p0, Ljava/io/IOException;
 
@@ -1041,7 +1334,7 @@
 
     throw p0
 
-    .line 315
+    .line 352
     :cond_2
     return-object v0
 .end method
@@ -1054,10 +1347,10 @@
         }
     .end annotation
 
-    .line 352
+    .line 389
     nop
 
-    .line 354
+    .line 391
     const/4 v1, 0x0
 
     :try_start_0
@@ -1085,7 +1378,7 @@
 
     move-result-object v1
 
-    .line 357
+    .line 394
     if-eqz v1, :cond_1
 
     invoke-interface {v1}, Landroid/database/Cursor;->moveToFirst()Z
@@ -1107,16 +1400,16 @@
 
     if-eqz p1, :cond_1
 
-    .line 363
+    .line 400
     if-eqz v1, :cond_0
 
     invoke-interface {v1}, Landroid/database/Cursor;->close()V
 
-    .line 365
+    .line 402
     :cond_0
     return-void
 
-    .line 358
+    .line 395
     :cond_1
     :try_start_1
     new-instance p1, Ljava/io/IOException;
@@ -1130,7 +1423,7 @@
     .catch Ljava/lang/RuntimeException; {:try_start_1 .. :try_end_1} :catch_0
     .catchall {:try_start_1 .. :try_end_1} :catchall_0
 
-    .line 363
+    .line 400
     :catchall_0
     move-exception v0
 
@@ -1138,13 +1431,13 @@
 
     goto :goto_0
 
-    .line 360
+    .line 397
     :catch_0
     move-exception v0
 
     move-object p1, v0
 
-    .line 361
+    .line 398
     :try_start_2
     new-instance p2, Ljava/io/IOException;
 
@@ -1156,13 +1449,13 @@
     :try_end_2
     .catchall {:try_start_2 .. :try_end_2} :catchall_0
 
-    .line 363
+    .line 400
     :goto_0
     if-eqz v1, :cond_2
 
     invoke-interface {v1}, Landroid/database/Cursor;->close()V
 
-    .line 364
+    .line 401
     :cond_2
     throw p1
 .end method
@@ -1175,13 +1468,13 @@
         }
     .end annotation
 
-    .line 249
+    .line 286
     nop
 
-    .line 250
+    .line 287
     nop
 
-    .line 252
+    .line 289
     const/4 v0, 0x0
 
     :try_start_0
@@ -1195,10 +1488,10 @@
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_2
 
-    .line 253
+    .line 290
     if-eqz p1, :cond_0
 
-    .line 254
+    .line 291
     :try_start_1
     new-instance v1, Ljava/io/OutputStreamWriter;
 
@@ -1208,19 +1501,19 @@
     :try_end_1
     .catchall {:try_start_1 .. :try_end_1} :catchall_1
 
-    .line 255
+    .line 292
     :try_start_2
     invoke-virtual {p2, v1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeUserDbSnapshot;->write(Ljava/io/Writer;)V
     :try_end_2
     .catchall {:try_start_2 .. :try_end_2} :catchall_0
 
-    .line 257
+    .line 294
     invoke-virtual {v1}, Ljava/io/OutputStreamWriter;->close()V
 
-    .line 260
+    .line 297
     return-void
 
-    .line 257
+    .line 294
     :catchall_0
     move-exception p2
 
@@ -1233,7 +1526,7 @@
 
     goto :goto_0
 
-    .line 253
+    .line 290
     :cond_0
     :try_start_3
     new-instance p2, Ljava/io/IOException;
@@ -1246,7 +1539,7 @@
     :try_end_3
     .catchall {:try_start_3 .. :try_end_3} :catchall_1
 
-    .line 257
+    .line 294
     :catchall_2
     move-exception p2
 
@@ -1255,18 +1548,18 @@
     :goto_0
     if-nez v0, :cond_1
 
-    .line 258
+    .line 295
     if-eqz p1, :cond_2
 
     invoke-virtual {p1}, Ljava/io/OutputStream;->close()V
 
     goto :goto_1
 
-    .line 257
+    .line 294
     :cond_1
     invoke-virtual {v0}, Ljava/io/OutputStreamWriter;->close()V
 
-    .line 259
+    .line 296
     :cond_2
     :goto_1
     throw p2

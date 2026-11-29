@@ -22,14 +22,14 @@
 .method constructor <init>(ILjava/lang/Throwable;)V
     .locals 1
 
-    .line 386
+    .line 423
     const-string v0, "Rime snapshot could not be read"
 
     invoke-direct {p0, v0, p2}, Ljava/io/IOException;-><init>(Ljava/lang/String;Ljava/lang/Throwable;)V
 
-    .line 387
+    .line 424
     iput p1, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSafStore$SnapshotReadException;->kind:I
 
-    .line 388
+    .line 425
     return-void
 .end method

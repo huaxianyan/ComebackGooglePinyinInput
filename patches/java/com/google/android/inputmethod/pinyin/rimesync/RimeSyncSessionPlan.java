@@ -146,6 +146,11 @@ public final class RimeSyncSessionPlan {
      * entries, so callers must rebuild the comparison instead of planning deletions.
      */
     public static boolean isCollapsed(int committedPresent, int observed) {
+        if (committedPresent <= 0) return false;
+        // An empty read with history is untrustworthy at any size. The floor only scales how
+        // aggressive the half-drop check is; below it, a collapsed read would otherwise be planned
+        // as real deletions, which automatic sync then propagates to the other dictionary.
+        if (observed == 0) return true;
         return committedPresent >= SNAPSHOT_TRUST_FLOOR && observed < committedPresent / 2;
     }
 

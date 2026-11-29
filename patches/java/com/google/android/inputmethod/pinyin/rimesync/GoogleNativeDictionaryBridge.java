@@ -277,6 +277,28 @@ public final class GoogleNativeDictionaryBridge {
                     expectedNativeCount, persisted.allEntries.size(),
                     missingKeys, unexpectedKeys);
         }
+        // Keys alone do not cover weights. An import that normalises every count to 1 still passes
+        // a key-only check while the user's frequency ordering silently changes.
+        for (GoogleEntry kept : before.entries.values()) {
+            if (!expectedKeys.contains(kept.key)) continue;
+            GoogleEntry after = persisted.entries.get(kept.key);
+            if (after != null && after.count != kept.count) {
+                throw new WeightVerificationException(kept.key, kept.count, after.count);
+            }
+        }
+        for (Change addition : changes.adds) {
+            GoogleEntry after = persisted.entries.get(addition.key);
+            if (after != null && after.count != addition.count) {
+                throw new WeightVerificationException(addition.key, addition.count, after.count);
+            }
+        }
+    }
+
+    /** A surviving entry's weight changed during persistence. */
+    static final class WeightVerificationException extends IOException {
+        WeightVerificationException(String key, int expected, int actual) {
+            super("weight changed for " + key + ": expected " + expected + ", got " + actual);
+        }
     }
 
     private static void rebuildWithoutDeletedEntries(DictionaryAccessor accessor,

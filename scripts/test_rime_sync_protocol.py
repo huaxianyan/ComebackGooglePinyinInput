@@ -572,7 +572,12 @@ public final class RimeUserDbSnapshotTest {
             && RimeSyncSessionPlan.isCollapsed(1200, 599)
             && !RimeSyncSessionPlan.isCollapsed(1200, 600)
             && !RimeSyncSessionPlan.isCollapsed(1200, 1200)
-            && !RimeSyncSessionPlan.isCollapsed(999, 0),
+            // An empty read with history is untrustworthy at any size. Below the floor an
+            // accidental empty export would otherwise be planned as real deletions, which
+            // automatic sync then propagates to Rime.
+            && RimeSyncSessionPlan.isCollapsed(999, 0)
+            && RimeSyncSessionPlan.isCollapsed(3, 0)
+            && !RimeSyncSessionPlan.isCollapsed(0, 0),
         "a Google read below half of the committed baseline must not be trusted");
   }
 }

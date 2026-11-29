@@ -42,7 +42,7 @@ def smali_literal(value: str) -> str:
 def unescape_smali_unicode(text: str) -> str:
     """Undo the \\uXXXX escaping a disassembler applies to non-ASCII literals.
 
-    The source tree writes 「（」 directly; apktool hands it back as 「\\uff08」.
+    The source tree writes the character directly; apktool hands it back escaped.
     Normalising the decoded text keeps this contract checkable against the final
     APK without weakening what it asserts.
     """
@@ -91,10 +91,10 @@ def main() -> int:
         fail("processor must not handle DECODE-intent key presses")
 
     # Pin the symbol table. Every pair below is reachable from the shipped symbol
-    # keyboard, so dropping one is a user-visible regression. The vertical
-    # quotation marks 「」 and 『』 were missing from the first cut and had to be
-    # added after a device test; the decorative forms of the brace and favourite
-    # pages followed the same route.
+    # keyboard, so dropping one is a user-visible regression. The corner-bracket
+    # pairs were missing from the first cut and had to be added after a device
+    # test; the decorative forms of the brace and favourite pages followed the
+    # same route.
     decoded_text = unescape_smali_unicode(text)
     for opening, closing in (
         ("(", ")"),

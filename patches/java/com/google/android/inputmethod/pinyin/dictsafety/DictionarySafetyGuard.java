@@ -31,9 +31,27 @@ public final class DictionarySafetyGuard {
     private static final long REPAIR_INTERVAL_MS = 24L * 60L * 60L * 1000L;
     private static final int STRIKES_BEFORE_REPAIR = 2;
 
-    /** One check at a time per dictionary, so two triggers cannot race on the same snapshot. */
-    private static final java.util.Map<DictionarySafetyKind, Long> BUSY =
-            new java.util.concurrent.ConcurrentHashMap<DictionarySafetyKind, Long>();
+    /**
+     * One check at a time per dictionary, so two triggers cannot race on the same snapshot.
+     *
+     * <p>A plain timestamp is not enough: get-then-put is racy, and a timed-out worker would clear
+     * the mark of a newer one. Each claim is unique, so a worker can only remove its own.
+     */
+    private static final java.util.concurrent.ConcurrentMap<DictionarySafetyKind, Claim> BUSY =
+            new java.util.concurrent.ConcurrentHashMap<DictionarySafetyKind, Claim>();
+    private static final java.util.concurrent.atomic.AtomicLong NEXT_CLAIM =
+            new java.util.concurrent.atomic.AtomicLong();
+
+    /** Identifies one worker. Immutable, so identity and equality both work for remove(). */
+    private static final class Claim {
+        final long started;
+        final long id;
+
+        Claim(long started) {
+            this.started = started;
+            this.id = NEXT_CLAIM.incrementAndGet();
+        }
+    }
     /**
      * A check that has run this long is treated as stuck and replaced. Reading the dictionary
      * queues behind the app's own save lock, which can wait indefinitely while the keyboard is
@@ -171,9 +189,14 @@ public final class DictionarySafetyGuard {
             store.preferences().edit()
                     .putLong(DictionarySafetyStore.KEY_LAST_CHECK, now)
                     .apply();
-            Long started = BUSY.get(kind);
-            if (started != null && now - started.longValue() < BUSY_TIMEOUT_MS) continue;
-            BUSY.put(kind, Long.valueOf(now));
+            final Claim claim = new Claim(now);
+            Claim running = BUSY.putIfAbsent(kind, claim);
+            if (running != null) {
+                if (now - running.started < BUSY_TIMEOUT_MS) continue;
+                // Timed out, but the old worker may still be writing. Replace only if nobody else
+                // beat us to it, and keep the old claim object so it can never clear our mark.
+                if (!BUSY.replace(kind, running, claim)) continue;
+            }
             Thread worker = new Thread(new Runnable() {
                 @Override public void run() {
                     store.preferences().edit()
@@ -198,7 +221,7 @@ public final class DictionarySafetyGuard {
                                     .putString(DictionarySafetyStore.KEY_DEBUG, "worker-finished")
                                     .apply();
                         }
-                        BUSY.remove(kind);
+                        BUSY.remove(kind, claim);
                     }
                 }
             }, "dictionary-safety");

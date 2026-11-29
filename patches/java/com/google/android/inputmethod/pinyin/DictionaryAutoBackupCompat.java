@@ -323,7 +323,16 @@ public final class DictionaryAutoBackupCompat {
             if (in == null) throw new IllegalStateException("openInputStream returned null");
             byte[] buffer = new byte[8192];
             int count;
-            while ((count = in.read(buffer)) != -1) bytes.write(buffer, 0, count);
+            long total = 0L;
+            while ((count = in.read(buffer)) != -1) {
+                total += count;
+                // Providers can lie about length and synced files can be huge; reading it all into
+                // memory first would run the process out of heap.
+                if (total > MAX_BACKUP_BYTES) {
+                    throw new IllegalStateException("backup exceeds " + MAX_BACKUP_BYTES + " bytes");
+                }
+                bytes.write(buffer, 0, count);
+            }
         } finally {
             if (in != null) in.close();
         }
@@ -340,6 +349,9 @@ public final class DictionaryAutoBackupCompat {
         for (byte value : hash) out.append(String.format(Locale.US, "%02x", value & 0xff));
         return new ExportFile(out.toString(), countEntries(data));
     }
+
+    /** Refuse a backup this large instead of exhausting the heap reading it. */
+    private static final long MAX_BACKUP_BYTES = 64L * 1024L * 1024L;
 
     private static final String NEWLINE = Character.toString((char) 10);
     private static final String CR = Character.toString((char) 13);

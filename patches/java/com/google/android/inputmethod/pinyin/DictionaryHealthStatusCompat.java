@@ -50,6 +50,26 @@ public final class DictionaryHealthStatusCompat {
         });
     }
 
+    /**
+     * Drops the recorded entry history.
+     *
+     * <p>Called after the user clears the dictionary. Keeping the record makes the next small
+     * dictionary read as a collapse, so the page reports a drop the user asked for.
+     */
+    public static void forgetHistory(Context source) {
+        if (source == null) return;
+        Context context = source.getApplicationContext();
+        if (context == null) context = source;
+        try {
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                    .edit()
+                    .remove(LAST_CHINESE_ENTRIES)
+                    .apply();
+        } catch (Throwable ignored) {
+            // A failed reset must not fail the clear that already succeeded.
+        }
+    }
+
     public static void loadSnapshot(Context source, final SnapshotCallback callback) {
         if (source == null || callback == null) return;
         final Context context = source.getApplicationContext();

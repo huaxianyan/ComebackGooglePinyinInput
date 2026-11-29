@@ -240,8 +240,45 @@ public final class RimeSyncSafStore {
         }
         if (current == null && previous != null) {
             rename(documentUri(previous.documentId), configuration.snapshotFileName);
-        } else if (current != null && previous != null) {
+            return;
+        }
+        if (current == null || previous == null) return;
+
+        // Verify current reads before deleting the only previous copy. A sync app, a provider
+        // hiccup or a media error can leave current corrupt, where previous is the last good data.
+        if (isReadable(current)) {
             delete(documentUri(previous.documentId));
+            return;
+        }
+        deleteQuietly(documentUri(current.documentId));
+        rename(documentUri(previous.documentId), configuration.snapshotFileName);
+    }
+
+    private boolean isReadable(DocumentInfo document) {
+        InputStream input = null;
+        Reader reader = null;
+        try {
+            input = resolver.openInputStream(documentUri(document.documentId));
+            if (input == null) return false;
+            reader = new InputStreamReader(input, UTF_8);
+            RimeUserDbSnapshot.read(reader);
+            return true;
+        } catch (IOException | RuntimeException unreadable) {
+            return false;
+        } finally {
+            if (reader != null) {
+                try {
+                    reader.close();
+                } catch (IOException ignored) {
+                    // Nothing useful to do while closing a probe.
+                }
+            } else if (input != null) {
+                try {
+                    input.close();
+                } catch (IOException ignored) {
+                    // Same as above.
+                }
+            }
         }
     }
 
