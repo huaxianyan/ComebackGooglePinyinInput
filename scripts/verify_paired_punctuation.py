@@ -225,25 +225,30 @@ def main() -> int:
     defaults = (decoded / "res/values/arrays.xml").read_text(encoding="utf-8")
     if "@string/pref_key_enable_paired_punctuation" not in defaults:
         fail("arrays.xml does not carry the preference default")
-    bools = (decoded / "res/values/bools.xml").read_text(encoding="utf-8")
-    if 'name="pref_def_value_enable_paired_punctuation">true<' not in bools:
+    # The patch ships its own values file and apktool keeps that name when it decodes, so its
+    # strings and bools never land in strings.xml or bools.xml. Search the whole directory
+    # instead of guessing which file carries them.
+    values = "\n".join(
+        path.read_text(encoding="utf-8")
+        for path in sorted((decoded / "res/values").glob("*.xml"))
+    )
+    if 'name="pref_def_value_enable_paired_punctuation">true<' not in values:
         fail("the feature must default to enabled")
-    strings = (decoded / "res/values/strings.xml").read_text(encoding="utf-8")
-    if f'>{PREFERENCE_KEY}<' not in strings:
+    if f">{PREFERENCE_KEY}<" not in values:
         fail("the stored preference value must be the raw key, not a resource name")
     # The switch is user-facing, so every shipped Chinese locale must translate
-    # it instead of falling back to the English label.
-    for relative in (
-        "res/values-zh/strings.xml",
-        "res/values-zh-rHK/strings.xml",
-        "res/values-zh-rTW/strings.xml",
-    ):
-        path = decoded / relative
-        if not path.is_file():
-            fail(f"missing localized resource file: {relative}")
-        body = path.read_text(encoding="utf-8")
+    # it instead of falling back to the English label. The translations ship in the patch's own
+    # values file under each locale, so search the locale directory rather than strings.xml.
+    for locale in ("values-zh", "values-zh-rHK", "values-zh-rTW"):
+        directory = decoded / "res" / locale
+        if not directory.is_dir():
+            fail(f"missing localized resource directory: res/{locale}")
+        body = "\n".join(
+            path.read_text(encoding="utf-8")
+            for path in sorted(directory.glob("*.xml"))
+        )
         if 'name="setting_paired_punctuation_title"' not in body:
-            fail(f"{relative} does not translate the paired punctuation switch")
+            fail(f"res/{locale} does not translate the paired punctuation switch")
 
     # The paired symbols themselves must keep their original soft-key data: the
     # processor adds the closing symbol at runtime and must not rewrite them.
