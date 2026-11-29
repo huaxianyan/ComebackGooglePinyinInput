@@ -66,15 +66,23 @@ object QuickBarSetting {
      *
      * Read-only: callers that change the list persist it themselves.
      */
-    fun entries(context: Context): List<Entry> {
-        val raw = preferences(context).getString(SHORTCUTS_KEY, null)
+    fun entries(context: Context): List<Entry> =
+        resolve(preferences(context).getString(SHORTCUTS_KEY, null), catalog, MAX_ENABLED)
+
+    /**
+     * 把存储里的字符串还原成完整清单：解析、去重、补齐缺项、封顶。
+     *
+     * 不依赖 Context，便于单测。`catalog` 与 `limit` 传参而不是直接读，是为了让测试能构造
+     * 自己的入口表验证边界，不必造 SharedPreferences。
+     */
+    internal fun resolve(raw: String?, catalog: List<Entry>, limit: Int): List<Entry> {
         val stored = if (raw.isNullOrEmpty()) {
             emptyList()
         } else {
             val seen = mutableSetOf<String>()
             raw.split("|").mapNotNull { item ->
                 val parts = item.split(":")
-                if (parts.size != 2) return@mapNotNull null
+                if (parts.size != 2 || parts[0].isEmpty()) return@mapNotNull null
                 // 重复 id 会让 LazyColumn 的 key 重复而崩溃，与原生侧一样只保留第一个。
                 if (!seen.add(parts[0])) return@mapNotNull null
                 // 本版本不认识的 id 原样保留，不丢。降级到旧版再进一次设置页会把新版加的
@@ -90,24 +98,36 @@ object QuickBarSetting {
             }
         }
         val missing = catalog.filter { known -> stored.none { it.id == known.id } }
-        // An entry added in a later build starts off, not on, when the toolbar is already full.
-        var room = MAX_ENABLED - stored.count { it.enabled }
+        // 后加的入口在工具栏已满时默认关闭，否则一升级就会挤掉用户已有的选择。
+        var room = limit - stored.count { it.enabled }
         val appended = missing.map { entry ->
             val on = entry.enabled && room > 0
             if (on) room--
             entry.copy(enabled = on)
         }
-        return limit(stored + appended)
+        return clamp(stored + appended, limit)
     }
 
-    /** Switches off everything past [MAX_ENABLED], keeping the first ones in stored order. */
-    private fun limit(entries: List<Entry>): List<Entry> {
+    /** 关闭超出上限的尾部，保留前 [limit] 个，顺序不动。 */
+    internal fun clamp(entries: List<Entry>, limit: Int): List<Entry> {
         var on = 0
         return entries.map { entry ->
-            val keep = entry.enabled && on < MAX_ENABLED
+            val keep = entry.enabled && on < limit
             if (keep) on++
             if (keep == entry.enabled) entry else entry.copy(enabled = false)
         }
+    }
+
+    /**
+     * 能不能切换某一项。
+     *
+     * 两个方向都有约束：满了就不能再开，只剩一个就不能再关。后者是因为原生侧全关时会
+     * 保留旧工具栏，设置页显示全部关闭、键盘上却还有图标，两边对不上。
+     */
+    internal fun canToggle(entries: List<Entry>, id: String, limit: Int): Boolean {
+        val entry = entries.firstOrNull { it.id == id } ?: return false
+        if (!entry.enabled) return entries.count { it.enabled } < limit
+        return entries.count { it.enabled } > 1
     }
 
     /**
@@ -148,10 +168,8 @@ object QuickBarSetting {
 
     fun setEnabled(context: Context, id: String, enabled: Boolean): List<Entry> {
         val before = entries(context)
-        val alreadyOn = before.any { it.id == id && it.enabled }
-        if (enabled && !alreadyOn && before.count { it.enabled } >= MAX_ENABLED) return before
-        // 最后一个不能关：原生侧全关时保留旧工具栏，设置页会与之不一致。
-        if (!enabled && alreadyOn && before.count { it.enabled } <= 1) return before
+        // 判定走 canToggle，界面上的置灰和这里的实际行为用同一份规则，不会两处各说各话。
+        if (!canToggle(before, id, MAX_ENABLED)) return before
         val entries = before.map { if (it.id == id) it.copy(enabled = enabled) else it }
         setEntries(context, entries)
         return entries

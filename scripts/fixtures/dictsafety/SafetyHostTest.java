@@ -48,6 +48,12 @@ public final class SafetyHostTest {
                 "single-character entry rejected");
         require(DictionarySafetySnapshot.parse("GPISAFETY\t1\n1\n以撒\tyi sa\t1\n以撒\tyi sa\t2\n") == null,
                 "duplicate key rejected");
+        // 墓碑条目（权重 0 或负）不能整份作废快照。2.1.11 修的就是这个：
+        // 曾经只要快照里混进一条权重 0，整份 parse 返回 null，写入被静默丢弃。
+        require(DictionarySafetySnapshot.parse("GPISAFETY\t1\n1\n以撒\tyi sa\t0\n") == null,
+                "a snapshot holding only a tombstone is rejected");
+        require(DictionarySafetySnapshot.parse("GPISAFETY\t1\n1\n以撒\tyi sa\t-3\n") == null,
+                "a negative weight is treated as a tombstone too");
         require(DictionarySafetyPolicy.isFileCollapsed(2784, 5792),
                 "a file that lost most of its bytes alarms");
         require(!DictionarySafetyPolicy.isFileCollapsed(5792, 5792),

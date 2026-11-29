@@ -63,7 +63,6 @@ internal fun QuickBarSettingsScreen(onNavigateBack: () -> Unit) {
             )
         },
     ) { innerPadding ->
-        val atLimit = entries.count { it.enabled } >= QuickBarSetting.MAX_ENABLED
         LazyColumn(
             modifier = Modifier.padding(innerPadding),
             verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -82,12 +81,9 @@ internal fun QuickBarSettingsScreen(onNavigateBack: () -> Unit) {
             }
             items(entries, key = { it.id }) { entry ->
                 val label = entry.label ?: stringResource(entry.labelRes)
-                // A switched-on row can always be switched off, which is what keeps the limit from
-                // trapping an entry that is already on. The last one cannot be switched off,
-                // though: the toolbar keeps its previous list when everything is off, so the two
-                // sides would disagree.
-                val canToggle = (entry.enabled && entries.count { it.enabled } > 1) ||
-                    (!entry.enabled && !atLimit)
+                // 规则写在 QuickBarSetting.canToggle 里，与 setEnabled 共用同一份：
+                // 满了不能再开，只剩一个不能再关（全关时原生会保留旧工具栏，两边对不上）。
+                val canToggle = QuickBarSetting.canToggle(entries, entry.id, QuickBarSetting.MAX_ENABLED)
                 ListItem(
                     modifier = Modifier.toggleable(
                         value = entry.enabled,
