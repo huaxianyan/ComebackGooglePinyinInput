@@ -40,25 +40,28 @@ SHOW = NL.join(
     ]
 )
 
-BAR_SIGNATURE = ".method public final a(Ljava/util/List;)I"
-# 方法原本声明 9 个局部寄存器（v0-v8）。多留一个 v9 专门装 context，
-# 不碰原生正在用的任何一个。
-BAR_LOCALS = "    .locals 9"
-BAR_LOCALS_WITH_SPARE = "    .locals 10"
-BAR_HOOK = NL.join(
+# 渲染点：管理器把重建好的列表交给工具栏那一刻。这里 v0 是 List<String>（id 列表），
+# v1 是同一批 id 的 Set。挂在工具栏里不行——那边的列表装的是 aon 对象，按 id 过滤不了。
+CONTEXT_FIELD = (
+    "Lcom/google/android/apps/inputmethod/libs/framework/core/AccessPointsManager;"
+    "->a:Landroid/content/Context;"
+)
+RENDER_ANCHOR = (
+    "    invoke-virtual {v2, v0}, "
+    "Lcom/google/android/apps/inputmethod/libs/framework/keyboard/widget/AccessPointsBar;"
+    "->a(Ljava/util/List;)I"
+)
+# v7 在这个方法里没有别的用途（只用到 v0-v6），借它装一下 context。
+RENDER_HOOK = NL.join(
     [
-        "    invoke-virtual {p0}, Landroid/view/View;->getContext()Landroid/content/Context;",
+        f"    iget-object v7, p0, {CONTEXT_FIELD}",
         "",
-        "    move-result-object v9",
-        "",
-        f"    invoke-static {{v9, p1}}, {COMPAT}->"
+        f"    invoke-static {{v7, v0}}, {COMPAT}->"
         "apply(Landroid/content/Context;Ljava/util/List;)V",
         "",
         "",
     ]
 )
-# 上一版的三参数钩子指向已经删掉的方法，在它旁边再插一个会在渲染时 NoSuchMethodError。
-BAR_STALE = "Ljava/util/Set;)V"
 
 MANAGER = (
     "smali/com/google/android/apps/inputmethod/libs/framework/core/AccessPointsManager.smali"
@@ -82,7 +85,7 @@ def apply_floating_toolbar(decoded: Path) -> None:
     # 图标修复与列表补丁互相独立，先跑；它自带幂等判断。
     _restore_icon_visibility(decoded)
     _hook_manager_init(decoded)
-    _hook_bar(decoded)
+    _hook_render(decoded)
 
 
 def _hook_manager_init(decoded: Path) -> None:
@@ -105,37 +108,19 @@ def _hook_manager_init(decoded: Path) -> None:
     path.write_text(source[:insert] + MANAGER_INIT_HOOK + source[insert:], encoding="utf-8")
 
 
-def _hook_bar(decoded: Path) -> None:
-    # 渲染入口。早期版本在这里读的是管理器的字段，但这是工具栏类，类型对不上，
-    # 整个方法校验失败，输入法一启动就崩。context 从视图自己取，类型天然正确。
-    path = decoded / BAR
+def _hook_render(decoded: Path) -> None:
+    path = decoded / MANAGER
     source = path.read_text(encoding="utf-8")
-    if "->apply(Landroid/content/Context;Ljava/util/List;)V" in source:
+    if "AccessPointsOrder;->apply(Landroid/content/Context;Ljava/util/List;)V" in source:
         return
-    if BAR_STALE in source:
-        raise SystemExit(f"{BAR}: 解码目录里是旧版三参数钩子，请重新解码再打补丁")
-    count = source.count(BAR_SIGNATURE)
+    count = source.count(RENDER_ANCHOR)
     if count != 1:
         raise SystemExit(
-            f"{BAR}: {BAR_SIGNATURE} 应唯一，实际 {count} 处，拒绝猜测插入点"
+            f"{MANAGER}: AccessPointsBar;->a(List) 调用应唯一，实际 {count} 处，"
+            "拒绝猜测插入点"
         )
-    spot = source.index(BAR_SIGNATURE)
-    end = source.index(".end method", spot)
-
-    locals_spot = source.find(BAR_LOCALS, spot)
-    if locals_spot < 0 or locals_spot > end:
-        raise SystemExit(f"{BAR}: 找不到 a(List) 的 {BAR_LOCALS}，基础 APK 可能换了版本")
-    source = (
-        source[:locals_spot]
-        + BAR_LOCALS_WITH_SPARE
-        + source[locals_spot + len(BAR_LOCALS):]
-    )
-
-    prologue = source.find("    .prologue", spot)
-    if prologue < 0:
-        raise SystemExit(f"{BAR}: a(List) 里找不到 .prologue")
-    insert = source.index(chr(10), prologue) + 1
-    path.write_text(source[:insert] + BAR_HOOK + source[insert:], encoding="utf-8")
+    spot = source.index(RENDER_ANCHOR)
+    path.write_text(source[:spot] + RENDER_HOOK + source[spot:], encoding="utf-8")
 
 
 def _restore_icon_visibility(decoded: Path) -> None:

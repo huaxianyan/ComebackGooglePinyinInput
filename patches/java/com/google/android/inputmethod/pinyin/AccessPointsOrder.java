@@ -3,7 +3,9 @@ package com.google.android.inputmethod.pinyin;
 import android.content.Context;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Keeps the stored shortcut preferences valid, and lays the native entry list out to match.
@@ -66,19 +68,71 @@ public final class AccessPointsOrder {
     }
 
     /**
-     * Drops whatever the toolbar would draw past the limit.
+     * Puts the configured entries first, in their configured order, and drops the ones switched
+     * off.
      *
-     * <p>The list holds the app's own entry objects, so it is trimmed by length only: the entries
-     * it carries are the ones already switched on, and their order is the one the bar uses.
+     * <p>Runs on the manager's own list right before it is handed to the bar. The entries in it
+     * are opaque objects, not ids, so each one's id is read reflectively off its public {@code a}
+     * field. Anything whose id cannot be read is left alone.
+     *
+     * <p>Entries the configuration never mentions keep their relative position, so ones this
+     * screen does not know about stay where they are instead of disappearing.
      */
     public static void apply(Context context, List ids) {
-        if (ids == null) return;
+        if (context == null || ids == null || ids.isEmpty()) return;
         try {
-            while (ids.size() > MAX_ENABLED) {
-                ids.remove(ids.size() - 1);
+            List<String> enabled = new ArrayList<String>();
+            Set<String> disabled = new HashSet<String>();
+            for (Entry entry : normalize(context)) {
+                if (entry.enabled) {
+                    enabled.add(entry.id);
+                } else {
+                    disabled.add(entry.id);
+                }
             }
+
+            List<Object> ordered = new ArrayList<Object>();
+            for (String id : enabled) {
+                for (Object item : ids) {
+                    if (ordered.contains(item)) continue;
+                    if (id.equals(idOf(item))) ordered.add(item);
+                }
+            }
+            for (Object item : ids) {
+                if (ordered.contains(item)) continue;
+                if (disabled.contains(idOf(item))) continue;
+                ordered.add(item);
+            }
+
+            ids.clear();
+            ids.addAll(ordered);
+            while (ids.size() > MAX_ENABLED) ids.remove(ids.size() - 1);
         } catch (Throwable error) {
-            android.util.Log.i("AccessPointsOrder", "trim skipped: " + error);
+            android.util.Log.i("AccessPointsOrder", "layout skipped: " + error);
+        }
+    }
+
+    /**
+     * Reads an entry's id.
+     *
+     * <p>The entries are the app's own {@code aon} objects, which this patch cannot name at compile
+     * time. Their id sits in a public field called {@code a}, so it is read reflectively. Null on
+     * anything unexpected.
+     */
+    private static String idOf(Object item) {
+        if (item == null) return null;
+        try {
+            // The class carries three fields named "a" (int, String, boolean), which Java source
+            // cannot express but dex can. Lookup by name alone is ambiguous, so pick the String one.
+            for (java.lang.reflect.Field field : item.getClass().getFields()) {
+                if (!"a".equals(field.getName())) continue;
+                if (field.getType() != String.class) continue;
+                Object value = field.get(item);
+                return value instanceof String ? (String) value : null;
+            }
+            return null;
+        } catch (Throwable error) {
+            return null;
         }
     }
 
