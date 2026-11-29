@@ -699,26 +699,39 @@ public final class SystemAutoThemeCompat {
         Drawable drawable = icon.getDrawable();
         if (!(drawable instanceof BitmapDrawable)) return;
         Bitmap source = ((BitmapDrawable)drawable).getBitmap();
-        Bitmap normalized = DYNAMIC_ICON_MASKS.get(source);
-        if (normalized == null) {
-            int width = source.getWidth();
-            int height = source.getHeight();
-            int[] pixels = new int[width * height];
-            source.getPixels(pixels, 0, width, 0, 0, width, height);
-            int maximum = 0;
-            for (int pixel : pixels) maximum = Math.max(maximum, pixel >>> 24);
-            if (maximum != LEGACY_FUNCTION_ICON_ALPHA) return;
-            for (int index = 0; index < pixels.length; index++) {
-                int alpha = (pixels[index] >>> 24) * 255 / LEGACY_FUNCTION_ICON_ALPHA;
-                pixels[index] = (pixels[index] & 0xffffff) | (alpha << 24);
-            }
-            normalized = Bitmap.createBitmap(pixels, width, height, Bitmap.Config.ARGB_8888);
-            normalized.setDensity(source.getDensity());
-            DYNAMIC_ICON_MASKS.put(source, normalized);
+        // A negative verdict is worth keeping too. Most icons bound here are
+        // not the legacy alpha-masked ones, and deciding that costs a full
+        // pixel read followed by an alpha scan of the whole bitmap. Without a
+        // remembered "no", every bare binding pays it again.
+        if (DYNAMIC_ICON_MASKS.containsKey(source)) {
+            Bitmap cached = DYNAMIC_ICON_MASKS.get(source);
+            if (cached != null) applyMaskedIcon(icon, drawable, cached);
+            return;
         }
+        int width = source.getWidth();
+        int height = source.getHeight();
+        int[] pixels = new int[width * height];
+        source.getPixels(pixels, 0, width, 0, 0, width, height);
+        int maximum = 0;
+        for (int pixel : pixels) maximum = Math.max(maximum, pixel >>> 24);
+        if (maximum != LEGACY_FUNCTION_ICON_ALPHA) {
+            DYNAMIC_ICON_MASKS.put(source, null);
+            return;
+        }
+        for (int index = 0; index < pixels.length; index++) {
+            int alpha = (pixels[index] >>> 24) * 255 / LEGACY_FUNCTION_ICON_ALPHA;
+            pixels[index] = (pixels[index] & 0xffffff) | (alpha << 24);
+        }
+        Bitmap normalized = Bitmap.createBitmap(pixels, width, height, Bitmap.Config.ARGB_8888);
+        normalized.setDensity(source.getDensity());
+        DYNAMIC_ICON_MASKS.put(source, normalized);
+        applyMaskedIcon(icon, drawable, normalized);
+    }
+
+    private static void applyMaskedIcon(ImageView icon, Drawable original, Bitmap normalized) {
         icon.setImageBitmap(normalized);
-        icon.getDrawable().setColorFilter(drawable.getColorFilter());
-        icon.getDrawable().setAlpha(drawable.getAlpha());
+        icon.getDrawable().setColorFilter(original.getColorFilter());
+        icon.getDrawable().setAlpha(original.getAlpha());
     }
 
     private static String modeStem(String entry, boolean dark) {
