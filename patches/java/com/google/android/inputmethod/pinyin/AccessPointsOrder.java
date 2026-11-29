@@ -5,118 +5,177 @@ import android.content.Context;
 import java.io.File;
 import java.io.FileInputStream;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 /**
- * Applies the stored shortcut preferences to the native quick-access entries.
+ * Keeps the stored shortcut preferences valid, and lays the native entry list out to match.
  *
- * <p>The native manager builds its entry ids from {@code access_points_order} and keeps them in a
- * list plus a matching set. Rewriting both in place lets the stock bar render, lay out and handle
- * clicks exactly as before, while the user decides which entries exist and in what order.
+ * <p>The stored file is the single source of truth: which entries exist, which are on, and in what
+ * order. It is repaired here rather than defended against at render time, so anything downstream
+ * can assume the file is sane.
+ *
+ * <p>Repair covers the cases the settings screen cannot reach: a file written by a build that
+ * allowed more entries, a restored backup, or one edited by hand over adb. Whenever the parsed
+ * content differs from what the file holds, the repaired version is written back.
  */
 public final class AccessPointsOrder {
 
     private static final String PREFERENCES = "floating_keyboard_preferences";
     private static final String SHORTCUTS_KEY = "shortcuts";
 
-    /**
-     * Entries the floating card makes pointless.
-     *
-     * <p>One-handed mode rearranges a docked keyboard; the card is already movable, so the entry
-     * only crowds the bar. It is filtered here rather than hidden afterwards because the stock bar
-     * then never builds the view at all, which also survives its own re-inflates.
-     */
-    private static final String ONE_HANDED = "access_point_one_handed";
-
-    /**
-     * How many shortcuts the bar shows at once.
-     *
-     * <p>Same number as {@code QuickBarSetting.MAX_ENABLED}. The settings screen refuses to switch
-     * on a fifth one, but the stored list can still hold five when it was written by an older
-     * build or by hand, and the bar would lay all of them out. Keep the two in step.
-     */
+    /** How many shortcuts the toolbar shows at once. Same number as QuickBarSetting.MAX_ENABLED. */
     private static final int MAX_ENABLED = 4;
 
-    /** Entry that starts off; the stock bar already fills up without it. */
-    private static final String FLOATING = "access_point_floating";
+    /**
+     * Entries the stock app shows before anyone touches the toolbar, in its own order.
+     *
+     * <p>The stock list carries exactly these three. Text editing comes from an extension and the
+     * floating keyboard is ours, so neither of them starts on.
+     */
+    private static final String[] DEFAULT_ENABLED = {
+        "access_point_one_handed",
+        "access_point_settings",
+        "access_point_theme_setting",
+    };
+
+    /** Every entry id the app can put on the toolbar. Anything else is dropped from the file. */
+    private static final String[] KNOWN_IDS = {
+        "access_point_theme_setting",
+        "access_point_one_handed",
+        "access_point_settings",
+        "access_point_textediting",
+        "access_point_floating",
+    };
 
     private AccessPointsOrder() {
     }
 
-    /**
-     * Filters and reorders the native entry list in place.
-     *
-     * <p>Ids the stored list does not mention keep their relative position, so entries this screen
-     * does not know about are left alone instead of disappearing.
-     */
-    public static void apply(Context context, List<String> ids, Set<String> known) {
-        if (context == null || ids == null || ids.isEmpty()) return;
+    /** One stored shortcut: which entry, and whether it is switched on. */
+    private static final class Entry {
+        final String id;
+        boolean enabled;
 
-        boolean floating = FloatingKeyboardCompat.isEnabled(context);
+        Entry(String id, boolean enabled) {
+            this.id = id;
+            this.enabled = enabled;
+        }
+    }
+
+    /**
+     * Drops whatever the toolbar would draw past the limit.
+     *
+     * <p>The list holds the app's own entry objects, so it is trimmed by length only: the entries
+     * it carries are the ones already switched on, and their order is the one the bar uses.
+     */
+    public static void apply(Context context, List ids) {
+        if (ids == null) return;
+        try {
+            while (ids.size() > MAX_ENABLED) {
+                ids.remove(ids.size() - 1);
+            }
+        } catch (Throwable error) {
+            android.util.Log.i("AccessPointsOrder", "trim skipped: " + error);
+        }
+    }
+
+    /** Repairs the stored file on start-up, before anything can read a stale copy. */
+    public static void normalizeNow(Context context) {
+        if (context == null) return;
+        try {
+            normalize(context);
+        } catch (Throwable error) {
+            android.util.Log.i("AccessPointsOrder", "start-up normalization failed: " + error);
+        }
+    }
+
+    /**
+     * Parses the stored file, repairs it, and writes it back when anything changed.
+     *
+     * <p>Unknown ids are dropped, entries past {@link #MAX_ENABLED} are switched off rather than
+     * forgotten, and ids the file never mentioned are appended so a newly added entry shows up
+     * without a reset. An empty or unreadable file becomes {@link #DEFAULT_ENABLED}.
+     */
+    private static List<Entry> normalize(Context context) {
         String raw = readShortcuts(context);
-        if (raw == null || raw.isEmpty()) {
-            // Nothing stored yet, so the stock list is the default. The stock bar already fills
-            // MAX_ENABLED slots on its own, and the floating entry is the newest addition, so it
-            // starts off here exactly as it does in the settings screen's catalog.
-            ids.remove(FLOATING);
-            if (known != null) known.remove(FLOATING);
-            if (floating) dropOneHanded(ids, known);
-            return;
+        List<Entry> entries = new ArrayList<Entry>();
+
+        for (Entry stored : parse(raw)) {
+            if (!isKnown(stored.id) || indexOf(entries, stored.id) >= 0) continue;
+            entries.add(stored);
+        }
+        for (String id : KNOWN_IDS) {
+            if (indexOf(entries, id) < 0) entries.add(new Entry(id, isDefaultOn(id)));
         }
 
-        List<String> enabled = new ArrayList<String>();
-        Set<String> disabled = new HashSet<String>();
+        // Only the tail loses its place; the stored order is the user's own.
+        int on = 0;
+        for (Entry entry : entries) {
+            if (!entry.enabled) continue;
+            if (on < MAX_ENABLED) {
+                on++;
+            } else {
+                entry.enabled = false;
+            }
+        }
+
+        String encoded = encode(entries);
+        if (!encoded.equals(raw)) writeShortcuts(context, encoded);
+        return entries;
+    }
+
+    /** Reads the stored entries in file order. Unparsable fragments are skipped. */
+    private static List<Entry> parse(String raw) {
+        List<Entry> entries = new ArrayList<Entry>();
+        if (raw == null || raw.isEmpty()) return entries;
         for (String item : raw.split("\\|")) {
             String[] parts = item.split(":");
             if (parts.length != 2) continue;
             String id = parts[0];
             if (id.isEmpty()) continue;
-            if ("1".equals(parts[1])) {
-                if (!enabled.contains(id)) enabled.add(id);
-            } else {
-                disabled.add(id);
-            }
+            entries.add(new Entry(id, "1".equals(parts[1])));
         }
-        if (enabled.isEmpty() && disabled.isEmpty()) return;
-
-        // The stored list is the user's own order, so the ones past the limit are the tail of it.
-        while (enabled.size() > MAX_ENABLED) {
-            enabled.remove(enabled.size() - 1);
-        }
-
-        List<String> result = new ArrayList<String>();
-        for (String id : enabled) {
-            // Do not require the id to still be in the list. A shortcut that was switched off has
-            // already been dropped from it, and checking would then never let it come back.
-            // Ids the entry map does not know are skipped at render time anyway.
-            if (!result.contains(id)) result.add(id);
-        }
-        for (String id : ids) {
-            if (result.contains(id) || disabled.contains(id)) continue;
-            result.add(id);
-        }
-
-        ids.clear();
-        ids.addAll(result);
-
-        if (floating) dropOneHanded(ids, known);
-
-        if (known != null) {
-            // The render pass treats this set as a whitelist, so a switched-off shortcut has to
-            // leave it and a switched-on one has to come back. Dropping without re-adding is why a
-            // disabled shortcut never reappeared until the process restarted. Ids that are not
-            // entries at all, such as the expand trigger, are simply left alone.
-            known.removeAll(disabled);
-            known.addAll(enabled);
-        }
+        return entries;
     }
 
-    /** Removes the one-handed entry while the card is on, restoring it as soon as it is off. */
-    private static void dropOneHanded(List<String> ids, Set<String> known) {
-        ids.remove(ONE_HANDED);
-        if (known != null) known.remove(ONE_HANDED);
+    private static String encode(List<Entry> entries) {
+        StringBuilder builder = new StringBuilder();
+        for (Entry entry : entries) {
+            if (builder.length() > 0) builder.append('|');
+            builder.append(entry.id).append(':').append(entry.enabled ? '1' : '0');
+        }
+        return builder.toString();
+    }
+
+    private static boolean isKnown(String id) {
+        for (String known : KNOWN_IDS) {
+            if (known.equals(id)) return true;
+        }
+        return false;
+    }
+
+    private static boolean isDefaultOn(String id) {
+        for (String id2 : DEFAULT_ENABLED) {
+            if (id2.equals(id)) return true;
+        }
+        return false;
+    }
+
+    private static int indexOf(List<Entry> entries, String id) {
+        for (int i = 0; i < entries.size(); i++) {
+            if (entries.get(i).id.equals(id)) return i;
+        }
+        return -1;
+    }
+
+    private static void writeShortcuts(Context context, String encoded) {
+        try {
+            context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
+                    .edit()
+                    .putString(SHORTCUTS_KEY, encoded)
+                    .apply();
+        } catch (Throwable error) {
+            android.util.Log.i("AccessPointsOrder", "shortcut preferences unwritable: " + error);
+        }
     }
 
     private static String readShortcuts(Context context) {

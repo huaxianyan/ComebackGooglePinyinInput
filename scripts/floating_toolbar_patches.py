@@ -60,18 +60,102 @@ REFRESH_CONSTANTS = ("    const/4 v6, 0x0", "    const/4 v5, 0x1")
 TOGGLE_CONSTANTS = ("    const/4 v5, 0x1", "    const/4 v4, 0x0")
 
 
+# 挂点放在工具栏自己身上，而不是管理器里那个组装方法：管理器有两条路径把入口交给工具栏，
+# 只有一条经过组装方法，所以挂在那边会漏掉实际渲染的那次。挂在工具栏的入口方法上，
+# 两条路径都覆盖。
+BAR = (
+    "smali/com/google/android/apps/inputmethod/libs/framework/keyboard/widget/"
+    "AccessPointsBar.smali"
+)
+BAR_SIGNATURE = ".method public final a(Ljava/util/List;)I"
+# 方法原本声明 9 个局部寄存器（v0-v8）。多留一个 v9 专门装 context，
+# 不碰原生正在用的任何一个。
+BAR_LOCALS = "    .locals 9"
+BAR_LOCALS_WITH_SPARE = "    .locals 10"
+BAR_HOOK = NL.join(
+    [
+        "    invoke-virtual {p0}, Landroid/view/View;->getContext()Landroid/content/Context;",
+        "",
+        "    move-result-object v9",
+        "",
+        f"    invoke-static {{v9, p1}}, {COMPAT}->"
+        "apply(Landroid/content/Context;Ljava/util/List;)V",
+        "",
+        "",
+    ]
+)
+
+
+MANAGER_INIT = (
+    "smali/com/google/android/apps/inputmethod/libs/framework/core/AccessPointsManager.smali"
+)
+MANAGER_INIT_SIGNATURE = (
+    ".method public constructor <init>(Landroid/content/Context;"
+    "Lcom/google/android/apps/inputmethod/libs/framework/core/AccessPointsManager$Delegate;"
+    "Lcom/google/android/apps/inputmethod/libs/framework/core/IAccessPointOneTapFeatureProvider;)V"
+)
+# 构造时不额外占寄存器：p1 就是 context。
+MANAGER_INIT_HOOK = NL.join(
+    [
+        f"    invoke-static {{p1}}, {COMPAT}->normalizeNow(Landroid/content/Context;)V",
+        "",
+        "",
+    ]
+)
+
+
 def apply_floating_toolbar(decoded: Path) -> None:
     # 图标修复与列表补丁互相独立，先跑；它自带幂等判断。
     _restore_icon_visibility(decoded)
+    _hook_manager_init(decoded)
+    _hook_bar(decoded)
 
-    path = decoded / MANAGER
+
+def _hook_manager_init(decoded: Path) -> None:
+    # 工具栏绘制那条路径查不到调用点，改在管理器构造时就把配置文件修好：
+    # 只要是这个进程起来，配置必然是合规的，后面谁怎么读都不会读到超量内容。
+    path = decoded / MANAGER_INIT
     source = path.read_text(encoding="utf-8")
-    if source.count(MARKER) >= 2:
+    if "->normalizeNow(" in source:
         return
+    count = source.count(MANAGER_INIT_SIGNATURE)
+    if count != 1:
+        raise SystemExit(
+            f"{MANAGER_INIT}: 构造函数签名应唯一，实际 {count} 处，拒绝猜测插入点"
+        )
+    spot = source.index(MANAGER_INIT_SIGNATURE)
+    prologue = source.index("    .prologue", spot)
+    insert = source.index(chr(10), prologue) + 1
+    path.write_text(source[:insert] + MANAGER_INIT_HOOK + source[insert:], encoding="utf-8")
 
-    source = _hook(source, REFRESH_SIGNATURE, REFRESH_CONSTANTS)
-    source = _hook(source, TOGGLE_SIGNATURE, TOGGLE_CONSTANTS)
-    path.write_text(source, encoding="utf-8")
+
+def _hook_bar(decoded: Path) -> None:
+    # 渲染入口。上一次这里读的是管理器的字段，但这是工具栏类，类型对不上，整个方法校验失败，
+    # 输入法一启动就崩。context 从视图自己取，类型天然正确。
+    path = decoded / BAR
+    source = path.read_text(encoding="utf-8")
+    if "->apply(Landroid/content/Context;Ljava/util/List;)V" in source:
+        return
+    count = source.count(BAR_SIGNATURE)
+    if count != 1:
+        raise SystemExit(
+            f"{BAR}: {BAR_SIGNATURE} 应唯一，实际 {count} 处，拒绝猜测插入点"
+        )
+    spot = source.index(BAR_SIGNATURE)
+    end = source.index(".end method", spot)
+
+    locals_spot = source.index(BAR_LOCALS, spot)
+    if locals_spot > end:
+        raise SystemExit(f"{BAR}: 找不到 a(List) 的 {BAR_LOCALS}")
+    source = (
+        source[:locals_spot]
+        + BAR_LOCALS_WITH_SPARE
+        + source[locals_spot + len(BAR_LOCALS):]
+    )
+
+    prologue = source.index("    .prologue", spot)
+    insert = source.index(chr(10), prologue) + 1
+    path.write_text(source[:insert] + BAR_HOOK + source[insert:], encoding="utf-8")
 
 
 def _hook(source: str, signature: str, constants) -> str:

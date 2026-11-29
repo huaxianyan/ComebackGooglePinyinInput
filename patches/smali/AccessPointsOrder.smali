@@ -3,12 +3,20 @@
 .source "AccessPointsOrder.java"
 
 
+# annotations
+.annotation system Ldalvik/annotation/MemberClasses;
+    value = {
+        Lcom/google/android/inputmethod/pinyin/AccessPointsOrder$Entry;
+    }
+.end annotation
+
+
 # static fields
-.field private static final FLOATING:Ljava/lang/String; = "access_point_floating"
+.field private static final DEFAULT_ENABLED:[Ljava/lang/String;
+
+.field private static final KNOWN_IDS:[Ljava/lang/String;
 
 .field private static final MAX_ENABLED:I = 0x4
-
-.field private static final ONE_HANDED:Ljava/lang/String; = "access_point_one_handed"
 
 .field private static final PREFERENCES:Ljava/lang/String; = "floating_keyboard_preferences"
 
@@ -16,367 +24,704 @@
 
 
 # direct methods
-.method private constructor <init>()V
-    .locals 0
+.method static constructor <clinit>()V
+    .locals 8
 
-    .line 45
-    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+    .line 35
+    const/4 v0, 0x3
 
-    .line 46
+    new-array v1, v0, [Ljava/lang/String;
+
+    const/4 v2, 0x0
+
+    const-string v3, "access_point_one_handed"
+
+    aput-object v3, v1, v2
+
+    const/4 v4, 0x1
+
+    const-string v5, "access_point_settings"
+
+    aput-object v5, v1, v4
+
+    const/4 v6, 0x2
+
+    const-string v7, "access_point_theme_setting"
+
+    aput-object v7, v1, v6
+
+    sput-object v1, Lcom/google/android/inputmethod/pinyin/AccessPointsOrder;->DEFAULT_ENABLED:[Ljava/lang/String;
+
+    .line 42
+    const/4 v1, 0x5
+
+    new-array v1, v1, [Ljava/lang/String;
+
+    aput-object v7, v1, v2
+
+    aput-object v3, v1, v4
+
+    aput-object v5, v1, v6
+
+    const-string v2, "access_point_textediting"
+
+    aput-object v2, v1, v0
+
+    const-string v0, "access_point_floating"
+
+    const/4 v2, 0x4
+
+    aput-object v0, v1, v2
+
+    sput-object v1, Lcom/google/android/inputmethod/pinyin/AccessPointsOrder;->KNOWN_IDS:[Ljava/lang/String;
+
     return-void
 .end method
 
-.method public static apply(Landroid/content/Context;Ljava/util/List;Ljava/util/Set;)V
-    .locals 10
+.method private constructor <init>()V
+    .locals 0
+
+    .line 50
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    .line 51
+    return-void
+.end method
+
+.method public static apply(Landroid/content/Context;Ljava/util/List;)V
+    .locals 1
+
+    .line 71
+    if-nez p1, :cond_0
+
+    return-void
+
+    .line 73
+    :cond_0
+    :goto_0
+    :try_start_0
+    invoke-interface {p1}, Ljava/util/List;->size()I
+
+    move-result p0
+
+    const/4 v0, 0x4
+
+    if-le p0, v0, :cond_1
+
+    .line 74
+    invoke-interface {p1}, Ljava/util/List;->size()I
+
+    move-result p0
+
+    add-int/lit8 p0, p0, -0x1
+
+    invoke-interface {p1, p0}, Ljava/util/List;->remove(I)Ljava/lang/Object;
+    :try_end_0
+    .catchall {:try_start_0 .. :try_end_0} :catchall_0
+
+    goto :goto_0
+
+    .line 78
+    :cond_1
+    goto :goto_1
+
+    .line 76
+    :catchall_0
+    move-exception p0
+
+    .line 77
+    new-instance p1, Ljava/lang/StringBuilder;
+
+    invoke-direct {p1}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v0, "trim skipped: "
+
+    invoke-virtual {p1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object p1
+
+    invoke-virtual {p1, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+
+    move-result-object p0
+
+    invoke-virtual {p0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object p0
+
+    const-string p1, "AccessPointsOrder"
+
+    invoke-static {p1, p0}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+
+    .line 79
+    :goto_1
+    return-void
+.end method
+
+.method private static encode(Ljava/util/List;)Ljava/lang/String;
+    .locals 4
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(",
+            "Ljava/util/List<",
+            "Lcom/google/android/inputmethod/pinyin/AccessPointsOrder$Entry;",
+            ">;)",
+            "Ljava/lang/String;"
+        }
+    .end annotation
+
+    .line 141
+    new-instance v0, Ljava/lang/StringBuilder;
+
+    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+
+    .line 142
+    invoke-interface {p0}, Ljava/util/List;->iterator()Ljava/util/Iterator;
+
+    move-result-object p0
+
+    :goto_0
+    invoke-interface {p0}, Ljava/util/Iterator;->hasNext()Z
+
+    move-result v1
+
+    if-eqz v1, :cond_2
+
+    invoke-interface {p0}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+
+    move-result-object v1
+
+    check-cast v1, Lcom/google/android/inputmethod/pinyin/AccessPointsOrder$Entry;
+
+    .line 143
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->length()I
+
+    move-result v2
+
+    if-lez v2, :cond_0
+
+    const/16 v2, 0x7c
+
+    invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(C)Ljava/lang/StringBuilder;
+
+    .line 144
+    :cond_0
+    iget-object v2, v1, Lcom/google/android/inputmethod/pinyin/AccessPointsOrder$Entry;->id:Ljava/lang/String;
+
+    invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v2
+
+    const/16 v3, 0x3a
+
+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(C)Ljava/lang/StringBuilder;
+
+    move-result-object v2
+
+    iget-boolean v1, v1, Lcom/google/android/inputmethod/pinyin/AccessPointsOrder$Entry;->enabled:Z
+
+    if-eqz v1, :cond_1
+
+    const/16 v1, 0x31
+
+    goto :goto_1
+
+    :cond_1
+    const/16 v1, 0x30
+
+    :goto_1
+    invoke-virtual {v2, v1}, Ljava/lang/StringBuilder;->append(C)Ljava/lang/StringBuilder;
+
+    .line 145
+    goto :goto_0
+
+    .line 146
+    :cond_2
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object p0
+
+    return-object p0
+.end method
+
+.method private static indexOf(Ljava/util/List;Ljava/lang/String;)I
+    .locals 2
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(",
+            "Ljava/util/List<",
+            "Lcom/google/android/inputmethod/pinyin/AccessPointsOrder$Entry;",
+            ">;",
+            "Ljava/lang/String;",
+            ")I"
+        }
+    .end annotation
+
+    .line 164
+    const/4 v0, 0x0
+
+    :goto_0
+    invoke-interface {p0}, Ljava/util/List;->size()I
+
+    move-result v1
+
+    if-ge v0, v1, :cond_1
+
+    .line 165
+    invoke-interface {p0, v0}, Ljava/util/List;->get(I)Ljava/lang/Object;
+
+    move-result-object v1
+
+    check-cast v1, Lcom/google/android/inputmethod/pinyin/AccessPointsOrder$Entry;
+
+    iget-object v1, v1, Lcom/google/android/inputmethod/pinyin/AccessPointsOrder$Entry;->id:Ljava/lang/String;
+
+    invoke-virtual {v1, p1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v1
+
+    if-eqz v1, :cond_0
+
+    return v0
+
+    .line 164
+    :cond_0
+    add-int/lit8 v0, v0, 0x1
+
+    goto :goto_0
+
+    .line 167
+    :cond_1
+    const/4 p0, -0x1
+
+    return p0
+.end method
+
+.method private static isDefaultOn(Ljava/lang/String;)Z
+    .locals 5
+
+    .line 157
+    sget-object v0, Lcom/google/android/inputmethod/pinyin/AccessPointsOrder;->DEFAULT_ENABLED:[Ljava/lang/String;
+
+    array-length v1, v0
+
+    const/4 v2, 0x0
+
+    const/4 v3, 0x0
+
+    :goto_0
+    if-ge v3, v1, :cond_1
+
+    aget-object v4, v0, v3
+
+    .line 158
+    invoke-virtual {v4, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v4
+
+    if-eqz v4, :cond_0
+
+    const/4 p0, 0x1
+
+    return p0
+
+    .line 157
+    :cond_0
+    add-int/lit8 v3, v3, 0x1
+
+    goto :goto_0
+
+    .line 160
+    :cond_1
+    return v2
+.end method
+
+.method private static isKnown(Ljava/lang/String;)Z
+    .locals 5
+
+    .line 150
+    sget-object v0, Lcom/google/android/inputmethod/pinyin/AccessPointsOrder;->KNOWN_IDS:[Ljava/lang/String;
+
+    array-length v1, v0
+
+    const/4 v2, 0x0
+
+    const/4 v3, 0x0
+
+    :goto_0
+    if-ge v3, v1, :cond_1
+
+    aget-object v4, v0, v3
+
+    .line 151
+    invoke-virtual {v4, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v4
+
+    if-eqz v4, :cond_0
+
+    const/4 p0, 0x1
+
+    return p0
+
+    .line 150
+    :cond_0
+    add-int/lit8 v3, v3, 0x1
+
+    goto :goto_0
+
+    .line 153
+    :cond_1
+    return v2
+.end method
+
+.method private static normalize(Landroid/content/Context;)Ljava/util/List;
+    .locals 9
     .annotation system Ldalvik/annotation/Signature;
         value = {
             "(",
             "Landroid/content/Context;",
+            ")",
             "Ljava/util/List<",
-            "Ljava/lang/String;",
-            ">;",
-            "Ljava/util/Set<",
-            "Ljava/lang/String;",
-            ">;)V"
+            "Lcom/google/android/inputmethod/pinyin/AccessPointsOrder$Entry;",
+            ">;"
         }
     .end annotation
 
-    .line 55
-    if-eqz p0, :cond_13
-
-    if-eqz p1, :cond_13
-
-    invoke-interface {p1}, Ljava/util/List;->isEmpty()Z
-
-    move-result v0
-
-    if-eqz v0, :cond_0
-
-    goto/16 :goto_6
-
-    .line 57
-    :cond_0
-    invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->isEnabled(Landroid/content/Context;)Z
-
-    move-result v0
-
-    .line 58
+    .line 99
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/AccessPointsOrder;->readShortcuts(Landroid/content/Context;)Ljava/lang/String;
 
-    move-result-object p0
+    move-result-object v0
 
-    .line 59
-    if-eqz p0, :cond_10
-
-    invoke-virtual {p0}, Ljava/lang/String;->isEmpty()Z
-
-    move-result v1
-
-    if-eqz v1, :cond_1
-
-    goto/16 :goto_5
-
-    .line 69
-    :cond_1
+    .line 100
     new-instance v1, Ljava/util/ArrayList;
 
     invoke-direct {v1}, Ljava/util/ArrayList;-><init>()V
 
-    .line 70
-    new-instance v2, Ljava/util/HashSet;
+    .line 102
+    invoke-static {v0}, Lcom/google/android/inputmethod/pinyin/AccessPointsOrder;->parse(Ljava/lang/String;)Ljava/util/List;
 
-    invoke-direct {v2}, Ljava/util/HashSet;-><init>()V
+    move-result-object v2
 
-    .line 71
-    const-string v3, "\\|"
+    invoke-interface {v2}, Ljava/util/List;->iterator()Ljava/util/Iterator;
 
-    invoke-virtual {p0, v3}, Ljava/lang/String;->split(Ljava/lang/String;)[Ljava/lang/String;
+    move-result-object v2
 
-    move-result-object p0
+    :cond_0
+    :goto_0
+    invoke-interface {v2}, Ljava/util/Iterator;->hasNext()Z
 
-    array-length v3, p0
+    move-result v3
+
+    if-eqz v3, :cond_2
+
+    invoke-interface {v2}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+
+    move-result-object v3
+
+    check-cast v3, Lcom/google/android/inputmethod/pinyin/AccessPointsOrder$Entry;
+
+    .line 103
+    iget-object v4, v3, Lcom/google/android/inputmethod/pinyin/AccessPointsOrder$Entry;->id:Ljava/lang/String;
+
+    invoke-static {v4}, Lcom/google/android/inputmethod/pinyin/AccessPointsOrder;->isKnown(Ljava/lang/String;)Z
+
+    move-result v4
+
+    if-eqz v4, :cond_0
+
+    iget-object v4, v3, Lcom/google/android/inputmethod/pinyin/AccessPointsOrder$Entry;->id:Ljava/lang/String;
+
+    invoke-static {v1, v4}, Lcom/google/android/inputmethod/pinyin/AccessPointsOrder;->indexOf(Ljava/util/List;Ljava/lang/String;)I
+
+    move-result v4
+
+    if-ltz v4, :cond_1
+
+    goto :goto_0
+
+    .line 104
+    :cond_1
+    invoke-interface {v1, v3}, Ljava/util/List;->add(Ljava/lang/Object;)Z
+
+    .line 105
+    goto :goto_0
+
+    .line 106
+    :cond_2
+    sget-object v2, Lcom/google/android/inputmethod/pinyin/AccessPointsOrder;->KNOWN_IDS:[Ljava/lang/String;
+
+    array-length v3, v2
 
     const/4 v4, 0x0
 
     const/4 v5, 0x0
 
-    :goto_0
-    const/4 v6, 0x1
+    :goto_1
+    if-ge v5, v3, :cond_4
 
-    if-ge v5, v3, :cond_6
+    aget-object v6, v2, v5
 
-    aget-object v7, p0, v5
+    .line 107
+    invoke-static {v1, v6}, Lcom/google/android/inputmethod/pinyin/AccessPointsOrder;->indexOf(Ljava/util/List;Ljava/lang/String;)I
 
-    .line 72
-    const-string v8, ":"
+    move-result v7
 
-    invoke-virtual {v7, v8}, Ljava/lang/String;->split(Ljava/lang/String;)[Ljava/lang/String;
+    if-gez v7, :cond_3
 
-    move-result-object v7
+    new-instance v7, Lcom/google/android/inputmethod/pinyin/AccessPointsOrder$Entry;
 
-    .line 73
-    array-length v8, v7
+    invoke-static {v6}, Lcom/google/android/inputmethod/pinyin/AccessPointsOrder;->isDefaultOn(Ljava/lang/String;)Z
 
-    const/4 v9, 0x2
+    move-result v8
 
-    if-eq v8, v9, :cond_2
+    invoke-direct {v7, v6, v8}, Lcom/google/android/inputmethod/pinyin/AccessPointsOrder$Entry;-><init>(Ljava/lang/String;Z)V
 
-    goto :goto_1
+    invoke-interface {v1, v7}, Ljava/util/List;->add(Ljava/lang/Object;)Z
 
-    .line 74
-    :cond_2
-    aget-object v8, v7, v4
-
-    .line 75
-    invoke-virtual {v8}, Ljava/lang/String;->isEmpty()Z
-
-    move-result v9
-
-    if-eqz v9, :cond_3
-
-    goto :goto_1
-
-    .line 76
+    .line 106
     :cond_3
-    const-string v9, "1"
+    add-int/lit8 v5, v5, 0x1
 
-    aget-object v6, v7, v6
+    goto :goto_1
 
-    invoke-virtual {v9, v6}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    .line 111
+    :cond_4
+    nop
 
-    move-result v6
+    .line 112
+    invoke-interface {v1}, Ljava/util/List;->iterator()Ljava/util/Iterator;
 
-    if-eqz v6, :cond_4
+    move-result-object v2
 
-    .line 77
-    invoke-interface {v1, v8}, Ljava/util/List;->contains(Ljava/lang/Object;)Z
+    const/4 v3, 0x0
 
-    move-result v6
+    :goto_2
+    invoke-interface {v2}, Ljava/util/Iterator;->hasNext()Z
+
+    move-result v5
+
+    if-eqz v5, :cond_7
+
+    invoke-interface {v2}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+
+    move-result-object v5
+
+    check-cast v5, Lcom/google/android/inputmethod/pinyin/AccessPointsOrder$Entry;
+
+    .line 113
+    iget-boolean v6, v5, Lcom/google/android/inputmethod/pinyin/AccessPointsOrder$Entry;->enabled:Z
 
     if-nez v6, :cond_5
 
-    invoke-interface {v1, v8}, Ljava/util/List;->add(Ljava/lang/Object;)Z
+    goto :goto_2
 
-    goto :goto_1
-
-    .line 79
-    :cond_4
-    invoke-interface {v2, v8}, Ljava/util/Set;->add(Ljava/lang/Object;)Z
-
-    .line 71
+    .line 114
     :cond_5
-    :goto_1
-    add-int/lit8 v5, v5, 0x1
+    const/4 v6, 0x4
 
-    goto :goto_0
+    if-ge v3, v6, :cond_6
 
-    .line 82
+    .line 115
+    add-int/lit8 v3, v3, 0x1
+
+    goto :goto_3
+
+    .line 117
     :cond_6
-    invoke-interface {v1}, Ljava/util/List;->isEmpty()Z
+    iput-boolean v4, v5, Lcom/google/android/inputmethod/pinyin/AccessPointsOrder$Entry;->enabled:Z
 
-    move-result p0
+    .line 119
+    :goto_3
+    goto :goto_2
 
-    if-eqz p0, :cond_7
+    .line 121
+    :cond_7
+    invoke-static {v1}, Lcom/google/android/inputmethod/pinyin/AccessPointsOrder;->encode(Ljava/util/List;)Ljava/lang/String;
 
-    invoke-interface {v2}, Ljava/util/Set;->isEmpty()Z
+    move-result-object v2
 
-    move-result p0
+    .line 122
+    invoke-virtual {v2, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
-    if-eqz p0, :cond_7
+    move-result v0
+
+    if-nez v0, :cond_8
+
+    invoke-static {p0, v2}, Lcom/google/android/inputmethod/pinyin/AccessPointsOrder;->writeShortcuts(Landroid/content/Context;Ljava/lang/String;)V
+
+    .line 123
+    :cond_8
+    return-object v1
+.end method
+
+.method public static normalizeNow(Landroid/content/Context;)V
+    .locals 2
+
+    .line 83
+    if-nez p0, :cond_0
 
     return-void
 
     .line 85
-    :cond_7
-    :goto_2
-    invoke-interface {v1}, Ljava/util/List;->size()I
+    :cond_0
+    :try_start_0
+    invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/AccessPointsOrder;->normalize(Landroid/content/Context;)Ljava/util/List;
+    :try_end_0
+    .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
-    move-result p0
-
-    const/4 v3, 0x4
-
-    if-le p0, v3, :cond_8
+    .line 88
+    goto :goto_0
 
     .line 86
-    invoke-interface {v1}, Ljava/util/List;->size()I
+    :catchall_0
+    move-exception p0
 
-    move-result p0
+    .line 87
+    new-instance v0, Ljava/lang/StringBuilder;
 
-    sub-int/2addr p0, v6
+    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
 
-    invoke-interface {v1, p0}, Ljava/util/List;->remove(I)Ljava/lang/Object;
+    const-string v1, "start-up normalization failed: "
 
-    goto :goto_2
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    invoke-virtual {v0, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+
+    move-result-object p0
+
+    invoke-virtual {p0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object p0
+
+    const-string v0, "AccessPointsOrder"
+
+    invoke-static {v0, p0}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
 
     .line 89
-    :cond_8
-    new-instance p0, Ljava/util/ArrayList;
-
-    invoke-direct {p0}, Ljava/util/ArrayList;-><init>()V
-
-    .line 90
-    invoke-interface {v1}, Ljava/util/List;->iterator()Ljava/util/Iterator;
-
-    move-result-object v3
-
-    :goto_3
-    invoke-interface {v3}, Ljava/util/Iterator;->hasNext()Z
-
-    move-result v4
-
-    if-eqz v4, :cond_a
-
-    invoke-interface {v3}, Ljava/util/Iterator;->next()Ljava/lang/Object;
-
-    move-result-object v4
-
-    check-cast v4, Ljava/lang/String;
-
-    .line 94
-    invoke-interface {p0, v4}, Ljava/util/List;->contains(Ljava/lang/Object;)Z
-
-    move-result v5
-
-    if-nez v5, :cond_9
-
-    invoke-interface {p0, v4}, Ljava/util/List;->add(Ljava/lang/Object;)Z
-
-    .line 95
-    :cond_9
-    goto :goto_3
-
-    .line 96
-    :cond_a
-    invoke-interface {p1}, Ljava/util/List;->iterator()Ljava/util/Iterator;
-
-    move-result-object v3
-
-    :cond_b
-    :goto_4
-    invoke-interface {v3}, Ljava/util/Iterator;->hasNext()Z
-
-    move-result v4
-
-    if-eqz v4, :cond_d
-
-    invoke-interface {v3}, Ljava/util/Iterator;->next()Ljava/lang/Object;
-
-    move-result-object v4
-
-    check-cast v4, Ljava/lang/String;
-
-    .line 97
-    invoke-interface {p0, v4}, Ljava/util/List;->contains(Ljava/lang/Object;)Z
-
-    move-result v5
-
-    if-nez v5, :cond_b
-
-    invoke-interface {v2, v4}, Ljava/util/Set;->contains(Ljava/lang/Object;)Z
-
-    move-result v5
-
-    if-eqz v5, :cond_c
-
-    goto :goto_4
-
-    .line 98
-    :cond_c
-    invoke-interface {p0, v4}, Ljava/util/List;->add(Ljava/lang/Object;)Z
-
-    .line 99
-    goto :goto_4
-
-    .line 101
-    :cond_d
-    invoke-interface {p1}, Ljava/util/List;->clear()V
-
-    .line 102
-    invoke-interface {p1, p0}, Ljava/util/List;->addAll(Ljava/util/Collection;)Z
-
-    .line 104
-    if-eqz v0, :cond_e
-
-    invoke-static {p1, p2}, Lcom/google/android/inputmethod/pinyin/AccessPointsOrder;->dropOneHanded(Ljava/util/List;Ljava/util/Set;)V
-
-    .line 106
-    :cond_e
-    if-eqz p2, :cond_f
-
-    .line 111
-    invoke-interface {p2, v2}, Ljava/util/Set;->removeAll(Ljava/util/Collection;)Z
-
-    .line 112
-    invoke-interface {p2, v1}, Ljava/util/Set;->addAll(Ljava/util/Collection;)Z
-
-    .line 114
-    :cond_f
-    return-void
-
-    .line 63
-    :cond_10
-    :goto_5
-    const-string p0, "access_point_floating"
-
-    invoke-interface {p1, p0}, Ljava/util/List;->remove(Ljava/lang/Object;)Z
-
-    .line 64
-    if-eqz p2, :cond_11
-
-    invoke-interface {p2, p0}, Ljava/util/Set;->remove(Ljava/lang/Object;)Z
-
-    .line 65
-    :cond_11
-    if-eqz v0, :cond_12
-
-    invoke-static {p1, p2}, Lcom/google/android/inputmethod/pinyin/AccessPointsOrder;->dropOneHanded(Ljava/util/List;Ljava/util/Set;)V
-
-    .line 66
-    :cond_12
-    return-void
-
-    .line 55
-    :cond_13
-    :goto_6
+    :goto_0
     return-void
 .end method
 
-.method private static dropOneHanded(Ljava/util/List;Ljava/util/Set;)V
-    .locals 1
+.method private static parse(Ljava/lang/String;)Ljava/util/List;
+    .locals 9
     .annotation system Ldalvik/annotation/Signature;
         value = {
             "(",
+            "Ljava/lang/String;",
+            ")",
             "Ljava/util/List<",
-            "Ljava/lang/String;",
-            ">;",
-            "Ljava/util/Set<",
-            "Ljava/lang/String;",
-            ">;)V"
+            "Lcom/google/android/inputmethod/pinyin/AccessPointsOrder$Entry;",
+            ">;"
         }
     .end annotation
 
-    .line 118
-    const-string v0, "access_point_one_handed"
+    .line 128
+    new-instance v0, Ljava/util/ArrayList;
 
-    invoke-interface {p0, v0}, Ljava/util/List;->remove(Ljava/lang/Object;)Z
+    invoke-direct {v0}, Ljava/util/ArrayList;-><init>()V
 
-    .line 119
-    if-eqz p1, :cond_0
+    .line 129
+    if-eqz p0, :cond_4
 
-    invoke-interface {p1, v0}, Ljava/util/Set;->remove(Ljava/lang/Object;)Z
+    invoke-virtual {p0}, Ljava/lang/String;->isEmpty()Z
 
-    .line 120
+    move-result v1
+
+    if-eqz v1, :cond_0
+
+    goto :goto_2
+
+    .line 130
     :cond_0
-    return-void
+    const-string v1, "\\|"
+
+    invoke-virtual {p0, v1}, Ljava/lang/String;->split(Ljava/lang/String;)[Ljava/lang/String;
+
+    move-result-object p0
+
+    array-length v1, p0
+
+    const/4 v2, 0x0
+
+    const/4 v3, 0x0
+
+    :goto_0
+    if-ge v3, v1, :cond_3
+
+    aget-object v4, p0, v3
+
+    .line 131
+    const-string v5, ":"
+
+    invoke-virtual {v4, v5}, Ljava/lang/String;->split(Ljava/lang/String;)[Ljava/lang/String;
+
+    move-result-object v4
+
+    .line 132
+    array-length v5, v4
+
+    const/4 v6, 0x2
+
+    if-eq v5, v6, :cond_1
+
+    goto :goto_1
+
+    .line 133
+    :cond_1
+    aget-object v5, v4, v2
+
+    .line 134
+    invoke-virtual {v5}, Ljava/lang/String;->isEmpty()Z
+
+    move-result v6
+
+    if-eqz v6, :cond_2
+
+    goto :goto_1
+
+    .line 135
+    :cond_2
+    new-instance v6, Lcom/google/android/inputmethod/pinyin/AccessPointsOrder$Entry;
+
+    const-string v7, "1"
+
+    const/4 v8, 0x1
+
+    aget-object v4, v4, v8
+
+    invoke-virtual {v7, v4}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v4
+
+    invoke-direct {v6, v5, v4}, Lcom/google/android/inputmethod/pinyin/AccessPointsOrder$Entry;-><init>(Ljava/lang/String;Z)V
+
+    invoke-interface {v0, v6}, Ljava/util/List;->add(Ljava/lang/Object;)Z
+
+    .line 130
+    :goto_1
+    add-int/lit8 v3, v3, 0x1
+
+    goto :goto_0
+
+    .line 137
+    :cond_3
+    return-object v0
+
+    .line 129
+    :cond_4
+    :goto_2
+    return-object v0
 .end method
 
 .method private static readFromFile(Landroid/content/Context;)Ljava/lang/String;
     .locals 6
 
-    .line 135
+    .line 194
     nop
 
-    .line 137
+    .line 196
     const/4 v0, 0x0
 
     :try_start_0
@@ -388,27 +733,27 @@
 
     move-result-object p0
 
-    .line 138
+    .line 197
     new-instance v1, Ljava/io/File;
 
     const-string v2, "shared_prefs/floating_keyboard_preferences.xml"
 
     invoke-direct {v1, p0, v2}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
 
-    .line 139
+    .line 198
     invoke-virtual {v1}, Ljava/io/File;->isFile()Z
 
     move-result p0
 
     if-nez p0, :cond_0
 
-    .line 154
+    .line 213
     nop
 
-    .line 139
+    .line 198
     return-object v0
 
-    .line 140
+    .line 199
     :cond_0
     new-instance p0, Ljava/io/FileInputStream;
 
@@ -416,7 +761,7 @@
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_5
 
-    .line 141
+    .line 200
     :try_start_1
     invoke-virtual {v1}, Ljava/io/File;->length()J
 
@@ -426,37 +771,37 @@
 
     new-array v1, v2, [B
 
-    .line 142
+    .line 201
     invoke-virtual {p0, v1}, Ljava/io/FileInputStream;->read([B)I
 
     move-result v2
     :try_end_1
     .catchall {:try_start_1 .. :try_end_1} :catchall_4
 
-    .line 143
+    .line 202
     if-gtz v2, :cond_1
 
-    .line 154
+    .line 213
     nop
 
-    .line 156
+    .line 215
     :try_start_2
     invoke-virtual {p0}, Ljava/io/FileInputStream;->close()V
     :try_end_2
     .catchall {:try_start_2 .. :try_end_2} :catchall_0
 
-    .line 159
+    .line 218
     goto :goto_0
 
-    .line 157
+    .line 216
     :catchall_0
     move-exception p0
 
-    .line 143
+    .line 202
     :goto_0
     return-object v0
 
-    .line 144
+    .line 203
     :cond_1
     :try_start_3
     new-instance v3, Ljava/lang/String;
@@ -467,7 +812,7 @@
 
     invoke-direct {v3, v1, v5, v2, v4}, Ljava/lang/String;-><init>([BIILjava/lang/String;)V
 
-    .line 145
+    .line 204
     const-string v1, "name=\"shortcuts\""
 
     invoke-virtual {v3, v1}, Ljava/lang/String;->indexOf(Ljava/lang/String;)I
@@ -476,30 +821,30 @@
     :try_end_3
     .catchall {:try_start_3 .. :try_end_3} :catchall_4
 
-    .line 146
+    .line 205
     if-gez v1, :cond_2
 
-    .line 154
+    .line 213
     nop
 
-    .line 156
+    .line 215
     :try_start_4
     invoke-virtual {p0}, Ljava/io/FileInputStream;->close()V
     :try_end_4
     .catchall {:try_start_4 .. :try_end_4} :catchall_1
 
-    .line 159
+    .line 218
     goto :goto_1
 
-    .line 157
+    .line 216
     :catchall_1
     move-exception p0
 
-    .line 146
+    .line 205
     :goto_1
     return-object v0
 
-    .line 147
+    .line 206
     :cond_2
     const/16 v2, 0x3e
 
@@ -508,21 +853,21 @@
 
     move-result v1
 
-    .line 148
+    .line 207
     const/16 v2, 0x3c
 
     invoke-virtual {v3, v2, v1}, Ljava/lang/String;->indexOf(II)I
 
     move-result v2
 
-    .line 149
+    .line 208
     if-ltz v1, :cond_4
 
     if-gez v2, :cond_3
 
     goto :goto_3
 
-    .line 150
+    .line 209
     :cond_3
     add-int/lit8 v1, v1, 0x1
 
@@ -532,49 +877,49 @@
     :try_end_5
     .catchall {:try_start_5 .. :try_end_5} :catchall_4
 
-    .line 154
+    .line 213
     nop
 
-    .line 156
+    .line 215
     :try_start_6
     invoke-virtual {p0}, Ljava/io/FileInputStream;->close()V
     :try_end_6
     .catchall {:try_start_6 .. :try_end_6} :catchall_2
 
-    .line 159
+    .line 218
     goto :goto_2
 
-    .line 157
+    .line 216
     :catchall_2
     move-exception p0
 
-    .line 150
+    .line 209
     :goto_2
     return-object v0
 
-    .line 154
+    .line 213
     :cond_4
     :goto_3
     nop
 
-    .line 156
+    .line 215
     :try_start_7
     invoke-virtual {p0}, Ljava/io/FileInputStream;->close()V
     :try_end_7
     .catchall {:try_start_7 .. :try_end_7} :catchall_3
 
-    .line 159
+    .line 218
     goto :goto_4
 
-    .line 157
+    .line 216
     :catchall_3
     move-exception p0
 
-    .line 149
+    .line 208
     :goto_4
     return-object v0
 
-    .line 151
+    .line 210
     :catchall_4
     move-exception v1
 
@@ -585,27 +930,27 @@
 
     move-object p0, v0
 
-    .line 152
+    .line 211
     :goto_5
     nop
 
-    .line 154
+    .line 213
     if-eqz p0, :cond_5
 
-    .line 156
+    .line 215
     :try_start_8
     invoke-virtual {p0}, Ljava/io/FileInputStream;->close()V
     :try_end_8
     .catchall {:try_start_8 .. :try_end_8} :catchall_6
 
-    .line 159
+    .line 218
     goto :goto_6
 
-    .line 157
+    .line 216
     :catchall_6
     move-exception p0
 
-    .line 152
+    .line 211
     :cond_5
     :goto_6
     return-object v0
@@ -614,12 +959,12 @@
 .method private static readShortcuts(Landroid/content/Context;)Ljava/lang/String;
     .locals 3
 
-    .line 123
+    .line 182
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/AccessPointsOrder;->readFromFile(Landroid/content/Context;)Ljava/lang/String;
 
     move-result-object v0
 
-    .line 124
+    .line 183
     if-eqz v0, :cond_0
 
     invoke-virtual {v0}, Ljava/lang/String;->isEmpty()Z
@@ -630,7 +975,7 @@
 
     return-object v0
 
-    .line 126
+    .line 185
     :cond_0
     const/4 v0, 0x0
 
@@ -645,21 +990,21 @@
 
     const-string v1, "shortcuts"
 
-    .line 127
+    .line 186
     invoke-interface {p0, v1, v0}, Landroid/content/SharedPreferences;->getString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object p0
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
-    .line 126
+    .line 185
     return-object p0
 
-    .line 128
+    .line 187
     :catchall_0
     move-exception p0
 
-    .line 129
+    .line 188
     new-instance v1, Ljava/lang/StringBuilder;
 
     invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
@@ -682,6 +1027,71 @@
 
     invoke-static {v1, p0}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
 
-    .line 130
+    .line 189
     return-object v0
+.end method
+
+.method private static writeShortcuts(Landroid/content/Context;Ljava/lang/String;)V
+    .locals 2
+
+    .line 172
+    :try_start_0
+    const-string v0, "floating_keyboard_preferences"
+
+    const/4 v1, 0x0
+
+    invoke-virtual {p0, v0, v1}, Landroid/content/Context;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
+
+    move-result-object p0
+
+    .line 173
+    invoke-interface {p0}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
+
+    move-result-object p0
+
+    const-string v0, "shortcuts"
+
+    .line 174
+    invoke-interface {p0, v0, p1}, Landroid/content/SharedPreferences$Editor;->putString(Ljava/lang/String;Ljava/lang/String;)Landroid/content/SharedPreferences$Editor;
+
+    move-result-object p0
+
+    .line 175
+    invoke-interface {p0}, Landroid/content/SharedPreferences$Editor;->apply()V
+    :try_end_0
+    .catchall {:try_start_0 .. :try_end_0} :catchall_0
+
+    .line 178
+    goto :goto_0
+
+    .line 176
+    :catchall_0
+    move-exception p0
+
+    .line 177
+    new-instance p1, Ljava/lang/StringBuilder;
+
+    invoke-direct {p1}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v0, "shortcut preferences unwritable: "
+
+    invoke-virtual {p1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object p1
+
+    invoke-virtual {p1, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+
+    move-result-object p0
+
+    invoke-virtual {p0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object p0
+
+    const-string p1, "AccessPointsOrder"
+
+    invoke-static {p1, p0}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+
+    .line 179
+    :goto_0
+    return-void
 .end method
