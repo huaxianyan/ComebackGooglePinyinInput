@@ -74,6 +74,9 @@
 - `freezeDrawable` 每次分配 Bitmap（`HeaderActionSlot` 114、214 两处调用点）、
   `applyDynamicFunctionIcon` 无负缓存。先确认是否在热路径再动。
 
+三项的处置结果见 `docs/handoff/2026-11-30-leftover-triage.md`：负缓存已修（动态主题路径未实机验证），
+`freezeDrawable` 不在热路径不改，悬浮键盘静态引用按原状挂着。
+
 ## 一个已存的坑
 
 `verify_paired_punctuation.py` 在 `work/floating-f-build/full/decoded` 上会报「the feature
