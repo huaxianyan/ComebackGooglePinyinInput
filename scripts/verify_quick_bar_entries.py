@@ -1,10 +1,12 @@
-"""门禁：快捷栏入口的两份清单必须一致。
+"""Gate: the shortcut entry lists must agree on both sides.
 
-入口 ids 在两侧各有一份手抄：Kotlin 的 `QuickBarSetting.catalog`（设置页显示什么）和
-Java 的 `KNOWN_IDS`（原生侧认哪些、新 id 落在哪）。两份没有编译期关联，只有注释互相点名。
+Ids are hand-copied twice: Kotlin `QuickBarSetting.catalog` (what the screen shows) and Java
+`KNOWN_IDS` (what the native side recognises and where a new id lands). Nothing ties them
+together at compile time.
 
-漂移的后果很实际：只在 Kotlin 加一个入口，Java 侧会把它当未知 id 原样透传，顺序落在队尾；
-只在 Java 加，设置页根本看不到那个开关。两边都不报错，用户只会觉得「设置里没有这一项」。
+Drift is quiet. Adding an entry only in Kotlin leaves Java treating it as unknown and pushing it
+to the end; adding only in Java leaves the screen with no switch for it. Neither errors, and the
+user just sees a missing row.
 """
 
 from __future__ import annotations
@@ -30,9 +32,9 @@ def kotlin_catalog() -> list[tuple[str, bool]]:
     body = text[start:end]
 
     entries = []
-    # Entry("id", R.string.x, true) 或跨行的 Entry("id", R.string.x, true, R.string.y)
+    # Matches both one-line and wrapped Entry(...) calls.
     for match in re.finditer(r'Entry\(\s*"([a-z_]+)"\s*,\s*R\.string\.[a-z_]+', body):
-        # 找这个 Entry 调用里的布尔字面量（enabled 是第三个参数）
+        # enabled is the third argument, a bare boolean literal.
         tail = body[match.end():]
         enabled_match = re.search(r",\s*(true|false)", tail)
         enabled = enabled_match is not None and enabled_match.group(1) == "true"
@@ -87,7 +89,8 @@ def main() -> int:
             f"    AccessPointsOrder.DEFAULT_ENABLED = {defaults}"
         )
 
-    # 上限两侧各一份常量，只比对默认数不够：把任意一侧改成 5 时这里仍会通过。
+    # The limit is a constant on each side; comparing only the default count would let one
+    # side move to 5 unnoticed.
     java_max = java_max_enabled()
     kotlin_max = kotlin_max_enabled()
     if java_max is None or kotlin_max is None:
@@ -105,11 +108,11 @@ def main() -> int:
             )
 
     if problems:
-        print("快捷栏入口清单两侧不一致：")
+        print("Shortcut entry lists disagree between the two sides:")
         for p in problems:
             print(f"- {p}")
         return 1
-    print(f"OK: {len(catalog_ids)} 个入口，两侧顺序与默认开启一致")
+    print(f"OK: {len(catalog_ids)} entries, order and defaults match on both sides")
     return 0
 
 

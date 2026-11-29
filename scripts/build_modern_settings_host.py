@@ -135,8 +135,8 @@ def main() -> int:
     if args.audit_launcher and args.application_id == formal_application_id:
         raise RuntimeError("An audit launcher is forbidden for the formal application ID")
 
-    # 补丁入口只拷贝 patches/smali 的现成文件，不调用任何生成器。源码改了却没重新生成，
-    # 构建会照样成功并打包旧代码——「改了没反应」的坑踩过两次，必须在这里挡住。
+    # This entry copies patches/smali as-is and never runs a generator. A forgotten
+    # regeneration still builds and ships stale code, so block it here.
     import verify_generated_sources
 
     if verify_generated_sources.main() != 0:
@@ -168,7 +168,7 @@ def main() -> int:
     env["GRADLE_USER_HOME"] = str(gradle_home.resolve())
 
     work = args.work.resolve()
-    # 无条件递归删除用户传入的路径是危险的：限制在仓库 work/ 下，且不许等于根。
+    # Deleting a caller-supplied path recursively is dangerous, so keep it under work/.
     allowed_root = (ROOT / "work").resolve()
     if work == allowed_root or work == ROOT.resolve() or allowed_root not in work.parents:
         raise SystemExit(

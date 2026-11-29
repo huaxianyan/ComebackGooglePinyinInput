@@ -1,16 +1,11 @@
-"""门禁：源码与生成物不许脱节。
+"""Gate: sources and their generated Smali must not drift apart.
 
-`build_modern_settings_host.py` 只拷贝 `patches/smali` 里的现成文件，不会自己调用
-`generate_*_smali.py`。所以每改动一次 Java 源码，必须手动重跑生成器；如果忘了跑，或者
-编译失败，构建照样成功，装上去的是**上一次生成**的代码。表现是「改了没反应」，排查时
-会往功能逻辑上找原因，绕很久。
+The build copies `patches/smali` as-is and never runs `generate_*_smali.py` itself. Forget to
+regenerate, or let javac fail quietly, and the build still succeeds while packaging the previous
+run's code. That shows up as "my change did nothing", which is slow to diagnose.
 
-判定方式：每个生成器名下有一份源码清单和一份输出清单，输出必须**逐个存在**且比所有
-输入新。单个文件缺失或过期都算失败，不会因为「别的生成器刚跑过」就放行。
-
-mtime 只够在本地拦住「改了没跑生成器」这类最常见的事故；它证明不了内容一致——复制、
-归档恢复、人为调整时间都会改它。真正的内容核对靠 CI 在干净目录里重新生成后比对，
-或者靠 `verify_apk_signing_identity.py` 那一层的产物校验。
+mtime only catches the common case. It cannot prove content equality: copying, restoring an
+archive or touching a file all change it.
 """
 
 from __future__ import annotations
@@ -22,8 +17,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PKG = ROOT / "patches/java/com/google/android/inputmethod/pinyin"
 OUT = ROOT / "patches/smali"
 
-# 每个生成器：输入源码清单（具体到文件或目录）→ 输出目录 + 应有的顶层类名。
-# 输出按顶层类名推断应有哪些 .smali（含匿名内部类），只要有任一缺失就算失败。
+# Per generator: its inputs, its output directory, and the classes it must produce.
 JOBS = [
     {
         "name": "floating-keyboard",
@@ -137,15 +131,14 @@ def main() -> int:
             problems.append(f"{name}: 生成物目录 {output_dir.relative_to(ROOT)} 不存在")
             continue
 
-        # 顶层类清单模式：逐个文件比对，而不是拿「最新的一份」覆盖整批。
-        # 顶层类 A 晚改过，不代表同批的 B 也重新生成过。
+        # Compare per class. One class being regenerated says nothing about its siblings.
         if "classes" in job:
             for cls in job["classes"]:
                 target = output_dir / f"{cls}.smali"
                 if not target.is_file():
                     problems.append(f"{name}: 缺少生成物 {target.relative_to(ROOT)}")
                     continue
-                # 只拿这个类自己的源码来比，同批别的类晚改过与它无关。
+                # Only this class's own source: a later edit to a sibling is not relevant.
                 own = [s for s in sources if s.stem == cls]
                 if not own:
                     continue
@@ -156,7 +149,7 @@ def main() -> int:
                         f"重新生成：python scripts/{job['generator']}"
                     )
         else:
-            # 目录模式：该目录下所有 smali 都不许比最新源码旧，且必须非空
+            # Directory mode: every Smali here must be at least as new as the newest source.
             outputs = sorted(output_dir.rglob("*.smali"))
             if not outputs:
                 problems.append(f"{name}: {output_dir.relative_to(ROOT)} 里没有 .smali")
@@ -169,11 +162,11 @@ def main() -> int:
                     )
 
     if problems:
-        print("源码与生成物不一致，构建会打包旧代码：")
+        print("Sources and generated Smali disagree; the build would package stale code:")
         for p in problems:
             print(f"- {p}")
         return 1
-    print(f"OK: {len(JOBS)} 个生成器对应的源码与生成物一致")
+    print(f"OK: {len(JOBS)} generators are in sync with their sources")
     return 0
 
 

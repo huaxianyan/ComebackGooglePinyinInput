@@ -1,15 +1,12 @@
-"""悬浮键盘的快捷入口。
+"""Adds the floating-keyboard entry to the shortcut list.
 
-原生 `init_access_points` 数组里每一项是一个 style，`GoogleInputMethodService`
-启动时遍历它、把每项解析成入口定义并注册。入口定义由 6 个属性描述：
-`apStringId`（id 字符串）、`apIcon`、`apCloseIcon`、`apLabel`、`apHighlighted`、
-`apContentDescription`。
+The stock `init_access_points` array gives every entry a style, and `GoogleInputMethodService`
+builds and registers each one at startup. A style is six attributes, and the patch needs only
+`apStringId`: the rest (registration, rendering, safe handling) already work for existing entries.
 
-所以新增入口不需要改 smali：加一个 style、把它写进数组即可，剩下的注册、
-排序、渲染、无障碍全部走原生。点击处理另外接，见该模块的 Handler 部分。
-
-图标用自带矢量而不是主题属性：主题属性要求每一个主题都定义同名值，漏一个
-就会解析成空。固定 drawable 不受主题影响，代价是不随主题变色。
+Vector icons are required. The runtime tints them, so every path must share one color value; a
+single stray path shows up as a blank icon. Fixed-colour drawables do not tint, so a raster asset
+would not follow the theme.
 """
 
 from pathlib import Path

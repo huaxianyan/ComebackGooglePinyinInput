@@ -1,17 +1,17 @@
-"""门禁：补丁依赖的原生契约还在不在。
+"""Gate: the native contracts these patches depend on.
 
-这些契约都不是编译期能发现的——上游改个字段名或布局层级，代码照常编译、照常运行，
-只是行为静默失效。补丁里对应的位置都写了注释，但注释不会失败，所以要有这个脚本。
+None of these are compile-time visible. An upstream rename or layout change keeps compiling and
+running while the behaviour silently stops working, so comments in the patch code cannot catch it.
 
-两个检查项都跑在**解码树**上，也就是 apktool 反汇编原生 APK 之后的结果：
+Runs against the decoded tree:
 
-1. `aon` 的 String 字段 `a`。快捷栏按 id 过滤时反射读它。上游改字段名会得到 null，
-   `AccessPointsOrder.idOf` 静默返回空，过滤整段失效，表现是「设置页改了没反应」。
-   这个类里 `a` 有三个同名字段（int/String/boolean），必须确认 String 那个还在。
+1. `aon` must still carry a String field named `a`. `AccessPointsOrder` reads it reflectively to
+   filter toolbar entries; a rename yields null and the filter does nothing. The class holds three
+   fields called `a` (int, String, boolean), so the type matters.
 
-2. `softkey_candidate.xml` 的层级。`HeaderVisualSlot` 依赖
-   `candidate_separator.getParent().getParent()` 拿到候选栏的祖父节点。布局改结构
-   会让它拿到 null，第 5 批之后的表现是 Header 装饰层整体不显示，只有一条 logcat。
+2. `softkey_candidate.xml` must keep its structure. `HeaderVisualSlot` walks
+   `candidate_separator.getParent().getParent()`; a layout change makes the Header disappear with
+   nothing but a logcat line.
 """
 
 from __future__ import annotations
@@ -56,7 +56,7 @@ def check_candidate_layout(decode_dir: Path) -> list[str]:
     """`candidate_separator` 必须是 softkey_candidate 根的直接子节点，根自身有 ViewGroup 父。"""
     candidates = sorted(
         path for path in decode_dir.rglob("res/layout*/softkey_candidate.xml")
-        # build/apk 下是重新打包时的中间产物，不是反汇编出来的原生布局。
+        # build/apk holds repackaging intermediates, not the disassembled layout.
         if "build" not in path.relative_to(decode_dir).parts
     )
     if not candidates:
@@ -79,14 +79,14 @@ def check_candidate_layout(decode_dir: Path) -> list[str]:
         separator_ids = [
             child.get(f"{ANDROID_NS}id") for child in root
         ]
-        # aapt 会把 @id/candidate_separator 解析成数字 id，所以按名字兜底再按数量兜底。
+        # aapt resolves @id/candidate_separator to a number, so fall back to counting views.
         has_separator = any(
             value is not None and "candidate_separator" in str(value)
             for value in separator_ids
         )
         if not has_separator:
-            # 解码树里 id 已换成 @0x7f... 形式，只能退而求其次：确认根下确实有多个
-            # ImageView 子节点，且消息里提示人工核对。
+            # Ids are numeric by now; all we can check is that the root still has several
+            # ImageView children.
             images = [c for c in root if c.tag.endswith("ImageView")]
             if len(images) < 2:
                 problems.append(
@@ -113,11 +113,11 @@ def main() -> int:
     problems.extend(check_candidate_layout(args.decoded))
 
     if problems:
-        print("补丁依赖的原生契约已经变了：")
+        print("A native contract the patches rely on has changed:")
         for item in problems:
             print(f"- {item}")
         return 1
-    print("OK: aon 的 String 字段与 softkey_candidate 布局层级都在")
+    print("OK: aon still has its String field and softkey_candidate keeps its structure")
     return 0
 
 

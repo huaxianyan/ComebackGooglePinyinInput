@@ -240,8 +240,8 @@ class ModernThemeBuilderActivity : ComponentActivity() {
 
     private fun readBytes(uri: Uri): ByteArray? = runCatching {
         contentResolver.openInputStream(uri)?.use { stream ->
-            // 有界读取：最多读 MAX_IMAGE_BYTES + 1 字节，超限立即停止。readBytes() 会把整个
-            // 流读进内存，上限形同虚设，大图直接 OOM。
+            // Bounded read: stop at MAX_IMAGE_BYTES + 1. readBytes() grows the whole stream
+            // into memory first, which makes the limit meaningless and OOMs on large images.
             val out = java.io.ByteArrayOutputStream()
             val buffer = ByteArray(8192)
             var total = 0

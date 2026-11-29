@@ -376,8 +376,8 @@ class ModernSettingsActivity : ComponentActivity() {
                                 if (selected != null) {
                                     val ok = dictionaryRepository.importBackup(selected)
                                     if (!ok) {
-                                        // 导入失败不能只关掉确认框，用户会以为已经导进去了。
-                                        // 保留当前选择以便重试，并给出提示。
+                                        // Keep the selection so a retry is one tap away; closing
+                                        // silently would look like the import succeeded.
                                         android.widget.Toast.makeText(
                                             this@ModernSettingsActivity,
                                             R.string.modern_settings_dictionary_import_failed,

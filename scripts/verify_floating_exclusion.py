@@ -1,13 +1,15 @@
-"""门禁：悬浮与单手的互斥必须只有一个执行点，且两个入口都走它。
+"""Gate: floating-card and one-handed exclusion, plus the card's scale and edit-mode exits.
 
-互斥原来只写在设置页的回调里，工具栏那个入口直接调 `setEnabled`，绕过了互斥，两种模式
-能同时生效。第 2 批把它收敛进 `FloatingKeyboardCompat.setEnabled`。这个脚本钉住三件事：
+The exclusion used to live only in the settings screen's callback, so the toolbar entry bypassed
+it and both modes could be on at once. Two write paths exist and neither goes through the other:
 
-1. `setEnabled` 里确实清了 `one_handed_mode`
-2. 工具栏入口 `FloatingAccessPointHandler` 走的是 `setEnabled`，不是自己写偏好
-3. 设置页不再重复实现一份互斥（两份会各自演化）
+  settings screen -> Kotlin FloatingKeyboardSetting.setEnabled
+  toolbar entry   -> Java FloatingKeyboardCompat.setEnabled
 
-只读源码，不需要解码树。
+So both must clear one_handed_mode, and this script asserts each of them does. A later reader who
+finds only the Java half must not delete the Kotlin half.
+
+Source only, no decoded tree needed.
 """
 
 from __future__ import annotations
@@ -58,7 +60,7 @@ def main() -> int:
     if set_enabled is None:
         problems.append(f"{COMPAT.name}: 找不到 setEnabled(Context, boolean)")
     else:
-        # 只看字符串在不在不够：读偏好也会出现这个键。要确认真的写了「关」。
+        # The key also appears when reading. Assert the write that turns it off.
         writes = re.search(
             r'putString\(\s*"' + ONE_HANDED_KEY + r'"\s*,\s*"0"\s*\)', set_enabled
         ) or re.search(
@@ -80,15 +82,15 @@ def main() -> int:
                 "FloatingAccessPointHandler.launchFeature 没有走 setEnabled；"
                 "工具栏入口会绕过互斥"
             )
-        # 自己写偏好就会跳过 setEnabled 里的清理。
+        # Writing prefs here would skip the cleanup inside setEnabled.
         if re.search(r"\.edit\(\)", launch):
             problems.append(
                 "FloatingAccessPointHandler.launchFeature 自己写偏好；"
                 "应该在 setEnabled 里统一处理"
             )
 
-    # 设置页走的是 Kotlin 的 FloatingKeyboardSetting.setEnabled，不经过 Java 的
-    # FloatingKeyboardCompat.setEnabled，这是两条独立的写路径，各自都要做互斥。
+    # The settings screen goes through Kotlin, not the Java compat, so it needs its own
+    # exclusion.
     settings = SETTINGS.read_text(encoding="utf-8")
     if "setOneHandedModeIndex(0)" not in settings:
         problems.append(
@@ -108,11 +110,11 @@ def main() -> int:
     problems.extend(check_edit_mode_exits(compat))
 
     if problems:
-        print("悬浮键盘的契约不成立：")
+        print("Floating keyboard contract is broken:")
         for item in problems:
             print(f"- {item}")
         return 1
-    print("OK: 互斥两入口都有、缩放常量两侧一致、编辑态三条退出路径齐全")
+    print("OK: both entries exclude one-handed, scale constants match, edit mode exits are wired")
     return 0
 
 

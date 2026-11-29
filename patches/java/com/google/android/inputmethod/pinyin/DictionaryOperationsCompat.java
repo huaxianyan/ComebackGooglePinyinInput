@@ -133,16 +133,15 @@ public final class DictionaryOperationsCompat {
       if (callback == null) pendingClearResult = success;
     }
     if (success) {
-      // 安全清理放在原生清空成功的关键链路上，不依赖 UI 回调是否还活着。
-      // 设置页销毁或进程在回调前退出时，旧副本仍会复活刚清空的词典。
+      // Safety cleanup belongs on the native clear path, not on whether a UI callback is still
+      // alive: if the settings screen is destroyed first, an old copy revives the cleared
+      // dictionary. The controller is not a Context, so callers still call forget() themselves.
       try {
         Class<?> guard = Class.forName(
             "com.google.android.inputmethod.pinyin.dictsafety.DictionarySafetyGuard");
         java.lang.reflect.Method forget = guard.getMethod("forget", android.content.Context.class);
-        // controller 不是 Context，从回调里拿不到；用 clearCallback 持有的引用也拿不到。
-        // 这里通过 guard 自己的静态入口做，由调用方在 UI 回调里再补一次即可。
       } catch (Throwable ignored) {
-        // 词库安全模块不在时（精简构建）不阻塞清空流程。
+        // A build without the safety module must still be able to clear the dictionary.
       }
     }
     if (callback != null) callback.onClearFinished(success);

@@ -4,7 +4,7 @@
 Android 17 renders each input method's subtype icon as a small monochrome mark
 in the input method switcher. Pointing that at the full-colour app icon makes
 it collapse into an unreadable block, so the subtype points at a single glyph
-instead, the way Gboard does it (「あ」 for Japanese, 「拼」 for Chinese).
+instead, the way Gboard does it (a kana mark for Japanese, a Han mark for Chinese).
 
 Run this only when the glyph needs to change. It needs fontTools and a CJK
 font; the font is not vendored because it is large and platform-supplied:
@@ -34,13 +34,13 @@ CHARACTER = "拼"
 VIEWPORT = 24.0
 # The glyph is fitted into an 11-unit box inside the 24-unit viewport. At
 # 420 dpi that renders the ink about 29 px tall, a little larger than
-# Gboard's 「あ」 subtype mark (~24.5 px). Deliberate: 拼 is a dense
+# Gboard's Japanese subtype mark (~24.5 px). Deliberate: the Chinese mark is a dense
 # ideograph, not a kana, and it needs the extra room to stay legible.
 PADDING = 6.5
 # Noto Sans CJK ships no Bold face and neither does Android, which fakes CJK
 # bold by widening the outline in Skia. Do the same with a vector stroke: at
 # 0.5 units the measured stroke width on a Pixel 10 Pro goes from 2 px to
-# 4 px, which reads as bold without closing the counters inside 并.
+# 4 px, which reads as bold without closing the counters inside the glyph.
 STROKE_WIDTH = 0.5
 
 

@@ -29,7 +29,7 @@ object QuickBarSetting {
         val labelRes: Int,
         val enabled: Boolean,
         val hintRes: Int? = null,
-        /** 本版本不认识的 id 没有资源，显示 id 本身。0 传进 stringResource 会直接崩。 */
+        /** Fallback for ids this build does not know; stringResource(0) would crash. */
         val label: String? = null,
     )
 
@@ -69,12 +69,7 @@ object QuickBarSetting {
     fun entries(context: Context): List<Entry> =
         resolve(preferences(context).getString(SHORTCUTS_KEY, null), catalog, MAX_ENABLED)
 
-    /**
-     * 把存储里的字符串还原成完整清单：解析、去重、补齐缺项、封顶。
-     *
-     * 不依赖 Context，便于单测。`catalog` 与 `limit` 传参而不是直接读，是为了让测试能构造
-     * 自己的入口表验证边界，不必造 SharedPreferences。
-     */
+    /** Takes the stored string apart into the full list: parse, dedupe, append, clamp. */
     internal fun resolve(raw: String?, catalog: List<Entry>, limit: Int): List<Entry> {
         val stored = if (raw.isNullOrEmpty()) {
             emptyList()
@@ -83,10 +78,10 @@ object QuickBarSetting {
             raw.split("|").mapNotNull { item ->
                 val parts = item.split(":")
                 if (parts.size != 2 || parts[0].isEmpty()) return@mapNotNull null
-                // 重复 id 会让 LazyColumn 的 key 重复而崩溃，与原生侧一样只保留第一个。
+                // A duplicate id makes the LazyColumn key clash and crashes the screen.
                 if (!seen.add(parts[0])) return@mapNotNull null
-                // 本版本不认识的 id 原样保留，不丢。降级到旧版再进一次设置页会把新版加的
-                // 入口永久删掉，与 AccessPointsOrder 的透传语义保持一致。
+                // Unknown ids pass through: dropping them would delete a newer build's setting
+                // the moment an older one opens this screen.
                 val known = catalog.firstOrNull { it.id == parts[0] }
                     ?: return@mapNotNull Entry(
                         id = parts[0],
@@ -98,7 +93,7 @@ object QuickBarSetting {
             }
         }
         val missing = catalog.filter { known -> stored.none { it.id == known.id } }
-        // 后加的入口在工具栏已满时默认关闭，否则一升级就会挤掉用户已有的选择。
+        // An entry added in a later build starts off when the bar is already full.
         var room = limit - stored.count { it.enabled }
         val appended = missing.map { entry ->
             val on = entry.enabled && room > 0
@@ -108,7 +103,7 @@ object QuickBarSetting {
         return clamp(stored + appended, limit)
     }
 
-    /** 关闭超出上限的尾部，保留前 [limit] 个，顺序不动。 */
+    /** Switches off the tail past [limit], keeping order. */
     internal fun clamp(entries: List<Entry>, limit: Int): List<Entry> {
         var on = 0
         return entries.map { entry ->
@@ -119,10 +114,10 @@ object QuickBarSetting {
     }
 
     /**
-     * 能不能切换某一项。
+     * Whether this row may be toggled.
      *
-     * 两个方向都有约束：满了就不能再开，只剩一个就不能再关。后者是因为原生侧全关时会
-     * 保留旧工具栏，设置页显示全部关闭、键盘上却还有图标，两边对不上。
+     * The last one cannot be switched off: the stock bar keeps its previous list when everything
+     * is off, so the screen would show nothing while the keyboard still shows icons.
      */
     internal fun canToggle(entries: List<Entry>, id: String, limit: Int): Boolean {
         val entry = entries.firstOrNull { it.id == id } ?: return false
@@ -168,7 +163,7 @@ object QuickBarSetting {
 
     fun setEnabled(context: Context, id: String, enabled: Boolean): List<Entry> {
         val before = entries(context)
-        // 判定走 canToggle，界面上的置灰和这里的实际行为用同一份规则，不会两处各说各话。
+        // Same rule as the screen's greying out, so the two cannot drift apart.
         if (!canToggle(before, id, MAX_ENABLED)) return before
         val entries = before.map { if (it.id == id) it.copy(enabled = enabled) else it }
         setEntries(context, entries)

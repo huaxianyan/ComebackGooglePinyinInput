@@ -8,15 +8,11 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Keeps the stored shortcut preferences valid, and lays the native entry list out to match.
+ * Keeps the stored shortcut preferences valid and lays the native entry list out to match.
  *
- * <p>The stored file is the single source of truth: which entries exist, which are on, and in what
- * order. It is repaired here rather than defended against at render time, so anything downstream
- * can assume the file is sane.
- *
- * <p>Repair covers the cases the settings screen cannot reach: a file written by a build that
- * allowed more entries, a restored backup, or one edited by hand over adb. Whenever the parsed
- * content differs from what the file holds, the repaired version is written back.
+ * <p>Repairing the file rather than defending at render time covers what the settings screen
+ * cannot: a config written by a build that allowed more entries, a restored backup, or one edited
+ * over adb.
  */
 public final class AccessPointsOrder {
 
@@ -24,21 +20,14 @@ public final class AccessPointsOrder {
     private static final String SHORTCUTS_KEY = "shortcuts";
 
     /**
-     * How many shortcuts the toolbar shows at once. Same number as QuickBarSetting.MAX_ENABLED.
+     * How many shortcuts the toolbar shows at once, matching QuickBarSetting.MAX_ENABLED.
      *
-     * <p>The bar has a limit of its own, but the theme sets it to five and the bar only starts
-     * collapsing into an overflow panel past it. A five-entry list is therefore drawn in full,
-     * which is the whole reason this clamp exists here instead of being left to the bar.
+     * <p>The bar's own limit is five and it only collapses past that, so a five-entry list is
+     * drawn in full. That is why the clamp lives here and not in the bar.
      */
     private static final int MAX_ENABLED = 4;
 
-    /**
-     * Entries the stock app shows before anyone touches the toolbar, in its own order.
-     *
-     * <p>The stock toolbar shows theme, one-handed and settings, plus text editing from an
-     * extension. Those four start on, in the stock order. The floating keyboard is this project's
-     * addition and starts off.
-     */
+    /** Entries the stock app shows before anyone touches the toolbar, in its own order. */
     private static final String[] DEFAULT_ENABLED = {
         "access_point_theme_setting",
         "access_point_one_handed",
@@ -46,12 +35,7 @@ public final class AccessPointsOrder {
         "access_point_settings",
     };
 
-    /**
-     * Every entry id the app can put on the toolbar, in display order.
-     *
-     * <p>Mirrors the catalog in QuickBarSetting.kt. Keep the two in the same order: this one
-     * decides where a newly seen id lands.
-     */
+    /** Every entry id, in display order. Mirrors the catalog in QuickBarSetting.kt. */
     private static final String[] KNOWN_IDS = {
         "access_point_theme_setting",
         "access_point_one_handed",
@@ -63,7 +47,7 @@ public final class AccessPointsOrder {
     private AccessPointsOrder() {
     }
 
-    /** One stored shortcut: which entry, and whether it is switched on. */
+    /** One stored shortcut. */
     private static final class Entry {
         final String id;
         boolean enabled;
@@ -129,11 +113,8 @@ public final class AccessPointsOrder {
     }
 
     /**
-     * Reads an entry's id.
-     *
-     * <p>The entries are the app's own {@code aon} objects, which this patch cannot name at compile
-     * time. Their id sits in a public field called {@code a}, so it is read reflectively. Null on
-     * anything unexpected.
+     * Reads an entry's id off the {@code aon} object this patch cannot name at compile time.
+     * Returns null on anything unexpected.
      */
     private static String idOf(Object item) {
         if (item == null) return null;
@@ -165,10 +146,8 @@ public final class AccessPointsOrder {
     /**
      * Parses the stored file, repairs it, and writes it back when anything changed.
      *
-     * <p>Entries past {@link #MAX_ENABLED} are switched off rather than forgotten, known ids the
-     * file never mentioned are appended so a newly added entry shows up without a reset, and ids
-     * this build does not recognise are passed through untouched. An empty or unreadable file
-     * becomes {@link #DEFAULT_ENABLED}.
+     * <p>Over-limit entries are switched off rather than forgotten, ids this build does not
+     * recognise pass through untouched, and an empty file becomes {@link #DEFAULT_ENABLED}.
      */
     private static List<Entry> normalize(Context context) {
         String raw = readShortcuts(context);
@@ -200,7 +179,7 @@ public final class AccessPointsOrder {
         return entries;
     }
 
-    /** Reads the stored entries in file order. Unparsable fragments are skipped. */
+    /** Stored entries in file order; unparsable fragments are skipped. */
     private static List<Entry> parse(String raw) {
         List<Entry> entries = new ArrayList<Entry>();
         if (raw == null || raw.isEmpty()) return entries;

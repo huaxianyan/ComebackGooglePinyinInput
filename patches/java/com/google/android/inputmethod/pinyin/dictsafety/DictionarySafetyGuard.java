@@ -297,8 +297,9 @@ public final class DictionarySafetyGuard {
         try {
             current = files.readOrThrow();
         } catch (java.io.IOException unreadable) {
-            // 读取失败不是零字节。权限异常、瞬时 I/O 错误、句柄耗尽都会走到这里，此时必须
-            // 停止，不得更新基线、保留副本或恢复——否则一次读取失败就变成真实的数据回滚。
+            // A failed read is not an empty file. Permissions, transient I/O errors and handle
+            // exhaustion all land here; updating the baseline or restoring a copy from here would
+            // turn one failed read into a real rollback.
             record(store, "词库文件读取失败，已跳过本次检查");
             return false;
         }
@@ -355,8 +356,9 @@ public final class DictionarySafetyGuard {
         long currentSize = DictionarySafetyStore.mainDictionarySize(context, kind);
         if (recordedSize <= 0L || currentSize <= 0L) return null;
         if (readable <= 0) {
-            // 引擎暂时返回空数组、但文件仍在且没同步缩小时，恰恰是最需要兜底的情况。
-            // 直接判成「真删」会放弃恢复，让一次空读变成永久丢失。
+            // The engine returning nothing while the file is still on disk at full size is the
+            // case most worth guarding. Calling it a real deletion gives up the recovery and lets
+            // one empty read become permanent loss.
             return currentSize > 0L ? Boolean.TRUE : Boolean.FALSE;
         }
         long expected = recordedSize * readable / known;

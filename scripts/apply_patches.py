@@ -18,7 +18,7 @@ from rewrite_elf_16kb import rewrite_native_libraries
 
 
 ROOT = Path(__file__).resolve().parents[1]
-# 由 generate_floating_keyboard_smali.py 产出的类，匿名类会各自成文件，按前缀整批拷。
+# Classes produced by generate_floating_keyboard_smali.py; anonymous ones get their own file.
 COMPAT_CLASS_PREFIXES = (
     "FloatingKeyboardCompat",
     "FloatingKeyboardHandle",

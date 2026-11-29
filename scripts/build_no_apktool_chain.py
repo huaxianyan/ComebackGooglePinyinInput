@@ -100,7 +100,7 @@ def main() -> int:
     parser.add_argument("--key-pass-env", default="NO_APKTOOL_KEY_PASS")
     args = parser.parse_args()
 
-    # 与 build_modern_settings_host 一样，生成物过期就直接拒绝，免得打包旧代码。
+    # Same guard as build_modern_settings_host: stale Smali means stale code.
     import verify_generated_sources
 
     if verify_generated_sources.main() != 0:
@@ -189,7 +189,7 @@ def main() -> int:
 
     print("[7/7] sign and audit", flush=True)
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    # 口令用 env: 引用而不是 pass: 值，否则口令会留在进程列表里。
+    # env: keeps the password out of the process list; pass: puts it there.
     run([str(apksigner), "sign", "--ks", str(args.keystore),
          "--ks-pass", f"env:{args.ks_pass_env}", "--key-pass", f"env:{args.key_pass_env}",
          "--ks-key-alias", args.key_alias,

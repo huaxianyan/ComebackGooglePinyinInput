@@ -1,20 +1,17 @@
-#!/usr/bin/env python3
-"""检查版本化的发布说明是否够短，并链接到详细记录。
+"""Check that versioned release notes stay short and link to the detailed record.
 
-GitHub Release 的正文由 ``docs/release-notes/v<版本>.md`` 加上工作流追加的
-「## 构建信息」一节拼成。正文必须保持简短：一段概述、新功能与问题修复分节、
-以及指向详细记录的链接。使用方式、真机验收和构建范围的细节属于 ``docs/architecture.md``
-等长期文档，不写进发布说明。
+The GitHub Release body is assembled from ``docs/release-notes/v<version>.md`` plus a build-info
+section appended by the workflow. It must stay short: one overview paragraph, separate sections
+for new features and fixes, and a link to the detailed record. Usage, device acceptance and build
+scope belong in long-lived docs such as ``docs/architecture.md``, not in the release notes.
 
-新功能与问题修复必须分开描述，让读者一眼看出哪些是新东西、哪些是原有缺陷的修正。
-至少要有其中一节，只有概述而没有分类会被拒绝。
+New features and fixes must be described apart, so a reader can see at a glance what is new and
+what is an existing defect being corrected. At least one of the two sections has to exist; an
+overview alone is rejected.
 
-用法：
+Usage:
     python verify_release_notes.py docs/release-notes/v0.2.0.md
     python verify_release_notes.py --tag v0.2.0
-    python verify_release_notes.py --tag v0.2.0 --dir docs/releases --forbidden '## 迁移指南'
-
-Python 3.7 以上，无第三方依赖。
 """
 
 import argparse
@@ -22,7 +19,7 @@ import re
 import sys
 from pathlib import Path
 
-# 新功能与问题修复分开描述，至少出现其中一节
+# Features and fixes are described apart; at least one section must exist
 FEATURE_HEADINGS = ("## 新功能", "## 新特性", "## 新增功能")
 FIX_HEADINGS = ("## 问题修复", "## 修复", "## Bug 修复", "## 缺陷修复")
 DEFAULT_FORBIDDEN_HEADINGS = (
@@ -31,9 +28,9 @@ DEFAULT_FORBIDDEN_HEADINGS = (
     "## 构建与兼容范围",
     "## 兼容边界",
 )
-# 身份节至多出现一个，通常由工作流追加
+# At most one identity section, usually appended by the workflow
 IDENTITY_HEADINGS = ("## 版本信息", "## 构建信息")
-# 指向仓库内某个标签下的文档，例如 /blob/v0.2.0/docs/architecture.md
+# A link to a doc under a tag, e.g. /blob/v0.2.0/docs/architecture.md
 DEFAULT_LINK_PATTERN = r"/blob/v[^/\s]+/"
 DEFAULT_NOTES_DIR = "docs/releases"
 DEFAULT_MAX_LINES = 40
@@ -109,7 +106,7 @@ def check(path, feature_headings, fix_headings, forbidden, identity, link_re, ma
             "%s: keep only one version/build identity section, found %r"
             % (path, identity_hits))
 
-    # 新功能与问题修复分开描述，至少出现其中一节
+    # Features and fixes are described apart; at least one section must exist
     feature_body = section_body(lines, feature_headings)
     fix_body = section_body(lines, fix_headings)
     if feature_body is None and fix_body is None:
@@ -118,7 +115,7 @@ def check(path, feature_headings, fix_headings, forbidden, identity, link_re, ma
             "describe new features and bug fixes separately"
             % (path, feature_headings[0], fix_headings[0]))
     for headings in (feature_headings, fix_headings):
-        # 检查每个出现的分类标题，避免只检查第一个而漏掉空节。
+        # Check every heading, not just the first, so an empty section is still caught.
         for heading in headings:
             body = section_body(lines, (heading,))
             if body is not None and not any(

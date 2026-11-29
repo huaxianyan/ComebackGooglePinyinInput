@@ -41,7 +41,7 @@ import androidx.compose.ui.unit.dp
 internal fun QuickBarSettingsScreen(onNavigateBack: () -> Unit) {
     val context = LocalContext.current
     var entries by remember { mutableStateOf(QuickBarSetting.entries(context)) }
-    // 进入这一页时把超出上限的旧配置写回去，键盘那边下次读到的就是同一份。
+    // Clamp a list written by an older build so the keyboard reads the same one next time.
     LaunchedEffect(Unit) {
         entries = QuickBarSetting.normalize(context)
     }
@@ -67,7 +67,7 @@ internal fun QuickBarSettingsScreen(onNavigateBack: () -> Unit) {
             modifier = Modifier.padding(innerPadding),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            // 一直显示：开满才出现会让下面的行整体跳一下。
+            // Always shown: appearing only at the limit would shift every row below it.
             item {
                 Text(
                     text = stringResource(
@@ -81,8 +81,7 @@ internal fun QuickBarSettingsScreen(onNavigateBack: () -> Unit) {
             }
             items(entries, key = { it.id }) { entry ->
                 val label = entry.label ?: stringResource(entry.labelRes)
-                // 规则写在 QuickBarSetting.canToggle 里，与 setEnabled 共用同一份：
-                // 满了不能再开，只剩一个不能再关（全关时原生会保留旧工具栏，两边对不上）。
+                // Same rule the toggle actually applies, so the greying out cannot drift.
                 val canToggle = QuickBarSetting.canToggle(entries, entry.id, QuickBarSetting.MAX_ENABLED)
                 ListItem(
                     modifier = Modifier.toggleable(

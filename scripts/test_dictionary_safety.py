@@ -19,7 +19,7 @@ SOURCES = [
     ROOT / "patches/java/com/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyPolicy.java",
     ROOT / "patches/java/com/google/android/inputmethod/pinyin/dictsafety/DictionarySafetySnapshot.java",
 ]
-# fixture 入库，别放 work/：那个目录被 gitignore，干净 clone 后测试会直接失败。
+# Tracked fixture. work/ is gitignored, so a clean clone would fail this test.
 TEST_SOURCE = ROOT / "scripts/fixtures/dictsafety/SafetyHostTest.java"
 OUT = ROOT / "work/safety-host-test/classes"
 

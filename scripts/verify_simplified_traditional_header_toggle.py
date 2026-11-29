@@ -53,7 +53,7 @@ def verify_sources() -> None:
         "root.offsetDescendantRectToMyCoords(descendant, rect)",
         "super.setVisibility(preferenceHidden || geometryHidden ? View.GONE : visibility)",
     ), "preference- and geometry-aware native key View")
-    # 这行在源码里跨行，缩进会随格式化变化，用正则而不是字面量。
+    # This declaration wraps in source, so match it by pattern rather than literally.
     require_regex(
         view,
         (rf'PREFERENCE_KEY\s*=\s*"{PREF_KEY}"',),

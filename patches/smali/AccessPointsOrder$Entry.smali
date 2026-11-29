@@ -24,15 +24,15 @@
 .method constructor <init>(Ljava/lang/String;Z)V
     .locals 0
 
-    .line 71
+    .line 55
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    .line 72
+    .line 56
     iput-object p1, p0, Lcom/google/android/inputmethod/pinyin/AccessPointsOrder$Entry;->id:Ljava/lang/String;
 
-    .line 73
+    .line 57
     iput-boolean p2, p0, Lcom/google/android/inputmethod/pinyin/AccessPointsOrder$Entry;->enabled:Z
 
-    .line 74
+    .line 58
     return-void
 .end method
