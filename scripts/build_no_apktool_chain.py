@@ -100,6 +100,12 @@ def main() -> int:
     parser.add_argument("--key-pass-env", default="NO_APKTOOL_KEY_PASS")
     args = parser.parse_args()
 
+    # 与 build_modern_settings_host 一样，生成物过期就直接拒绝，免得打包旧代码。
+    import verify_generated_sources
+
+    if verify_generated_sources.main() != 0:
+        raise SystemExit("源码与生成物不一致，请先按提示重新生成再构建")
+
     sdk = Path(args.sdk)
     jdk = Path(args.jdk)
     build_tools = Path(args.build_tools)
@@ -182,11 +188,11 @@ def main() -> int:
     run([str(zipalign), "-P", "16", "-f", "4", str(merged_unsigned), str(aligned)])
 
     print("[7/7] sign and audit", flush=True)
-    store_pass = os.environ[args.ks_pass_env]
-    key_pass = os.environ[args.key_pass_env]
     args.output.parent.mkdir(parents=True, exist_ok=True)
+    # 口令用 env: 引用而不是 pass: 值，否则口令会留在进程列表里。
     run([str(apksigner), "sign", "--ks", str(args.keystore),
-         "--ks-pass", f"pass:{store_pass}", "--ks-key-alias", args.key_alias,
+         "--ks-pass", f"env:{args.ks_pass_env}", "--key-pass", f"env:{args.key_pass_env}",
+         "--ks-key-alias", args.key_alias,
          "--out", str(args.output), str(aligned)], env=env)
     run([str(apksigner), "verify", str(args.output)], env=env)
     run([sys.executable, str(ROOT / "scripts/audit_elf_page_size.py"), str(args.output)])

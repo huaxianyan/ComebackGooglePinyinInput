@@ -132,6 +132,15 @@ def main() -> int:
         raise RuntimeError("A custom launcher label is forbidden for the formal application ID")
     if args.ime_label and args.application_id == formal_application_id:
         raise RuntimeError("A custom IME label is forbidden for the formal application ID")
+    if args.audit_launcher and args.application_id == formal_application_id:
+        raise RuntimeError("An audit launcher is forbidden for the formal application ID")
+
+    # 补丁入口只拷贝 patches/smali 的现成文件，不调用任何生成器。源码改了却没重新生成，
+    # 构建会照样成功并打包旧代码——「改了没反应」的坑踩过两次，必须在这里挡住。
+    import verify_generated_sources
+
+    if verify_generated_sources.main() != 0:
+        raise SystemExit("源码与生成物不一致，请先按上面的提示重新生成再构建")
 
     for path in (args.original, args.apktool, args.gradle, args.keystore):
         if not path.resolve().exists():
@@ -159,6 +168,12 @@ def main() -> int:
     env["GRADLE_USER_HOME"] = str(gradle_home.resolve())
 
     work = args.work.resolve()
+    # 无条件递归删除用户传入的路径是危险的：限制在仓库 work/ 下，且不许等于根。
+    allowed_root = (ROOT / "work").resolve()
+    if work == allowed_root or work == ROOT.resolve() or allowed_root not in work.parents:
+        raise SystemExit(
+            f"--work 必须位于仓库的 work/ 子目录内，当前是 {work}"
+        )
     if args.resign_only:
         aligned = work / "compose-host-aligned.apk"
         if not aligned.is_file():
