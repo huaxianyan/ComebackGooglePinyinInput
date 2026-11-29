@@ -100,9 +100,42 @@ padding 只让**内容**内缩，视图本身还是满宽，而悬浮卡片的�
 | `applyInsets` | 直接 `applyScale` | 前面插一步设置宽度 |
 | `resetScale` | 复原 scale、translation、gutter | **必须把宽度还原成 `MATCH_PARENT`**，否则关掉悬浮后键盘还是窄的 |
 | `resetScale` 的早退 | `appliedScale == 1f && scaledView == null` 就返回 | 宽度改过但 scale 恰好是 1 时会跳过复原，要把宽度状态纳入判断 |
-| `ensureHandle` | `factor >= 1f` 当成"满宽，没得拖" | 限宽后即使 factor=1 也不是满宽，判断要改成"卡片宽度 ≈ 屏幕宽度" |
-| `applyPosition` | `(1f - factor) * decor.getWidth() / 2f` | 公式假设卡片缩放在屏幕居中。限宽后 `keyboard_area` 仍在 `InputView` 里居中，结论不变，但要在实现时复核一次 |
-| `freeRange` | `decorWidth - areaWidth * factor` | 同上，`areaWidth` 变小后可移动范围变大，语义仍然对 |
+| `applyPosition` | `xFraction * range - (1f - factor) * decor.getWidth() / 2f` | **公式只在满宽时成立**，限宽后卡片会偏，详见下一节 |
+| `fractionFromTranslation` | `(translationX + (1f - factor) * decor.getWidth() / 2f) / range` | 同一个假设的反向运算，不改会拖一下就跳 |
+| `ensureHandle` | `factor >= 1f` 当成「满宽，没得拖」 | 限宽后即使 factor=1 也不是满宽，判断要改成「卡片宽度 ≈ 屏幕宽度」 |
+| `freeRange` | `decorWidth - areaWidth * factor` | 这一条仍然对：卡片缩放后宽度变小，可移动范围自然变大 |
+
+`updateHandleBounds`、`updateEditBounds`、`visualRegion` 用的都是 `getLocationOnScreen()` 或
+`getGlobalVisibleRect()`，走的是实际布局位置和视图矩阵，限宽后自动正确，不需要改。
+
+### 位置公式在两处失效，这是这轮推出来的
+
+现有实现假设 `keyboard_area` 满宽，于是「缩放后的视觉左边缘」等于 `(1-f) * W / 2`。
+限宽后 `keyboard_area` 在 `InputView` 里居中，它的左边界是 `L0 = (W - areaW) / 2`，
+视觉左边缘变成 `L0 + areaW * (1-f) / 2`，比原来多出 `(W - areaW) * f / 2`。
+
+拿竖屏的数字算一遍（`W=1080`、`areaW=778`、`f=0.72`）：
+
+```
+L0 = 151
+视觉左边缘（无 translation） = 151 + 778 * 0.14 = 259.9
+现有公式在 xFraction=0 时给出 translateX = -151.2  → 左边缘停在 108.7，不是 0
+正确值应为 -259.9                            → 左边缘 0
+```
+
+`xFraction=1` 那边同样错，卡片右边缘会到 1188.7，超出 1080 的屏幕 109 像素。
+
+所以水平方向要改成用 area 自己的布局位置，而不是屏幕宽的一半：
+
+```java
+float anchor = (decor.getWidth() - area.getWidth()) / 2f
+        + area.getWidth() * (1f - factor) / 2f;
+translateX = xFraction * range[0] - anchor;
+```
+
+`area.getWidth() == decor.getWidth()` 时它就退化成原来的公式，所以满宽行为不变。
+`fractionFromTranslation` 用同一个 `anchor` 反解即可。垂直方向只改宽度、不改高度，
+那边不用动。
 
 `visualRegion` 用的是 `getGlobalVisibleRect`，走视图矩阵，宽度一变区域自动跟着，`touchableRegion`
 不需要额外处理。这也是这个方案比拖边改比例省事的地方。
