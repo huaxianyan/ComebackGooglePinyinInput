@@ -30,7 +30,7 @@
         }
     .end annotation
 
-    .line 579
+    .line 589
     iput-object p1, p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$5;->val$area:Landroid/view/View;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -43,7 +43,7 @@
 .method public onTouch(Landroid/view/View;Landroid/view/MotionEvent;)Z
     .locals 0
 
-    .line 582
+    .line 592
     invoke-virtual {p2}, Landroid/view/MotionEvent;->getActionMasked()I
 
     move-result p1
@@ -53,28 +53,28 @@
     :pswitch_0
     goto :goto_0
 
-    .line 591
+    .line 601
     :pswitch_1
     iget-object p1, p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$5;->val$area:Landroid/view/View;
 
     invoke-static {p1}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->access$1500(Landroid/view/View;)V
 
-    .line 592
+    .line 602
     goto :goto_0
 
-    .line 584
+    .line 594
     :pswitch_2
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->access$1300()V
 
-    .line 587
+    .line 597
     iget-object p1, p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$5;->val$area:Landroid/view/View;
 
     invoke-static {p1}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->access$1400(Landroid/view/View;)V
 
-    .line 588
+    .line 598
     nop
 
-    .line 597
+    .line 607
     :goto_0
     const/4 p1, 0x0
 

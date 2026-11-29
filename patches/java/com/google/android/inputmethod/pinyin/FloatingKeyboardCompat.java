@@ -193,6 +193,16 @@ public final class FloatingKeyboardCompat {
 
     public static void setEnabled(Context context, boolean enabled) {
         preferences(context).edit().putBoolean(KEY_ENABLED, enabled).apply();
+        if (enabled) {
+            // A docked keyboard and a floating card fight over the same insets. Keeping the
+            // exclusion in the settings screen alone lets the toolbar entry bypass it and turn
+            // both on, so it lives here where every entry point goes through.
+            android.content.SharedPreferences system = context.getSharedPreferences(
+                    context.getPackageName() + "_preferences", Context.MODE_PRIVATE);
+            if (!"0".equals(system.getString("one_handed_mode", "0"))) {
+                system.edit().putString("one_handed_mode", "0").apply();
+            }
+        }
         appliedScale = -1f;
     }
 

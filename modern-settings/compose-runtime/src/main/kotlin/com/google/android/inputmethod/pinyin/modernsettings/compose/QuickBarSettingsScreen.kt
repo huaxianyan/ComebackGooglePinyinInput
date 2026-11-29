@@ -81,7 +81,7 @@ internal fun QuickBarSettingsScreen(onNavigateBack: () -> Unit) {
                 )
             }
             items(entries, key = { it.id }) { entry ->
-                val label = stringResource(entry.labelRes)
+                val label = entry.label ?: stringResource(entry.labelRes)
                 // A switched-on row can always be switched off, which is what keeps the limit from
                 // trapping an entry that is already on.
                 val canToggle = entry.enabled || !atLimit

@@ -29,6 +29,8 @@ object QuickBarSetting {
         val labelRes: Int,
         val enabled: Boolean,
         val hintRes: Int? = null,
+        /** 本版本不认识的 id 没有资源，显示 id 本身。0 传进 stringResource 会直接崩。 */
+        val label: String? = null,
     )
 
     /**
@@ -71,7 +73,15 @@ object QuickBarSetting {
             raw.split("|").mapNotNull { item ->
                 val parts = item.split(":")
                 if (parts.size != 2) return@mapNotNull null
-                val known = catalog.firstOrNull { it.id == parts[0] } ?: return@mapNotNull null
+                // 本版本不认识的 id 原样保留，不丢。降级到旧版再进一次设置页会把新版加的
+                // 入口永久删掉，与 AccessPointsOrder 的透传语义保持一致。
+                val known = catalog.firstOrNull { it.id == parts[0] }
+                    ?: return@mapNotNull Entry(
+                        id = parts[0],
+                        labelRes = 0,
+                        enabled = parts[1] == "1",
+                        label = parts[0],
+                    )
                 known.copy(enabled = parts[1] == "1")
             }
         }
