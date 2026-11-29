@@ -54,19 +54,19 @@
         }
     .end annotation
 
-    .line 152
+    .line 166
     iput-object p1, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderMotionCoordinator$Motion;->this$0:Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderMotionCoordinator;
 
     invoke-direct {p0}, Landroid/animation/AnimatorListenerAdapter;-><init>()V
 
-    .line 153
+    .line 167
     iput-object p2, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderMotionCoordinator$Motion;->animator:Landroid/animation/Animator;
 
     iput-object p3, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderMotionCoordinator$Motion;->anchor:Landroid/view/View;
 
     iput-object p4, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderMotionCoordinator$Motion;->targets:Ljava/util/LinkedHashSet;
 
-    .line 154
+    .line 168
     return-void
 .end method
 
@@ -75,17 +75,17 @@
 .method close()V
     .locals 3
 
-    .line 165
+    .line 179
     iget-boolean v0, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderMotionCoordinator$Motion;->requested:Z
 
     if-eqz v0, :cond_0
 
-    .line 166
+    .line 180
     const/4 v0, 0x0
 
     iput-boolean v0, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderMotionCoordinator$Motion;->requested:Z
 
-    .line 167
+    .line 181
     iget-object v1, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderMotionCoordinator$Motion;->targets:Ljava/util/LinkedHashSet;
 
     invoke-virtual {v1}, Ljava/util/LinkedHashSet;->iterator()Ljava/util/Iterator;
@@ -109,13 +109,13 @@
 
     goto :goto_0
 
-    .line 169
+    .line 183
     :cond_0
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderMotionCoordinator$Motion;->anchor:Landroid/view/View;
 
     invoke-virtual {v0, p0}, Landroid/view/View;->removeOnAttachStateChangeListener(Landroid/view/View$OnAttachStateChangeListener;)V
 
-    .line 170
+    .line 184
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderMotionCoordinator$Motion;->observer:Landroid/view/ViewTreeObserver;
 
     if-eqz v0, :cond_1
@@ -132,18 +132,18 @@
 
     invoke-virtual {v0, p0}, Landroid/view/ViewTreeObserver;->removeOnPreDrawListener(Landroid/view/ViewTreeObserver$OnPreDrawListener;)V
 
-    .line 171
+    .line 185
     :cond_1
     const/4 v0, 0x0
 
     iput-object v0, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderMotionCoordinator$Motion;->observer:Landroid/view/ViewTreeObserver;
 
-    .line 172
+    .line 186
     iget-object v1, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderMotionCoordinator$Motion;->animator:Landroid/animation/Animator;
 
     invoke-virtual {v1, p0}, Landroid/animation/Animator;->removeListener(Landroid/animation/Animator$AnimatorListener;)V
 
-    .line 173
+    .line 187
     iget-object v1, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderMotionCoordinator$Motion;->this$0:Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderMotionCoordinator;
 
     invoke-static {v1}, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderMotionCoordinator;->access$100(Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderMotionCoordinator;)Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderMotionCoordinator$Motion;
@@ -156,7 +156,7 @@
 
     invoke-static {v1, v0}, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderMotionCoordinator;->access$102(Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderMotionCoordinator;Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderMotionCoordinator$Motion;)Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderMotionCoordinator$Motion;
 
-    .line 174
+    .line 188
     :cond_2
     return-void
 .end method
@@ -164,7 +164,7 @@
 .method public onAnimationCancel(Landroid/animation/Animator;)V
     .locals 0
 
-    .line 177
+    .line 191
     invoke-virtual {p0}, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderMotionCoordinator$Motion;->close()V
 
     return-void
@@ -173,7 +173,7 @@
 .method public onAnimationEnd(Landroid/animation/Animator;)V
     .locals 0
 
-    .line 176
+    .line 190
     invoke-virtual {p0}, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderMotionCoordinator$Motion;->close()V
 
     return-void
@@ -182,12 +182,12 @@
 .method public onAnimationStart(Landroid/animation/Animator;)V
     .locals 2
 
-    .line 157
+    .line 171
     const/4 p1, 0x1
 
     iput-boolean p1, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderMotionCoordinator$Motion;->requested:Z
 
-    .line 158
+    .line 172
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderMotionCoordinator$Motion;->targets:Ljava/util/LinkedHashSet;
 
     invoke-virtual {v0}, Ljava/util/LinkedHashSet;->iterator()Ljava/util/Iterator;
@@ -211,13 +211,13 @@
 
     goto :goto_0
 
-    .line 159
+    .line 173
     :cond_0
     iget-object p1, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderMotionCoordinator$Motion;->anchor:Landroid/view/View;
 
     invoke-virtual {p1, p0}, Landroid/view/View;->addOnAttachStateChangeListener(Landroid/view/View$OnAttachStateChangeListener;)V
 
-    .line 160
+    .line 174
     iget-object p1, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderMotionCoordinator$Motion;->anchor:Landroid/view/View;
 
     invoke-virtual {p1}, Landroid/view/View;->getViewTreeObserver()Landroid/view/ViewTreeObserver;
@@ -226,19 +226,19 @@
 
     iput-object p1, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderMotionCoordinator$Motion;->observer:Landroid/view/ViewTreeObserver;
 
-    .line 161
+    .line 175
     iget-object p1, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderMotionCoordinator$Motion;->observer:Landroid/view/ViewTreeObserver;
 
     invoke-virtual {p1, p0}, Landroid/view/ViewTreeObserver;->addOnPreDrawListener(Landroid/view/ViewTreeObserver$OnPreDrawListener;)V
 
-    .line 162
+    .line 176
     return-void
 .end method
 
 .method public onPreDraw()Z
     .locals 3
 
-    .line 181
+    .line 195
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderMotionCoordinator$Motion;->targets:Ljava/util/LinkedHashSet;
 
     invoke-virtual {v0}, Ljava/util/LinkedHashSet;->iterator()Ljava/util/Iterator;
@@ -268,25 +268,25 @@
 
     return v2
 
-    .line 182
+    .line 196
     :cond_1
     invoke-virtual {p0}, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderMotionCoordinator$Motion;->close()V
 
-    .line 183
+    .line 197
     return v2
 .end method
 
 .method public onViewAttachedToWindow(Landroid/view/View;)V
     .locals 0
 
-    .line 179
+    .line 193
     return-void
 .end method
 
 .method public onViewDetachedFromWindow(Landroid/view/View;)V
     .locals 0
 
-    .line 178
+    .line 192
     invoke-virtual {p0}, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderMotionCoordinator$Motion;->close()V
 
     return-void

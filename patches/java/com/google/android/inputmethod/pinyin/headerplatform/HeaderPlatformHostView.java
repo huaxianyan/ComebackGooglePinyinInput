@@ -52,20 +52,43 @@ public final class HeaderPlatformHostView extends FrameLayout
         }
     }
 
+    /**
+     * Binds to the surrounding chrome, or gives up quietly.
+     *
+     * <p>The Header is a decoration. Throwing from here reaches ViewRootImpl and kills the input
+     * method process, so a layout variant without the layer, or a chrome contract that drifted,
+     * would turn into "the keyboard crashes as soon as a field is focused" instead of "the Header
+     * does not show". Every contract miss below leaves the host hidden and the native layer alone.
+     */
     @Override
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
+        try {
+            attachToChrome();
+        } catch (RuntimeException failure) {
+            Log.w("HeaderPlatformAudit", "host attach failed, staying hidden", failure);
+            releaseHost();
+        }
+    }
+
+    private void attachToChrome() {
         HeaderPlatformOwner owner = HeaderPlatformOwners.find(getContext());
         if (owner == null) {
-            throw new IllegalStateException("Header platform owner is missing");
+            Log.w("HeaderPlatformAudit", "host attach skipped: owner missing");
+            setVisibility(GONE);
+            return;
         }
         nativeLayer = findNativeLayer();
         if (nativeLayer == null) {
-            throw new IllegalStateException("Native Header layer contract is missing");
+            Log.w("HeaderPlatformAudit", "host attach skipped: native layer missing");
+            setVisibility(GONE);
+            return;
         }
         chromeFactory = findNearestChromeFactory();
         if (chromeFactory == null || !(chromeFactory instanceof HeaderNativeCandidateSource)) {
-            throw new IllegalStateException("Native Header chrome/source contract is missing");
+            Log.w("HeaderPlatformAudit", "host attach skipped: chrome contract missing");
+            setVisibility(GONE);
+            return;
         }
         nativeCandidateSource = (HeaderNativeCandidateSource) chromeFactory;
         controller = owner.getHeaderPlatformController();
@@ -78,6 +101,12 @@ public final class HeaderPlatformHostView extends FrameLayout
 
     @Override
     protected void onDetachedFromWindow() {
+        releaseHost();
+        super.onDetachedFromWindow();
+    }
+
+    /** Drops every binding and hands the area back to the native layer. Safe to call twice. */
+    private void releaseHost() {
         if (nativeCandidateSource != null) {
             nativeCandidateSource.setHeaderNativeCandidateStateListener(null);
         }
@@ -92,7 +121,6 @@ public final class HeaderPlatformHostView extends FrameLayout
         currentPlan = HeaderRenderPlan.idle();
         appliedRenderGeneration = 0L;
         setVisibility(GONE);
-        super.onDetachedFromWindow();
     }
 
     @Override
@@ -170,7 +198,12 @@ public final class HeaderPlatformHostView extends FrameLayout
             if (leading != null) leading.cancel();
             if (center != null) center.cancel();
             if (trailing != null) trailing.cancel();
-            throw failure;
+            // Hand the area back to the native layer. Letting this reach the caller runs it
+            // through InlineAutofillCompat's class lock all the way into the framework, which
+            // costs the whole input method instead of one decoration.
+            setVisibility(GONE);
+            if (nativeLayer != null) nativeLayer.setVisibility(VISIBLE);
+            currentPlan = HeaderRenderPlan.idle();
         }
     }
 

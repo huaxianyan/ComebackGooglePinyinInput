@@ -11,6 +11,8 @@ import java.util.LinkedHashSet;
 /** Service-owned motion lifetime; the native animation remains the sole motion driver. */
 public final class HeaderMotionCoordinator implements HeaderModule {
     private static final String MODULE_ID = "native-motion";
+    /** How long to wait for the native layout before giving up and restoring the panel. */
+    private static final long LAYOUT_TIMEOUT_MS = 500L;
     private Motion active;
     private LayoutWait pending;
 
@@ -60,6 +62,14 @@ public final class HeaderMotionCoordinator implements HeaderModule {
 
     public static boolean awaitNativeLayout(View anchor, View[] views,
             Runnable resume, Runnable fallback) {
+        // LayoutWait reads views[2] directly. The smali side always passes three, but that is an
+        // implicit contract with nothing enforcing it: a two-element array would throw from the
+        // native animation chain. Returning false lets the caller keep its own path.
+        if (views == null || views.length < 3 || views[2] == null
+                || resume == null || fallback == null) {
+            return false;
+        }
+        if (anchor == null) return false;
         HeaderPlatformOwner owner = HeaderPlatformOwners.find(anchor.getContext());
         if (owner == null) return false;
         HeaderModule module = owner.getHeaderPlatformController().getRegisteredModule(MODULE_ID);
@@ -97,6 +107,9 @@ public final class HeaderMotionCoordinator implements HeaderModule {
             for (View view : views) view.addOnLayoutChangeListener(this);
             observer = anchor.getViewTreeObserver();
             observer.addOnPreDrawListener(this);
+            // The panel is invisible until layout completes. If that never happens the alpha would
+            // stay at zero for the rest of the view's life, so fall back after a short wait.
+            anchor.postDelayed(this, LAYOUT_TIMEOUT_MS);
             check();
         }
 
@@ -119,6 +132,7 @@ public final class HeaderMotionCoordinator implements HeaderModule {
             queued = false;
             if (!closed && ready() && anchor.isShown()
                     && anchor.getWindowVisibility() == View.VISIBLE) complete(true);
+            else if (!closed && !ready()) complete(false);
             else check();
         }
 

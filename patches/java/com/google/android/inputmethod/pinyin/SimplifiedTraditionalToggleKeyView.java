@@ -79,6 +79,10 @@ public final class SimplifiedTraditionalToggleKeyView extends SoftKeyView
         if (preferenceHidden) return true;
         int measuredWidth = getMeasuredWidth();
         if (measuredWidth > 0) shortcutWidth = measuredWidth;
+        // A hidden view is never measured again, so its width stays at zero. Deciding on
+        // geometry before the first measure would hide this key for the rest of the input view's
+        // life even though the setting is on.
+        if (shortcutWidth <= 0) return true;
         boolean shouldHide = !hasAvailableHeaderSpace();
         if (geometryHidden == shouldHide) return true;
         geometryHidden = shouldHide;

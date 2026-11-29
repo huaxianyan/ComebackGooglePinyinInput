@@ -1013,10 +1013,11 @@ public final class SystemAutoThemeCompat {
                     if (cursor < 0) {
                         return null;
                     }
-                    int nameEnd = cursor + (int) nameLength[0];
-                    if (nameEnd > ruleEnd) {
+                    long nameEndLong = cursor + nameLength[0];
+                    if (nameEndLong > ruleEnd || nameEndLong < cursor) {
                         return null;
                     }
+                    int nameEnd = (int) nameEndLong;
                     name = new String(source, cursor, (int) nameLength[0], UTF_8);
                     cursor = nameEnd;
                 } else if (tag == 0x12) {
@@ -1025,10 +1026,11 @@ public final class SystemAutoThemeCompat {
                     if (cursor < 0) {
                         return null;
                     }
-                    int valueEnd = cursor + (int) valueLength[0];
-                    if (valueEnd > ruleEnd) {
+                    long valueEndLong = cursor + valueLength[0];
+                    if (valueEndLong > ruleEnd || valueEndLong < cursor) {
                         return null;
                     }
+                    int valueEnd = (int) valueEndLong;
                     if (cursor < valueEnd && (source[cursor] & 0xFF) == 0x08) {
                         long[] value = new long[1];
                         if (readVarint(source, cursor + 1, value) < 0) {
@@ -1061,6 +1063,13 @@ public final class SystemAutoThemeCompat {
                 output.write(source, ruleStart, ruleLength);
             }
             position = ruleEnd;
+        }
+        // Leaving the loop on a non-0x12 field means the rest was neither parsed nor written.
+        // Returning here would hand back a syntactically valid but incomplete sheet, and the
+        // keyboard would render with missing rules -- colours wrong instead of a clean failure.
+        // Returning null lets the caller keep the previous package.
+        if (position < total) {
+            return null;
         }
         // Border sheets can override variables declared only in the main sheet.
         // Append their definitions in stable order instead of retaining a main
