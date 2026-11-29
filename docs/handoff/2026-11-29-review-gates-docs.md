@@ -85,3 +85,19 @@ reviewer 单列了一节，这些目前没有任何静态门禁或单元测试�
 安装后无 FATAL。六个门禁全过：`verify_generated_sources`、`verify_quick_bar_entries`、
 `verify_simplified_traditional_header_toggle`、`verify_theme_slot_initialization`、
 `verify_chinese_copywriting`、`test_dictionary_safety`。
+
+## 注释约束（提交 `fe3d6e25`）
+
+新约定：默认不写注释，只在「不看注释就会改错」的地方写，语言一律英文。
+
+理由有两条硬的：`patches/java` 按系统编码（GBK）编译，中文注释直接编译失败——本轮被这个
+坑咬过四次；注释密度到 20%–30% 之后，复述代码的注释反而会误导，改动时容易跟着注释走而不是
+跟着行为走。
+
+清理结果：`patches/java` 9 行、`modern-settings` 21 行、`scripts` 105 行中文注释全部改成
+英文（含门禁的提示信息），`AccessPointsOrder` 的 javadoc 精简掉复述行为的部分。
+保留的是说明取舍和隐式契约的那些，例如「工具栏自身上限是 5，所以截断必须在这里」。
+
+**过程中犯的错**：批量替换注释时把 `QuickBarSetting.resolve` 里的一行去重代码一起删了，
+因为那段 old 文本同时包含了代码行。106 个单元测试里的 `duplicateIdsKeepOnlyTheFirst`
+抓到了。批量改注释要把代码行排除在替换范围外，或者改完立刻跑测试。
