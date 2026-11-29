@@ -44,6 +44,9 @@ import java.util.function.Consumer;
 /** API 30+ bridge and lifecycle controller for Android's standard Inline Autofill protocol. */
 public final class InlineAutofillCompat {
     private static final String DIAGNOSTIC_TAG = "HeaderPlatformAudit";
+
+    /** The one switch for a capability stock 4.5.2 never had. Defaults to on. */
+    private static final String PREFERENCE_KEY = "enable_inline_autofill";
     private static final int API_R = 30;
     private static final int HEADER_HEIGHT_RES_ID = 0x7f0d00a9;
     private static final int RAIL_WIDTH_RES_ID = 0x7f0d0206;
@@ -85,11 +88,27 @@ public final class InlineAutofillCompat {
         HeaderAudit.log("inline session started generation=" + generation);
     }
 
+    private static boolean isEnabled(Context context) {
+        try {
+            return context.getSharedPreferences(
+                    context.getPackageName() + "_preferences", Context.MODE_PRIVATE)
+                    .getBoolean(PREFERENCE_KEY, true);
+        } catch (Throwable unreadable) {
+            // A preferences failure should not disable the capability.
+            return true;
+        }
+    }
+
     public static synchronized InlineSuggestionsRequest createRequest(
             Context context, Bundle uiExtras) {
         HeaderAudit.remember(context);
         if (Build.VERSION.SDK_INT < API_R || context == null) {
             HeaderAudit.log("inline request rejected api/context");
+            return null;
+        }
+        if (!isEnabled(context)) {
+            // Returning null tells the framework this IME offers no inline suggestions, so no
+            // request is sent to password managers and no Header area is reserved.
             return null;
         }
         generation++;

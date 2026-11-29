@@ -79,6 +79,11 @@ object BooleanSettingContracts {
         key = "show_simplified_traditional_header_toggle",
         defaultValue = true,
     )
+    /** Stock 4.5.2 never offered inline autofill; the setting turns that addition off. */
+    val inlineAutofill = BooleanSettingContract(
+        key = "enable_inline_autofill",
+        defaultValue = true,
+    )
     val showEmojiSwitchKey = BooleanSettingContract(
         key = "show_emoji_switch_key",
         defaultValue = false,
@@ -180,6 +185,7 @@ object BooleanSettingContracts {
     )
     val headerShortcutBatch = listOf(
         showSimplifiedTraditionalHeaderToggle,
+        inlineAutofill,
     )
     val languageSwitchDependencyBatch = listOf(
         showEmojiSwitchKey,

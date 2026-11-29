@@ -228,6 +228,20 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.keyboardKeysSettings
     }
     item {
         SettingsSwitchRow(
+            title = stringResource(
+                R.string.modern_settings_inline_autofill_title,
+            ),
+            supporting = stringResource(
+                R.string.modern_settings_inline_autofill_summary,
+            ),
+            checked = snapshot.inlineAutofill.value,
+            onCheckedChange = {
+                actions.onBooleanChange(BooleanSettingContracts.inlineAutofill, it)
+            },
+        )
+    }
+    item {
+        SettingsSwitchRow(
             title = legacyString(
                 "setting_show_english_keyboard_title",
                 R.string.modern_settings_show_english_keyboard_title,

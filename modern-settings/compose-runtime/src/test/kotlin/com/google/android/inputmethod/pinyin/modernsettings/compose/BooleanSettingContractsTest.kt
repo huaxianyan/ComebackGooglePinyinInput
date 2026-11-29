@@ -64,7 +64,7 @@ class BooleanSettingContractsTest {
     @Test
     fun headerShortcutPreservesExactKeyAndDefault() {
         assertEquals(
-            listOf("show_simplified_traditional_header_toggle"),
+            listOf("show_simplified_traditional_header_toggle", "enable_inline_autofill"),
             BooleanSettingContracts.headerShortcutBatch.map { it.key },
         )
         assertTrue(BooleanSettingContracts.headerShortcutBatch.all { it.defaultValue })

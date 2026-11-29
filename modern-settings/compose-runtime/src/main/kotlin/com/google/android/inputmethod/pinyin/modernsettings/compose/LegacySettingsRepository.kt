@@ -117,6 +117,9 @@ class LegacySettingsRepository(context: Context) {
             popupOnKeypress = readBoolean(BooleanSettingContracts.popupOnKeypress),
             voiceInput = readBoolean(BooleanSettingContracts.voiceInput),
             pairedPunctuation = readBoolean(BooleanSettingContracts.pairedPunctuation),
+            inlineAutofill = readBoolean(
+                BooleanSettingContracts.inlineAutofill,
+            ),
             showSimplifiedTraditionalHeaderToggle = readBoolean(
                 BooleanSettingContracts.showSimplifiedTraditionalHeaderToggle,
             ),
@@ -701,6 +704,7 @@ data class SettingsSnapshot(
     val voiceInput: BooleanSettingState,
     val pairedPunctuation: BooleanSettingState,
     val showSimplifiedTraditionalHeaderToggle: BooleanSettingState,
+    val inlineAutofill: BooleanSettingState,
     val showEmojiSwitchKey: BooleanSettingState,
     val showLanguageSwitchKey: BooleanSettingState,
     val switchToOtherImes: BooleanSettingState,
