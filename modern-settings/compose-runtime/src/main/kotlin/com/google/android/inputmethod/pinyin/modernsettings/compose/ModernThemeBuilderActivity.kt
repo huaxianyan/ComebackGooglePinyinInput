@@ -59,6 +59,20 @@ class ModernThemeBuilderActivity : ComponentActivity() {
     private var initialTransparency = ThemeBuilderBridge.DEFAULT_TRANSPARENCY
     private var initialCropScale = 0f
     private var initialCropCenter = 0f to 0f
+    private var initialStep = ThemeBuilderStep.Crop
+
+    /**
+     * Where the picture came from, kept so a rebuild can fetch it again.
+     *
+     * The decoded bitmap is far too large for a saved-state bundle, and the
+     * picked URI is what the picture is: re-reading it gives the same pixels.
+     * Re-editing an existing theme does not need this - the package is still on
+     * disk and [editTarget] names it.
+     */
+    private var sourceUri: Uri? = null
+
+    /** The framing the user has set up, so a rebuild can put it back. */
+    private var framing: ThemeBuilderFraming? = null
 
     private val picker = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri == null) {
@@ -67,6 +81,7 @@ class ModernThemeBuilderActivity : ComponentActivity() {
             leave()
             return@registerForActivityResult
         }
+        sourceUri = uri
         val bytes = readBytes(uri)
         if (bytes == null) fail() else start(bytes)
     }
@@ -77,14 +92,14 @@ class ModernThemeBuilderActivity : ComponentActivity() {
         editTarget = intent?.getStringExtra(EXTRA_TARGET)
             ?.takeIf { it.isNotEmpty() }
             ?.let(::File)
-        if (savedInstanceState != null && model != null) {
-            setContent { Wizard() }
-            return
-        }
         if (!ThemeBuilderBridge.available) {
             fail()
             return
         }
+        // A rebuild is not "start over": the picture is re-read from where it
+        // came from and the framing the user had set up is put back. Restarting
+        // the picker here would throw away the picture they had already chosen.
+        if (savedInstanceState != null && restore(savedInstanceState)) return
         val target = editTarget
         if (target == null) {
             picker.launch(IMAGE_TYPE)
@@ -92,6 +107,54 @@ class ModernThemeBuilderActivity : ComponentActivity() {
             val bytes = reopen(target)
             if (bytes == null) fail() else start(bytes)
         }
+    }
+
+    /**
+     * Puts back the framing after the process was killed, and reports whether
+     * there was anything to restore.
+     *
+     * Returning false lets onCreate fall through to the normal start, which is
+     * what a rebuild before a picture was chosen has to do.
+     */
+    private fun restore(state: Bundle): Boolean {
+        val uri = state.getString(KEY_SOURCE_URI)?.let(Uri::parse)
+        val scale = state.getFloat(KEY_CROP_SCALE, 0f)
+        if (uri == null && scale <= 0f) return false
+        sourceUri = uri
+        initialCropScale = scale
+        initialCropCenter = state.getFloat(KEY_CROP_CENTER_X, 0f) to
+            state.getFloat(KEY_CROP_CENTER_Y, 0f)
+        initialTransparency = state.getFloat(KEY_TRANSPARENCY, initialTransparency)
+        initialStep = when (state.getInt(KEY_STEP, STEP_CROP)) {
+            STEP_BRIGHTNESS -> ThemeBuilderStep.Brightness
+            else -> ThemeBuilderStep.Crop
+        }
+        val bytes = when {
+            uri != null -> readBytes(uri)
+            else -> editTarget?.let(::reopen)
+        }
+        if (bytes == null) {
+            fail()
+            return true
+        }
+        start(bytes)
+        return true
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        sourceUri?.let { outState.putString(KEY_SOURCE_URI, it.toString()) }
+        // The picture was chosen but the user has not framed it yet - there is a
+        // URI and nothing else to put back.
+        val current = framing ?: return
+        outState.putFloat(KEY_CROP_SCALE, current.cropScale)
+        outState.putFloat(KEY_CROP_CENTER_X, current.cropCenterX)
+        outState.putFloat(KEY_CROP_CENTER_Y, current.cropCenterY)
+        outState.putFloat(KEY_TRANSPARENCY, current.transparency)
+        outState.putInt(
+            KEY_STEP,
+            if (current.step == ThemeBuilderStep.Brightness) STEP_BRIGHTNESS else STEP_CROP,
+        )
     }
 
     private fun reopen(target: File): ByteArray? {
@@ -184,6 +247,8 @@ class ModernThemeBuilderActivity : ComponentActivity() {
                 initialCropCenter = initialCropCenter,
                 onCancel = ::leave,
                 onSave = ::complete,
+                initialStep = initialStep,
+                onFraming = { framing = it },
             )
         }
     }
@@ -267,6 +332,18 @@ class ModernThemeBuilderActivity : ComponentActivity() {
         const val RESULT_DELETED_NAME = "intent_extra_key_deleted_theme_file_name"
 
         private const val IMAGE_TYPE = "image/*"
+
+        /** Saved-state keys. Only the framing and the picture's origin, never
+         * the decoded bitmap - that is tens of megabytes and a bundle is not
+         * the place for it. */
+        private const val KEY_SOURCE_URI = "source_uri"
+        private const val KEY_CROP_SCALE = "crop_scale"
+        private const val KEY_CROP_CENTER_X = "crop_center_x"
+        private const val KEY_CROP_CENTER_Y = "crop_center_y"
+        private const val KEY_TRANSPARENCY = "transparency"
+        private const val KEY_STEP = "step"
+        private const val STEP_CROP = 0
+        private const val STEP_BRIGHTNESS = 1
 
         /**
          * A ceiling on the picked picture, well above any phone camera output.

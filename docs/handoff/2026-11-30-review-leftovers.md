@@ -54,14 +54,25 @@
 
 `scripts/verify_comment_language.py`：源码注释必须是英文，字符串字面量放行。
 
+## 本分支顺手解决的两条
+
+- `InlineAutofillCompat` 的 13 处无条件日志已改为 `HeaderAudit` 门控（同第三批）。生成物里
+  `Landroid/util/Log;->` 计数为 0，`HeaderAudit` 出现 14 次。
+- `generate_inline_autofill_smali.py` 不再依赖 `work/inline-autofill-synthetic-provider/libs/classes.jar`
+  （`fcb9f821`）。androidx 类型本就以 smali 形式 vendored 在 `patches/smali/androidx-inline/`，
+  缺的只是 javac 需要的声明，改为按 vendored 签名写 stub、两阶段编译。干净 checkout 上可跑。
+
 ## 还没做的
 
-- `InlineAutofillCompat` 的 13 处无条件日志。`generate_inline_autofill_smali.py` 依赖
-  `work/inline-autofill-synthetic-provider/libs/classes.jar`，这个文件没有任何一步生成，
-  脚本跑不了（2026-10-12 的交接记录里就记过）。改了源码没法重新生成 smali，只能留着。
-- 悬浮键盘的静态 View 引用泄漏、`FloatingAccessPointHandler` 的静态注册。
-- 设置页的主题向导旋转丢裁剪、进程重建丢编辑状态、预览旧回调覆盖。
-- `freezeDrawable` 每次分配 Bitmap、`applyDynamicFunctionIcon` 无负缓存。
+- 悬浮键盘的静态 View 引用：`FloatingKeyboardCompat` 有 9 个 `private static View` 强引用，
+  换宿主 View 时旧那套要等下次赋值才释放；`FloatingAccessPointHandler` 还有 `private static instance`。
+  收益是内存卫生，代价是牵动一大片静态方法签名，暂缓。
+- 设置页主题向导：已处理，见 `docs/handoff/2026-11-30-theme-wizard.md`。旋转丢裁剪的真正原因是
+  `onGeometry` 在尺寸变化时重新 seed 覆盖了用户取景；重建丢状态是因为
+  `onCreate` 里 `if (savedInstanceState != null && model != null)` 永远不成立，是死代码。两条都已修。
+  原记录里的「预览旧回调覆盖」在代码里找不到对应物，判定为当时推测。
+- `freezeDrawable` 每次分配 Bitmap（`HeaderActionSlot` 114、214 两处调用点）、
+  `applyDynamicFunctionIcon` 无负缓存。先确认是否在热路径再动。
 
 ## 一个已存的坑
 

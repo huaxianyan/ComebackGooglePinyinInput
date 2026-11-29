@@ -29,6 +29,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -193,6 +194,23 @@ internal fun themeCropGeometry(
 internal enum class ThemeBuilderStep { Crop, Brightness }
 
 /**
+ * What the wizard has to remember to survive its process being killed.
+ *
+ * Only the framing, not the picture: the picture is re-decoded from where it
+ * came from. The numbers are the ones the NEXT button writes into the package
+ * (`cropScale` in units of the preview ratio, the centre in source pixels), so
+ * handing them back as the wizard's initial framing restores exactly what the
+ * user had set up rather than approximately it.
+ */
+internal data class ThemeBuilderFraming(
+    val step: ThemeBuilderStep,
+    val cropScale: Float,
+    val cropCenterX: Float,
+    val cropCenterY: Float,
+    val transparency: Float,
+)
+
+/**
  * The custom-theme wizard: frame the picture, then set how dark the keyboard is.
  *
  * Two steps rather than two screens, because the second is only meaningful once
@@ -217,8 +235,10 @@ internal fun CustomThemeBuilderScreen(
     initialCropCenter: Pair<Float, Float>,
     onCancel: () -> Unit,
     onSave: (String) -> Unit,
+    initialStep: ThemeBuilderStep = ThemeBuilderStep.Crop,
+    onFraming: (ThemeBuilderFraming) -> Unit = {},
 ) {
-    var step by remember { mutableStateOf(ThemeBuilderStep.Crop) }
+    var step by remember { mutableStateOf(initialStep) }
     var scale by remember { mutableFloatStateOf(0f) }
     var center by remember { mutableStateOf(Offset.Zero) }
     var geometry by remember { mutableStateOf<ThemeCropGeometry?>(null) }
@@ -227,6 +247,36 @@ internal fun CustomThemeBuilderScreen(
     val image = remember(bitmap) { bitmap.asImageBitmap() }
     val bitmapWidth = bitmap.width
     val bitmapHeight = bitmap.height
+
+    // Reported upwards so the host can put it in its saved state. Written in
+    // the units the package uses, which is also what the host hands back as the
+    // initial framing after a rebuild.
+    val reportFraming = rememberUpdatedState(onFraming)
+    LaunchedEffect(step, scale, center, transparency, geometry) {
+        val current = geometry ?: return@LaunchedEffect
+        if (scale <= 0f) return@LaunchedEffect
+        val framed = current.sourceRect(scale, center, bitmapWidth, bitmapHeight)
+        // A rebuild can land on the brightness step, which normally only ever
+        // runs once the crop step has stored this. Without it the preview has
+        // nothing to draw and the page is blank.
+        if (step == ThemeBuilderStep.Brightness && cropRect == null) {
+            cropRect = AndroidRect(
+                framed.left.toInt(),
+                framed.top.toInt(),
+                framed.right.toInt(),
+                framed.bottom.toInt(),
+            )
+        }
+        reportFraming.value(
+            ThemeBuilderFraming(
+                step = step,
+                cropScale = scale / previewRatio,
+                cropCenterX = framed.center.x,
+                cropCenterY = framed.center.y,
+                transparency = transparency,
+            ),
+        )
+    }
 
     Column(
         modifier = Modifier
@@ -263,12 +313,13 @@ internal fun CustomThemeBuilderScreen(
                     .fillMaxWidth()
                     .weight(1f),
                 onGeometry = { fresh ->
+                    val previous = geometry
                     // Seeded once the container is measured, and again if the
                     // container's shape changed under it - a rotation, since this
                     // activity handles its own configuration changes. Re-seeding
                     // on every layout pass would undo the framing the user just
                     // chose.
-                    if (geometry == null || geometry?.window?.size != fresh.window.size) {
+                    if (previous == null) {
                         val seeded = if (initialCropScale > 0f) {
                             fresh.seed(
                                 cropScale = initialCropScale,
@@ -286,6 +337,45 @@ internal fun CustomThemeBuilderScreen(
                         }
                         scale = seeded.first
                         center = seeded.second
+                        geometry = fresh
+                    } else if (previous.window.size != fresh.window.size) {
+                        // The container changed shape. Carry the framing the user
+                        // is looking at across rather than starting from the
+                        // picture's fit: what they framed is a rectangle of the
+                        // picture, so read it back out of the old window and put
+                        // it in the new one. Without this a rotation silently
+                        // threw away the crop they had just set up.
+                        if (scale <= 0f) {
+                            geometry = fresh
+                        } else {
+                            val framed = previous.sourceRect(
+                                scale,
+                                center,
+                                bitmapWidth,
+                                bitmapHeight,
+                            )
+                            // The window grew or shrank with the container, so
+                            // keeping the view scale would keep the picture at
+                            // the same on-screen size and let the wider window
+                            // frame more of it. What has to stay put is the
+                            // rectangle of the picture, so the scale follows the
+                            // window's width instead. The framed centre is the
+                            // source centre whatever the scale is.
+                            val carried = scale *
+                                (fresh.window.width / previous.window.width)
+                            val seeded = fresh.seed(
+                                cropScale = carried / previewRatio,
+                                cropCenterX = framed.center.x,
+                                cropCenterY = framed.center.y,
+                                bitmapWidth = bitmapWidth.toFloat(),
+                                bitmapHeight = bitmapHeight.toFloat(),
+                                previewRatio = previewRatio,
+                            )
+                            scale = seeded.first
+                            center = seeded.second
+                            geometry = fresh
+                        }
+                    } else {
                         geometry = fresh
                     }
                 },

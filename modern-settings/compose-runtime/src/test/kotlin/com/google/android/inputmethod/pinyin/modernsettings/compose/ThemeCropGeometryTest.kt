@@ -110,6 +110,52 @@ class ThemeCropGeometryTest {
     }
 
     @Test
+    fun aRotationKeepsTheFramedRegionOfThePicture() {
+        // Portrait, then the same container rotated. The window is the same
+        // shape in both, so a framing carried across should cover the same
+        // rectangle of the picture - which is the whole point of the carry-over
+        // in CustomThemeBuilderScreen's onGeometry.
+        val portrait = themeCropGeometry(
+            containerWidth = 1000,
+            containerHeight = 2000,
+            bitmapWidth = 2000,
+            bitmapHeight = 1000,
+            previewRatio = 0.8f,
+            keyboardAspect = 0.5f,
+        )
+        val landscape = themeCropGeometry(
+            containerWidth = 2000,
+            containerHeight = 1000,
+            bitmapWidth = 2000,
+            bitmapHeight = 1000,
+            previewRatio = 0.8f,
+            keyboardAspect = 0.5f,
+        )
+
+        // A framing the user dragged to somewhere off centre.
+        val userScale = 0.9f
+        val userCenter = portrait.clampCenter(330f, 1400f, userScale, 2000f, 1000f)
+        val before = portrait.sourceRect(userScale, userCenter, 2000, 1000)
+
+        // Exactly what onGeometry does when the window's size changed.
+        val carried = userScale * (landscape.window.width / portrait.window.width)
+        val (carriedScale, carriedCenter) = landscape.seed(
+            cropScale = carried / 0.8f,
+            cropCenterX = before.center.x,
+            cropCenterY = before.center.y,
+            bitmapWidth = 2000f,
+            bitmapHeight = 1000f,
+            previewRatio = 0.8f,
+        )
+        val after = landscape.sourceRect(carriedScale, carriedCenter, 2000, 1000)
+
+        assertEquals(before.left, after.left, 0.5f)
+        assertEquals(before.top, after.top, 0.5f)
+        assertEquals(before.right, after.right, 0.5f)
+        assertEquals(before.bottom, after.bottom, 0.5f)
+    }
+
+    @Test
     fun aPictureSmallerThanTheWindowIsScaledUpToCoverIt() {
         val small = themeCropGeometry(
             containerWidth = 1000,
