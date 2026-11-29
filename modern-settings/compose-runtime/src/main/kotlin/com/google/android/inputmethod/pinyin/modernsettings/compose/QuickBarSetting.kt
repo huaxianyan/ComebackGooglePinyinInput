@@ -36,8 +36,9 @@ object QuickBarSetting {
     /**
      * Every shortcut the toolbar knows about, in its default order.
      *
-     * The floating entry and text editing start off: neither is in the stock bar, and the bar has
-     * to stay within [MAX_ENABLED] on its own rather than rely on the screen to clamp it.
+     * The order is the stock one: theme, one-handed, settings, text editing. The floating entry
+     * is inserted after one-handed and starts off, so a fresh install shows exactly what the stock
+     * app shows and stays within [MAX_ENABLED] without the screen having to clamp it.
      */
     val catalog: List<Entry> = listOf(
         Entry("access_point_theme_setting", R.string.modern_settings_quick_bar_theme, true),
@@ -47,9 +48,9 @@ object QuickBarSetting {
             true,
             R.string.modern_settings_quick_bar_one_handed_hint,
         ),
-        Entry("access_point_settings", R.string.modern_settings_quick_bar_settings, true),
-        Entry("access_point_textediting", R.string.modern_settings_quick_bar_text_editing, false),
         Entry("access_point_floating", R.string.modern_settings_quick_bar_floating, false),
+        Entry("access_point_textediting", R.string.modern_settings_quick_bar_text_editing, true),
+        Entry("access_point_settings", R.string.modern_settings_quick_bar_settings, true),
     )
 
     fun preferences(context: Context): SharedPreferences =

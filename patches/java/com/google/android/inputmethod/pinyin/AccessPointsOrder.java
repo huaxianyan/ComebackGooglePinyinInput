@@ -35,22 +35,29 @@ public final class AccessPointsOrder {
     /**
      * Entries the stock app shows before anyone touches the toolbar, in its own order.
      *
-     * <p>The stock list carries exactly these three. Text editing comes from an extension and the
-     * floating keyboard is ours, so neither of them starts on.
+     * <p>The stock toolbar shows theme, one-handed and settings, plus text editing from an
+     * extension. Those four start on, in the stock order. The floating keyboard is this project's
+     * addition and starts off.
      */
     private static final String[] DEFAULT_ENABLED = {
-        "access_point_one_handed",
-        "access_point_settings",
         "access_point_theme_setting",
+        "access_point_one_handed",
+        "access_point_textediting",
+        "access_point_settings",
     };
 
-    /** Every entry id the app can put on the toolbar. Anything else is dropped from the file. */
+    /**
+     * Every entry id the app can put on the toolbar, in display order.
+     *
+     * <p>Mirrors the catalog in QuickBarSetting.kt. Keep the two in the same order: this one
+     * decides where a newly seen id lands.
+     */
     private static final String[] KNOWN_IDS = {
         "access_point_theme_setting",
         "access_point_one_handed",
-        "access_point_settings",
-        "access_point_textediting",
         "access_point_floating",
+        "access_point_textediting",
+        "access_point_settings",
     };
 
     private AccessPointsOrder() {
