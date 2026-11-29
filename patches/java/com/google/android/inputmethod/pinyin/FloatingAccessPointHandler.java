@@ -21,7 +21,15 @@ public final class FloatingAccessPointHandler
 
     private static final String STRING_ID = "id_access_point_floating";
 
-    private static boolean registered;
+    /**
+     * The manager the handler is currently registered with.
+     *
+     * <p>Compared by instance on purpose, not guarded by a one-shot flag. The call site runs on
+     * every configuration change, and the manager is rebuilt along with the keyboard - a fresh
+     * manager starts with an empty handler list. A one-shot flag left the entry dead for the rest
+     * of the process after the first rebuild, which reads as "the shortcut stopped working".
+     */
+    private static AccessPointsManager registeredManager;
     private static FloatingAccessPointHandler instance;
 
     private final Context context;
@@ -35,12 +43,14 @@ public final class FloatingAccessPointHandler
     }
 
     /**
-     * Registers the handler once. Called from the stock service after it has built its access
-     * point manager.
+     * Registers the handler with [manager], unless this exact manager already has it. Called from
+     * the stock service after it has built its access point manager, on every configuration
+     * change.
      */
     public static void register(Context context, AccessPointsManager manager) {
-        if (registered || context == null || manager == null) return;
-        registered = true;
+        if (context == null || manager == null) return;
+        if (manager == registeredManager) return;
+        registeredManager = manager;
         instance = new FloatingAccessPointHandler(context, resolveId(context), manager);
         if (instance.id != null) manager.a(instance);
     }
