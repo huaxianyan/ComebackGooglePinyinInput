@@ -185,6 +185,7 @@
     <string name="modern_settings_idle_fade_summary">Fades to half transparent when idle, floating keyboard only</string>
     <string name="modern_settings_quick_bar_title">Toolbar shortcuts</string>
     <string name="modern_settings_quick_bar_summary">Which entries appear, and in what order</string>
+    <string name="modern_settings_dictionary_import_failed">Dictionary import failed. The file may be invalid or inaccessible.</string>
     <string name="modern_settings_quick_bar_theme">Theme</string>
     <string name="modern_settings_quick_bar_one_handed">One-handed mode</string>
     <string name="modern_settings_quick_bar_one_handed_hint">The floating keyboard hides it no matter what this is set to</string>

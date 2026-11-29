@@ -372,8 +372,23 @@ class ModernSettingsActivity : ComponentActivity() {
                                 )
                             },
                             onConfirmImportBackup = {
-                                dictionaryImport.selected?.let(dictionaryRepository::importBackup)
-                                dictionaryImport = DictionaryImportStateReducer.close()
+                                val selected = dictionaryImport.selected
+                                if (selected != null) {
+                                    val ok = dictionaryRepository.importBackup(selected)
+                                    if (!ok) {
+                                        // 导入失败不能只关掉确认框，用户会以为已经导进去了。
+                                        // 保留当前选择以便重试，并给出提示。
+                                        android.widget.Toast.makeText(
+                                            this@ModernSettingsActivity,
+                                            R.string.modern_settings_dictionary_import_failed,
+                                            android.widget.Toast.LENGTH_SHORT,
+                                        ).show()
+                                    } else {
+                                        dictionaryImport = DictionaryImportStateReducer.close()
+                                    }
+                                } else {
+                                    dictionaryImport = DictionaryImportStateReducer.close()
+                                }
                             },
                             onShortcutsEnabledChange = { enabled ->
                                 dictionaryRepository.setShortcutsEnabled(enabled)

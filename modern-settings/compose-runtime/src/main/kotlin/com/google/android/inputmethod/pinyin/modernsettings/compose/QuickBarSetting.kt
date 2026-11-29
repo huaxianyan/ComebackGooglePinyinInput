@@ -58,10 +58,10 @@ object QuickBarSetting {
     /**
      * Reads the stored list, using [catalog] as the default when nothing usable is saved.
      *
-     * Unknown ids are dropped and missing ones are appended in their catalog order, so an entry
-     * added in a later build shows up without the user having to reset anything. A list written by
-     * an older build that switched on more than [MAX_ENABLED] is clamped here too, so this screen
-     * and the toolbar never disagree about what is on.
+     * Unknown ids are kept as they are and missing ones are appended in their catalog order, so an
+     * entry added in a later build shows up without the user having to reset anything. A list
+     * written by an older build that switched on more than [MAX_ENABLED] is clamped here too, so
+     * this screen and the toolbar never disagree about what is on.
      *
      * Read-only: callers that change the list persist it themselves.
      */
@@ -70,9 +70,12 @@ object QuickBarSetting {
         val stored = if (raw.isNullOrEmpty()) {
             emptyList()
         } else {
+            val seen = mutableSetOf<String>()
             raw.split("|").mapNotNull { item ->
                 val parts = item.split(":")
                 if (parts.size != 2) return@mapNotNull null
+                // 重复 id 会让 LazyColumn 的 key 重复而崩溃，与原生侧一样只保留第一个。
+                if (!seen.add(parts[0])) return@mapNotNull null
                 // 本版本不认识的 id 原样保留，不丢。降级到旧版再进一次设置页会把新版加的
                 // 入口永久删掉，与 AccessPointsOrder 的透传语义保持一致。
                 val known = catalog.firstOrNull { it.id == parts[0] }
@@ -146,6 +149,8 @@ object QuickBarSetting {
         val before = entries(context)
         val alreadyOn = before.any { it.id == id && it.enabled }
         if (enabled && !alreadyOn && before.count { it.enabled } >= MAX_ENABLED) return before
+        // 最后一个不能关：原生侧全关时保留旧工具栏，设置页会与之不一致。
+        if (!enabled && alreadyOn && before.count { it.enabled } <= 1) return before
         val entries = before.map { if (it.id == id) it.copy(enabled = enabled) else it }
         setEntries(context, entries)
         return entries

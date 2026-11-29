@@ -83,8 +83,11 @@ internal fun QuickBarSettingsScreen(onNavigateBack: () -> Unit) {
             items(entries, key = { it.id }) { entry ->
                 val label = entry.label ?: stringResource(entry.labelRes)
                 // A switched-on row can always be switched off, which is what keeps the limit from
-                // trapping an entry that is already on.
-                val canToggle = entry.enabled || !atLimit
+                // trapping an entry that is already on. The last one cannot be switched off,
+                // though: the toolbar keeps its previous list when everything is off, so the two
+                // sides would disagree.
+                val canToggle = (entry.enabled && entries.count { it.enabled } > 1) ||
+                    (!entry.enabled && !atLimit)
                 ListItem(
                     modifier = Modifier.toggleable(
                         value = entry.enabled,

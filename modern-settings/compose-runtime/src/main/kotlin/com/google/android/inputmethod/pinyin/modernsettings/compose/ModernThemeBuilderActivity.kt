@@ -240,8 +240,19 @@ class ModernThemeBuilderActivity : ComponentActivity() {
 
     private fun readBytes(uri: Uri): ByteArray? = runCatching {
         contentResolver.openInputStream(uri)?.use { stream ->
-            val bytes = stream.readBytes()
-            bytes.takeIf { it.size <= MAX_IMAGE_BYTES }
+            // 有界读取：最多读 MAX_IMAGE_BYTES + 1 字节，超限立即停止。readBytes() 会把整个
+            // 流读进内存，上限形同虚设，大图直接 OOM。
+            val out = java.io.ByteArrayOutputStream()
+            val buffer = ByteArray(8192)
+            var total = 0
+            while (true) {
+                val read = stream.read(buffer)
+                if (read < 0) break
+                total += read
+                if (total > MAX_IMAGE_BYTES) return@use null
+                out.write(buffer, 0, read)
+            }
+            out.toByteArray()
         }
     }.getOrNull()
 
