@@ -56,8 +56,6 @@ public final class AccessPointsOrder {
 
         boolean floating = FloatingKeyboardCompat.isEnabled(context);
         String raw = readShortcuts(context);
-
-        String raw = readShortcuts(context);
         if (raw == null || raw.isEmpty()) {
             // Nothing stored yet, so the stock list is the default. The stock bar already fills
             // MAX_ENABLED slots on its own, and the floating entry is the newest addition, so it
