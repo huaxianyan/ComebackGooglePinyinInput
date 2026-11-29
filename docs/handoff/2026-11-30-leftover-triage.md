@@ -16,14 +16,20 @@
 
 顺手把设置结果的三个动作提成 `applyMaskedIcon`，两处 return 前复用。
 
-**验证边界**：`SystemAutoThemeCompat` 是 Android 类，项目没有 Robolectric，
-`patches/java` 不进 JVM 单测。实机只验证了默认主题（非动态）下键盘与 Header 正常显示、
-不崩，`app` 构建与 8 个生成器门禁通过。动态主题那条路径没跑到——在设置页点「动态颜色」
-卡片没有生效（偏好里 `additional_keyboard_theme` 仍是 `assets:theme_package_metadata_material_light.binarypb`），
-没查出原因就停了，因为继续试下去的代价超过这条改动的风险。
+**验证**：你切到动态颜色后（`additional_keyboard_theme=files:dynamic_theme.zip`、
+`compat_system_dynamic_color_theme=true`），在测试包上实机看过：
 
-这条改动的等价性靠审阅成立：命中缓存的分支与原命中分支一致；新写入 `null` 的分支
-原本就是 `return`。如果之后在动态主题下看到功能图标不显示或颜色不对，先怀疑这里。
+- 键盘整体跟随动态取色，退格图标纯白不透明，没有出现半透明或缺失
+- Header 上的分享 / 复制 / 编辑三个图标同样正常
+- 转一次横屏再转回，让 Header 重建（缓存第二次命中）：重新截图与转屏前逐像素
+  相同，差异只在状态栏时钟区域
+
+改之前也验证过默认主题下键盘与 Header 正常。`SystemAutoThemeCompat` 是 Android 类，
+项目没有 Robolectric，`patches/java` 不进 JVM 单测；上机截图是目前的验证方式。
+
+中间失败过一次：在设置页点「动态颜色」卡片两次都没生效，偏好没变，没查出原因就停了。
+后来你自己切过去，因此上面的验证才成立。如果之后在动态主题下看到功能图标不显示或颜色
+不对，先怀疑这里。
 
 ## 2. `freezeDrawable` 每次分配 Bitmap：不改
 
@@ -52,5 +58,7 @@ divider 是 1 像素宽的窄条，`Bitmap.createBitmap(1, height)` 的开销可
 
 测试期间把默认输入法临时切到测试包，结束后切回原值
 `com.catchingnow.madamada/.ime.MadamadaInputMethodService`，已核对。
+为比对各次截图做了一轮横竖屏切换，结束后 `user_rotation` 已删、
+`accelerometer_rotation` 恢复 1。
 主题偏好未改动。删掉了 `uiautomator dump` 产生的 `/sdcard/ui.xml`。
 设备侧没有留下其他产物。
