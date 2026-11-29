@@ -293,7 +293,15 @@ public final class DictionarySafetyGuard {
             DictionarySafetyKind kind) {
         SharedPreferences preferences = store.preferences();
         DictionaryFileSnapshot files = new DictionaryFileSnapshot(context, kind);
-        byte[] current = files.read();
+        byte[] current;
+        try {
+            current = files.readOrThrow();
+        } catch (java.io.IOException unreadable) {
+            // 读取失败不是零字节。权限异常、瞬时 I/O 错误、句柄耗尽都会走到这里，此时必须
+            // 停止，不得更新基线、保留副本或恢复——否则一次读取失败就变成真实的数据回滚。
+            record(store, "词库文件读取失败，已跳过本次检查");
+            return false;
+        }
         long size = current == null ? 0L : current.length;
         long high = preferences.getLong(DictionarySafetyStore.KEY_FILE_HIGH_WATER, 0L);
 
@@ -346,7 +354,11 @@ public final class DictionarySafetyGuard {
         long recordedSize = preferences.getLong(DictionarySafetyStore.KEY_KNOWN_FILE_SIZE, 0L);
         long currentSize = DictionarySafetyStore.mainDictionarySize(context, kind);
         if (recordedSize <= 0L || currentSize <= 0L) return null;
-        if (readable <= 0) return Boolean.FALSE;
+        if (readable <= 0) {
+            // 引擎暂时返回空数组、但文件仍在且没同步缩小时，恰恰是最需要兜底的情况。
+            // 直接判成「真删」会放弃恢复，让一次空读变成永久丢失。
+            return currentSize > 0L ? Boolean.TRUE : Boolean.FALSE;
+        }
         long expected = recordedSize * readable / known;
         return Boolean.valueOf(currentSize > expected * 2L);
     }

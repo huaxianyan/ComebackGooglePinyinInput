@@ -43,8 +43,27 @@ final class DictionaryFileSnapshot {
         return directory;
     }
 
-    /** Reads the dictionary file, or null when it is missing or unreadable. */
+    /**
+     * Reads the dictionary file, or null when it is missing or unreadable.
+     *
+     * <p>Null on both paths is dangerous: the caller treats it as zero bytes and may restore an
+     * older copy over a healthy file. Callers that need to distinguish should use
+     * {@link #readOrThrow()} instead.
+     */
     byte[] read() {
+        try {
+            return readOrThrow();
+        } catch (IOException unreadable) {
+            return null;
+        }
+    }
+
+    /**
+     * Reads the dictionary file, or null when it does not exist.
+     *
+     * <p>Throws on I/O errors, so a transient failure cannot be mistaken for an empty file.
+     */
+    byte[] readOrThrow() throws IOException {
         File source = new File(context.getFilesDir(), kind.fileName);
         if (!source.isFile()) return null;
         InputStream in = null;
@@ -55,8 +74,6 @@ final class DictionaryFileSnapshot {
             int read;
             while ((read = in.read(buffer)) != -1) bytes.write(buffer, 0, read);
             return bytes.toByteArray();
-        } catch (IOException unreadable) {
-            return null;
         } finally {
             closeQuietly(in);
         }
