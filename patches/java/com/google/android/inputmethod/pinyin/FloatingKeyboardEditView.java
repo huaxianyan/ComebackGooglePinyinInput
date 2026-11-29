@@ -48,6 +48,9 @@ public final class FloatingKeyboardEditView extends FrameLayout {
     private Listener listener;
     private int activeCorner = -1;
     private boolean dragging;
+    /** Last raw position while dragging, to finish a stream whose pointer vanished. */
+    private float lastDragRawX;
+    private float lastDragRawY;
     /** Only one gesture at a time: a second finger would otherwise overwrite the anchor. */
     private int activePointer = -1;
 
@@ -130,6 +133,14 @@ public final class FloatingKeyboardEditView extends FrameLayout {
             case MotionEvent.ACTION_POINTER_DOWN:
                 // A second finger during a drag is ignored rather than started as a scale.
                 return true;
+            case MotionEvent.ACTION_POINTER_UP:
+                // Lifting the finger that started the drag ends it. Without this the final
+                // ACTION_UP cannot find that pointer, no finish is reported, and the next gesture
+                // resumes from a stale origin.
+                if (event.getPointerId(event.getActionIndex()) == activePointer) {
+                    return endDrag(event);
+                }
+                return true;
             case MotionEvent.ACTION_UP:
             case MotionEvent.ACTION_CANCEL:
                 return endDrag(event);
@@ -141,9 +152,15 @@ public final class FloatingKeyboardEditView extends FrameLayout {
     private boolean endDrag(MotionEvent event) {
         if (!dragging) return true;
         int index = event.findPointerIndex(activePointer);
-        if (index >= 0) reportDrag(event, index, true);
         dragging = false;
         activePointer = -1;
+        if (index >= 0) {
+            reportDrag(event, index, true);
+        } else if (listener != null) {
+            // The stream is over but the pointer is gone. Report a finish from the last known raw
+            // position so the compat side clears its dragging flag instead of staying armed.
+            listener.onDrag(lastDragRawX, lastDragRawY, true);
+        }
         return true;
     }
 
@@ -165,27 +182,41 @@ public final class FloatingKeyboardEditView extends FrameLayout {
             }
             case MotionEvent.ACTION_POINTER_DOWN:
                 return true;
+            case MotionEvent.ACTION_POINTER_UP:
+                // Same as a drag: losing the tracking pointer must still end the gesture, or the
+                // compat side keeps its scaling flag set for the next one.
+                if (event.getPointerId(event.getActionIndex()) == activePointer) {
+                    return endScale(corner, event);
+                }
+                return true;
             case MotionEvent.ACTION_UP:
             case MotionEvent.ACTION_CANCEL:
-                if (activeCorner != corner) return true;
-                int index = event.findPointerIndex(activePointer);
-                if (index >= 0) reportScale(corner, event, index, true);
-                else if (event.getActionMasked() == MotionEvent.ACTION_CANCEL) {
-                    // The stream was cancelled with the tracking pointer already gone; the
-                    // compat side still has to be told the gesture is over.
-                    reportScale(corner, event, 0, true);
-                }
-                activeCorner = -1;
-                activePointer = -1;
-                return true;
+                return endScale(corner, event);
             default:
                 return true;
         }
     }
 
+    private boolean endScale(int corner, MotionEvent event) {
+        if (activeCorner != corner) return true;
+        int index = event.findPointerIndex(activePointer);
+        if (index >= 0) {
+            reportScale(corner, event, index, true);
+        } else {
+            // The stream is over but the tracking pointer is gone; the compat side still has to
+            // be told, or its scaling flag stays set into the next gesture.
+            reportScale(corner, event, 0, true);
+        }
+        activeCorner = -1;
+        activePointer = -1;
+        return true;
+    }
+
     private void reportDrag(MotionEvent event, int index, boolean finished) {
         if (listener == null) return;
-        listener.onDrag(rawX(event, index), rawY(event, index), finished);
+        lastDragRawX = rawX(event, index);
+        lastDragRawY = rawY(event, index);
+        listener.onDrag(lastDragRawX, lastDragRawY, finished);
     }
 
     private void reportScale(int corner, MotionEvent event, int index, boolean finished) {

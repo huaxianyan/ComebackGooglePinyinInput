@@ -896,7 +896,6 @@ public final class FloatingKeyboardCompat {
             host.addView(cardShadow, 0, new FrameLayout.LayoutParams(
                     FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
             cardShadow.setTranslationZ(-1f);
-            cardShadowArea = area;
             cardShadowSync = new android.view.ViewTreeObserver.OnPreDrawListener() {
                 @Override
                 public boolean onPreDraw() {
@@ -906,6 +905,9 @@ public final class FloatingKeyboardCompat {
             };
             host.getViewTreeObserver().addOnPreDrawListener(cardShadowSync);
         }
+        // Same host can be handed a different card after a theme change or an input view rebuild.
+        // Tracking only the first one would leave the shadow on stale geometry.
+        cardShadowArea = area;
         syncCardShadow();
     }
 
@@ -1553,7 +1555,6 @@ public final class FloatingKeyboardCompat {
         }
     }
 
-    /** Snaps to the nearest edge or centre, docks when released low, and stores the result. */
     /** Stores the card's current spot without applying the docking rule. */
     private static void persistPosition(View view, View decor) {
         View area = findKeyboardArea(decor);
@@ -1568,6 +1569,10 @@ public final class FloatingKeyboardCompat {
                 .putFloat(KEY_Y_FRACTION + orientation(context),
                         fractionFromTranslation(area, decor, factor, range, false))
                 .apply();
+        // A cancelled drag leaves the card where the finger was, but the touchable region is
+        // recomputed from the view tree. Without this the keys stay hittable at the old spot.
+        moveHandle(decor, area);
+        decor.requestLayout();
     }
 
     private static void settle(View view, View decor) {
