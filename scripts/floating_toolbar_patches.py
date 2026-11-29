@@ -3,17 +3,23 @@
 自建那一行已经废弃：原生 bar 的布局、点击和动画都更稳，改列表就够了。
 
 `AccessPointsManager` 用两组字段描述入口：`a:` 那组是注册进来的全量（`a(Laon;)V` 往末尾
-追加），`b:` 那组是 `a(Z)V` 每次渲染前按当前状态重建的成品。只改 `a:` 没有用——重建会在
-后面把它覆盖掉，所以钩子挂在重建完成、正要交给 `AccessPointsBar` 的那一刻，直接改 v0/v1。
+追加），`b:` 那组是每次渲染前按当前状态重建的成品。只改 `a:` 没有用——重建会在后面把它
+覆盖掉，所以要在重建完成、正要交给 `AccessPointsBar` 的那一刻动手。
 
-挂点只有一个：`a(Z)V` 里 `AccessPointsBar;->a(List)` 之前。切换键盘、展开收起、改完设置
-最后都会走到这次渲染，一处就够。
+挂两处，各管一端：
+
+- `AccessPointsManager.<init>`：进程启动，把配置文件里超量的入口收敛掉并写回
+- `AccessPointsBar;->a(List)I`：每次渲染，把列表按上限截断
+
+工具栏只在**展开**时走渲染那个方法，折叠态不重绘。验证行为必须先展开快捷栏，
+否则看到的永远是上一次留下的视图。
 """
 
 from pathlib import Path
 
 COMPAT = "Lcom/google/android/inputmethod/pinyin/AccessPointsOrder;"
 NL = chr(10)
+
 BAR = (
     "smali/com/google/android/apps/inputmethod/libs/framework/keyboard/widget/"
     "AccessPointsBar.smali"
@@ -34,39 +40,6 @@ SHOW = NL.join(
     ]
 )
 
-MANAGER = (
-    "smali/com/google/android/apps/inputmethod/libs/framework/core/AccessPointsManager.smali"
-)
-MARKER = "AccessPointsOrder;->apply"
-PROLOGUE = ".prologue"
-CONTEXT_FIELD = (
-    "Lcom/google/android/apps/inputmethod/libs/framework/core/AccessPointsManager;"
-    "->a:Landroid/content/Context;"
-)
-LIST_FIELD = (
-    "Lcom/google/android/apps/inputmethod/libs/framework/core/AccessPointsManager;"
-    "->a:Ljava/util/List;"
-)
-SET_FIELD = (
-    "Lcom/google/android/apps/inputmethod/libs/framework/core/AccessPointsManager;"
-    "->a:Ljava/util/Set;"
-)
-REFRESH_SIGNATURE = ".method final a(Z)V"
-TOGGLE_SIGNATURE = (
-    ".method final a(Lcom/google/android/apps/inputmethod/libs/framework/core/Event;Z)V"
-)
-# 两个方法里紧跟 prologue 的常量初始化，钩子插在它们后面，原位置不再重复。
-REFRESH_CONSTANTS = ("    const/4 v6, 0x0", "    const/4 v5, 0x1")
-TOGGLE_CONSTANTS = ("    const/4 v5, 0x1", "    const/4 v4, 0x0")
-
-
-# 挂点放在工具栏自己身上，而不是管理器里那个组装方法：管理器有两条路径把入口交给工具栏，
-# 只有一条经过组装方法，所以挂在那边会漏掉实际渲染的那次。挂在工具栏的入口方法上，
-# 两条路径都覆盖。
-BAR = (
-    "smali/com/google/android/apps/inputmethod/libs/framework/keyboard/widget/"
-    "AccessPointsBar.smali"
-)
 BAR_SIGNATURE = ".method public final a(Ljava/util/List;)I"
 # 方法原本声明 9 个局部寄存器（v0-v8）。多留一个 v9 专门装 context，
 # 不碰原生正在用的任何一个。
@@ -84,9 +57,10 @@ BAR_HOOK = NL.join(
         "",
     ]
 )
+# 上一版的三参数钩子指向已经删掉的方法，在它旁边再插一个会在渲染时 NoSuchMethodError。
+BAR_STALE = "Ljava/util/Set;)V"
 
-
-MANAGER_INIT = (
+MANAGER = (
     "smali/com/google/android/apps/inputmethod/libs/framework/core/AccessPointsManager.smali"
 )
 MANAGER_INIT_SIGNATURE = (
@@ -112,30 +86,34 @@ def apply_floating_toolbar(decoded: Path) -> None:
 
 
 def _hook_manager_init(decoded: Path) -> None:
-    # 工具栏绘制那条路径查不到调用点，改在管理器构造时就把配置文件修好：
+    # 工具栏绘制那条路径拿不到可用的 context，改在管理器构造时就把配置文件修好：
     # 只要是这个进程起来，配置必然是合规的，后面谁怎么读都不会读到超量内容。
-    path = decoded / MANAGER_INIT
+    path = decoded / MANAGER
     source = path.read_text(encoding="utf-8")
     if "->normalizeNow(" in source:
         return
     count = source.count(MANAGER_INIT_SIGNATURE)
     if count != 1:
         raise SystemExit(
-            f"{MANAGER_INIT}: 构造函数签名应唯一，实际 {count} 处，拒绝猜测插入点"
+            f"{MANAGER}: 构造函数签名应唯一，实际 {count} 处，拒绝猜测插入点"
         )
     spot = source.index(MANAGER_INIT_SIGNATURE)
-    prologue = source.index("    .prologue", spot)
+    prologue = source.find("    .prologue", spot)
+    if prologue < 0:
+        raise SystemExit(f"{MANAGER}: 构造函数里找不到 .prologue")
     insert = source.index(chr(10), prologue) + 1
     path.write_text(source[:insert] + MANAGER_INIT_HOOK + source[insert:], encoding="utf-8")
 
 
 def _hook_bar(decoded: Path) -> None:
-    # 渲染入口。上一次这里读的是管理器的字段，但这是工具栏类，类型对不上，整个方法校验失败，
-    # 输入法一启动就崩。context 从视图自己取，类型天然正确。
+    # 渲染入口。早期版本在这里读的是管理器的字段，但这是工具栏类，类型对不上，
+    # 整个方法校验失败，输入法一启动就崩。context 从视图自己取，类型天然正确。
     path = decoded / BAR
     source = path.read_text(encoding="utf-8")
     if "->apply(Landroid/content/Context;Ljava/util/List;)V" in source:
         return
+    if BAR_STALE in source:
+        raise SystemExit(f"{BAR}: 解码目录里是旧版三参数钩子，请重新解码再打补丁")
     count = source.count(BAR_SIGNATURE)
     if count != 1:
         raise SystemExit(
@@ -144,49 +122,20 @@ def _hook_bar(decoded: Path) -> None:
     spot = source.index(BAR_SIGNATURE)
     end = source.index(".end method", spot)
 
-    locals_spot = source.index(BAR_LOCALS, spot)
-    if locals_spot > end:
-        raise SystemExit(f"{BAR}: 找不到 a(List) 的 {BAR_LOCALS}")
+    locals_spot = source.find(BAR_LOCALS, spot)
+    if locals_spot < 0 or locals_spot > end:
+        raise SystemExit(f"{BAR}: 找不到 a(List) 的 {BAR_LOCALS}，基础 APK 可能换了版本")
     source = (
         source[:locals_spot]
         + BAR_LOCALS_WITH_SPARE
         + source[locals_spot + len(BAR_LOCALS):]
     )
 
-    prologue = source.index("    .prologue", spot)
+    prologue = source.find("    .prologue", spot)
+    if prologue < 0:
+        raise SystemExit(f"{BAR}: a(List) 里找不到 .prologue")
     insert = source.index(chr(10), prologue) + 1
     path.write_text(source[:insert] + BAR_HOOK + source[insert:], encoding="utf-8")
-
-
-def _hook(source: str, signature: str, constants) -> str:
-    start = source.index(signature)
-    prologue = source.index(PROLOGUE, start)
-    end = prologue + len(PROLOGUE)
-
-    hook = NL.join(
-        [
-            PROLOGUE,
-            "",
-            constants[0],
-            "",
-            constants[1],
-            "",
-            f"    iget-object v0, p0, {CONTEXT_FIELD}",
-            "",
-            f"    iget-object v1, p0, {LIST_FIELD}",
-            "",
-            f"    iget-object v2, p0, {SET_FIELD}",
-            "",
-            f"    invoke-static {{v0, v1, v2}}, {COMPAT}->"
-            "apply(Landroid/content/Context;Ljava/util/List;Ljava/util/Set;)V",
-        ]
-    )
-
-    tail = source[end:]
-    dup = NL.join(["", constants[0], "", constants[1]])
-    if tail.startswith(dup):
-        tail = tail[len(dup):]
-    return source[:prologue] + hook + tail
 
 
 def _restore_icon_visibility(decoded: Path) -> None:

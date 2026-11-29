@@ -2,8 +2,6 @@ package com.google.android.inputmethod.pinyin;
 
 import android.content.Context;
 
-import java.io.File;
-import java.io.FileInputStream;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -23,7 +21,13 @@ public final class AccessPointsOrder {
     private static final String PREFERENCES = "floating_keyboard_preferences";
     private static final String SHORTCUTS_KEY = "shortcuts";
 
-    /** How many shortcuts the toolbar shows at once. Same number as QuickBarSetting.MAX_ENABLED. */
+    /**
+     * How many shortcuts the toolbar shows at once. Same number as QuickBarSetting.MAX_ENABLED.
+     *
+     * <p>The bar has a limit of its own, but the theme sets it to five and the bar only starts
+     * collapsing into an overflow panel past it. A five-entry list is therefore drawn in full,
+     * which is the whole reason this clamp exists here instead of being left to the bar.
+     */
     private static final int MAX_ENABLED = 4;
 
     /**
@@ -179,8 +183,6 @@ public final class AccessPointsOrder {
     }
 
     private static String readShortcuts(Context context) {
-        String fromFile = readFromFile(context);
-        if (fromFile != null && !fromFile.isEmpty()) return fromFile;
         try {
             return context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
                     .getString(SHORTCUTS_KEY, null);
@@ -190,33 +192,4 @@ public final class AccessPointsOrder {
         }
     }
 
-    private static String readFromFile(Context context) {
-        FileInputStream stream = null;
-        try {
-            File dir = context.getFilesDir().getParentFile();
-            File file = new File(dir, "shared_prefs/" + PREFERENCES + ".xml");
-            if (!file.isFile()) return null;
-            stream = new FileInputStream(file);
-            byte[] buffer = new byte[(int) file.length()];
-            int read = stream.read(buffer);
-            if (read <= 0) return null;
-            String xml = new String(buffer, 0, read, "UTF-8");
-            int start = xml.indexOf("name=\"" + SHORTCUTS_KEY + "\"");
-            if (start < 0) return null;
-            int valueStart = xml.indexOf('>', start);
-            int valueEnd = xml.indexOf('<', valueStart);
-            if (valueStart < 0 || valueEnd < 0) return null;
-            return xml.substring(valueStart + 1, valueEnd);
-        } catch (Throwable error) {
-            return null;
-        } finally {
-            if (stream != null) {
-                try {
-                    stream.close();
-                } catch (Throwable ignored) {
-                    // Nothing useful to do while closing.
-                }
-            }
-        }
-    }
 }
