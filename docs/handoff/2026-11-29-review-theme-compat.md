@@ -49,9 +49,13 @@ render 失败把手势清掉后降级回原生层。抽出 `releaseHost()`，det
 
 ## 待确认
 
-- Inline Autofill 和简繁切换键都没有偏好开关，与 `AGENTS.md`「新增原生能力须
-  默认关闭」的字面要求冲突。是否已在 `docs/handoff/DECISIONS.md` 里写成明确例外，
-  需要确认。
+- **只有 Inline Autofill 没有偏好开关**，与 `AGENTS.md`「新增原生能力须默认关闭」的
+  字面要求冲突。是否已在 `docs/handoff/DECISIONS.md` 里写成明确例外，需要确认。
+
+  简繁切换键**有**开关，已核实：偏好键 `show_simplified_traditional_header_toggle`，
+  契约在 `BooleanSettingContracts.kt`（默认 `true`），设置页在 `KeyboardSettingsScreens.kt`
+  （「显示简繁切换按钮」），`SimplifiedTraditionalToggleKeyView` 监听该键。
+  默认开启但不锁死，属于搬迁已有能力而非新增，不违反约定。
 - `softkey_candidate.xml` 的结构契约（`HeaderVisualSlot` 依赖
   `separator.getParent().getParent()`）没有门禁钉住，结构调整只会变成运行时不显示。
 
