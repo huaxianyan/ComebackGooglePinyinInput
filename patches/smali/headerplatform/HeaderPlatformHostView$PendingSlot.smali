@@ -32,25 +32,25 @@
 .method constructor <init>(Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderPlatformHostView$RenderedSlot;Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderContribution;JLcom/google/android/inputmethod/pinyin/headerplatform/HeaderRenderedContent;Z)V
     .locals 0
 
-    .line 304
+    .line 305
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    .line 305
+    .line 306
     iput-object p1, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderPlatformHostView$PendingSlot;->target:Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderPlatformHostView$RenderedSlot;
 
-    .line 306
+    .line 307
     iput-object p2, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderPlatformHostView$PendingSlot;->contribution:Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderContribution;
 
-    .line 307
+    .line 308
     iput-wide p3, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderPlatformHostView$PendingSlot;->renderGeneration:J
 
-    .line 308
+    .line 309
     iput-object p5, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderPlatformHostView$PendingSlot;->prepared:Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderRenderedContent;
 
-    .line 309
+    .line 310
     iput-boolean p6, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderPlatformHostView$PendingSlot;->unchanged:Z
 
-    .line 310
+    .line 311
     return-void
 .end method
 
@@ -59,7 +59,7 @@
 .method cancel()V
     .locals 1
 
-    .line 337
+    .line 338
     iget-boolean v0, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderPlatformHostView$PendingSlot;->committed:Z
 
     if-nez v0, :cond_0
@@ -72,20 +72,20 @@
 
     invoke-interface {v0}, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderRenderedContent;->release()V
 
-    .line 338
+    .line 339
     :cond_0
     const/4 v0, 0x0
 
     iput-object v0, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderPlatformHostView$PendingSlot;->prepared:Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderRenderedContent;
 
-    .line 339
+    .line 340
     return-void
 .end method
 
 .method commit()V
     .locals 6
 
-    .line 313
+    .line 314
     iget-boolean v0, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderPlatformHostView$PendingSlot;->committed:Z
 
     const/4 v1, 0x1
@@ -98,7 +98,7 @@
 
     goto/16 :goto_2
 
-    .line 317
+    .line 318
     :cond_0
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderPlatformHostView$PendingSlot;->prepared:Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderRenderedContent;
 
@@ -117,16 +117,16 @@
 
     move-result-object v0
 
-    .line 318
+    .line 319
     :goto_0
     if-eqz v0, :cond_3
 
-    .line 319
+    .line 320
     invoke-virtual {v0}, Landroid/view/View;->getParent()Landroid/view/ViewParent;
 
     move-result-object v3
 
-    .line 320
+    .line 321
     instance-of v4, v3, Landroid/view/ViewGroup;
 
     if-eqz v4, :cond_2
@@ -135,7 +135,7 @@
 
     invoke-virtual {v3, v0}, Landroid/view/ViewGroup;->removeView(Landroid/view/View;)V
 
-    .line 321
+    .line 322
     :cond_2
     iget-object v3, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderPlatformHostView$PendingSlot;->target:Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderPlatformHostView$RenderedSlot;
 
@@ -151,7 +151,7 @@
 
     invoke-virtual {v3, v0, v4}, Landroid/widget/FrameLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 323
+    .line 324
     :cond_3
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderPlatformHostView$PendingSlot;->target:Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderPlatformHostView$RenderedSlot;
 
@@ -159,7 +159,7 @@
 
     move-result-object v0
 
-    .line 324
+    .line 325
     if-nez v0, :cond_4
 
     move-object v3, v2
@@ -171,7 +171,7 @@
 
     move-result-object v3
 
-    .line 325
+    .line 326
     :goto_1
     if-eqz v3, :cond_5
 
@@ -187,7 +187,7 @@
 
     if-ne v4, v5, :cond_5
 
-    .line 326
+    .line 327
     iget-object v4, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderPlatformHostView$PendingSlot;->target:Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderPlatformHostView$RenderedSlot;
 
     invoke-static {v4}, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderPlatformHostView$RenderedSlot;->access$200(Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderPlatformHostView$RenderedSlot;)Landroid/widget/FrameLayout;
@@ -196,7 +196,7 @@
 
     invoke-virtual {v4, v3}, Landroid/widget/FrameLayout;->removeView(Landroid/view/View;)V
 
-    .line 328
+    .line 329
     :cond_5
     iget-object v3, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderPlatformHostView$PendingSlot;->target:Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderPlatformHostView$RenderedSlot;
 
@@ -204,40 +204,40 @@
 
     invoke-static {v3, v4}, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderPlatformHostView$RenderedSlot;->access$302(Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderPlatformHostView$RenderedSlot;Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderRenderedContent;)Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderRenderedContent;
 
-    .line 329
+    .line 330
     iget-object v3, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderPlatformHostView$PendingSlot;->target:Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderPlatformHostView$RenderedSlot;
 
     iget-object v4, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderPlatformHostView$PendingSlot;->contribution:Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderContribution;
 
     invoke-static {v3, v4}, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderPlatformHostView$RenderedSlot;->access$402(Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderPlatformHostView$RenderedSlot;Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderContribution;)Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderContribution;
 
-    .line 330
+    .line 331
     iget-object v3, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderPlatformHostView$PendingSlot;->target:Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderPlatformHostView$RenderedSlot;
 
     iget-wide v4, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderPlatformHostView$PendingSlot;->renderGeneration:J
 
     invoke-static {v3, v4, v5}, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderPlatformHostView$RenderedSlot;->access$502(Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderPlatformHostView$RenderedSlot;J)J
 
-    .line 331
+    .line 332
     iput-object v2, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderPlatformHostView$PendingSlot;->prepared:Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderRenderedContent;
 
-    .line 332
+    .line 333
     iput-boolean v1, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderPlatformHostView$PendingSlot;->committed:Z
 
-    .line 333
+    .line 334
     if-eqz v0, :cond_6
 
     invoke-interface {v0}, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderRenderedContent;->release()V
 
-    .line 334
+    .line 335
     :cond_6
     return-void
 
-    .line 314
+    .line 315
     :cond_7
     :goto_2
     iput-boolean v1, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderPlatformHostView$PendingSlot;->committed:Z
 
-    .line 315
+    .line 316
     return-void
 .end method

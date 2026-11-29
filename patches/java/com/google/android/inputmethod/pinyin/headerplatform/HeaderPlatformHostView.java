@@ -72,6 +72,7 @@ public final class HeaderPlatformHostView extends FrameLayout
     }
 
     private void attachToChrome() {
+        HeaderAudit.remember(getContext());
         HeaderPlatformOwner owner = HeaderPlatformOwners.find(getContext());
         if (owner == null) {
             Log.w("HeaderPlatformAudit", "host attach skipped: owner missing");
@@ -95,7 +96,7 @@ public final class HeaderPlatformHostView extends FrameLayout
         HeaderNativeChromeSnapshot nativeChrome = chromeFactory.captureNativeChrome();
         boundHeaderToken = controller.bindHost(this,
                 nativeChrome == null ? null : nativeChrome.getCandidateTextColor()).getToken();
-        Log.i("HeaderPlatformAudit", "host attached token=" + boundHeaderToken);
+        HeaderAudit.log("host attached token=" + boundHeaderToken);
         nativeCandidateSource.setHeaderNativeCandidateStateListener(this);
     }
 
@@ -152,13 +153,13 @@ public final class HeaderPlatformHostView extends FrameLayout
         HeaderRenderPlan next = plan == null ? HeaderRenderPlan.idle() : plan;
         long nextGeneration = next.getRenderGeneration();
         if (nextGeneration > 0L && nextGeneration < appliedRenderGeneration) {
-            Log.i("HeaderPlatformAudit", "host ignored stale plan generation="
+            HeaderAudit.log("host ignored stale plan generation="
                     + nextGeneration + " applied=" + appliedRenderGeneration);
             return;
         }
         if (nextGeneration > 0L) appliedRenderGeneration = nextGeneration;
         currentPlan = next;
-        Log.i("HeaderPlatformAudit", "host plan native=" + currentPlan.isNativeOwned()
+        HeaderAudit.log("host plan native=" + currentPlan.isNativeOwned()
                 + " idle=" + currentPlan.isIdle()
                 + " center=" + (currentPlan.getCenter() != null));
         if (currentPlan.isNativeOwned()) {
@@ -191,9 +192,9 @@ public final class HeaderPlatformHostView extends FrameLayout
             if (nativeLayer != null) nativeLayer.setVisibility(INVISIBLE);
             setVisibility(VISIBLE);
             bringToFront();
-            Log.i("HeaderPlatformAudit", "host visible child=" + getChildCount());
+            HeaderAudit.log("host visible child=" + getChildCount());
         } catch (RuntimeException failure) {
-            Log.i("HeaderPlatformAudit", "host render failed type="
+            HeaderAudit.log("host render failed type="
                     + failure.getClass().getSimpleName());
             if (leading != null) leading.cancel();
             if (center != null) center.cancel();

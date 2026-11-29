@@ -190,7 +190,7 @@ final class InlineAutofillRemoteContent implements HeaderRenderedContent,
             if (!childRect.intersect(0, 0, child.getWidth(), child.getHeight())) {
                 childRect.set(0, 0, 0, 0);
             }
-            Log.i("HeaderPlatformAudit", "inline layout index=" + i
+            HeaderAudit.log("inline layout index=" + i
                     + " root=" + root.getWidth() + "x" + root.getHeight()
                     + " host=" + content.getWidth() + "x" + content.getHeight()
                     + " child=" + child.getWidth() + "x" + child.getHeight()

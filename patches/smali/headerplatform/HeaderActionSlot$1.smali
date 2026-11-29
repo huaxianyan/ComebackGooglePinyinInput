@@ -36,7 +36,7 @@
         }
     .end annotation
 
-    .line 181
+    .line 188
     iput-object p1, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderActionSlot$1;->val$candidateRoot:Landroid/view/View;
 
     iput-object p2, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderActionSlot$1;->val$source:Landroid/widget/ImageView;
@@ -55,14 +55,14 @@
 .method public onPreDraw()Z
     .locals 4
 
-    .line 183
+    .line 190
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderActionSlot$1;->val$candidateRoot:Landroid/view/View;
 
     invoke-virtual {v0}, Landroid/view/View;->getViewTreeObserver()Landroid/view/ViewTreeObserver;
 
     move-result-object v0
 
-    .line 184
+    .line 191
     invoke-virtual {v0}, Landroid/view/ViewTreeObserver;->isAlive()Z
 
     move-result v1
@@ -71,7 +71,7 @@
 
     invoke-virtual {v0, p0}, Landroid/view/ViewTreeObserver;->removeOnPreDrawListener(Landroid/view/ViewTreeObserver$OnPreDrawListener;)V
 
-    .line 185
+    .line 192
     :cond_0
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderActionSlot$1;->val$source:Landroid/widget/ImageView;
 
@@ -89,14 +89,14 @@
 
     iget-object v1, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderActionSlot$1;->val$source:Landroid/widget/ImageView;
 
-    .line 186
+    .line 193
     invoke-virtual {v1}, Landroid/widget/ImageView;->getPaddingRight()I
 
     move-result v1
 
     sub-int/2addr v0, v1
 
-    .line 187
+    .line 194
     iget-object v1, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderActionSlot$1;->val$source:Landroid/widget/ImageView;
 
     invoke-virtual {v1}, Landroid/widget/ImageView;->getHeight()I
@@ -113,19 +113,19 @@
 
     iget-object v2, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderActionSlot$1;->val$source:Landroid/widget/ImageView;
 
-    .line 188
+    .line 195
     invoke-virtual {v2}, Landroid/widget/ImageView;->getPaddingBottom()I
 
     move-result v2
 
     sub-int/2addr v1, v2
 
-    .line 189
+    .line 196
     if-lez v0, :cond_2
 
     if-lez v1, :cond_2
 
-    .line 190
+    .line 197
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderActionSlot$1;->val$candidateRoot:Landroid/view/View;
 
     iget-object v1, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderActionSlot$1;->val$left:Landroid/view/View;
@@ -136,7 +136,7 @@
 
     invoke-static {v0, v1, v2, v3}, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderActionSlot;->access$000(Landroid/view/View;Landroid/view/View;Landroid/view/View;Z)V
 
-    .line 191
+    .line 198
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderActionSlot$1;->val$left:Landroid/view/View;
 
     if-eqz v0, :cond_1
@@ -145,7 +145,7 @@
 
     invoke-virtual {v0, v3}, Landroid/view/View;->setVisibility(I)V
 
-    .line 192
+    .line 199
     :cond_1
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderActionSlot$1;->val$right:Landroid/view/View;
 
@@ -155,7 +155,7 @@
 
     invoke-virtual {v0, v3}, Landroid/view/View;->setVisibility(I)V
 
-    .line 194
+    .line 201
     :cond_2
     const/4 v0, 0x1
 

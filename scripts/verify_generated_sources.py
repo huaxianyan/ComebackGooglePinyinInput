@@ -78,8 +78,10 @@ JOBS = [
     {
         "name": "inline-autofill",
         "generator": "generate_inline_autofill_smali.py",
+        # headerplatform is a compile-time dependency, not an input: its own generator owns those
+        # classes. Listing it here would mark this job stale every time headerplatform changes.
+        # The gap: if a headerplatform signature changes, this class is not regenerated for it.
         "sources": [PKG / "InlineAutofillCompat.java"],
-        "sources_dir": PKG / "headerplatform",
         "output_dir": OUT,
         "classes": ["InlineAutofillCompat"],
     },

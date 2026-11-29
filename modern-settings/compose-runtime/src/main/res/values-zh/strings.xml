@@ -38,7 +38,7 @@
     <string name="modern_settings_theme_key_border">按键边框</string>
     <string name="modern_settings_theme_assign_light">设为浅色模式主题</string>
     <string name="modern_settings_theme_assign_dark">设为深色模式主题</string>
-    <string name="modern_settings_theme_assign_enables_follow_system">将开启「系统自动」；浅色与深色主题只在该模式下生效</string>
+    <string name="modern_settings_theme_assign_enables_follow_system">将开启「系统自动」，浅色与深色主题只在该模式下生效</string>
     <string name="modern_settings_theme_edit">编辑主题</string>
     <string name="modern_settings_theme_delete">删除主题</string>
     <string name="modern_settings_theme_delete_confirm_title">删除这个主题？</string>
@@ -63,7 +63,7 @@
     <string name="modern_settings_health_notice">需要注意</string>
     <string name="modern_settings_health_unconfirmed">暂时无法确认</string>
     <string name="modern_settings_dictionary_backup_section">自动备份</string>
-    <string name="modern_settings_dictionary_auto_backup_title">自动备份用户字典</string>
+    <string name="modern_settings_dictionary_auto_backup_title">自动备份用户词典</string>
     <string name="modern_settings_dictionary_location_title">备份和导入位置</string>
     <string name="modern_settings_dictionary_interval_title">备份频率</string>
     <string name="modern_settings_dictionary_retention_title">保留备份版本</string>
@@ -128,7 +128,7 @@
     <string name="modern_settings_rime_sync_native_insert_failure">有 %1$d 个词条无法加入 Google 拼音，点击继续检查</string>
     <string name="modern_settings_rime_sync_native_insert_stalled">同一批 %1$d 个词条仍无法加入 Google 拼音，可以保留在 Rime 后继续</string>
     <string name="modern_settings_rime_sync_keep_rejected_confirm_title">同步词条的处理规则</string>
-    <string name="modern_settings_rime_sync_keep_rejected_confirm_message">确认暂时无法由谷歌拼音接收的词条会保留在 Rime，其他词条继续同步。以后按同一规则处理，不再逐批询问。\n\n读写或保存检查出现异常时，同步会暂停并提示处理。手动同步涉及删除时仍会先询问。</string>
+    <string name="modern_settings_rime_sync_keep_rejected_confirm_message">确认暂时无法由 Google 拼音接收的词条会保留在 Rime，其他词条继续同步。以后按同一规则处理，不再逐批询问。\n\n读写或保存检查出现异常时，同步会暂停并提示处理。手动同步涉及删除时仍会先询问。</string>
     <string name="modern_settings_rime_sync_keep_rejected_action">同意并同步</string>
     <string name="modern_settings_rime_sync_native_persist_failure">无法保存 Google 拼音用户词典，点击重试</string>
     <string name="modern_settings_rime_sync_native_rebuild_failure">无法更新 Google 拼音用户词典，点击重试</string>

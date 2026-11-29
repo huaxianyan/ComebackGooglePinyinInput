@@ -232,7 +232,7 @@ public final class SystemAutoThemeCompat {
         } else {
             editor.remove(AUTO_THEME_KEY);
         }
-        editor.commit();
+        editor.apply();
         applyConfiguredTheme(context, context.getResources().getConfiguration());
     }
 
@@ -262,7 +262,7 @@ public final class SystemAutoThemeCompat {
         } else {
             editor.remove(DYNAMIC_THEME_KEY);
         }
-        editor.commit();
+        editor.apply();
         applyConfiguredTheme(context, context.getResources().getConfiguration());
     }
 
@@ -297,7 +297,7 @@ public final class SystemAutoThemeCompat {
         preferences(context).edit()
                 .remove(AUTO_THEME_KEY)
                 .remove(DYNAMIC_THEME_KEY)
-                .commit();
+                .apply();
     }
 
     /** Captures an ordinary legacy selector write as the durable fixed slot. */
@@ -307,7 +307,7 @@ public final class SystemAutoThemeCompat {
         preferences(context).edit()
                 .putString(FIXED_BASE_KEY, selected[0])
                 .putString(FIXED_ADDITIONAL_KEY, selected[1])
-                .commit();
+                .apply();
     }
 
     /**
@@ -332,7 +332,7 @@ public final class SystemAutoThemeCompat {
         disable(context);
         preferences(context).edit()
                 .putString(context.getString(PREF_KEY_ADDITIONAL_THEME), additional)
-                .commit();
+                .apply();
         captureFixedTheme(context);
         applyConfiguredTheme(context, context.getResources().getConfiguration());
     }
@@ -360,7 +360,7 @@ public final class SystemAutoThemeCompat {
         }
         preferences(context).edit()
                 .putString(additionalKey(slot), additional)
-                .commit();
+                .apply();
         applyConfiguredTheme(context, context.getResources().getConfiguration());
     }
 
@@ -401,7 +401,7 @@ public final class SystemAutoThemeCompat {
             }
         }
         if (changed) {
-            editor.commit();
+            editor.apply();
         }
     }
 
@@ -511,7 +511,7 @@ public final class SystemAutoThemeCompat {
             changed = true;
         }
         if (changed) {
-            editor.commit();
+            editor.apply();
         }
     }
 
@@ -640,6 +640,7 @@ public final class SystemAutoThemeCompat {
             debugLog(context, "legacy theme pair already resolved");
             return false;
         }
+        // The only caller that reads the result back, so this one stays synchronous.
         boolean committed = preferences.edit()
                 .putString(keyboardThemeKey, keyboardTheme)
                 .putString(additionalThemeKey, additionalTheme)
@@ -676,7 +677,7 @@ public final class SystemAutoThemeCompat {
             debugLog(context, "dynamic theme package build failed");
             return target.isFile() ? SYNC_UNCHANGED : SYNC_UNAVAILABLE;
         }
-        preferences.edit().putString(DYNAMIC_SIGNATURE_KEY, signature).commit();
+        preferences.edit().putString(DYNAMIC_SIGNATURE_KEY, signature).apply();
         // The new package is in place and the value addressing it has not
         // changed, so every preview drawn from the previous palette is now
         // showing the wrong colours. Drop them here, after the package has been
@@ -1221,7 +1222,7 @@ public final class SystemAutoThemeCompat {
                 preferences,
                 DYNAMIC_ADDITIONAL_KEY,
                 DYNAMIC_ADDITIONAL_PREFIX + DYNAMIC_PACKAGE_NAME);
-        editor.commit();
+        editor.apply();
     }
 
     private static void putIfAbsent(

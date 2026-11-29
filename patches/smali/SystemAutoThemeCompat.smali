@@ -700,7 +700,7 @@
 .method private static additionalKey(Ljava/lang/String;)Ljava/lang/String;
     .locals 1
 
-    .line 1284
+    .line 1285
     const-string v0, "light"
 
     invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -713,7 +713,7 @@
 
     return-object p0
 
-    .line 1285
+    .line 1286
     :cond_0
     const-string v0, "dark"
 
@@ -727,7 +727,7 @@
 
     return-object p0
 
-    .line 1286
+    .line 1287
     :cond_1
     const-string v0, "fixed"
 
@@ -741,7 +741,7 @@
 
     return-object p0
 
-    .line 1287
+    .line 1288
     :cond_2
     const-string v0, "dynamic"
 
@@ -755,7 +755,7 @@
 
     return-object p0
 
-    .line 1288
+    .line 1289
     :cond_3
     new-instance p0, Ljava/lang/IllegalArgumentException;
 
@@ -1041,7 +1041,7 @@
 
     monitor-enter v1
 
-    .line 692
+    .line 693
     :try_start_0
     invoke-virtual {p2}, Landroid/widget/ImageView;->getId()I
 
@@ -1057,11 +1057,11 @@
 
     return-void
 
-    .line 693
+    .line 694
     :cond_0
     nop
 
-    .line 694
+    .line 695
     :try_start_1
     sget-object v0, Lcom/google/android/inputmethod/pinyin/SystemAutoThemeCompat;->DYNAMIC_FUNCTION_KEYS:[I
 
@@ -1076,14 +1076,14 @@
 
     aget v5, v0, v4
 
-    .line 695
+    .line 696
     if-ne p1, v5, :cond_1
 
     const/4 p1, 0x1
 
     goto :goto_1
 
-    .line 694
+    .line 695
     :cond_1
     add-int/lit8 v4, v4, 0x1
 
@@ -1092,7 +1092,7 @@
     :cond_2
     const/4 p1, 0x0
 
-    .line 697
+    .line 698
     :goto_1
     if-eqz p1, :cond_9
 
@@ -1104,13 +1104,13 @@
 
     goto/16 :goto_4
 
-    .line 698
+    .line 699
     :cond_3
     invoke-virtual {p2}, Landroid/widget/ImageView;->getDrawable()Landroid/graphics/drawable/Drawable;
 
     move-result-object p0
 
-    .line 699
+    .line 700
     instance-of p1, p0, Landroid/graphics/drawable/BitmapDrawable;
     :try_end_1
     .catchall {:try_start_1 .. :try_end_1} :catchall_0
@@ -1121,7 +1121,7 @@
 
     return-void
 
-    .line 700
+    .line 701
     :cond_4
     :try_start_2
     move-object p1, p0
@@ -1132,7 +1132,7 @@
 
     move-result-object v4
 
-    .line 701
+    .line 702
     sget-object p1, Lcom/google/android/inputmethod/pinyin/SystemAutoThemeCompat;->DYNAMIC_ICON_MASKS:Ljava/util/Map;
 
     invoke-interface {p1, v4}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
@@ -1141,25 +1141,25 @@
 
     check-cast p1, Landroid/graphics/Bitmap;
 
-    .line 702
+    .line 703
     if-nez p1, :cond_8
 
-    .line 703
+    .line 704
     invoke-virtual {v4}, Landroid/graphics/Bitmap;->getWidth()I
 
     move-result v7
 
-    .line 704
+    .line 705
     invoke-virtual {v4}, Landroid/graphics/Bitmap;->getHeight()I
 
     move-result v11
 
-    .line 705
+    .line 706
     mul-int p1, v7, v11
 
     new-array v5, p1, [I
 
-    .line 706
+    .line 707
     const/4 v8, 0x0
 
     const/4 v9, 0x0
@@ -1170,10 +1170,10 @@
 
     invoke-virtual/range {v4 .. v11}, Landroid/graphics/Bitmap;->getPixels([IIIIIII)V
 
-    .line 707
+    .line 708
     nop
 
-    .line 708
+    .line 709
     const/4 v0, 0x0
 
     const/4 v2, 0x0
@@ -1195,7 +1195,7 @@
 
     goto :goto_2
 
-    .line 709
+    .line 710
     :cond_5
     const/16 v0, 0x99
 
@@ -1205,14 +1205,14 @@
 
     return-void
 
-    .line 710
+    .line 711
     :cond_6
     nop
 
     :goto_3
     if-ge v3, p1, :cond_7
 
-    .line 711
+    .line 712
     :try_start_3
     aget v2, v5, v3
 
@@ -1222,7 +1222,7 @@
 
     div-int/2addr v2, v0
 
-    .line 712
+    .line 713
     aget v6, v5, v3
 
     const v8, 0xffffff
@@ -1235,12 +1235,12 @@
 
     aput v2, v5, v3
 
-    .line 710
+    .line 711
     add-int/lit8 v3, v3, 0x1
 
     goto :goto_3
 
-    .line 714
+    .line 715
     :cond_7
     sget-object p1, Landroid/graphics/Bitmap$Config;->ARGB_8888:Landroid/graphics/Bitmap$Config;
 
@@ -1248,23 +1248,23 @@
 
     move-result-object p1
 
-    .line 715
+    .line 716
     invoke-virtual {v4}, Landroid/graphics/Bitmap;->getDensity()I
 
     move-result v0
 
     invoke-virtual {p1, v0}, Landroid/graphics/Bitmap;->setDensity(I)V
 
-    .line 716
+    .line 717
     sget-object v0, Lcom/google/android/inputmethod/pinyin/SystemAutoThemeCompat;->DYNAMIC_ICON_MASKS:Ljava/util/Map;
 
     invoke-interface {v0, v4, p1}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 
-    .line 718
+    .line 719
     :cond_8
     invoke-virtual {p2, p1}, Landroid/widget/ImageView;->setImageBitmap(Landroid/graphics/Bitmap;)V
 
-    .line 719
+    .line 720
     invoke-virtual {p2}, Landroid/widget/ImageView;->getDrawable()Landroid/graphics/drawable/Drawable;
 
     move-result-object p1
@@ -1275,7 +1275,7 @@
 
     invoke-virtual {p1, v0}, Landroid/graphics/drawable/Drawable;->setColorFilter(Landroid/graphics/ColorFilter;)V
 
-    .line 720
+    .line 721
     invoke-virtual {p2}, Landroid/widget/ImageView;->getDrawable()Landroid/graphics/drawable/Drawable;
 
     move-result-object p1
@@ -1288,19 +1288,19 @@
     :try_end_3
     .catchall {:try_start_3 .. :try_end_3} :catchall_0
 
-    .line 721
+    .line 722
     monitor-exit v1
 
     return-void
 
-    .line 697
+    .line 698
     :cond_9
     :goto_4
     monitor-exit v1
 
     return-void
 
-    .line 691
+    .line 692
     :catchall_0
     move-exception v0
 
@@ -1514,7 +1514,7 @@
     move-result-object p1
 
     .line 335
-    invoke-interface {p1}, Landroid/content/SharedPreferences$Editor;->commit()Z
+    invoke-interface {p1}, Landroid/content/SharedPreferences$Editor;->apply()V
 
     .line 336
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/SystemAutoThemeCompat;->captureFixedTheme(Landroid/content/Context;)V
@@ -1607,7 +1607,7 @@
     move-result-object p1
 
     .line 363
-    invoke-interface {p1}, Landroid/content/SharedPreferences$Editor;->commit()Z
+    invoke-interface {p1}, Landroid/content/SharedPreferences$Editor;->apply()V
 
     .line 364
     invoke-virtual {p0}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
@@ -1647,7 +1647,7 @@
 .method private static baseKey(Ljava/lang/String;)Ljava/lang/String;
     .locals 1
 
-    .line 1276
+    .line 1277
     const-string v0, "light"
 
     invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -1660,7 +1660,7 @@
 
     return-object p0
 
-    .line 1277
+    .line 1278
     :cond_0
     const-string v0, "dark"
 
@@ -1674,7 +1674,7 @@
 
     return-object p0
 
-    .line 1278
+    .line 1279
     :cond_1
     const-string v0, "fixed"
 
@@ -1688,7 +1688,7 @@
 
     return-object p0
 
-    .line 1279
+    .line 1280
     :cond_2
     const-string v0, "dynamic"
 
@@ -1702,7 +1702,7 @@
 
     return-object p0
 
-    .line 1280
+    .line 1281
     :cond_3
     new-instance p0, Ljava/lang/IllegalArgumentException;
 
@@ -1727,7 +1727,7 @@
         }
     .end annotation
 
-    .line 826
+    .line 827
     if-eqz p1, :cond_0
 
     const-string v0, "dark"
@@ -1737,7 +1737,7 @@
     :cond_0
     const-string v0, "light"
 
-    .line 827
+    .line 828
     :goto_0
     new-instance v1, Ljava/lang/StringBuilder;
 
@@ -1763,7 +1763,7 @@
 
     move-result-object v1
 
-    .line 828
+    .line 829
     new-instance v4, Ljava/lang/StringBuilder;
 
     invoke-direct {v4}, Ljava/lang/StringBuilder;-><init>()V
@@ -1786,21 +1786,21 @@
 
     move-result-object v2
 
-    .line 829
+    .line 830
     const/4 v4, 0x0
 
     invoke-static {p2, p1, v4}, Lcom/google/android/inputmethod/pinyin/SystemAutoThemeCompat;->dynamicStyleColors(Ljava/util/Map;ZZ)Ljava/util/Map;
 
     move-result-object v5
 
-    .line 830
+    .line 831
     const/4 v6, 0x1
 
     invoke-static {p2, p1, v6}, Lcom/google/android/inputmethod/pinyin/SystemAutoThemeCompat;->dynamicStyleColors(Ljava/util/Map;ZZ)Ljava/util/Map;
 
     move-result-object p2
 
-    .line 831
+    .line 832
     if-eqz p1, :cond_1
 
     sget-object p1, Lcom/google/android/inputmethod/pinyin/SystemAutoThemeCompat;->DYNAMIC_ENTRIES_DARK:[Ljava/lang/String;
@@ -1810,13 +1810,13 @@
     :cond_1
     sget-object p1, Lcom/google/android/inputmethod/pinyin/SystemAutoThemeCompat;->DYNAMIC_ENTRIES_LIGHT:[Ljava/lang/String;
 
-    .line 832
+    .line 833
     :goto_1
     array-length v7, p1
 
     new-array v7, v7, [[B
 
-    .line 833
+    .line 834
     const/4 v8, 0x0
 
     :goto_2
@@ -1824,18 +1824,18 @@
 
     if-ge v8, v9, :cond_6
 
-    .line 834
+    .line 835
     aget-object v9, p1, v8
 
-    .line 835
+    .line 836
     invoke-static {p0, v9}, Lcom/google/android/inputmethod/pinyin/SystemAutoThemeCompat;->templateBytes(Landroid/content/Context;Ljava/lang/String;)[B
 
     move-result-object v10
 
-    .line 836
+    .line 837
     if-nez v10, :cond_2
 
-    .line 837
+    .line 838
     new-instance p1, Ljava/lang/StringBuilder;
 
     invoke-direct {p1}, Ljava/lang/StringBuilder;-><init>()V
@@ -1856,10 +1856,10 @@
 
     invoke-static {p0, p1}, Lcom/google/android/inputmethod/pinyin/SystemAutoThemeCompat;->debugLog(Landroid/content/Context;Ljava/lang/String;)V
 
-    .line 838
+    .line 839
     return v4
 
-    .line 840
+    .line 841
     :cond_2
     invoke-virtual {v1, v9}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
@@ -1867,14 +1867,14 @@
 
     if-eqz v11, :cond_3
 
-    .line 841
+    .line 842
     invoke-static {v10, v5}, Lcom/google/android/inputmethod/pinyin/SystemAutoThemeCompat;->rewriteStyleSheetColors([BLjava/util/Map;)[B
 
     move-result-object v10
 
     goto :goto_3
 
-    .line 842
+    .line 843
     :cond_3
     invoke-virtual {v2, v9}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
@@ -1882,17 +1882,17 @@
 
     if-eqz v11, :cond_4
 
-    .line 843
+    .line 844
     invoke-static {v10, p2}, Lcom/google/android/inputmethod/pinyin/SystemAutoThemeCompat;->rewriteStyleSheetColors([BLjava/util/Map;)[B
 
     move-result-object v10
 
-    .line 845
+    .line 846
     :cond_4
     :goto_3
     if-nez v10, :cond_5
 
-    .line 846
+    .line 847
     new-instance p1, Ljava/lang/StringBuilder;
 
     invoke-direct {p1}, Ljava/lang/StringBuilder;-><init>()V
@@ -1913,19 +1913,19 @@
 
     invoke-static {p0, p1}, Lcom/google/android/inputmethod/pinyin/SystemAutoThemeCompat;->debugLog(Landroid/content/Context;Ljava/lang/String;)V
 
-    .line 847
+    .line 848
     return v4
 
-    .line 849
+    .line 850
     :cond_5
     aput-object v10, v7, v8
 
-    .line 833
+    .line 834
     add-int/lit8 v8, v8, 0x1
 
     goto :goto_2
 
-    .line 851
+    .line 852
     :cond_6
     new-instance p2, Ljava/lang/StringBuilder;
 
@@ -1953,18 +1953,18 @@
 
     move-result-object p2
 
-    .line 852
+    .line 853
     if-nez p2, :cond_7
 
-    .line 853
+    .line 854
     const-string p1, "dynamic template missing: metadata"
 
     invoke-static {p0, p1}, Lcom/google/android/inputmethod/pinyin/SystemAutoThemeCompat;->debugLog(Landroid/content/Context;Ljava/lang/String;)V
 
-    .line 854
+    .line 855
     return v4
 
-    .line 856
+    .line 857
     :cond_7
     new-instance v0, Ljava/io/ByteArrayOutputStream;
 
@@ -1974,27 +1974,27 @@
 
     invoke-direct {v0, v1}, Ljava/io/ByteArrayOutputStream;-><init>(I)V
 
-    .line 857
+    .line 858
     const/16 v1, 0x8
 
     invoke-virtual {v0, v1}, Ljava/io/ByteArrayOutputStream;->write(I)V
 
-    .line 858
+    .line 859
     const/4 v1, 0x3
 
     invoke-virtual {v0, v1}, Ljava/io/ByteArrayOutputStream;->write(I)V
 
-    .line 859
+    .line 860
     array-length v1, p2
 
     invoke-virtual {v0, p2, v4, v1}, Ljava/io/ByteArrayOutputStream;->write([BII)V
 
-    .line 860
+    .line 861
     invoke-virtual {v0}, Ljava/io/ByteArrayOutputStream;->toByteArray()[B
 
     move-result-object p2
 
-    .line 862
+    .line 863
     new-instance v0, Ljava/io/File;
 
     invoke-virtual {p0}, Landroid/content/Context;->getFilesDir()Ljava/io/File;
@@ -2005,7 +2005,7 @@
 
     invoke-direct {v0, v1, v2}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
 
-    .line 863
+    .line 864
     new-instance v1, Ljava/io/File;
 
     invoke-virtual {p0}, Landroid/content/Context;->getFilesDir()Ljava/io/File;
@@ -2016,10 +2016,10 @@
 
     invoke-direct {v1, v2, v3}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
 
-    .line 864
+    .line 865
     nop
 
-    .line 866
+    .line 867
     const/4 v2, 0x0
 
     :try_start_0
@@ -2033,13 +2033,13 @@
     :try_end_0
     .catch Ljava/io/IOException; {:try_start_0 .. :try_end_0} :catch_1
 
-    .line 867
+    .line 868
     :try_start_1
     const-string v2, "metadata.binarypb"
 
     invoke-static {v3, v2, p2}, Lcom/google/android/inputmethod/pinyin/SystemAutoThemeCompat;->putStoredEntry(Ljava/util/zip/ZipOutputStream;Ljava/lang/String;[B)V
 
-    .line 868
+    .line 869
     const/4 p2, 0x0
 
     :goto_4
@@ -2047,50 +2047,50 @@
 
     if-ge p2, v2, :cond_8
 
-    .line 869
+    .line 870
     aget-object v2, p1, p2
 
     aget-object v5, v7, p2
 
     invoke-static {v3, v2, v5}, Lcom/google/android/inputmethod/pinyin/SystemAutoThemeCompat;->putStoredEntry(Ljava/util/zip/ZipOutputStream;Ljava/lang/String;[B)V
 
-    .line 868
+    .line 869
     add-int/lit8 p2, p2, 0x1
 
     goto :goto_4
 
-    .line 873
+    .line 874
     :cond_8
     invoke-virtual {v3}, Ljava/util/zip/ZipOutputStream;->close()V
     :try_end_1
     .catch Ljava/io/IOException; {:try_start_1 .. :try_end_1} :catch_0
 
-    .line 879
+    .line 880
     nop
 
-    .line 881
+    .line 882
     invoke-virtual {v1, v0}, Ljava/io/File;->renameTo(Ljava/io/File;)Z
 
     move-result p1
 
     if-nez p1, :cond_9
 
-    .line 884
+    .line 885
     invoke-virtual {v1}, Ljava/io/File;->delete()Z
 
-    .line 885
+    .line 886
     const-string p1, "dynamic theme package replace failed"
 
     invoke-static {p0, p1}, Lcom/google/android/inputmethod/pinyin/SystemAutoThemeCompat;->debugLog(Landroid/content/Context;Ljava/lang/String;)V
 
-    .line 886
+    .line 887
     return v4
 
-    .line 888
+    .line 889
     :cond_9
     return v6
 
-    .line 874
+    .line 875
     :catch_0
     move-exception p1
 
@@ -2101,19 +2101,19 @@
     :catch_1
     move-exception p1
 
-    .line 875
+    .line 876
     :goto_5
     const-string p1, "dynamic theme package write failed"
 
     invoke-static {p0, p1}, Lcom/google/android/inputmethod/pinyin/SystemAutoThemeCompat;->debugLog(Landroid/content/Context;Ljava/lang/String;)V
 
-    .line 876
+    .line 877
     invoke-static {v2}, Lcom/google/android/inputmethod/pinyin/SystemAutoThemeCompat;->closeQuietly(Ljava/io/Closeable;)V
 
-    .line 877
+    .line 878
     invoke-virtual {v1}, Ljava/io/File;->delete()Z
 
-    .line 878
+    .line 879
     return v4
 .end method
 
@@ -2160,7 +2160,7 @@
     move-result-object p0
 
     .line 310
-    invoke-interface {p0}, Landroid/content/SharedPreferences$Editor;->commit()Z
+    invoke-interface {p0}, Landroid/content/SharedPreferences$Editor;->apply()V
 
     .line 311
     return-void
@@ -2169,27 +2169,27 @@
 .method private static closeQuietly(Ljava/io/Closeable;)V
     .locals 0
 
-    .line 1175
+    .line 1176
     if-nez p0, :cond_0
 
-    .line 1176
+    .line 1177
     return-void
 
-    .line 1179
+    .line 1180
     :cond_0
     :try_start_0
     invoke-interface {p0}, Ljava/io/Closeable;->close()V
     :try_end_0
     .catch Ljava/io/IOException; {:try_start_0 .. :try_end_0} :catch_0
 
-    .line 1182
+    .line 1183
     goto :goto_0
 
-    .line 1180
+    .line 1181
     :catch_0
     move-exception p0
 
-    .line 1183
+    .line 1184
     :goto_0
     return-void
 .end method
@@ -2272,7 +2272,7 @@
 .method private static debugLog(Landroid/content/Context;Ljava/lang/String;)V
     .locals 0
 
-    .line 1297
+    .line 1298
     invoke-virtual {p0}, Landroid/content/Context;->getApplicationInfo()Landroid/content/pm/ApplicationInfo;
 
     move-result-object p0
@@ -2283,12 +2283,12 @@
 
     if-eqz p0, :cond_0
 
-    .line 1298
+    .line 1299
     const-string p0, "SystemAutoTheme"
 
     invoke-static {p0, p1}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
 
-    .line 1300
+    .line 1301
     :cond_0
     return-void
 .end method
@@ -2428,7 +2428,7 @@
     move-result-object p0
 
     .line 300
-    invoke-interface {p0}, Landroid/content/SharedPreferences$Editor;->commit()Z
+    invoke-interface {p0}, Landroid/content/SharedPreferences$Editor;->apply()V
 
     .line 301
     return-void
@@ -2447,7 +2447,7 @@
         }
     .end annotation
 
-    .line 808
+    .line 809
     new-instance v0, Ljava/lang/StringBuilder;
 
     if-eqz p0, :cond_0
@@ -2462,7 +2462,7 @@
     :goto_0
     invoke-direct {v0, p0}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
-    .line 809
+    .line 810
     const-string p0, "@v"
 
     invoke-virtual {v0, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
@@ -2473,7 +2473,7 @@
 
     invoke-virtual {p0, v1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
 
-    .line 810
+    .line 811
     const-string p0, "@r"
 
     invoke-virtual {v0, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
@@ -2484,7 +2484,7 @@
 
     invoke-virtual {p0, v1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
 
-    .line 811
+    .line 812
     sget-object p0, Lcom/google/android/inputmethod/pinyin/SystemAutoThemeCompat;->DYNAMIC_COLOR_ROLES:[[Ljava/lang/String;
 
     array-length v1, p0
@@ -2498,7 +2498,7 @@
 
     aget-object v4, p0, v3
 
-    .line 812
+    .line 813
     const/16 v5, 0x3a
 
     invoke-virtual {v0, v5}, Ljava/lang/StringBuilder;->append(C)Ljava/lang/StringBuilder;
@@ -2523,12 +2523,12 @@
 
     invoke-virtual {v5, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    .line 811
+    .line 812
     add-int/lit8 v3, v3, 0x1
 
     goto :goto_1
 
-    .line 814
+    .line 815
     :cond_1
     invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
@@ -2553,12 +2553,12 @@
         }
     .end annotation
 
-    .line 776
+    .line 777
     new-instance v0, Ljava/util/TreeMap;
 
     invoke-direct {v0}, Ljava/util/TreeMap;-><init>()V
 
-    .line 777
+    .line 778
     sget-object v1, Lcom/google/android/inputmethod/pinyin/SystemAutoThemeCompat;->DYNAMIC_STYLE_ROLES:[[Ljava/lang/String;
 
     array-length v2, v1
@@ -2572,7 +2572,7 @@
 
     aget-object v5, v1, v4
 
-    .line 778
+    .line 779
     aget-object v6, v5, v3
 
     const/4 v7, 0x1
@@ -2585,12 +2585,12 @@
 
     invoke-interface {v0, v6, v5}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 
-    .line 777
+    .line 778
     add-int/lit8 v4, v4, 0x1
 
     goto :goto_0
 
-    .line 780
+    .line 781
     :cond_0
     const-string v1, "function"
 
@@ -2604,7 +2604,7 @@
 
     move-result v1
 
-    .line 781
+    .line 782
     const-string v2, "on_function"
 
     invoke-interface {p0, v2}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
@@ -2617,7 +2617,7 @@
 
     move-result v2
 
-    .line 782
+    .line 783
     const-string v3, "on_surface"
 
     invoke-interface {p0, v3}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
@@ -2630,7 +2630,7 @@
 
     move-result v3
 
-    .line 783
+    .line 784
     const-string v4, "letter"
 
     invoke-interface {p0, v4}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
@@ -2643,12 +2643,12 @@
 
     move-result v4
 
-    .line 784
+    .line 785
     invoke-static {v1, v2}, Lcom/google/android/inputmethod/pinyin/SystemAutoThemeCompat;->pressedColor(II)I
 
     move-result v5
 
-    .line 785
+    .line 786
     if-eqz p1, :cond_1
 
     invoke-static {v4, v3}, Lcom/google/android/inputmethod/pinyin/SystemAutoThemeCompat;->pressedColor(II)I
@@ -2657,7 +2657,7 @@
 
     goto :goto_1
 
-    .line 786
+    .line 787
     :cond_1
     const-string p1, "highest"
 
@@ -2671,7 +2671,7 @@
 
     move-result p1
 
-    .line 787
+    .line 788
     :goto_1
     const-string v6, "color_state_action_pressed"
 
@@ -2681,7 +2681,7 @@
 
     invoke-interface {v0, v6, v7}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 
-    .line 788
+    .line 789
     const-string v6, "color_state_border_key_action_pressed"
 
     invoke-static {v5}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
@@ -2690,7 +2690,7 @@
 
     invoke-interface {v0, v6, v7}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 
-    .line 789
+    .line 790
     const-string v6, "color_state_space_bar_pressed"
 
     invoke-static {p1}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
@@ -2699,7 +2699,7 @@
 
     invoke-interface {v0, v6, v7}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 
-    .line 791
+    .line 792
     const-string v6, "base"
 
     if-eqz p2, :cond_2
@@ -2720,14 +2720,14 @@
 
     invoke-interface {v0, v8, v7}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 
-    .line 792
+    .line 793
     const-string v7, "color_state_key_dark_pressed"
 
     const-string v8, "color_state_key_pressed"
 
     if-eqz p2, :cond_3
 
-    .line 793
+    .line 794
     const-string p0, "color_state_key"
 
     invoke-static {v4}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
@@ -2736,14 +2736,14 @@
 
     invoke-interface {v0, p0, p2}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 
-    .line 794
+    .line 795
     invoke-static {p1}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
 
     move-result-object p0
 
     invoke-interface {v0, v8, p0}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 
-    .line 795
+    .line 796
     const-string p0, "color_state_key_dark"
 
     invoke-static {v1}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
@@ -2752,14 +2752,14 @@
 
     invoke-interface {v0, p0, p1}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 
-    .line 796
+    .line 797
     invoke-static {v5}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
 
     move-result-object p0
 
     invoke-interface {v0, v7, p0}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 
-    .line 797
+    .line 798
     const-string p0, "color_icon"
 
     invoke-static {v2}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
@@ -2768,7 +2768,7 @@
 
     invoke-interface {v0, p0, p1}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 
-    .line 798
+    .line 799
     const-string p0, "color_label_function_key"
 
     invoke-static {v2}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
@@ -2779,7 +2779,7 @@
 
     goto :goto_3
 
-    .line 800
+    .line 801
     :cond_3
     invoke-interface {p0, v6}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
 
@@ -2791,7 +2791,7 @@
 
     move-result p0
 
-    .line 801
+    .line 802
     invoke-static {p0, v3}, Lcom/google/android/inputmethod/pinyin/SystemAutoThemeCompat;->pressedColor(II)I
 
     move-result p1
@@ -2802,7 +2802,7 @@
 
     invoke-interface {v0, v8, p1}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 
-    .line 802
+    .line 803
     invoke-static {p0, v3}, Lcom/google/android/inputmethod/pinyin/SystemAutoThemeCompat;->pressedColor(II)I
 
     move-result p0
@@ -2813,7 +2813,7 @@
 
     invoke-interface {v0, v7, p0}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 
-    .line 804
+    .line 805
     :goto_3
     return-object v0
 .end method
@@ -2825,13 +2825,13 @@
 
     monitor-enter v0
 
-    .line 1200
+    .line 1201
     :try_start_0
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/SystemAutoThemeCompat;->preferences(Landroid/content/Context;)Landroid/content/SharedPreferences;
 
     move-result-object v1
 
-    .line 1201
+    .line 1202
     invoke-static {v1}, Lcom/google/android/inputmethod/pinyin/SystemAutoThemeCompat;->hasEverySlotKey(Landroid/content/SharedPreferences;)Z
 
     move-result v2
@@ -2840,19 +2840,19 @@
 
     if-eqz v2, :cond_0
 
-    .line 1202
+    .line 1203
     monitor-exit v0
 
     return-void
 
-    .line 1204
+    .line 1205
     :cond_0
     :try_start_1
     invoke-interface {v1}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
 
     move-result-object v2
 
-    .line 1205
+    .line 1206
     const-string v3, "compat_theme_fixed_keyboard"
 
     invoke-interface {v1, v3}, Landroid/content/SharedPreferences;->contains(Ljava/lang/String;)Z
@@ -2869,13 +2869,13 @@
 
     if-nez v3, :cond_2
 
-    .line 1209
+    .line 1210
     :cond_1
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/SystemAutoThemeCompat;->resolveCurrentTheme(Landroid/content/Context;)[Ljava/lang/String;
 
     move-result-object v3
 
-    .line 1210
+    .line 1211
     const-string v4, "compat_theme_fixed_keyboard"
 
     const/4 v5, 0x0
@@ -2884,7 +2884,7 @@
 
     invoke-static {v2, v1, v4, v5}, Lcom/google/android/inputmethod/pinyin/SystemAutoThemeCompat;->putIfAbsent(Landroid/content/SharedPreferences$Editor;Landroid/content/SharedPreferences;Ljava/lang/String;Ljava/lang/String;)V
 
-    .line 1211
+    .line 1212
     const-string v4, "compat_theme_fixed_additional"
 
     const/4 v5, 0x1
@@ -2893,7 +2893,7 @@
 
     invoke-static {v2, v1, v4, v3}, Lcom/google/android/inputmethod/pinyin/SystemAutoThemeCompat;->putIfAbsent(Landroid/content/SharedPreferences$Editor;Landroid/content/SharedPreferences;Ljava/lang/String;Ljava/lang/String;)V
 
-    .line 1213
+    .line 1214
     :cond_2
     const v3, 0x7f110226
 
@@ -2901,12 +2901,12 @@
 
     move-result-object v3
 
-    .line 1214
+    .line 1215
     const-string v4, "compat_theme_light_keyboard"
 
     invoke-static {v2, v1, v4, v3}, Lcom/google/android/inputmethod/pinyin/SystemAutoThemeCompat;->putIfAbsent(Landroid/content/SharedPreferences$Editor;Landroid/content/SharedPreferences;Ljava/lang/String;Ljava/lang/String;)V
 
-    .line 1215
+    .line 1216
     const-string v4, "compat_theme_light_additional"
 
     const v5, 0x7f110225
@@ -2917,12 +2917,12 @@
 
     invoke-static {v2, v1, v4, v5}, Lcom/google/android/inputmethod/pinyin/SystemAutoThemeCompat;->putIfAbsent(Landroid/content/SharedPreferences$Editor;Landroid/content/SharedPreferences;Ljava/lang/String;Ljava/lang/String;)V
 
-    .line 1216
+    .line 1217
     const-string v4, "compat_theme_dark_keyboard"
 
     invoke-static {v2, v1, v4, v3}, Lcom/google/android/inputmethod/pinyin/SystemAutoThemeCompat;->putIfAbsent(Landroid/content/SharedPreferences$Editor;Landroid/content/SharedPreferences;Ljava/lang/String;Ljava/lang/String;)V
 
-    .line 1217
+    .line 1218
     const-string v4, "compat_theme_dark_additional"
 
     const v5, 0x7f110224
@@ -2933,29 +2933,29 @@
 
     invoke-static {v2, v1, v4, p0}, Lcom/google/android/inputmethod/pinyin/SystemAutoThemeCompat;->putIfAbsent(Landroid/content/SharedPreferences$Editor;Landroid/content/SharedPreferences;Ljava/lang/String;Ljava/lang/String;)V
 
-    .line 1218
+    .line 1219
     const-string p0, "compat_theme_dynamic_keyboard"
 
     invoke-static {v2, v1, p0, v3}, Lcom/google/android/inputmethod/pinyin/SystemAutoThemeCompat;->putIfAbsent(Landroid/content/SharedPreferences$Editor;Landroid/content/SharedPreferences;Ljava/lang/String;Ljava/lang/String;)V
 
-    .line 1219
+    .line 1220
     const-string p0, "compat_theme_dynamic_additional"
 
     const-string v3, "files:dynamic_theme.zip"
 
     invoke-static {v2, v1, p0, v3}, Lcom/google/android/inputmethod/pinyin/SystemAutoThemeCompat;->putIfAbsent(Landroid/content/SharedPreferences$Editor;Landroid/content/SharedPreferences;Ljava/lang/String;Ljava/lang/String;)V
 
-    .line 1224
-    invoke-interface {v2}, Landroid/content/SharedPreferences$Editor;->commit()Z
+    .line 1225
+    invoke-interface {v2}, Landroid/content/SharedPreferences$Editor;->apply()V
     :try_end_1
     .catchall {:try_start_1 .. :try_end_1} :catchall_0
 
-    .line 1225
+    .line 1226
     monitor-exit v0
 
     return-void
 
-    .line 1199
+    .line 1200
     :catchall_0
     move-exception p0
 
@@ -2970,7 +2970,7 @@
 .method private static hasEverySlotKey(Landroid/content/SharedPreferences;)Z
     .locals 1
 
-    .line 1236
+    .line 1237
     const-string v0, "compat_theme_fixed_keyboard"
 
     invoke-interface {p0, v0}, Landroid/content/SharedPreferences;->contains(Ljava/lang/String;)Z
@@ -2979,7 +2979,7 @@
 
     if-eqz v0, :cond_0
 
-    .line 1237
+    .line 1238
     const-string v0, "compat_theme_fixed_additional"
 
     invoke-interface {p0, v0}, Landroid/content/SharedPreferences;->contains(Ljava/lang/String;)Z
@@ -2988,7 +2988,7 @@
 
     if-eqz v0, :cond_0
 
-    .line 1238
+    .line 1239
     const-string v0, "compat_theme_light_keyboard"
 
     invoke-interface {p0, v0}, Landroid/content/SharedPreferences;->contains(Ljava/lang/String;)Z
@@ -2997,7 +2997,7 @@
 
     if-eqz v0, :cond_0
 
-    .line 1239
+    .line 1240
     const-string v0, "compat_theme_light_additional"
 
     invoke-interface {p0, v0}, Landroid/content/SharedPreferences;->contains(Ljava/lang/String;)Z
@@ -3006,7 +3006,7 @@
 
     if-eqz v0, :cond_0
 
-    .line 1240
+    .line 1241
     const-string v0, "compat_theme_dark_keyboard"
 
     invoke-interface {p0, v0}, Landroid/content/SharedPreferences;->contains(Ljava/lang/String;)Z
@@ -3015,7 +3015,7 @@
 
     if-eqz v0, :cond_0
 
-    .line 1241
+    .line 1242
     const-string v0, "compat_theme_dark_additional"
 
     invoke-interface {p0, v0}, Landroid/content/SharedPreferences;->contains(Ljava/lang/String;)Z
@@ -3024,7 +3024,7 @@
 
     if-eqz v0, :cond_0
 
-    .line 1242
+    .line 1243
     const-string v0, "compat_theme_dynamic_keyboard"
 
     invoke-interface {p0, v0}, Landroid/content/SharedPreferences;->contains(Ljava/lang/String;)Z
@@ -3033,7 +3033,7 @@
 
     if-eqz v0, :cond_0
 
-    .line 1243
+    .line 1244
     const-string v0, "compat_theme_dynamic_additional"
 
     invoke-interface {p0, v0}, Landroid/content/SharedPreferences;->contains(Ljava/lang/String;)Z
@@ -3049,7 +3049,7 @@
     :cond_0
     const/4 p0, 0x0
 
-    .line 1236
+    .line 1237
     :goto_0
     return p0
 .end method
@@ -3057,15 +3057,15 @@
 .method private static invalidatePreviewSnapshots(Landroid/content/Context;)V
     .locals 8
 
-    .line 913
+    .line 914
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/SystemAutoThemeCompat;->transientCacheDirectories(Landroid/content/Context;)[Ljava/io/File;
 
     move-result-object v0
 
-    .line 914
+    .line 915
     nop
 
-    .line 915
+    .line 916
     const/4 v1, 0x0
 
     const/4 v2, 0x0
@@ -3077,20 +3077,20 @@
 
     if-ge v2, v4, :cond_3
 
-    .line 916
+    .line 917
     aget-object v4, v0, v2
 
     invoke-virtual {v4}, Ljava/io/File;->listFiles()[Ljava/io/File;
 
     move-result-object v4
 
-    .line 917
+    .line 918
     if-nez v4, :cond_0
 
-    .line 918
+    .line 919
     goto :goto_2
 
-    .line 920
+    .line 921
     :cond_0
     const/4 v5, 0x0
 
@@ -3099,14 +3099,14 @@
 
     if-ge v5, v6, :cond_2
 
-    .line 921
+    .line 922
     aget-object v6, v4, v5
 
     invoke-virtual {v6}, Ljava/io/File;->getName()Ljava/lang/String;
 
     move-result-object v6
 
-    .line 922
+    .line 923
     const-string v7, "keyboardsnapshotcache_"
 
     invoke-virtual {v6, v7}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
@@ -3115,7 +3115,7 @@
 
     if-eqz v7, :cond_1
 
-    .line 923
+    .line 924
     const-string v7, ".png"
 
     invoke-virtual {v6, v7}, Ljava/lang/String;->endsWith(Ljava/lang/String;)Z
@@ -3126,30 +3126,30 @@
 
     aget-object v6, v4, v5
 
-    .line 924
+    .line 925
     invoke-virtual {v6}, Ljava/io/File;->delete()Z
 
     move-result v6
 
     if-eqz v6, :cond_1
 
-    .line 925
+    .line 926
     add-int/lit8 v3, v3, 0x1
 
-    .line 920
+    .line 921
     :cond_1
     add-int/lit8 v5, v5, 0x1
 
     goto :goto_1
 
-    .line 915
+    .line 916
     :cond_2
     :goto_2
     add-int/lit8 v2, v2, 0x1
 
     goto :goto_0
 
-    .line 929
+    .line 930
     :cond_3
     new-instance v0, Ljava/lang/StringBuilder;
 
@@ -3171,14 +3171,14 @@
 
     invoke-static {p0, v0}, Lcom/google/android/inputmethod/pinyin/SystemAutoThemeCompat;->debugLog(Landroid/content/Context;Ljava/lang/String;)V
 
-    .line 930
+    .line 931
     return-void
 .end method
 
 .method private static isDark(Landroid/content/res/Configuration;)Z
     .locals 1
 
-    .line 1292
+    .line 1293
     iget p0, p0, Landroid/content/res/Configuration;->uiMode:I
 
     and-int/lit8 p0, p0, 0x30
@@ -3257,7 +3257,7 @@
 .method private static isSelectableSlot(Ljava/lang/String;)Z
     .locals 1
 
-    .line 1272
+    .line 1273
     const-string v0, "light"
 
     invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -3312,19 +3312,19 @@
 .method private static modeStem(Ljava/lang/String;Z)Ljava/lang/String;
     .locals 1
 
-    .line 724
+    .line 725
     const/16 v0, 0x7c
 
     invoke-virtual {p0, v0}, Ljava/lang/String;->indexOf(I)I
 
     move-result v0
 
-    .line 725
+    .line 726
     if-gez v0, :cond_0
 
     return-object p0
 
-    .line 726
+    .line 727
     :cond_0
     if-eqz p1, :cond_1
 
@@ -3350,12 +3350,12 @@
 .method private static preferences(Landroid/content/Context;)Landroid/content/SharedPreferences;
     .locals 2
 
-    .line 1303
+    .line 1304
     new-instance v0, Ljava/lang/StringBuilder;
 
     invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
 
-    .line 1304
+    .line 1305
     invoke-virtual {p0}, Landroid/content/Context;->getPackageName()Ljava/lang/String;
 
     move-result-object v1
@@ -3374,7 +3374,7 @@
 
     move-result-object v0
 
-    .line 1303
+    .line 1304
     const/4 v1, 0x0
 
     invoke-virtual {p0, v0, v1}, Landroid/content/Context;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
@@ -3436,10 +3436,10 @@
 .method private static pressedColor(II)I
     .locals 4
 
-    .line 758
+    .line 759
     nop
 
-    .line 759
+    .line 760
     const/high16 v0, -0x1000000
 
     const/4 v1, 0x0
@@ -3449,17 +3449,17 @@
 
     if-gt v1, v2, :cond_0
 
-    .line 760
+    .line 761
     ushr-int v2, p0, v1
 
     and-int/lit16 v2, v2, 0xff
 
-    .line 761
+    .line 762
     ushr-int v3, p1, v1
 
     and-int/lit16 v3, v3, 0xff
 
-    .line 762
+    .line 763
     mul-int/lit8 v2, v2, 0x9
 
     add-int/2addr v2, v3
@@ -3470,12 +3470,12 @@
 
     or-int/2addr v0, v2
 
-    .line 759
+    .line 760
     add-int/lit8 v1, v1, 0x8
 
     goto :goto_0
 
-    .line 764
+    .line 765
     :cond_0
     return v0
 .end method
@@ -3483,17 +3483,17 @@
 .method private static putIfAbsent(Landroid/content/SharedPreferences$Editor;Landroid/content/SharedPreferences;Ljava/lang/String;Ljava/lang/String;)V
     .locals 0
 
-    .line 1229
+    .line 1230
     invoke-interface {p1, p2}, Landroid/content/SharedPreferences;->contains(Ljava/lang/String;)Z
 
     move-result p1
 
     if-nez p1, :cond_0
 
-    .line 1230
+    .line 1231
     invoke-interface {p0, p2, p3}, Landroid/content/SharedPreferences$Editor;->putString(Ljava/lang/String;Ljava/lang/String;)Landroid/content/SharedPreferences$Editor;
 
-    .line 1232
+    .line 1233
     :cond_0
     return-void
 .end method
@@ -3506,72 +3506,72 @@
         }
     .end annotation
 
-    .line 1129
+    .line 1130
     new-instance v0, Ljava/util/zip/CRC32;
 
     invoke-direct {v0}, Ljava/util/zip/CRC32;-><init>()V
 
-    .line 1130
+    .line 1131
     invoke-virtual {v0, p2}, Ljava/util/zip/CRC32;->update([B)V
 
-    .line 1131
+    .line 1132
     new-instance v1, Ljava/util/zip/ZipEntry;
 
     invoke-direct {v1, p1}, Ljava/util/zip/ZipEntry;-><init>(Ljava/lang/String;)V
 
-    .line 1132
+    .line 1133
     const/4 p1, 0x0
 
     invoke-virtual {v1, p1}, Ljava/util/zip/ZipEntry;->setMethod(I)V
-
-    .line 1133
-    array-length p1, p2
-
-    int-to-long v2, p1
-
-    invoke-virtual {v1, v2, v3}, Ljava/util/zip/ZipEntry;->setSize(J)V
 
     .line 1134
     array-length p1, p2
 
     int-to-long v2, p1
 
-    invoke-virtual {v1, v2, v3}, Ljava/util/zip/ZipEntry;->setCompressedSize(J)V
+    invoke-virtual {v1, v2, v3}, Ljava/util/zip/ZipEntry;->setSize(J)V
 
     .line 1135
+    array-length p1, p2
+
+    int-to-long v2, p1
+
+    invoke-virtual {v1, v2, v3}, Ljava/util/zip/ZipEntry;->setCompressedSize(J)V
+
+    .line 1136
     invoke-virtual {v0}, Ljava/util/zip/CRC32;->getValue()J
 
     move-result-wide v2
 
     invoke-virtual {v1, v2, v3}, Ljava/util/zip/ZipEntry;->setCrc(J)V
 
-    .line 1136
+    .line 1137
     invoke-virtual {p0, v1}, Ljava/util/zip/ZipOutputStream;->putNextEntry(Ljava/util/zip/ZipEntry;)V
 
-    .line 1137
+    .line 1138
     invoke-virtual {p0, p2}, Ljava/util/zip/ZipOutputStream;->write([B)V
 
-    .line 1138
+    .line 1139
     invoke-virtual {p0}, Ljava/util/zip/ZipOutputStream;->closeEntry()V
 
-    .line 1139
+    .line 1140
     return-void
 .end method
 
 .method private static readVarint([BI[J)I
     .locals 7
 
-    .line 1143
+    .line 1144
     nop
 
-    .line 1144
+    .line 1145
     const-wide/16 v0, 0x0
 
     const/4 v2, 0x0
 
     const/4 v3, 0x0
 
-    .line 1146
+    .line 1147
     :goto_0
     array-length v4, p0
 
@@ -3583,16 +3583,16 @@
 
     goto :goto_1
 
-    .line 1149
+    .line 1150
     :cond_0
     aget-byte v4, p0, p1
 
     and-int/lit16 v4, v4, 0xff
 
-    .line 1150
+    .line 1151
     add-int/lit8 p1, p1, 0x1
 
-    .line 1151
+    .line 1152
     and-int/lit8 v5, v4, 0x7f
 
     int-to-long v5, v5
@@ -3601,28 +3601,28 @@
 
     or-long/2addr v0, v5
 
-    .line 1152
+    .line 1153
     and-int/lit16 v4, v4, 0x80
 
     if-nez v4, :cond_1
 
-    .line 1153
+    .line 1154
     nop
 
-    .line 1157
+    .line 1158
     aput-wide v0, p2, v2
 
-    .line 1158
+    .line 1159
     return p1
 
-    .line 1155
+    .line 1156
     :cond_1
     add-int/lit8 v3, v3, 0x7
 
-    .line 1156
+    .line 1157
     goto :goto_0
 
-    .line 1147
+    .line 1148
     :cond_2
     :goto_1
     const/4 p0, -0x1
@@ -3781,7 +3781,7 @@
     if-eqz v7, :cond_4
 
     .line 404
-    invoke-interface {v1}, Landroid/content/SharedPreferences$Editor;->commit()Z
+    invoke-interface {v1}, Landroid/content/SharedPreferences$Editor;->apply()V
 
     .line 406
     :cond_4
@@ -3978,7 +3978,7 @@
     if-eqz v4, :cond_5
 
     .line 514
-    invoke-interface {v1}, Landroid/content/SharedPreferences$Editor;->commit()Z
+    invoke-interface {v1}, Landroid/content/SharedPreferences$Editor;->apply()V
 
     .line 516
     :cond_5
@@ -3988,7 +3988,7 @@
 .method private static resolveCurrentTheme(Landroid/content/Context;)[Ljava/lang/String;
     .locals 8
 
-    .line 1248
+    .line 1249
     const-string v0, "a"
 
     const/4 v1, 0x2
@@ -4004,7 +4004,7 @@
 
     move-result-object v4
 
-    .line 1249
+    .line 1250
     new-array v5, v2, [Ljava/lang/Class;
 
     const-class v6, Landroid/content/Context;
@@ -4015,7 +4015,7 @@
 
     move-result-object v5
 
-    .line 1250
+    .line 1251
     new-array v6, v2, [Ljava/lang/Object;
 
     aput-object p0, v6, v3
@@ -4026,29 +4026,29 @@
 
     move-result-object v5
 
-    .line 1251
+    .line 1252
     invoke-virtual {v4, v0}, Ljava/lang/Class;->getField(Ljava/lang/String;)Ljava/lang/reflect/Field;
 
     move-result-object v0
 
-    .line 1252
+    .line 1253
     const-string v6, "b"
 
     invoke-virtual {v4, v6}, Ljava/lang/Class;->getField(Ljava/lang/String;)Ljava/lang/reflect/Field;
 
     move-result-object v4
 
-    .line 1253
+    .line 1254
     nop
 
-    .line 1254
+    .line 1255
     invoke-virtual {v0, v5}, Ljava/lang/reflect/Field;->get(Ljava/lang/Object;)Ljava/lang/Object;
 
     move-result-object v0
 
     check-cast v0, Ljava/lang/String;
 
-    .line 1255
+    .line 1256
     invoke-virtual {v4, v5}, Ljava/lang/reflect/Field;->get(Ljava/lang/Object;)Ljava/lang/Object;
 
     move-result-object v4
@@ -4063,48 +4063,48 @@
     :try_end_0
     .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
 
-    .line 1253
+    .line 1254
     return-object v5
 
-    .line 1257
+    .line 1258
     :catch_0
     move-exception v0
 
-    .line 1258
+    .line 1259
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/SystemAutoThemeCompat;->preferences(Landroid/content/Context;)Landroid/content/SharedPreferences;
 
     move-result-object v0
 
-    .line 1259
+    .line 1260
     nop
 
-    .line 1261
+    .line 1262
     const v4, 0x7f110282
 
     invoke-virtual {p0, v4}, Landroid/content/Context;->getString(I)Ljava/lang/String;
 
     move-result-object v4
 
-    .line 1262
+    .line 1263
     const v5, 0x7f110226
 
     invoke-virtual {p0, v5}, Landroid/content/Context;->getString(I)Ljava/lang/String;
 
     move-result-object v5
 
-    .line 1260
+    .line 1261
     invoke-interface {v0, v4, v5}, Landroid/content/SharedPreferences;->getString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v4
 
-    .line 1264
+    .line 1265
     const v5, 0x7f11023a
 
     invoke-virtual {p0, v5}, Landroid/content/Context;->getString(I)Ljava/lang/String;
 
     move-result-object p0
 
-    .line 1263
+    .line 1264
     const-string v5, ""
 
     invoke-interface {v0, p0, v5}, Landroid/content/SharedPreferences;->getString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
@@ -4117,7 +4117,7 @@
 
     aput-object p0, v0, v2
 
-    .line 1259
+    .line 1260
     return-object v0
 .end method
 
@@ -4135,12 +4135,12 @@
         }
     .end annotation
 
-    .line 731
+    .line 732
     new-instance v0, Ljava/util/HashMap;
 
     invoke-direct {v0}, Ljava/util/HashMap;-><init>()V
 
-    .line 732
+    .line 733
     sget-object v1, Lcom/google/android/inputmethod/pinyin/SystemAutoThemeCompat;->DYNAMIC_COLOR_ROLES:[[Ljava/lang/String;
 
     array-length v2, v1
@@ -4154,7 +4154,7 @@
 
     aget-object v5, v1, v4
 
-    .line 733
+    .line 734
     new-instance v6, Ljava/lang/StringBuilder;
 
     invoke-direct {v6}, Ljava/lang/StringBuilder;-><init>()V
@@ -4177,7 +4177,7 @@
 
     move-result-object v6
 
-    .line 734
+    .line 735
     if-eqz p1, :cond_0
 
     const-string v8, "_dark"
@@ -4196,15 +4196,15 @@
 
     move-result-object v6
 
-    .line 735
+    .line 736
     invoke-static {p0, v6}, Lcom/google/android/inputmethod/pinyin/SystemAutoThemeCompat;->systemColor(Landroid/content/Context;Ljava/lang/String;)Ljava/lang/Integer;
 
     move-result-object v6
 
-    .line 736
+    .line 737
     if-nez v6, :cond_1
 
-    .line 737
+    .line 738
     new-instance v6, Ljava/lang/StringBuilder;
 
     invoke-direct {v6}, Ljava/lang/StringBuilder;-><init>()V
@@ -4233,7 +4233,7 @@
 
     move-result-object v6
 
-    .line 739
+    .line 740
     :cond_1
     if-nez v6, :cond_2
 
@@ -4241,18 +4241,18 @@
 
     return-object p0
 
-    .line 740
+    .line 741
     :cond_2
     aget-object v5, v5, v3
 
     invoke-interface {v0, v5, v6}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 
-    .line 732
+    .line 733
     add-int/lit8 v4, v4, 0x1
 
     goto :goto_0
 
-    .line 742
+    .line 743
     :cond_3
     return-object v0
 .end method
@@ -4269,7 +4269,7 @@
         }
     .end annotation
 
-    .line 978
+    .line 979
     move-object/from16 v0, p0
 
     move-object/from16 v1, p1
@@ -4284,7 +4284,7 @@
 
     goto/16 :goto_a
 
-    .line 981
+    .line 982
     :cond_0
     new-instance v3, Ljava/io/ByteArrayOutputStream;
 
@@ -4292,24 +4292,24 @@
 
     invoke-direct {v3, v4}, Ljava/io/ByteArrayOutputStream;-><init>(I)V
 
-    .line 982
+    .line 983
     new-instance v4, Ljava/util/HashSet;
 
     invoke-direct {v4}, Ljava/util/HashSet;-><init>()V
 
-    .line 983
+    .line 984
     array-length v5, v0
 
-    .line 984
+    .line 985
     const/4 v6, 0x0
 
     const/4 v7, 0x0
 
-    .line 985
+    .line 986
     :goto_0
     if-ge v7, v5, :cond_15
 
-    .line 986
+    .line 987
     aget-byte v8, v0, v7
 
     and-int/lit16 v8, v8, 0xff
@@ -4318,7 +4318,7 @@
 
     if-eq v8, v9, :cond_1
 
-    .line 987
+    .line 988
     move-object/from16 v16, v2
 
     move/from16 v18, v5
@@ -4327,38 +4327,38 @@
 
     goto/16 :goto_8
 
-    .line 989
+    .line 990
     :cond_1
     add-int/lit8 v7, v7, 0x1
 
-    .line 990
+    .line 991
     const/4 v8, 0x1
 
     new-array v10, v8, [J
 
-    .line 991
+    .line 992
     invoke-static {v0, v7, v10}, Lcom/google/android/inputmethod/pinyin/SystemAutoThemeCompat;->readVarint([BI[J)I
 
     move-result v7
 
-    .line 992
+    .line 993
     if-gez v7, :cond_2
 
-    .line 993
+    .line 994
     return-object v2
 
-    .line 995
+    .line 996
     :cond_2
     nop
 
-    .line 996
+    .line 997
     aget-wide v11, v10, v6
 
     long-to-int v10, v11
 
     add-int/2addr v10, v7
 
-    .line 997
+    .line 998
     if-gt v10, v5, :cond_14
 
     if-ge v10, v7, :cond_3
@@ -4367,11 +4367,8 @@
 
     goto/16 :goto_7
 
-    .line 1001
-    :cond_3
-    nop
-
     .line 1002
+    :cond_3
     nop
 
     .line 1003
@@ -4380,7 +4377,10 @@
     .line 1004
     nop
 
-    .line 1006
+    .line 1005
+    nop
+
+    .line 1007
     move-object v12, v2
 
     move v11, v7
@@ -4391,42 +4391,42 @@
 
     const/4 v15, 0x0
 
-    .line 1007
+    .line 1008
     :goto_1
     if-ge v11, v10, :cond_10
 
-    .line 1008
+    .line 1009
     move-object/from16 v16, v2
 
     aget-byte v2, v0, v11
 
     and-int/lit16 v2, v2, 0xff
 
-    .line 1009
+    .line 1010
     add-int/lit8 v11, v11, 0x1
 
-    .line 1010
+    .line 1011
     const/16 v17, 0x0
 
     const/16 v6, 0xa
 
     if-ne v2, v6, :cond_7
 
-    .line 1011
+    .line 1012
     new-array v2, v8, [J
 
-    .line 1012
+    .line 1013
     invoke-static {v0, v11, v2}, Lcom/google/android/inputmethod/pinyin/SystemAutoThemeCompat;->readVarint([BI[J)I
 
     move-result v6
 
-    .line 1013
+    .line 1014
     if-gez v6, :cond_4
 
-    .line 1014
+    .line 1015
     return-object v16
 
-    .line 1016
+    .line 1017
     :cond_4
     int-to-long v11, v6
 
@@ -4434,7 +4434,7 @@
 
     add-long v8, v11, v18
 
-    .line 1017
+    .line 1018
     move-wide/from16 v18, v11
 
     int-to-long v11, v10
@@ -4449,11 +4449,11 @@
 
     goto :goto_2
 
-    .line 1020
+    .line 1021
     :cond_5
     long-to-int v9, v8
 
-    .line 1021
+    .line 1022
     new-instance v12, Ljava/lang/String;
 
     move v11, v9
@@ -4466,44 +4466,44 @@
 
     invoke-direct {v12, v0, v6, v2, v8}, Ljava/lang/String;-><init>([BIILjava/nio/charset/Charset;)V
 
-    .line 1022
+    .line 1023
     nop
 
-    .line 1023
+    .line 1024
     move/from16 v18, v5
 
     const/4 v2, 0x1
 
     goto :goto_4
 
-    .line 1018
+    .line 1019
     :cond_6
     :goto_2
     return-object v16
 
-    .line 1023
+    .line 1024
     :cond_7
     const/16 v6, 0x12
 
     if-ne v2, v6, :cond_d
 
-    .line 1024
+    .line 1025
     const/4 v2, 0x1
 
     new-array v6, v2, [J
 
-    .line 1025
+    .line 1026
     invoke-static {v0, v11, v6}, Lcom/google/android/inputmethod/pinyin/SystemAutoThemeCompat;->readVarint([BI[J)I
 
     move-result v2
 
-    .line 1026
+    .line 1027
     if-gez v2, :cond_8
 
-    .line 1027
+    .line 1028
     return-object v16
 
-    .line 1029
+    .line 1030
     :cond_8
     int-to-long v8, v2
 
@@ -4513,7 +4513,7 @@
 
     add-long v8, v20, v18
 
-    .line 1030
+    .line 1031
     move/from16 v18, v5
 
     int-to-long v5, v10
@@ -4528,11 +4528,11 @@
 
     goto :goto_3
 
-    .line 1033
+    .line 1034
     :cond_9
     long-to-int v5, v8
 
-    .line 1034
+    .line 1035
     if-ge v2, v5, :cond_b
 
     aget-byte v6, v0, v2
@@ -4543,12 +4543,12 @@
 
     if-ne v6, v8, :cond_b
 
-    .line 1035
+    .line 1036
     const/4 v6, 0x1
 
     new-array v8, v6, [J
 
-    .line 1036
+    .line 1037
     add-int/lit8 v2, v2, 0x1
 
     invoke-static {v0, v2, v8}, Lcom/google/android/inputmethod/pinyin/SystemAutoThemeCompat;->readVarint([BI[J)I
@@ -4557,30 +4557,30 @@
 
     if-gez v2, :cond_a
 
-    .line 1037
+    .line 1038
     return-object v16
 
-    .line 1039
+    .line 1040
     :cond_a
     const/4 v13, 0x1
 
-    .line 1041
+    .line 1042
     :cond_b
     nop
 
-    .line 1042
+    .line 1043
     move v11, v5
 
     const/4 v2, 0x1
 
     goto :goto_4
 
-    .line 1031
+    .line 1032
     :cond_c
     :goto_3
     return-object v16
 
-    .line 1042
+    .line 1043
     :cond_d
     move/from16 v18, v5
 
@@ -4588,45 +4588,45 @@
 
     if-ne v2, v5, :cond_f
 
-    .line 1043
+    .line 1044
     const/4 v2, 0x1
 
     new-array v5, v2, [J
 
-    .line 1044
+    .line 1045
     invoke-static {v0, v11, v5}, Lcom/google/android/inputmethod/pinyin/SystemAutoThemeCompat;->readVarint([BI[J)I
 
     move-result v6
 
-    .line 1045
+    .line 1046
     if-gez v6, :cond_e
 
-    .line 1046
+    .line 1047
     return-object v16
 
-    .line 1048
+    .line 1049
     :cond_e
     aget-wide v8, v5, v17
 
     long-to-int v15, v8
 
-    .line 1049
+    .line 1050
     nop
 
-    .line 1050
+    .line 1051
     move v11, v6
 
     const/4 v14, 0x1
 
     goto :goto_4
 
-    .line 1051
+    .line 1052
     :cond_f
     const/4 v2, 0x1
 
     move v11, v10
 
-    .line 1053
+    .line 1054
     :goto_4
     move-object/from16 v2, v16
 
@@ -4640,7 +4640,7 @@
 
     goto/16 :goto_1
 
-    .line 1055
+    .line 1056
     :cond_10
     move-object/from16 v16, v2
 
@@ -4652,7 +4652,7 @@
 
     invoke-interface {v4, v12}, Ljava/util/Set;->add(Ljava/lang/Object;)Z
 
-    .line 1056
+    .line 1057
     :cond_11
     if-nez v12, :cond_12
 
@@ -4667,13 +4667,13 @@
 
     check-cast v2, Ljava/lang/Integer;
 
-    .line 1057
+    .line 1058
     :goto_5
     if-eqz v2, :cond_13
 
     if-eqz v13, :cond_13
 
-    .line 1058
+    .line 1059
     invoke-virtual {v2}, Ljava/lang/Integer;->intValue()I
 
     move-result v2
@@ -4682,28 +4682,28 @@
 
     goto :goto_6
 
-    .line 1060
+    .line 1061
     :cond_13
     sub-int v2, v10, v7
 
-    .line 1061
+    .line 1062
     const/16 v6, 0x12
 
     invoke-virtual {v3, v6}, Ljava/io/ByteArrayOutputStream;->write(I)V
 
-    .line 1062
+    .line 1063
     int-to-long v5, v2
 
     invoke-static {v3, v5, v6}, Lcom/google/android/inputmethod/pinyin/SystemAutoThemeCompat;->writeVarint(Ljava/io/ByteArrayOutputStream;J)V
 
-    .line 1063
+    .line 1064
     invoke-virtual {v3, v0, v7, v2}, Ljava/io/ByteArrayOutputStream;->write([BII)V
 
-    .line 1065
+    .line 1066
     :goto_6
     nop
 
-    .line 1066
+    .line 1067
     move v7, v10
 
     move-object/from16 v2, v16
@@ -4714,15 +4714,15 @@
 
     goto/16 :goto_0
 
-    .line 997
+    .line 998
     :cond_14
     move-object/from16 v16, v2
 
-    .line 998
+    .line 999
     :goto_7
     return-object v16
 
-    .line 985
+    .line 986
     :cond_15
     move-object/from16 v16, v2
 
@@ -4730,16 +4730,16 @@
 
     const/16 v17, 0x0
 
-    .line 1071
+    .line 1072
     :goto_8
     move/from16 v0, v18
 
     if-ge v7, v0, :cond_16
 
-    .line 1072
+    .line 1073
     return-object v16
 
-    .line 1077
+    .line 1078
     :cond_16
     new-instance v0, Ljava/util/TreeMap;
 
@@ -4766,7 +4766,7 @@
 
     check-cast v1, Ljava/util/Map$Entry;
 
-    .line 1078
+    .line 1079
     invoke-interface {v1}, Ljava/util/Map$Entry;->getKey()Ljava/lang/Object;
 
     move-result-object v2
@@ -4779,7 +4779,7 @@
 
     goto :goto_9
 
-    .line 1079
+    .line 1080
     :cond_17
     invoke-interface {v1}, Ljava/util/Map$Entry;->getKey()Ljava/lang/Object;
 
@@ -4801,12 +4801,12 @@
 
     invoke-static {v3, v2, v1, v5, v5}, Lcom/google/android/inputmethod/pinyin/SystemAutoThemeCompat;->writeColorRule(Ljava/io/ByteArrayOutputStream;Ljava/lang/String;IZI)V
 
-    .line 1080
+    .line 1081
     const/16 v17, 0x0
 
     goto :goto_9
 
-    .line 1081
+    .line 1082
     :cond_18
     invoke-virtual {v3}, Ljava/io/ByteArrayOutputStream;->toByteArray()[B
 
@@ -4814,11 +4814,11 @@
 
     return-object v0
 
-    .line 978
+    .line 979
     :cond_19
     move-object/from16 v16, v2
 
-    .line 979
+    .line 980
     :goto_a
     return-object v16
 .end method
@@ -4862,7 +4862,7 @@
 
     .line 265
     :goto_0
-    invoke-interface {v0}, Landroid/content/SharedPreferences$Editor;->commit()Z
+    invoke-interface {v0}, Landroid/content/SharedPreferences$Editor;->apply()V
 
     .line 266
     invoke-virtual {p0}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
@@ -4918,7 +4918,7 @@
 
     .line 235
     :goto_0
-    invoke-interface {v0}, Landroid/content/SharedPreferences$Editor;->commit()Z
+    invoke-interface {v0}, Landroid/content/SharedPreferences$Editor;->apply()V
 
     .line 236
     invoke-virtual {p0}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
@@ -4959,36 +4959,36 @@
 .method private static syncDynamicTheme(Landroid/content/Context;Z)I
     .locals 6
 
-    .line 662
+    .line 663
     invoke-static {p0, p1}, Lcom/google/android/inputmethod/pinyin/SystemAutoThemeCompat;->resolveDynamicColors(Landroid/content/Context;Z)Ljava/util/Map;
 
     move-result-object v0
 
-    .line 663
+    .line 664
     if-nez v0, :cond_0
 
-    .line 664
+    .line 665
     const-string p1, "system palette unavailable, retaining the ordinary theme"
 
     invoke-static {p0, p1}, Lcom/google/android/inputmethod/pinyin/SystemAutoThemeCompat;->debugLog(Landroid/content/Context;Ljava/lang/String;)V
 
-    .line 665
+    .line 666
     const/4 p0, 0x0
 
     return p0
 
-    .line 667
+    .line 668
     :cond_0
     invoke-static {p1, v0}, Lcom/google/android/inputmethod/pinyin/SystemAutoThemeCompat;->dynamicSignature(ZLjava/util/Map;)Ljava/lang/String;
 
     move-result-object v1
 
-    .line 668
+    .line 669
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/SystemAutoThemeCompat;->preferences(Landroid/content/Context;)Landroid/content/SharedPreferences;
 
     move-result-object v2
 
-    .line 669
+    .line 670
     new-instance v3, Ljava/io/File;
 
     invoke-virtual {p0}, Landroid/content/Context;->getFilesDir()Ljava/io/File;
@@ -4999,7 +4999,7 @@
 
     invoke-direct {v3, v4, v5}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
 
-    .line 670
+    .line 671
     invoke-virtual {v3}, Ljava/io/File;->isFile()Z
 
     move-result v4
@@ -5008,7 +5008,7 @@
 
     if-eqz v4, :cond_1
 
-    .line 671
+    .line 672
     const/4 v4, 0x0
 
     invoke-interface {v2, v5, v4}, Landroid/content/SharedPreferences;->getString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
@@ -5021,17 +5021,17 @@
 
     if-eqz v4, :cond_1
 
-    .line 672
+    .line 673
     const-string p1, "dynamic palette unchanged"
 
     invoke-static {p0, p1}, Lcom/google/android/inputmethod/pinyin/SystemAutoThemeCompat;->debugLog(Landroid/content/Context;Ljava/lang/String;)V
 
-    .line 673
+    .line 674
     const/4 p0, 0x1
 
     return p0
 
-    .line 675
+    .line 676
     :cond_1
     invoke-static {p0, p1, v0}, Lcom/google/android/inputmethod/pinyin/SystemAutoThemeCompat;->buildDynamicThemePackage(Landroid/content/Context;ZLjava/util/Map;)Z
 
@@ -5039,19 +5039,19 @@
 
     if-nez p1, :cond_2
 
-    .line 676
+    .line 677
     const-string p1, "dynamic theme package build failed"
 
     invoke-static {p0, p1}, Lcom/google/android/inputmethod/pinyin/SystemAutoThemeCompat;->debugLog(Landroid/content/Context;Ljava/lang/String;)V
 
-    .line 677
+    .line 678
     invoke-virtual {v3}, Ljava/io/File;->isFile()Z
 
     move-result p0
 
     return p0
 
-    .line 679
+    .line 680
     :cond_2
     invoke-interface {v2}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
 
@@ -5061,17 +5061,17 @@
 
     move-result-object p1
 
-    invoke-interface {p1}, Landroid/content/SharedPreferences$Editor;->commit()Z
-
-    .line 685
-    invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/SystemAutoThemeCompat;->invalidatePreviewSnapshots(Landroid/content/Context;)V
+    invoke-interface {p1}, Landroid/content/SharedPreferences$Editor;->apply()V
 
     .line 686
+    invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/SystemAutoThemeCompat;->invalidatePreviewSnapshots(Landroid/content/Context;)V
+
+    .line 687
     const-string p1, "dynamic theme package rebuilt"
 
     invoke-static {p0, p1}, Lcom/google/android/inputmethod/pinyin/SystemAutoThemeCompat;->debugLog(Landroid/content/Context;Ljava/lang/String;)V
 
-    .line 687
+    .line 688
     const/4 p0, 0x2
 
     return p0
@@ -5080,12 +5080,12 @@
 .method private static systemColor(Landroid/content/Context;Ljava/lang/String;)Ljava/lang/Integer;
     .locals 3
 
-    .line 746
+    .line 747
     invoke-virtual {p0}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
 
     move-result-object v0
 
-    .line 747
+    .line 748
     const-string v1, "color"
 
     const-string v2, "android"
@@ -5094,14 +5094,14 @@
 
     move-result p1
 
-    .line 748
+    .line 749
     const/4 v1, 0x0
 
     if-nez p1, :cond_0
 
     return-object v1
 
-    .line 750
+    .line 751
     :cond_0
     :try_start_0
     invoke-virtual {p0}, Landroid/content/Context;->getTheme()Landroid/content/res/Resources$Theme;
@@ -5120,21 +5120,21 @@
 
     return-object p0
 
-    .line 751
+    .line 752
     :catch_0
     move-exception p0
 
-    .line 752
+    .line 753
     return-object v1
 .end method
 
 .method private static templateBytes(Landroid/content/Context;Ljava/lang/String;)[B
     .locals 4
 
-    .line 1109
+    .line 1110
     nop
 
-    .line 1111
+    .line 1112
     const/4 v0, 0x0
 
     :try_start_0
@@ -5167,18 +5167,18 @@
     .catch Ljava/io/IOException; {:try_start_0 .. :try_end_0} :catch_1
     .catchall {:try_start_0 .. :try_end_0} :catchall_1
 
-    .line 1112
+    .line 1113
     :try_start_1
     new-instance p1, Ljava/io/ByteArrayOutputStream;
 
     invoke-direct {p1}, Ljava/io/ByteArrayOutputStream;-><init>()V
 
-    .line 1113
+    .line 1114
     const/16 v1, 0x1000
 
     new-array v1, v1, [B
 
-    .line 1115
+    .line 1116
     :goto_0
     invoke-virtual {p0, v1}, Ljava/io/InputStream;->read([B)I
 
@@ -5186,14 +5186,14 @@
 
     if-lez v2, :cond_0
 
-    .line 1116
+    .line 1117
     const/4 v3, 0x0
 
     invoke-virtual {p1, v1, v3, v2}, Ljava/io/ByteArrayOutputStream;->write([BII)V
 
     goto :goto_0
 
-    .line 1118
+    .line 1119
     :cond_0
     invoke-virtual {p1}, Ljava/io/ByteArrayOutputStream;->toByteArray()[B
 
@@ -5202,13 +5202,13 @@
     .catch Ljava/io/IOException; {:try_start_1 .. :try_end_1} :catch_0
     .catchall {:try_start_1 .. :try_end_1} :catchall_0
 
-    .line 1122
+    .line 1123
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/SystemAutoThemeCompat;->closeQuietly(Ljava/io/Closeable;)V
 
-    .line 1118
+    .line 1119
     return-object p1
 
-    .line 1122
+    .line 1123
     :catchall_0
     move-exception p1
 
@@ -5216,72 +5216,72 @@
 
     goto :goto_1
 
-    .line 1119
+    .line 1120
     :catch_0
     move-exception p1
 
     goto :goto_2
 
-    .line 1122
+    .line 1123
     :catchall_1
     move-exception p1
 
     :goto_1
     invoke-static {v0}, Lcom/google/android/inputmethod/pinyin/SystemAutoThemeCompat;->closeQuietly(Ljava/io/Closeable;)V
 
-    .line 1123
+    .line 1124
     throw p1
 
-    .line 1119
+    .line 1120
     :catch_1
     move-exception p0
 
     move-object p0, v0
 
-    .line 1120
+    .line 1121
     :goto_2
     nop
 
-    .line 1122
+    .line 1123
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/SystemAutoThemeCompat;->closeQuietly(Ljava/io/Closeable;)V
 
-    .line 1120
+    .line 1121
     return-object v0
 .end method
 
 .method private static transientCacheDirectories(Landroid/content/Context;)[Ljava/io/File;
     .locals 4
 
-    .line 946
+    .line 947
     invoke-virtual {p0}, Landroid/content/Context;->getFilesDir()Ljava/io/File;
 
     move-result-object p0
 
-    .line 947
+    .line 948
     if-nez p0, :cond_0
 
-    .line 948
+    .line 949
     const/4 p0, 0x0
 
     new-array p0, p0, [Ljava/io/File;
 
     return-object p0
 
-    .line 950
+    .line 951
     :cond_0
     new-instance v0, Ljava/util/ArrayList;
 
     invoke-direct {v0}, Ljava/util/ArrayList;-><init>()V
 
-    .line 951
+    .line 952
     invoke-interface {v0, p0}, Ljava/util/List;->add(Ljava/lang/Object;)Z
 
-    .line 952
+    .line 953
     invoke-virtual {p0}, Ljava/io/File;->getAbsolutePath()Ljava/lang/String;
 
     move-result-object p0
 
-    .line 953
+    .line 954
     const-string v1, "/user/"
 
     invoke-virtual {p0, v1}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
@@ -5290,7 +5290,7 @@
 
     if-eqz v2, :cond_1
 
-    .line 954
+    .line 955
     new-instance v2, Ljava/io/File;
 
     const-string v3, "/user_de/"
@@ -5303,7 +5303,7 @@
 
     invoke-interface {v0, v2}, Ljava/util/List;->add(Ljava/lang/Object;)Z
 
-    .line 956
+    .line 957
     :cond_1
     invoke-interface {v0}, Ljava/util/List;->size()I
 
@@ -5323,7 +5323,7 @@
 .method private static usesDynamicThemePackage(Landroid/content/Context;)Z
     .locals 2
 
-    .line 768
+    .line 769
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/SystemAutoThemeCompat;->isDynamicEnabled(Landroid/content/Context;)Z
 
     move-result v0
@@ -5334,27 +5334,27 @@
 
     return p0
 
-    .line 769
+    .line 770
     :cond_0
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/SystemAutoThemeCompat;->preferences(Landroid/content/Context;)Landroid/content/SharedPreferences;
 
     move-result-object v0
 
-    .line 770
+    .line 771
     const v1, 0x7f11023a
 
     invoke-virtual {p0, v1}, Landroid/content/Context;->getString(I)Ljava/lang/String;
 
     move-result-object p0
 
-    .line 769
+    .line 770
     const/4 v1, 0x0
 
     invoke-interface {v0, p0, v1}, Landroid/content/SharedPreferences;->getString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object p0
 
-    .line 771
+    .line 772
     const-string v0, "files:dynamic_theme.zip"
 
     invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -5367,24 +5367,24 @@
 .method private static writeColorRule(Ljava/io/ByteArrayOutputStream;Ljava/lang/String;IZI)V
     .locals 7
 
-    .line 1086
+    .line 1087
     sget-object v0, Lcom/google/android/inputmethod/pinyin/SystemAutoThemeCompat;->UTF_8:Ljava/nio/charset/Charset;
 
     invoke-virtual {p1, v0}, Ljava/lang/String;->getBytes(Ljava/nio/charset/Charset;)[B
 
     move-result-object p1
 
-    .line 1087
+    .line 1088
     new-instance v0, Ljava/io/ByteArrayOutputStream;
 
     invoke-direct {v0}, Ljava/io/ByteArrayOutputStream;-><init>()V
 
-    .line 1088
+    .line 1089
     const/16 v1, 0x8
 
     invoke-virtual {v0, v1}, Ljava/io/ByteArrayOutputStream;->write(I)V
 
-    .line 1089
+    .line 1090
     int-to-long v1, p2
 
     const-wide v3, 0xffffffffL
@@ -5393,89 +5393,89 @@
 
     invoke-static {v0, v1, v2}, Lcom/google/android/inputmethod/pinyin/SystemAutoThemeCompat;->writeVarint(Ljava/io/ByteArrayOutputStream;J)V
 
-    .line 1090
+    .line 1091
     invoke-virtual {v0}, Ljava/io/ByteArrayOutputStream;->toByteArray()[B
 
     move-result-object p2
 
-    .line 1091
+    .line 1092
     new-instance v0, Ljava/io/ByteArrayOutputStream;
 
     invoke-direct {v0}, Ljava/io/ByteArrayOutputStream;-><init>()V
 
-    .line 1092
+    .line 1093
     const/16 v1, 0xa
 
     invoke-virtual {v0, v1}, Ljava/io/ByteArrayOutputStream;->write(I)V
 
-    .line 1093
+    .line 1094
     array-length v1, p1
 
     int-to-long v1, v1
 
     invoke-static {v0, v1, v2}, Lcom/google/android/inputmethod/pinyin/SystemAutoThemeCompat;->writeVarint(Ljava/io/ByteArrayOutputStream;J)V
 
-    .line 1094
+    .line 1095
     array-length v1, p1
 
     const/4 v2, 0x0
 
     invoke-virtual {v0, p1, v2, v1}, Ljava/io/ByteArrayOutputStream;->write([BII)V
 
-    .line 1095
+    .line 1096
     const/16 p1, 0x12
 
     invoke-virtual {v0, p1}, Ljava/io/ByteArrayOutputStream;->write(I)V
 
-    .line 1096
+    .line 1097
     array-length v1, p2
 
     int-to-long v5, v1
 
     invoke-static {v0, v5, v6}, Lcom/google/android/inputmethod/pinyin/SystemAutoThemeCompat;->writeVarint(Ljava/io/ByteArrayOutputStream;J)V
 
-    .line 1097
+    .line 1098
     array-length v1, p2
 
     invoke-virtual {v0, p2, v2, v1}, Ljava/io/ByteArrayOutputStream;->write([BII)V
 
-    .line 1098
+    .line 1099
     if-eqz p3, :cond_0
 
-    .line 1099
+    .line 1100
     const/16 p2, 0x1a
 
     invoke-virtual {v0, p2}, Ljava/io/ByteArrayOutputStream;->write(I)V
 
-    .line 1100
+    .line 1101
     int-to-long p2, p4
 
     and-long/2addr p2, v3
 
     invoke-static {v0, p2, p3}, Lcom/google/android/inputmethod/pinyin/SystemAutoThemeCompat;->writeVarint(Ljava/io/ByteArrayOutputStream;J)V
 
-    .line 1102
+    .line 1103
     :cond_0
     invoke-virtual {v0}, Ljava/io/ByteArrayOutputStream;->toByteArray()[B
 
     move-result-object p2
 
-    .line 1103
+    .line 1104
     invoke-virtual {p0, p1}, Ljava/io/ByteArrayOutputStream;->write(I)V
 
-    .line 1104
+    .line 1105
     array-length p1, p2
 
     int-to-long p3, p1
 
     invoke-static {p0, p3, p4}, Lcom/google/android/inputmethod/pinyin/SystemAutoThemeCompat;->writeVarint(Ljava/io/ByteArrayOutputStream;J)V
 
-    .line 1105
+    .line 1106
     array-length p1, p2
 
     invoke-virtual {p0, p2, v2, p1}, Ljava/io/ByteArrayOutputStream;->write([BII)V
 
-    .line 1106
+    .line 1107
     return-void
 .end method
 
@@ -5574,28 +5574,28 @@
     .line 641
     return v4
 
-    .line 643
+    .line 644
     :cond_1
     invoke-interface {v0}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
 
     move-result-object p2
 
-    .line 644
+    .line 645
     invoke-interface {p2, v1, v3}, Landroid/content/SharedPreferences$Editor;->putString(Ljava/lang/String;Ljava/lang/String;)Landroid/content/SharedPreferences$Editor;
 
     move-result-object p2
 
-    .line 645
+    .line 646
     invoke-interface {p2, v2, p1}, Landroid/content/SharedPreferences$Editor;->putString(Ljava/lang/String;Ljava/lang/String;)Landroid/content/SharedPreferences$Editor;
 
     move-result-object p1
 
-    .line 646
+    .line 647
     invoke-interface {p1}, Landroid/content/SharedPreferences$Editor;->commit()Z
 
     move-result p1
 
-    .line 647
+    .line 648
     if-eqz p1, :cond_2
 
     const-string p2, "legacy theme pair committed"
@@ -5608,7 +5608,7 @@
     :goto_0
     invoke-static {p0, p2}, Lcom/google/android/inputmethod/pinyin/SystemAutoThemeCompat;->debugLog(Landroid/content/Context;Ljava/lang/String;)V
 
-    .line 648
+    .line 649
     return p1
 
     .line 635
@@ -5625,7 +5625,7 @@
 .method private static writeVarint(Ljava/io/ByteArrayOutputStream;J)V
     .locals 4
 
-    .line 1163
+    .line 1164
     nop
 
     :goto_0
@@ -5635,30 +5635,30 @@
 
     long-to-int v1, v0
 
-    .line 1164
+    .line 1165
     const/4 v0, 0x7
 
     ushr-long/2addr p1, v0
 
-    .line 1165
+    .line 1166
     const-wide/16 v2, 0x0
 
     cmp-long v0, p1, v2
 
     if-eqz v0, :cond_0
 
-    .line 1166
+    .line 1167
     or-int/lit16 v0, v1, 0x80
 
     invoke-virtual {p0, v0}, Ljava/io/ByteArrayOutputStream;->write(I)V
 
-    .line 1171
+    .line 1172
     goto :goto_0
 
-    .line 1168
+    .line 1169
     :cond_0
     invoke-virtual {p0, v1}, Ljava/io/ByteArrayOutputStream;->write(I)V
 
-    .line 1169
+    .line 1170
     return-void
 .end method

@@ -35,7 +35,7 @@ public final class InlineAutofillHeaderModule implements HeaderModule {
     @Override
     public void onHeaderAvailable(HeaderHandle header) {
         headerToken = header == null ? 0L : header.getToken();
-        Log.i("HeaderPlatformAudit", "module header available token=" + headerToken
+        HeaderAudit.log("module header available token=" + headerToken
                 + " payload=" + (payload != null));
         publishIfReady();
     }
@@ -117,7 +117,7 @@ public final class InlineAutofillHeaderModule implements HeaderModule {
 
     private boolean publishIfReady() {
         if (payload == null || !isAvailable()) {
-            Log.i("HeaderPlatformAudit", "module publish not ready payload=" + (payload != null)
+            HeaderAudit.log("module publish not ready payload=" + (payload != null)
                     + " session=" + isSessionAvailable() + " header=" + (headerToken > 0L));
             return false;
         }
@@ -125,7 +125,7 @@ public final class InlineAutofillHeaderModule implements HeaderModule {
                 MODULE_ID, CONTRIBUTION_ID, sessionToken, headerToken, PRIORITY,
                 HeaderPresentationKind.REMOTE_SURFACE, HeaderPlacement.CENTER_CONTENT,
                 false, payload));
-        Log.i("HeaderPlatformAudit", "module contribution accepted=" + accepted);
+        HeaderAudit.log("module contribution accepted=" + accepted);
         return accepted;
     }
 

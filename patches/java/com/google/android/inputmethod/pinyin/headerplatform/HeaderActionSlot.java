@@ -123,10 +123,17 @@ public final class HeaderActionSlot {
         // a different key and its fully opaque icon is not a paging-key alpha
         // source.
         float runtimeAlpha = resolveAlpha(context, ATTR_ICON_ALPHA);
-        HeaderVisualSlot themeProbe = ((HeaderChromeFactory) candidateHolder)
-                .createCandidateChromeSlot();
-        Integer candidateTextColor = themeProbe.getCandidateLabelCurrentColor();
-        themeProbe.clear();
+        // captureNativeChrome takes a plain View, so the contract is asserted here rather than
+        // assumed: an unchecked cast would throw ClassCastException into the render path.
+        Integer candidateTextColor = null;
+        if (candidateHolder instanceof HeaderChromeFactory) {
+            HeaderVisualSlot themeProbe =
+                    ((HeaderChromeFactory) candidateHolder).createCandidateChromeSlot();
+            if (themeProbe != null) {
+                candidateTextColor = themeProbe.getCandidateLabelCurrentColor();
+                themeProbe.clear();
+            }
+        }
         return new HeaderNativeChromeSnapshot(dividerDrawable,
                 dividerImage == null ? 1.0f : effectiveImageAlpha(dividerImage),
                 previousSelector, previousSelector,
