@@ -40,6 +40,18 @@ def kotlin_catalog() -> list[tuple[str, bool]]:
     return entries
 
 
+def java_max_enabled() -> int | None:
+    text = JAVA.read_text(encoding="utf-8")
+    match = re.search(r"MAX_ENABLED\s*=\s*(\d+)", text)
+    return int(match.group(1)) if match else None
+
+
+def kotlin_max_enabled() -> int | None:
+    text = KOTLIN.read_text(encoding="utf-8")
+    match = re.search(r"MAX_ENABLED\s*=\s*(\d+)", text)
+    return int(match.group(1)) if match else None
+
+
 def java_array(name: str) -> list[str]:
     text = JAVA.read_text(encoding="utf-8")
     start = text.index(f"private static final String[] {name} = {{")
@@ -75,8 +87,22 @@ def main() -> int:
             f"    AccessPointsOrder.DEFAULT_ENABLED = {defaults}"
         )
 
-    if len(defaults) > 4:
-        problems.append(f"默认开启 {len(defaults)} 项，超过上限 4")
+    # 上限两侧各一份常量，只比对默认数不够：把任意一侧改成 5 时这里仍会通过。
+    java_max = java_max_enabled()
+    kotlin_max = kotlin_max_enabled()
+    if java_max is None or kotlin_max is None:
+        problems.append("两侧至少有一处没有 MAX_ENABLED 常量")
+    elif java_max != kotlin_max:
+        problems.append(
+            f"两侧上限不一致：Java MAX_ENABLED={java_max}，Kotlin MAX_ENABLED={kotlin_max}"
+        )
+    else:
+        if len(defaults) > java_max:
+            problems.append(f"默认开启 {len(defaults)} 项，超过上限 {java_max}")
+        if len(catalog_ids) < java_max:
+            problems.append(
+                f"入口总数 {len(catalog_ids)} 少于上限 {java_max}，上限永远开不满"
+            )
 
     if problems:
         print("快捷栏入口清单两侧不一致：")

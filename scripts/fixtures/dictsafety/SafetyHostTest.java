@@ -1,0 +1,74 @@
+import com.google.android.inputmethod.pinyin.dictsafety.DictionaryBackupText;
+import com.google.android.inputmethod.pinyin.dictsafety.DictionarySafetyPolicy;
+import com.google.android.inputmethod.pinyin.dictsafety.DictionarySafetySnapshot;
+import java.util.ArrayList;
+import java.util.List;
+
+public final class SafetyHostTest {
+    private static void require(boolean value, String message) {
+        if (!value) throw new AssertionError(message);
+    }
+
+    private static byte[] toUtf16(String text) {
+        try {
+            return text.getBytes("UTF-16LE");
+        } catch (java.io.UnsupportedEncodingException impossible) {
+            throw new AssertionError(impossible);
+        }
+    }
+
+    public static void main(String[] args) {
+        // Alarm follows this installation's own maximum, not any fixed count.
+        require(!DictionarySafetyPolicy.isCollapsed(50, 0), "no history never alarms");
+        require(DictionarySafetyPolicy.isCollapsed(3, 100_222), "a 28x drop alarms");
+        require(!DictionarySafetyPolicy.isCollapsed(60_000, 100_222), "a partial drop stays quiet");
+        require(!DictionarySafetyPolicy.isCollapsed(100_222, 100_222), "a full read never alarms");
+        require(DictionarySafetyPolicy.nextKnownCount(900, 1_200) == 1_200, "max keeps growing");
+        require(DictionarySafetyPolicy.nextKnownCount(900, 300) == 900, "max never shrinks");
+        require(!DictionarySafetyPolicy.acceptsSnapshot(0, 900), "empty snapshot is rejected");
+        require(DictionarySafetyPolicy.acceptsSnapshot(900, 900), "full snapshot is accepted");
+        require(!DictionarySafetyPolicy.canRepairWith(120, 100_000), "a collapsed snapshot cannot repair");
+
+        List<DictionarySafetySnapshot.Entry> entries = new ArrayList<>();
+        entries.add(new DictionarySafetySnapshot.Entry("以撒", "yi sa", 139));
+        entries.add(new DictionarySafetySnapshot.Entry("阿罗阿罗岛", "a luo a luo dao", 1));
+        String text = DictionarySafetySnapshot.serialize(96_670, entries);
+        DictionarySafetySnapshot parsed = DictionarySafetySnapshot.parse(text);
+        require(parsed != null, "round trip parses");
+        require(parsed.totalEntryCount == 96_670, "total survives");
+        require(parsed.entries.size() == 2, "entries survive");
+        require(parsed.entries.get(0).count == 139, "weight survives");
+
+        require(DictionarySafetySnapshot.parse("") == null, "empty text rejected");
+        require(DictionarySafetySnapshot.parse("GPISAFETY\t1\n5\n") == null, "missing entries rejected");
+        require(DictionarySafetySnapshot.parse("GPISAFETY\t2\n5\n") == null, "unknown version rejected");
+        require(DictionarySafetySnapshot.parse("GPISAFETY\t1\n2\n以撒\tyi sa\t1\n") == null,
+                "truncated snapshot rejected instead of half applied");
+        require(DictionarySafetySnapshot.parse("GPISAFETY\t1\n1\n以\tyi\t1\n") == null,
+                "single-character entry rejected");
+        require(DictionarySafetySnapshot.parse("GPISAFETY\t1\n1\n以撒\tyi sa\t1\n以撒\tyi sa\t2\n") == null,
+                "duplicate key rejected");
+        require(DictionarySafetyPolicy.isFileCollapsed(2784, 5792),
+                "a file that lost most of its bytes alarms");
+        require(!DictionarySafetyPolicy.isFileCollapsed(5792, 5792),
+                "an unchanged file stays quiet");
+        require(!DictionarySafetyPolicy.isFileCollapsed(4000, 5792),
+                "a partial shrink stays quiet");
+        require(!DictionarySafetyPolicy.isFileCollapsed(0, 0),
+                "no history never alarms");
+        String backup = "\ufeff" + "# User dictionary for Google Pinyin Input\n"
+                + "妈妈\t100\tma ma\n"
+                + "你好\t102\tni hao\n"
+                + "妈妈\t100\tma ma\n"
+                + "我\t9\tx\n"
+                + "坏行没有制表符\n";
+        java.util.List<DictionaryBackupText.Entry> imported =
+                DictionaryBackupText.parse(toUtf16(backup));
+        require(imported.size() == 2, "comment, duplicate and malformed lines are skipped");
+        require("妈妈".equals(imported.get(0).phrase), "phrase survives");
+        require("ma ma".equals(imported.get(0).code), "code survives");
+        require(imported.get(0).count == 100, "weight survives");
+        require(imported.get(1).count == 102, "second weight survives");
+        System.out.println("Dictionary safety host test passed");
+    }
+}

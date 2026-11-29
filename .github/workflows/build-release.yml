@@ -351,6 +351,8 @@ jobs:
             @("scripts/verify_modern_settings_runtime.py",
               "--project", "modern-settings", "--decoded", "work/final-decoded",
               "--apk", $apk),
+            @("scripts/verify_quick_bar_entries.py"),
+            @("scripts/verify_theme_preview_bridge.py", "--decoded", "work/final-decoded"),
             @("scripts/verify_md3.py", "work/final-decoded"),
             @("scripts/verify_target31.py", "work/final-decoded"),
             @("scripts/verify_target33.py", "work/final-decoded"),

@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import re
 from pathlib import Path
 from xml.etree import ElementTree
 
@@ -22,13 +23,19 @@ def require_all(text: str, values: tuple[str, ...], label: str) -> None:
         raise RuntimeError(f"{label} is incomplete: {missing}")
 
 
+def require_regex(text: str, patterns: tuple[str, ...], label: str) -> None:
+    """按正则匹配。用于跨行、缩进会变的位置，避免格式化改动导致误报。"""
+    missing = [pattern for pattern in patterns if re.search(pattern, text) is None]
+    if missing:
+        raise RuntimeError(f"{label} is incomplete: {missing}")
+
+
 def verify_sources() -> None:
     view = (ROOT / (
         "patches/java/com/google/android/inputmethod/pinyin/"
         "SimplifiedTraditionalToggleKeyView.java"
     )).read_text(encoding="utf-8")
     require_all(view, (
-        f'PREFERENCE_KEY =\n            "{PREF_KEY}"',
         "PreferenceManager.getDefaultSharedPreferences(getContext())",
         "registerOnSharedPreferenceChangeListener(this)",
         "unregisterOnSharedPreferenceChangeListener(this)",
@@ -46,6 +53,12 @@ def verify_sources() -> None:
         "root.offsetDescendantRectToMyCoords(descendant, rect)",
         "super.setVisibility(preferenceHidden || geometryHidden ? View.GONE : visibility)",
     ), "preference- and geometry-aware native key View")
+    # 这行在源码里跨行，缩进会随格式化变化，用正则而不是字面量。
+    require_regex(
+        view,
+        (rf'PREFERENCE_KEY\s*=\s*"{PREF_KEY}"',),
+        "preference key declaration",
+    )
     for forbidden in (
         "commitText(", "enable_sc_tc_conversion", ".edit()",
         "getLocationOnScreen", "getGlobalVisibleRect", "getRootView()",

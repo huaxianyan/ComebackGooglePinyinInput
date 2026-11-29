@@ -34,7 +34,7 @@
 - 本机没有 AVD 目录，旧文档里的 AVD 与系统镜像目录 不存在，那是旧机器的布局。需要模拟器时先建并核对当前工具与镜像，不据旧启动耗时判断可用性。
 - 旧 arm64 模拟验证使用 `work/emulator/emulator-34.2.16/`。平台、加速器和实际页大小在具体模拟任务中重新核对，不把模拟器结果写成真机结论。
 - 补丁必须从原始 APK 可复现应用，实现维护在 `scripts/`、`patches/` 和源码目录，不能只改 `work/` 的解码产物。
-- 完整宿主构建入口为 `work/dyn-inspect/build_all.sh`。Kotlin-only 改动也要使用对应完整流程，不能对已 prepare 的树直接重复 `resume_host_build.py --offline`。
+- 完整宿主构建入口为 `scripts/build_modern_settings_host.py`（参数见 `docs/research/build-and-release.md`）。Kotlin-only 改动也要走对应完整流程，不能对已 prepare 的解码树直接重用上一次的产物。`work/dyn-inspect/build_all.sh` 只是本地快捷封装，不入库，不能当作正式入口。
 - 宿主签名经 `MODERN_SETTINGS_KS_PASS` 与 `MODERN_SETTINGS_KEY_PASS` 等既有通道引用，参数值不写入约定、命令输出或日志。
 - 构建期间不修改输入源码。核对实际产物字节与新符号，不以文件大小判断是否重建。
 - Windows 上旧 apktool 收尾曾发生移动 `AndroidManifest.xml.orig` 被拒、但 APK 已生成的情况。遇到该具体故障需核对日志、产物及后续验证，不把任意非零退出码都解释为成功。

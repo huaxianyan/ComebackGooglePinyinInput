@@ -87,27 +87,19 @@ Gradle 的 SDK 位置写入 `modern-settings/local.properties`（已忽略），
 
 ## 静态与最终 APK 门禁
 
-主要脚本：
+**唯一权威来源是 `.github/workflows/build-release.yml` 里的 `$gates` 数组**，本页不再维护
+第二份清单。这里列过的副本曾经涨到与 CI 差三十多条，照着它核对会以为门禁没跑。
 
-```text
-scripts/verify_modern_settings_runtime.py
-scripts/verify_target31.py
-scripts/verify_target33.py
-scripts/verify_target34.py
-scripts/verify_target35.py
-scripts/verify_target36.py
-scripts/verify_target37.py
-scripts/verify_apk_signing_identity.py
-scripts/verify_universal_keyboard_header.py
-scripts/verify_keyboard_switch_animation.py
-scripts/verify_inline_autofill.py
-scripts/test_header_platform.py
-scripts/test_sensitive_clipboard_compat.py
-scripts/generate_rime_sync_smali.py
-scripts/test_rime_sync_protocol.py
-scripts/verify_rime_legacy_settings.py
-scripts/verify_stable_resource_ids.py
-```
+本地想跑全套，直接读那个数组里的路径，或用 `scripts/verify_generated_sources.py` +
+`scripts/verify_quick_bar_entries.py` 这类只读源码的门禁先做快速自查。
+
+按对象分类：
+
+| 类别 | 例子 | 何时能跑 |
+| --- | --- | --- |
+| 只读源码 | `verify_generated_sources.py`、`verify_quick_bar_entries.py`、`verify_chinese_copywriting.py` | 改完就能跑 |
+| 需要解码树 | `verify_md3.py`、`verify_target3x.py`、`verify_theme_preview_bridge.py` | 构建出解码树后 |
+| 需要最终 APK | `verify_apk_signing_identity.py`、`verify_modern_settings_runtime.py` | 签名完成后 |
 
 这些门禁跑在**最终签名 APK 的解码树**上，不是打补丁后的源码树。apktool 反汇编会改写手写 Smali 的表现形式，写断言要按语义匹配，不要绑死源码树的写法：
 

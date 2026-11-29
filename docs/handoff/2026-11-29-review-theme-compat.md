@@ -22,7 +22,7 @@ render 失败把手势清掉后降级回原生层。抽出 `releaseHost()`，det
 回调非空，不满足返回 `false` 让调用方走自己的路径。
 
 **面板 alpha 可能永久停在 0**。`begin()` 把面板 alpha 置 0，依赖布局完成才恢复。
-布局一直不完成时没有兜底。现在加 500ms 超时，超时后 `complete(false)` 恢复 alpha。
+布局一直不完成时没有兜底。现在加 500 ms 超时，超时后 `complete(false)` 恢复 alpha。
 
 **简繁键首帧被永久隐藏**。`SimplifiedTraditionalToggleKeyView.onPreDraw` 首次
 测量宽度为 0 时就做几何判定，而隐藏的视图不会再被测量，宽度永远是 0。一旦判成
