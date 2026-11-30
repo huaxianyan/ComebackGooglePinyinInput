@@ -12,12 +12,12 @@
 
 `GoogleInputMethodService.c()V`（`GoogleInputMethodService.smali:2178`）按顺序：
 
-1. 补丁钩子 `onCardRebuilt()`（:2183）——此时**旧视图还在窗口上**；
-2. `i()`/`j()` 拆模块、清 KeyboardViewHolder 数组、清 keyboard_area 服务侧引用（:2184-2187）——只清引用，视图还挂着；
+1. 补丁钩子 `onCardRebuilt()`（:2183）——此时**旧视图还在窗口上**。
+2. `i()`/`j()` 拆模块、清 KeyboardViewHolder 数组、清 keyboard_area 服务侧引用（:2184-2187）——只清引用，视图还挂着。
 3. `onCreateInputView()`（:2202）——inflate 新 InputView（`ims_input_view.xml`），
-   经 `portraitInflateContext` 钩子决定资源上下文；
+   经 `portraitInflateContext` 钩子决定资源上下文。
 4. `setInputView(newView)`（:2206）——**框架在此移除旧视图、挂载新视图**（框架代码
-   不在 APK 内，推断；本类未覆写 setInputView，已核实）；
+   不在 APK 内，推断；本类未覆写 setInputView，已核实）。
 5. 重新绑定单手模式、AccessPointsManager 等。
 
 【证据】旧视图移除与新视图挂载之间没有跨帧窗口（同一同步方法内完成）。用户看到的
@@ -34,7 +34,7 @@
 `rebuildPending` 的置位在 `syncInputViewMode`（FKC:7984，模式不匹配 + 2000 ms 去抖），
 消费有两个入口：
 
-- `onStartInputView` 开头（`GoogleInputMethodService.smali:8579`）——只在焦点变化时走；
+- `onStartInputView` 开头（`GoogleInputMethodService.smali:8579`）——只在焦点变化时走。
 - `onComputeInsets` 里（:5439）→ `FloatingRebuild.request` → **主线程 Handler post** → c()。
 
 【证据】悬浮开关点击（`FloatingAccessPointHandler.launchFeature` → `setEnabled` 写 prefs）
@@ -46,7 +46,7 @@
 
 ## 二、insets 分发机制
 
-- `onComputeInsets`（`GoogleInputMethodService.smali:5417`）是 AOSP 框架回调，应用内无调用者；
+- `onComputeInsets`（`GoogleInputMethodService.smali:5417`）是 AOSP 框架回调，应用内无调用者。
   触发 = 框架窗口 frame 变化 / 显示隐藏 / `requestApplyInsets`。不是定时回调。
 - `requestApplyInsets` 全 APK 只有 7 处调用，其中补丁的
   `EdgeToEdgeCompat$ApplyInsetsRunnable` 每次还会 `dispatchApplyWindowInsets + requestLayout`，
@@ -60,7 +60,7 @@
 【证据，此前的理解是错的】
 
 - 分隔线 = `ims_input_view.xml` 里 keyboard_area 末尾覆盖层中的
-  `<ImageView style="@style/KeyboardTopSeparator" />`（1dp 高，无 id，
+  `<ImageView style="@style/KeyboardTopSeparator" />`（1 dp 高，无 id，
   tag `.divider.horizontal.top.for-keyboard-base-area`）。
 - 它**始终 VISIBLE，没有任何代码把它 setVisibility(VISIBLE)**。显示与否由主题颜色控制：
   基础主题 `ColorKeyboardTopSeparator = transparent`，纯色主题 = opaque（`styles.xml:804/2925`）。
@@ -110,10 +110,10 @@ invalidate 循环，或拖动中恰好发生重建（c() 换视图导致拖动�
    后移除。可复用 `scheduleHandle` 的 post-to-view 等待模式（FKC:7099）。
    不需要常驻每帧监听——只在重建后的短暂窗口存在。
 4. **边界条件**（设计时需覆盖）：
-   - 竖屏卡片/停靠重建同样可用（快照无方向条件）；
-   - 快照层的触摸：短暂窗口内拦截或穿透都可接受（<100 ms）；
+   - 竖屏卡片/停靠重建同样可用（快照无方向条件）。
+   - 快照层的触摸：短暂窗口内拦截或穿透都可接受（<100 ms）。
    - `cardShadow`/`handle` 是旧视图的子装饰，快照把它们一并画进去，新视图就绪后
-     移除快照的同时新装饰已在位；
+     移除快照的同时新装饰已在位。
    - 深浅主题、qwerty/九宫格均不影响机制本身。
 
 ## 七、可靠切换的修复（独立于遮挡）
@@ -126,8 +126,8 @@ invalidate 循环，或拖动中恰好发生重建（c() 换视图导致拖动�
 
 ## 八、实施顺序建议
 
-1. 先做「可靠切换」（改动小、独立、可单独验证）；
-2. 再做「快照遮挡」（改动集中在重建路径两端，不引入任何常驻监听）；
+1. 先做「可靠切换」（改动小、独立、可单独验证）。
+2. 再做「快照遮挡」（改动集中在重建路径两端，不引入任何常驻监听）。
 3. 每一步都先在所有模式（横/竖 × 卡/停）、两种布局（qwerty/九宫格）、拖动场景
    建立录像对照，再请用户验收。
 

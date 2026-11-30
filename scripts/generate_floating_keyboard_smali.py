@@ -61,6 +61,32 @@ public class AccessPointsManager {
 }
 """
 
+GOOGLE_INPUT_METHOD_SERVICE_STUB = """
+package com.google.android.apps.inputmethod.libs.framework.core;
+
+public class GoogleInputMethodService extends android.inputmethodservice.InputMethodService {
+    public final void c() {
+    }
+}
+"""
+
+FLOATING_REBUILD_STUB = """
+package com.google.android.inputmethod.pinyin;
+
+import com.google.android.apps.inputmethod.libs.framework.core.GoogleInputMethodService;
+
+public class FloatingRebuild {
+    public static void request(GoogleInputMethodService service) {
+    }
+}
+"""
+
+STUB_FILES = {
+    "AccessPointsManager.java": ACCESS_POINTS_STUB,
+    "GoogleInputMethodService.java": GOOGLE_INPUT_METHOD_SERVICE_STUB,
+    "FloatingRebuild.java": FLOATING_REBUILD_STUB,
+}
+
 
 def main() -> int:
     parser = argparse.ArgumentParser()
@@ -92,12 +118,16 @@ def main() -> int:
         dex.mkdir()
         stub_classes = root / "stub-classes"
         stub_classes.mkdir()
-        stub = root / "stubs/AccessPointsManager.java"
-        stub.parent.mkdir(parents=True, exist_ok=True)
-        stub.write_text(ACCESS_POINTS_STUB.strip() + chr(10), encoding="utf-8")
+        stub_dir = root / "stubs"
+        stub_dir.mkdir(parents=True, exist_ok=True)
+        stub_sources = []
+        for name, text in STUB_FILES.items():
+            target = stub_dir / name
+            target.write_text(text.strip() + chr(10), encoding="utf-8")
+            stub_sources.append(str(target))
         subprocess.run(
             [str(javac), "-source", "7", "-target", "7", "-bootclasspath",
-             str(android_jar), "-d", str(stub_classes), str(stub)],
+             str(android_jar), "-d", str(stub_classes), *stub_sources],
             check=True, env=env,
         )
         contract = root / "native-contracts.jar"

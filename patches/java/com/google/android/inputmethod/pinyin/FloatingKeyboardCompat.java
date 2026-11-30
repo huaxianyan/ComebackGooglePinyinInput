@@ -5,6 +5,8 @@ import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.graphics.Rect;
 import android.inputmethodservice.InputMethodService;
+import java.lang.ref.WeakReference;
+import com.google.android.apps.inputmethod.libs.framework.core.GoogleInputMethodService;
 import android.os.Build;
 import android.util.DisplayMetrics;
 import android.util.Log;
@@ -231,6 +233,7 @@ public final class FloatingKeyboardCompat {
             }
         }
         appliedScale = -1f;
+        requestRebuildForToggle();
     }
 
     static boolean isTablet(Context context) {
@@ -258,6 +261,10 @@ public final class FloatingKeyboardCompat {
      * Leaves the original insets untouched when the card is off.
      */
     public static void applyInsets(InputMethodService service, InputMethodService.Insets outInsets) {
+        // Keep the service reachable for the switch flip below: the access point handler
+        // and the settings toggle only get a Context, but a rebuild must reach c() on the
+        // service, and the next insets callback that would carry it may be seconds away.
+        lastService = new WeakReference<>((GoogleInputMethodService) service);
         cardEnabled = isEnabled(service);
         cardEnabledKnown = true;
         syncInputViewMode(service);
@@ -1001,6 +1008,27 @@ public final class FloatingKeyboardCompat {
     private static boolean inputViewInflatedPortrait;
     private static boolean inputViewInPortraitModeSet;
     private static boolean rebuildPending;
+
+    private static java.lang.ref.WeakReference<GoogleInputMethodService> lastService;
+
+    private static long lastToggleRequestMs;
+
+    /**
+     * Flipping the switch only writes preferences; the rebuild used to wait for the next
+     * insets callback or focus change, both of which can be seconds away on a quietly
+     * displayed keyboard, so the toggle then looked dead. Post the rebuild directly: the
+     * service reference comes from the last insets pass, and a short debounce keeps rapid
+     * double taps from queueing two identical rebuilds. Misses degrade to the old
+     * behavior (the pending flag is still consumed by the regular paths).
+     */
+    public static void requestRebuildForToggle() {
+        GoogleInputMethodService service = lastService == null ? null : lastService.get();
+        if (service == null || rebuildPending) return;
+        long now = android.os.SystemClock.uptimeMillis();
+        if (now - lastToggleRequestMs < 500L) return;
+        lastToggleRequestMs = now;
+        FloatingRebuild.request(service);
+    }
     private static long lastRebuildRequestMs;
 
     /**
@@ -1031,6 +1059,7 @@ public final class FloatingKeyboardCompat {
      * {@code onStartInputView}, before the window is up.
      */
     public static boolean takeInputViewRebuild(InputMethodService service) {
+        lastService = new WeakReference<>((GoogleInputMethodService) service);
         syncInputViewMode(service);
         if (!rebuildPending) return false;
         rebuildPending = false;
