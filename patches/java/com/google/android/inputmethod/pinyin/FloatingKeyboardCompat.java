@@ -266,6 +266,8 @@ public final class FloatingKeyboardCompat {
             unwatchAccessPoints();
             requestAccessPointVisibility(service, false);
             restoreEdgeToEdge(service);
+            restoreCardSurface();
+            restoreTopHairline();
             return;
         }
         Window window = serviceWindow(service);
@@ -1133,11 +1135,68 @@ public final class FloatingKeyboardCompat {
         // sample is retried on the next layout instead of caching a miss.
         if (handle != null && handleColorSource != area) {
             int layerColor = functionLayerColor(area);
+            int layerColorFill = functionLayerFill(area);
             if (layerColor != 0) {
                 handle.setBarColor(layerColor);
                 handleColorSource = area;
             }
+            if (layerColorFill != 0) paintCardSurface(area, layerColorFill);
         }
+        hideTopHairline(area);
+    }
+
+    /** The area whose background this class replaced, or null. */
+    private static View surfaceSource;
+    private static android.graphics.drawable.Drawable surfaceBeforeCard;
+
+    private static void paintCardSurface(View area, int color) {
+        if (surfaceSource != area) restoreCardSurface();
+        if (surfaceSource == area) return;
+        surfaceBeforeCard = area.getBackground();
+        area.setBackground(new android.graphics.drawable.ColorDrawable(color));
+        surfaceSource = area;
+    }
+
+    private static void restoreCardSurface() {
+        if (surfaceSource != null && surfaceBeforeCard != null) {
+            surfaceSource.setBackground(surfaceBeforeCard);
+        }
+        surfaceSource = null;
+        surfaceBeforeCard = null;
+    }
+
+    /**
+     * The stock keyboard draws a dark hairline along its top edge to separate itself from the app.
+     * On a floating card it sits on the card's own rounded edge: invisible on the dark keyboard,
+     * a black line on the light one.
+     */
+    private static View hairline;
+
+    private static void hideTopHairline(View area) {
+        if (hairline != null && hairline.getParent() instanceof ViewGroup) return;
+        hairline = findHairline(area);
+        if (hairline != null) hairline.setVisibility(View.GONE);
+    }
+
+    private static View findHairline(View root) {
+        if (!(root instanceof ViewGroup)) return null;
+        ViewGroup group = (ViewGroup) root;
+        for (int i = 0; i < group.getChildCount(); i++) {
+            View child = group.getChildAt(i);
+            boolean thin = child.getId() == View.NO_ID && child.getTop() == 0
+                    && child.getHeight() > 0 && child.getHeight() <= Math.ceil(density(child))
+                    && child.getWidth() == group.getWidth() - group.getPaddingLeft() - group.getPaddingRight();
+            if (thin) return child;
+            View deeper = findHairline(child);
+            if (deeper != null) return deeper;
+        }
+        return null;
+    }
+
+    private static void restoreTopHairline() {
+        if (hairline == null) return;
+        hairline.setVisibility(View.VISIBLE);
+        hairline = null;
     }
 
     /**
@@ -1149,6 +1208,35 @@ public final class FloatingKeyboardCompat {
      * canvas rather than carrying a background of their own, so the colour is read back from a
      * rendered copy of the key, away from its centred glyph.
      */
+    /**
+     * Background of the function row, the surface the handle strip below the card continues.
+     *
+     * <p>The card's own background is a fixed dark drawable that the stock keyboard always covers.
+     * The floating gutter leaves it showing, which reads as a dark band under a light keyboard.
+     * The colour is read from the rendered card just above the gutter, at the row's left and right
+     * margins where no key is drawn.
+     */
+    private static int functionLayerFill(View area) {
+        int width = area.getWidth();
+        int height = area.getHeight();
+        if (width <= 8 || height <= 8) return 0;
+        int y = height - Math.max(area.getPaddingBottom(), 1) - 2;
+        if (y < 0 || y >= height) y = height - 2;
+        try {
+            android.graphics.Bitmap bitmap = android.graphics.Bitmap.createBitmap(
+                    width, height, android.graphics.Bitmap.Config.ARGB_8888);
+            area.draw(new android.graphics.Canvas(bitmap));
+            int left = bitmap.getPixel(2, y);
+            int right = bitmap.getPixel(width - 3, y);
+            bitmap.recycle();
+            if (android.graphics.Color.alpha(left) == 255) return left;
+            if (android.graphics.Color.alpha(right) == 255) return right;
+        } catch (Throwable ignored) {
+            // A failed sample leaves the stock background in place.
+        }
+        return 0;
+    }
+
     private static int functionLayerColor(View area) {
         // The function keys do not live under the keyboard view, and the keys themselves carry no
         // background of their own: their colour is whatever the function row paints underneath.
