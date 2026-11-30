@@ -3,6 +3,8 @@ package com.google.android.inputmethod.pinyin;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
 import android.graphics.Rect;
 import android.inputmethodservice.InputMethodService;
 import java.lang.ref.WeakReference;
@@ -11,6 +13,8 @@ import android.os.Build;
 import android.util.DisplayMetrics;
 import android.util.Log;
 import android.view.MotionEvent;
+import android.view.ViewTreeObserver;
+import android.widget.ImageView;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
@@ -261,6 +265,7 @@ public final class FloatingKeyboardCompat {
      * Leaves the original insets untouched when the card is off.
      */
     public static void applyInsets(InputMethodService service, InputMethodService.Insets outInsets) {
+        lastInsetsAppliedAtMs = android.os.SystemClock.uptimeMillis();
         // Keep the service reachable for the switch flip below: the access point handler
         // and the settings toggle only get a Context, but a rebuild must reach c() on the
         // service, and the next insets callback that would carry it may be seconds away.
@@ -1011,6 +1016,18 @@ public final class FloatingKeyboardCompat {
 
     private static java.lang.ref.WeakReference<GoogleInputMethodService> lastService;
 
+    private static Bitmap snapshotBitmap;
+
+    private static boolean snapshotPortrait;
+
+    private static long snapshotTakenAtMs;
+
+    private static ImageView snapshotCover;
+
+    private static int snapshotPreDraws;
+
+    private static long lastInsetsAppliedAtMs;
+
     private static long lastToggleRequestMs;
 
     /**
@@ -1587,8 +1604,113 @@ public final class FloatingKeyboardCompat {
      * <p>A theme change is reached through the theme picker, which hides the keyboard first.
      */
     public static void onKeyboardHidden() {
+        detachSnapshotCover();
+        snapshotBitmap = null;
         cancelGestures();
         leaveEditMode(true);
+    }
+
+    /**
+     * Draws the still-attached input view right before the rebuild replaces it.
+     * Only floating rebuilds need it: with the switch off the replacement docks
+     * flush and no frame is caught in mid-geometry. Drawing includes the view's
+     * own translation and scale, so the bitmap is what is actually on screen.
+     */
+    private static void captureSnapshot() {
+        InputMethodService service = lastService == null ? null : lastService.get();
+        if (service == null || !isCardEnabled(service)) {
+            snapshotBitmap = null;
+            return;
+        }
+        Window window = serviceWindow(service);
+        View decor = window == null ? null : window.getDecorView();
+        View area = decor == null ? null : findKeyboardArea(decor);
+        if (!(area != null && area.getParent() instanceof View)) {
+            snapshotBitmap = null;
+            return;
+        }
+        View inputView = (View) area.getParent();
+        int width = inputView.getWidth();
+        int height = inputView.getHeight();
+        if (width <= 0 || height <= 0) {
+            snapshotBitmap = null;
+            return;
+        }
+        Bitmap bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+        inputView.draw(new Canvas(bitmap));
+        snapshotBitmap = bitmap;
+        snapshotPortrait = isPortrait(service);
+        snapshotTakenAtMs = android.os.SystemClock.uptimeMillis();
+    }
+
+    /**
+     * Rides on the new input view before it is attached. While the cover is up,
+     * every frame is suppressed until the first insets pass has applied the new
+     * geometry and the view has laid out, so the screen keeps showing the
+     * previous frame instead of one caught mid-rebuild. Hard caps on draw count
+     * and elapsed time guarantee the rebuild can never wedge the window.
+     */
+    public static void attachSnapshotCover(View inputView) {
+        detachSnapshotCover();
+        Bitmap bitmap = snapshotBitmap;
+        if (bitmap == null || !(inputView instanceof ViewGroup)) {
+            snapshotBitmap = null;
+            return;
+        }
+        long ageMs = android.os.SystemClock.uptimeMillis() - snapshotTakenAtMs;
+        if (ageMs < 0L || ageMs > 800L || snapshotPortrait != isPortrait(inputView.getContext())) {
+            snapshotBitmap = null;
+            return;
+        }
+        ImageView cover = new ImageView(inputView.getContext());
+        cover.setImageBitmap(bitmap);
+        cover.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        cover.setLayoutParams(new ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        cover.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+            private final ViewTreeObserver.OnPreDrawListener preDraw =
+                    new ViewTreeObserver.OnPreDrawListener() {
+                        @Override
+                        public boolean onPreDraw() {
+                            ImageView shown = snapshotCover;
+                            if (shown == null) return true;
+                            View parent = (View) shown.getParent();
+                            boolean ready = lastInsetsAppliedAtMs >= snapshotTakenAtMs
+                                    && parent != null && parent.isLaidOut()
+                                    && parent.getWidth() > 0;
+                            snapshotPreDraws++;
+                            long ageMs = android.os.SystemClock.uptimeMillis()
+                                    - snapshotTakenAtMs;
+                            if (ready || snapshotPreDraws >= 12 || ageMs > 600L) {
+                                detachSnapshotCover();
+                            }
+                            return snapshotCover == null;
+                        }
+                    };
+
+            @Override
+            public void onViewAttachedToWindow(View v) {
+                v.getViewTreeObserver().addOnPreDrawListener(preDraw);
+            }
+
+            @Override
+            public void onViewDetachedFromWindow(View v) {
+                v.getViewTreeObserver().removeOnPreDrawListener(preDraw);
+            }
+        });
+        ((ViewGroup) inputView).addView(cover);
+        snapshotCover = cover;
+        snapshotPreDraws = 0;
+    }
+
+    private static void detachSnapshotCover() {
+        ImageView cover = snapshotCover;
+        snapshotCover = null;
+        if (cover == null) return;
+        if (cover.getParent() instanceof ViewGroup) {
+            ((ViewGroup) cover.getParent()).removeView(cover);
+        }
+        cover.setImageBitmap(null);
     }
 
     /**
@@ -1599,6 +1721,7 @@ public final class FloatingKeyboardCompat {
      * therefore restored from preferences instead of being written from the new view.
      */
     public static void onCardRebuilt() {
+        captureSnapshot();
         cancelGestures();
         leaveEditMode(false);
     }
