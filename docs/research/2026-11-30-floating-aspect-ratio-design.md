@@ -377,10 +377,46 @@ Pixel 10 Pro，两张卡片按 `getLocationOnScreen` 的坐标裁成 994×763 �
 
 前 680 行全部为 0，剩余差异只在底部拖拽条那块底色渐变。
 
-### 还没解决的交互问题
+### 交互问题：两个已修，一个未修
 
-- 拖动手柄时卡片跳动
-- 编辑模式下拖角缩放不动、方向感不对
+**拖动先瞬移。** 手柄拖动和编辑模式拖动的 `ACTION_MOVE` 里还在用旧的满宽公式
+`(1-f) * decor宽 / 2` 算回位，而 `applyPosition` 用的是 `horizontalAnchor`。卡片收窄后两者在
+横屏差 475 px，所以第一次移动就跳一下，之后跟着手指但不在手指下面。两处都改用
+`horizontalAnchor`。实测长按拖拽条拖 (-200, -100)，中途位移 (-139, -69)，终点 (-200, -101)。
 
-锚点映射核对过是对的（0 左上 / 1 右上 / 2 右下 / 3 左下，各自锚对角），
-`appliedScale` 也同步了。需要下一步在真机上抓触摸序列定位。
+**拖角时锚点角跟着漂。** `applyScale` 只在比例变化或换了视图时才设枢轴，宽高后来变了它不跟着变。
+横屏实测枢轴停在 `(1056, 740)`，卡片已经是 `1080 × 829`：1056 是横屏满宽 2112 的一半，740 是加
+gutter 前的高度。缩放的全部锚点数学都建立在枢轴 = `(w/2, h)` 上，所以锚点角会漂。改成每次
+跟宽高对齐。实测四个角各向外、向里拖，锚点角位移不超过 2 px，相邻角只动一个轴。
+
+**位置串了方向。** `orientation(context)` 读 `Configuration`，被竖屏资源覆盖后恒为竖屏，横竖屏
+共用了同一组位置存储。改用 `display.getRotation()`。
+
+另外 `applyInsets` 的兜底触控区域和 `contentTopInsets` 原先取 `DisplayMetrics`，换成竖屏资源后
+横屏会量出 1080 × 2410，改成取 decor 自己的尺寸。
+
+### 没修的：横屏呼出时底部多一条深色条
+
+现象：输入法呼出后，屏幕底部出现一条 `(24, 25, 32)` 的实心条，高 126 px，
+x 172 到 2283，正好是输入法窗口的宽度。不是一闪而过，一直在。
+
+已经排除的：
+
+- 不在我们的视图树里。遍历 decor 下所有 view，覆盖那个点的只有根容器、`FloatingCardShadow`、
+空闲探针和 DecorView，都不画它。
+- 不是 DecorView 的导航栏背景。`getRootWindowInsets()` 的系统 insets 全是 0，
+  `android.R.id.navigationBarBackground` 视图不存在，把导航栏颜色设成透明也不消失。
+- 不是应用的背景。Chrome 里也是同一个颜色，而 Chrome 自己的背景是 `(18, 19, 24)`。
+- 不是单独的窗口。`dumpsys window windows` 里只有输入法这一个窗口。
+
+已知的：
+
+- 位置换算回显示器的原生方向，正好是竖屏导航栏那一块去掉两侧 cutout。
+- SurfaceFlinger 图层表里只有应用和输入法两层覆盖那里，按帧算输入法层到不了最底 63 px，
+  所以这条很可能画在**应用那一层**里。
+- 图层树里有一个 `ImePlaceholder`，输入法的 `insets_animation` leash 一直挂着。
+
+下一步：查 WM 的 `ImePlaceholder` 和输入法 insets 动画背板的创建、撤销条件。
+
+证据：`work/blackbar-evidence/show.mp4`（呼出过程录屏，第 35 帧灰、第 36 帧起黑）和
+`work/blackbar-evidence/landscape-strip.png`。量卡片矩形的小工具在 `work/cardbox.py`。

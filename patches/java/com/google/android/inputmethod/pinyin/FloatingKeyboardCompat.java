@@ -252,9 +252,11 @@ public final class FloatingKeyboardCompat {
         watchAccessPoints(decor);
         requestAccessPointVisibility(decor, true);
 
-        DisplayMetrics metrics = decor.getContext().getResources().getDisplayMetrics();
-        int screenWidth = metrics.widthPixels;
-        int screenHeight = metrics.heightPixels;
+        // The window's own size, not the display metrics: the card is laid out from portrait
+        // resources in landscape, and those metrics describe the portrait screen.
+        int screenWidth = decor.getWidth();
+        int screenHeight = decor.getHeight();
+
         if (screenWidth <= 0 || screenHeight <= 0) return;
 
         outInsets.contentTopInsets = screenHeight;
@@ -874,11 +876,14 @@ public final class FloatingKeyboardCompat {
         // Insets come in on every frame. While a corner is held the size belongs to the finger,
         // so a preference that has not been written yet must not pull the card back.
         if (scaling || editing) factor = appliedScale;
+        // The pivot follows the card's size. The gutter padding and the portrait width limit both
+        // resize the view after the first pass, and a pivot left at the old size made every corner
+        // anchor drag the whole card sideways instead of holding the opposite corner.
+        if (area.getPivotX() != width / 2f) area.setPivotX(width / 2f);
+        if (area.getPivotY() != height) area.setPivotY(height);
         if (appliedScale != factor || scaledView != area) {
             appliedScale = factor;
             scaledView = area;
-            area.setPivotX(width / 2f);
-            area.setPivotY(height);
             area.setScaleX(factor);
             area.setScaleY(factor);
         }
@@ -1473,7 +1478,7 @@ public final class FloatingKeyboardCompat {
 
         float fractionX = clamp01(dragStartX + (screenX - dragDownRawX) / range[0]);
         float fractionY = clamp01(dragStartY + (screenY - dragDownRawY) / range[1]);
-        area.setTranslationX(fractionX * range[0] - (1f - factor) * decor.getWidth() / 2f);
+        area.setTranslationX(fractionX * range[0] - horizontalAnchor(decor, area, factor));
         area.setTranslationY((fractionY - 1f) * range[1]);
         if (editOverlay != null && editOverlay.getParent() instanceof ViewGroup) {
             updateEditBounds((ViewGroup) editOverlay.getParent(), area);
@@ -1733,8 +1738,7 @@ public final class FloatingKeyboardCompat {
                         dragStartX + (event.getRawX() - dragDownRawX) / range[0]);
                 float fractionY = clamp01(
                         dragStartY + (event.getRawY() - dragDownRawY) / range[1]);
-                area.setTranslationX(
-                        fractionX * range[0] - (1f - factor) * decor.getWidth() / 2f);
+                area.setTranslationX(fractionX * range[0] - horizontalAnchor(decor, area, factor));
                 area.setTranslationY((fractionY - 1f) * range[1]);
                 moveHandle(decor, area);
                 return true;
@@ -1850,11 +1854,14 @@ public final class FloatingKeyboardCompat {
                 .getFloat(KEY_Y_FRACTION + orientation(context), DEFAULT_Y_FRACTION);
     }
 
+    /**
+     * Key suffix for the stored placement. Read from the display, not from a Configuration:
+     * the service hands out portrait resources while the card is on, so the configuration would
+     * file every landscape position under the portrait key and the two orientations would
+     * overwrite each other's placement.
+     */
     private static String orientation(Context context) {
-        return context.getResources().getConfiguration().orientation
-                        == Configuration.ORIENTATION_LANDSCAPE
-                ? "landscape"
-                : "portrait";
+        return isPortrait(context) ? "portrait" : "landscape";
     }
 
     private static float clamp01(float value) {
