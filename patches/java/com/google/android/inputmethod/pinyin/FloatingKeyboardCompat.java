@@ -41,6 +41,8 @@ public final class FloatingKeyboardCompat {
     private static final String KEY_IDLE_FADE = "idle_fade";
     private static final String KEY_FOLLOW_PORTRAIT = "follow_portrait_in_landscape";
     private static final String KEY_PORTRAIT_RATIO = "portrait_ratio";
+    // Reserved for a future settings screen. Nothing writes them yet; resolveAspect already
+    // gives them priority over the follow-portrait switch.
     private static final String KEY_ASPECT_PORTRAIT = "aspect_portrait";
     private static final String KEY_ASPECT_LANDSCAPE = "aspect_landscape";
     private static final float MIN_PORTRAIT_RATIO = 0.5f;
@@ -193,6 +195,22 @@ public final class FloatingKeyboardCompat {
         return preferences(context).getBoolean(KEY_ENABLED, false);
     }
 
+    /** {@link #KEY_ENABLED} as last written in this process; unknown until the first read. */
+    private static boolean cardEnabled;
+    private static boolean cardEnabledKnown;
+
+    /**
+     * {@link #isEnabled} without the preference lookup, for paths the framework calls many times
+     * a frame. {@link #setEnabled} is the only writer, so the two cannot drift apart.
+     */
+    private static boolean isCardEnabled(Context context) {
+        if (!cardEnabledKnown) {
+            cardEnabled = isEnabled(context);
+            cardEnabledKnown = true;
+        }
+        return cardEnabled;
+    }
+
     /** Kept separate from {@link #isEnabled}: switching the card off must not forget this choice. */
     static boolean idleFadeEnabled(Context context) {
         return preferences(context).getBoolean(KEY_IDLE_FADE, false);
@@ -200,6 +218,8 @@ public final class FloatingKeyboardCompat {
 
     public static void setEnabled(Context context, boolean enabled) {
         preferences(context).edit().putBoolean(KEY_ENABLED, enabled).apply();
+        cardEnabled = enabled;
+        cardEnabledKnown = true;
         if (enabled) {
             // A docked keyboard and a floating card fight over the same insets. Keeping the
             // exclusion in the settings screen alone lets the toolbar entry bypass it and turn
@@ -238,7 +258,10 @@ public final class FloatingKeyboardCompat {
      * Leaves the original insets untouched when the card is off.
      */
     public static void applyInsets(InputMethodService service, InputMethodService.Insets outInsets) {
-        if (!isEnabled(service)) {
+        cardEnabled = isEnabled(service);
+        cardEnabledKnown = true;
+        syncInputViewMode(service);
+        if (!cardEnabled) {
             resetScale(service);
             unwatchAccessPoints();
             requestAccessPointVisibility(service, false);
@@ -701,8 +724,10 @@ public final class FloatingKeyboardCompat {
         if (params.width == width) return;
         params.width = width;
         if (params instanceof android.widget.FrameLayout.LayoutParams) {
-            ((android.widget.FrameLayout.LayoutParams) params).gravity =
-                    android.view.Gravity.CENTER_HORIZONTAL | android.view.Gravity.BOTTOM;
+            android.widget.FrameLayout.LayoutParams frame =
+                    (android.widget.FrameLayout.LayoutParams) params;
+            if (gravityBeforeNarrow == UNSPECIFIED_GRAVITY) gravityBeforeNarrow = frame.gravity;
+            frame.gravity = android.view.Gravity.CENTER_HORIZONTAL | android.view.Gravity.BOTTOM;
         }
         area.setLayoutParams(params);
     }
@@ -777,24 +802,29 @@ public final class FloatingKeyboardCompat {
     public static android.content.res.Resources resourcesFor(
             Context context, android.content.res.Resources base) {
         if (context == null || base == null) return base;
-        if (!isEnabled(context) || isPortrait(context)) return base;
+        // The cache is keyed on the configuration it was built from, not just on the context:
+        // the service outlives every configuration change, so night mode, font scale, density or
+        // a navigation-mode switch would otherwise keep answering from the first landscape.
+        Configuration current = base.getConfiguration();
         if (cachedResources != null && cachedContext != null
-                && cachedContext.get() == context) {
+                && cachedContext.get() == context && current.equals(cachedBase)) {
             return cachedResources;
         }
-        android.content.res.Configuration portrait =
-                new android.content.res.Configuration(base.getConfiguration());
+        if (!isCardEnabled(context) || isPortrait(context)) return base;
+        android.content.res.Configuration portrait = new Configuration(current);
         portrait.orientation = android.content.res.Configuration.ORIENTATION_PORTRAIT;
         int shortSide = Math.min(portrait.screenWidthDp, portrait.screenHeightDp);
         int longSide = Math.max(portrait.screenWidthDp, portrait.screenHeightDp);
         portrait.screenWidthDp = shortSide;
         portrait.screenHeightDp = longSide;
         cachedResources = context.createConfigurationContext(portrait).getResources();
+        cachedBase = current;
         cachedContext = new java.lang.ref.WeakReference<>(context);
         return cachedResources;
     }
 
     private static android.content.res.Resources cachedResources;
+    private static Configuration cachedBase;
     private static java.lang.ref.WeakReference<Context> cachedContext;
 
     /**
@@ -810,9 +840,14 @@ public final class FloatingKeyboardCompat {
      * docked landscape keyboard keeps its own layout.
      */
     public static Context portraitInflateContext(Context context) {
-        if (context == null || !isEnabled(context) || isPortrait(context)) return context;
+        boolean portraitNow = isPortrait(context);
+        boolean card = context != null && isCardEnabled(context) && !portraitNow;
+        inputViewInflatedPortrait = portraitNow;
+        inputViewInPortraitMode = card;
+        inputViewInPortraitModeSet = true;
+        if (!card) return context;
         android.content.res.Configuration portrait =
-                new android.content.res.Configuration(context.getResources().getConfiguration());
+                new Configuration(context.getResources().getConfiguration());
         portrait.orientation = android.content.res.Configuration.ORIENTATION_PORTRAIT;
         int shortSide = Math.min(portrait.screenWidthDp, portrait.screenHeightDp);
         int longSide = Math.max(portrait.screenWidthDp, portrait.screenHeightDp);
@@ -850,10 +885,18 @@ public final class FloatingKeyboardCompat {
         }
     }
 
+    private static final int UNSPECIFIED_GRAVITY = Integer.MIN_VALUE;
+    private static int gravityBeforeNarrow = UNSPECIFIED_GRAVITY;
+
     private static void restoreAspectWidth(View area) {
         ViewGroup.LayoutParams params = area.getLayoutParams();
         if (params == null || params.width == ViewGroup.LayoutParams.MATCH_PARENT) return;
         params.width = ViewGroup.LayoutParams.MATCH_PARENT;
+        if (params instanceof android.widget.FrameLayout.LayoutParams
+                && gravityBeforeNarrow != UNSPECIFIED_GRAVITY) {
+            ((android.widget.FrameLayout.LayoutParams) params).gravity = gravityBeforeNarrow;
+            gravityBeforeNarrow = UNSPECIFIED_GRAVITY;
+        }
         area.setLayoutParams(params);
     }
 
@@ -873,22 +916,39 @@ public final class FloatingKeyboardCompat {
 
     /** Tag {@code EdgeToEdgeCompat} gives the full-width strip it keeps under the keyboard. */
     private static final String NAVIGATION_FRAME_TAG = "ime-navigation-frame";
-    /** The IME navigation bar colour from before the card took the window over, or -1. */
-    private static int navBarColorBeforeCard = -1;
+    /**
+     * Called from {@code NavigationBarCompat.apply}. The stock code paints the navigation bar in
+     * the keyboard colour on every keyboard-strip change, which would put that colour back under
+     * the card each time.
+     *
+     * @return true when this class has styled the bar for the card and the caller must stop
+     */
+    public static boolean ownNavigationBar(InputMethodService service) {
+        if (!isCardEnabled(service)) return false;
+        Window window = serviceWindow(service);
+        if (window != null) styleNavBarForCard(window);
+        return true;
+    }
 
     /**
-     * Edge-to-edge opt-out for the floating card, called from {@code EdgeToEdgeCompat}'s insets
-     * listener before it touches anything.
+     * Transparent plus the system contrast guard: the system then backs the buttons with a neutral
+     * translucent scrim instead of keyboard colour. The window itself still reaches behind the
+     * buttons. It has to: while the IME window is visible at the bottom of the screen the system
+     * takes the button appearance from it, whatever it overlaps, and a dark keyboard asks for
+     * light buttons. Lifting the window above the bar leaves those buttons drawn by the app's
+     * theme, light on light for most apps.
      *
-     * <p>The compat keeps the keyboard edge-to-edge at the bottom: a full-width strip painted in
-     * the keyboard colour sits under the keyboard, behind the navigation buttons. That is right
-     * for a docked keyboard and wrong for a card floating above the app, so while the card is on
-     * the listener leaves the tree alone and this class clears what the last dispatch left behind.
-     *
-     * @return true when the card owns the window and the listener must return the insets as is
+     * <p>{@code EdgeToEdgeCompat} had switched the guard off; the strip it drew replaced it.
      */
+    private static void styleNavBarForCard(Window window) {
+        if (window.getNavigationBarColor() != android.graphics.Color.TRANSPARENT) {
+            window.setNavigationBarColor(android.graphics.Color.TRANSPARENT);
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) window.setNavigationBarContrastEnforced(true);
+    }
+
     public static boolean suspendEdgeToEdge(View root) {
-        if (root == null || !isEnabled(root.getContext())) return false;
+        if (root == null || !isCardEnabled(root.getContext())) return false;
         View frame = root.findViewWithTag(NAVIGATION_FRAME_TAG);
         if (frame != null && frame.getVisibility() != View.GONE) frame.setVisibility(View.GONE);
         View area = findKeyboardArea(root);
@@ -905,26 +965,10 @@ public final class FloatingKeyboardCompat {
         area.setLayoutParams(params);
     }
 
-    /**
-     * Takes the keyboard colour out of the navigation bar for as long as the card is on.
-     *
-     * <p>The window itself still reaches behind the buttons. It has to: while the IME window is
-     * visible at the bottom of the screen the system takes the button appearance from it, whatever
-     * it overlaps, and a dark keyboard asks for light buttons. Lifting the window above the bar
-     * leaves those buttons drawn by the app's theme, light on light for most apps. Keeping the
-     * window behind the bar makes it the bar's owner, so a transparent colour plus the system
-     * contrast guard gives the buttons a neutral translucent backing instead of keyboard colour.
-     *
-     * <p>{@code EdgeToEdgeCompat} had switched that guard off; the strip it drew replaced it.
-     */
+    /** Per-insets pass: idempotent, and cheap once everything is already in place. */
     private static void dropEdgeToEdge(InputMethodService service, View decor) {
         Window window = serviceWindow(service);
-        if (window == null) return;
-        if (navBarColorBeforeCard < 0 && window.getNavigationBarColor() != 0) {
-            navBarColorBeforeCard = window.getNavigationBarColor();
-            window.setNavigationBarColor(android.graphics.Color.TRANSPARENT);
-        }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) window.setNavigationBarContrastEnforced(true);
+        if (window != null) styleNavBarForCard(window);
         View frame = decor.findViewWithTag(NAVIGATION_FRAME_TAG);
         if (frame != null && frame.getVisibility() != View.GONE) frame.setVisibility(View.GONE);
         View area = findKeyboardArea(decor);
@@ -934,21 +978,61 @@ public final class FloatingKeyboardCompat {
     private static void restoreEdgeToEdge(InputMethodService service) {
         Window window = serviceWindow(service);
         if (window == null || window.getDecorView() == null) return;
-        boolean changed = false;
         View frame = window.getDecorView().findViewWithTag(NAVIGATION_FRAME_TAG);
-        if (frame != null && frame.getVisibility() != View.VISIBLE) {
-            frame.setVisibility(View.VISIBLE);
-            changed = true;
-        }
-        if (navBarColorBeforeCard >= 0) {
-            window.setNavigationBarColor(navBarColorBeforeCard);
-            navBarColorBeforeCard = -1;
-            changed = true;
-        }
-        if (!changed) return;
-        // The listener re-applies the keyboard margin and the contrast setting, but only on a
-        // dispatch, and it has no reason to dispatch on its own while the keyboard is idle.
+        if (frame == null || frame.getVisibility() == View.VISIBLE) return;
+        frame.setVisibility(View.VISIBLE);
+        // The listener brings the keyboard margin, the contrast setting and the bar colour back,
+        // but only on a dispatch, and it has no reason to dispatch on its own while idle.
         window.getDecorView().requestApplyInsets();
+    }
+
+    /** Hands out the pending request after {@link #applyInsets} has just refreshed it. */
+    public static boolean consumeInputViewRebuild() {
+        if (!rebuildPending) return false;
+        rebuildPending = false;
+        return true;
+    }
+
+    /** True while the input view was inflated with portrait resources, i.e. for the card. */
+    private static boolean inputViewInPortraitMode;
+    /** The screen orientation when the input view was inflated. */
+    private static boolean inputViewInflatedPortrait;
+    private static boolean inputViewInPortraitModeSet;
+    private static boolean rebuildPending;
+    private static long lastRebuildRequestMs;
+
+    /**
+     * Flags a rebuild whenever the mode the input view was inflated for stops matching the
+     * setting. A landscape card inflated before the switch was flipped keeps the landscape header
+     * and candidate strip; a docked keyboard inflated for the card keeps portrait dimensions.
+     * The screen orientation counts as well: a view inflated in portrait and kept while the
+     * keyboard was hidden comes back stretched over the landscape window at portrait dimensions.
+     */
+    private static void syncInputViewMode(InputMethodService service) {
+        if (rebuildPending) return;
+        boolean portraitNow = isPortrait(service);
+        boolean wantPortrait = isCardEnabled(service) && !portraitNow;
+        if (inputViewInPortraitModeSet && wantPortrait == inputViewInPortraitMode
+                && portraitNow == inputViewInflatedPortrait) {
+            return;
+        }
+        // A rebuild that somehow does not reach onCreateInputView would otherwise be requested
+        // on every frame. The rate limit turns that into a retry every couple of seconds.
+        long now = android.os.SystemClock.uptimeMillis();
+        if (now - lastRebuildRequestMs < 2000L) return;
+        lastRebuildRequestMs = now;
+        rebuildPending = true;
+    }
+
+    /**
+     * Runs {@link #syncInputViewMode} and hands out the pending request, once. Called from
+     * {@code onStartInputView}, before the window is up.
+     */
+    public static boolean takeInputViewRebuild(InputMethodService service) {
+        syncInputViewMode(service);
+        if (!rebuildPending) return false;
+        rebuildPending = false;
+        return true;
     }
 
     private static boolean applyScale(View area, float factor) {
@@ -1960,13 +2044,19 @@ public final class FloatingKeyboardCompat {
         return dialog == null ? null : dialog.getWindow();
     }
 
+    private static int keyboardAreaId;
+
     private static View findKeyboardArea(View decor) {
-        String packageName = decor.getContext().getPackageName();
-        int id = decor.getResources().getIdentifier("keyboard_area", "id", packageName);
-        if (id == 0) {
-            Log.w(TAG, "id keyboard_area not found in " + packageName);
-            return null;
+        // Resolved once: this runs several times per insets pass, and a resource id is fixed for
+        // the life of the process.
+        if (keyboardAreaId == 0) {
+            String packageName = decor.getContext().getPackageName();
+            keyboardAreaId = decor.getResources().getIdentifier("keyboard_area", "id", packageName);
+            if (keyboardAreaId == 0) {
+                Log.w(TAG, "id keyboard_area not found in " + packageName);
+                return null;
+            }
         }
-        return decor.findViewById(id);
+        return decor.findViewById(keyboardAreaId);
     }
 }

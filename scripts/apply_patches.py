@@ -2535,6 +2535,16 @@ def apply(
             "    invoke-static {p0, p1}, Lcom/google/android/inputmethod/pinyin/"
             "FloatingKeyboardCompat;->applyInsets(Landroid/inputmethodservice/"
             "InputMethodService;Landroid/inputmethodservice/InputMethodService$Insets;)V\n\n"
+            # A switch flipped while the keyboard is shown is only noticed here, in the middle\n"
+            # of layout, so the rebuild has to leave this call first.\n"
+            "    invoke-static {}, Lcom/google/android/inputmethod/pinyin/"
+            "FloatingKeyboardCompat;->consumeInputViewRebuild()Z\n\n"
+            "    move-result v7\n\n"
+            "    if-eqz v7, :floating_rebuild_done\n\n"
+            "    invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/"
+            "FloatingRebuild;->request(Lcom/google/android/apps/inputmethod/libs/framework/"
+            "core/GoogleInputMethodService;)V\n\n"
+            "    :floating_rebuild_done\n"
             "    return-void\n",
         )
     # Use a distinct application ID so the compatibility build can coexist
@@ -3240,6 +3250,44 @@ def apply(
         "    .line 542",
     )
 
+    # The floating card changes which resources the input view is inflated with. A switch flipped
+    # while the screen stays put only shows on the next start, so rebuild at the top of this
+    # method: before the framework and the stock remainder of it run on top of the old view.
+    replace_once(
+        framework,
+        ".method public onStartInputView(Landroid/view/inputmethod/EditorInfo;Z)V\n"
+        "    .locals 8\n"
+        "\n"
+        "    .prologue\n"
+        "    const/4 v6, 0x1\n"
+        "\n"
+        "    const/4 v2, 0x0\n"
+        "\n"
+        "    .line 536\n",
+        ".method public onStartInputView(Landroid/view/inputmethod/EditorInfo;Z)V\n"
+        "    .locals 8\n"
+        "\n"
+        "    .prologue\n"
+        "\n"
+        "    invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/"
+        "FloatingKeyboardCompat;->takeInputViewRebuild(Landroid/inputmethodservice/"
+        "InputMethodService;)Z\n"
+        "\n"
+        "    move-result v7\n"
+        "\n"
+        "    if-eqz v7, :floating_rebuild_done\n"
+        "\n"
+        "    invoke-virtual {p0}, Lcom/google/android/apps/inputmethod/libs/framework/"
+        "core/GoogleInputMethodService;->c()V\n"
+        "\n"
+        "    :floating_rebuild_done\n"
+        "    const/4 v6, 0x1\n"
+        "\n"
+        "    const/4 v2, 0x0\n"
+        "\n"
+        "    .line 536\n",
+    )
+
     theme_selector_activity = decoded / (
         "smali/com/google/android/apps/inputmethod/libs/theme/preference/"
         "ThemeSelectorActivity.smali"
@@ -3460,6 +3508,8 @@ def apply(
         "EdgeToEdgeCompat$ApplyInsetsRunnable.smali",
         "EdgeToEdgeCompat$InputViewAttachListener.smali",
         "EdgeToEdgeCompat$ImeInsetsListener.smali",
+        "FloatingRebuild.smali",
+        "FloatingRebuild$Rebuild.smali",
         "ImeNavigationColorCompat.smali",
         "ImeNavigationColorCompat$SyncRunnable.smali",
         "ImeSurfaceRendererCompat.smali",

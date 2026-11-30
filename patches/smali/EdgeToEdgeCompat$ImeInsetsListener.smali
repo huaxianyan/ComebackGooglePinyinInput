@@ -22,13 +22,6 @@
 .method public onApplyWindowInsets(Landroid/view/View;Landroid/view/WindowInsets;)Landroid/view/WindowInsets;
     .locals 7
 
-    # Public navigationBars is a cold-start fallback. The framework's stable
-    # bottom IME surface can be taller in gesture mode, so use its measured
-    # public View geometry when it is a bottom-aligned, full-width, non-root
-    # candidate. Never accept a full-root transition container.
-    invoke-static {p1}, Lcom/google/android/inputmethod/pinyin/EdgeToEdgeCompat;->getNavigationBarBottomInset(Landroid/view/View;)I
-    move-result v0
-
     iget-object v1, p0, Lcom/google/android/inputmethod/pinyin/EdgeToEdgeCompat$ImeInsetsListener;->root:Landroid/view/View;
 
     # The floating card owns the window while it is on: no bottom frame, no edge-to-edge
@@ -39,9 +32,19 @@
 
     if-eqz v2, :edge_to_edge
 
+    invoke-static {}, Lcom/google/android/inputmethod/pinyin/EdgeToEdgeCompat;->refreshNavigationBarTheme()V
+
     return-object p2
 
     :edge_to_edge
+    # Public navigationBars is a cold-start fallback. The framework's stable
+    # bottom IME surface can be taller in gesture mode, so use its measured
+    # public View geometry when it is a bottom-aligned, full-width, non-root
+    # candidate. Never accept a full-root transition container.
+    invoke-static {p1}, Lcom/google/android/inputmethod/pinyin/EdgeToEdgeCompat;->getNavigationBarBottomInset(Landroid/view/View;)I
+
+    move-result v0
+
     invoke-virtual {v1}, Landroid/view/View;->getRootView()Landroid/view/View;
     move-result-object v3
 

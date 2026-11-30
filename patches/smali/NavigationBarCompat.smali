@@ -248,6 +248,19 @@
 .method public static apply(Lcom/google/android/apps/inputmethod/libs/framework/core/GoogleInputMethodService;)V
     .locals 8
 
+    # While the floating card owns the window the bar is styled by FloatingKeyboardCompat.
+    # This method runs on every keyboard-strip change and would put the keyboard colour
+    # back under the card each time.
+    invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->ownNavigationBar(Landroid/inputmethodservice/InputMethodService;)Z
+
+    move-result v0
+
+    if-eqz v0, :edge_to_edge
+
+    return-void
+
+    :edge_to_edge
+
     :try_start
     sget v0, Landroid/os/Build$VERSION;->SDK_INT:I
 
