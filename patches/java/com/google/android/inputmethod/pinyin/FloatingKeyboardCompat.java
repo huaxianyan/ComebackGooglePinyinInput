@@ -42,6 +42,8 @@ public final class FloatingKeyboardCompat {
     private static final String KEY_PORTRAIT_RATIO = "portrait_ratio";
     private static final String KEY_ASPECT_PORTRAIT = "aspect_portrait";
     private static final String KEY_ASPECT_LANDSCAPE = "aspect_landscape";
+    private static final float MIN_PORTRAIT_RATIO = 0.5f;
+    private static final float MAX_PORTRAIT_RATIO = 3f;
     private static final String KEY_X_FRACTION = "x_fraction_";
     private static final String KEY_Y_FRACTION = "y_fraction_";
 
@@ -261,7 +263,7 @@ public final class FloatingKeyboardCompat {
 
         final float factor = scale(service);
         View area = findKeyboardArea(decor);
-        if (area != null) applyAspectWidth(area);
+        if (area != null) applyAspectWidth(area, decor);
         Rect region = new Rect();
         if (area != null && applyScale(area, factor)) {
             // Position before measuring the region: the translation is part of the view matrix
@@ -669,11 +671,14 @@ public final class FloatingKeyboardCompat {
      * layout fills the window, which is what every user got before this existed. Only the floating
      * card narrows; the docked keyboard never reaches this code.
      */
-    private static void applyAspectWidth(View area) {
+    private static void applyAspectWidth(View area, View decor) {
         Context context = area.getContext();
         int height = area.getHeight();
         if (height <= 0) return;
-        boolean portrait = isPortrait(context);
+        // Orientation comes from the window geometry, not from a Configuration: the card's context
+        // carries a portrait override while the card is on, and the application context inherits it,
+        // so every configuration-based check answers portrait and the width never gets limited.
+        boolean portrait = decor.getHeight() >= decor.getWidth();
         float ratio = resolveAspect(context, portrait);
         if (ratio <= 0f) {
             // Record the portrait shape while it is still untouched. Reading it back after the
@@ -708,7 +713,11 @@ public final class FloatingKeyboardCompat {
         if (custom > 0f) return custom;
         if (portrait) return 0f;
         if (!prefs.getBoolean(KEY_FOLLOW_PORTRAIT, false)) return 0f;
-        return prefs.getFloat(KEY_PORTRAIT_RATIO, 0f);
+        float stored = prefs.getFloat(KEY_PORTRAIT_RATIO, 0f);
+        // A landscape-shaped value means it was recorded before orientation came from the window
+        // geometry; using it would make the landscape card exactly screen-wide. Ignore it and let
+        // the next portrait pass write a correct one.
+        return stored >= MIN_PORTRAIT_RATIO && stored <= MAX_PORTRAIT_RATIO ? stored : 0f;
     }
 
     /**
@@ -731,9 +740,109 @@ public final class FloatingKeyboardCompat {
         prefs.edit().putFloat(KEY_PORTRAIT_RATIO, ratio).apply();
     }
 
+    /**
+     * Screen orientation from the display rotation.
+     *
+     * <p>Not from a {@code Configuration}: once the service hands out portrait resources the
+     * configuration answers portrait for the whole process and every check here would agree with
+     * itself instead of with the device.
+     */
     private static boolean isPortrait(Context context) {
+        try {
+            android.view.WindowManager manager = (android.view.WindowManager)
+                    context.getSystemService(Context.WINDOW_SERVICE);
+            if (manager != null && manager.getDefaultDisplay() != null) {
+                int rotation = manager.getDefaultDisplay().getRotation();
+                return rotation == android.view.Surface.ROTATION_0
+                        || rotation == android.view.Surface.ROTATION_180;
+            }
+        } catch (Throwable ignored) {
+            // Fall through to the configuration when the display is unavailable.
+        }
         return context.getResources().getConfiguration().orientation
                 == android.content.res.Configuration.ORIENTATION_PORTRAIT;
+    }
+
+    /**
+     * The keyboard is built from its own {@code res/xml} layout and dimensions, and that work reads
+     * the service resources rather than the input view's. Swapping only the view context therefore
+     * left the header, the bottom row and the shortcut column at landscape sizes. Returning portrait
+     * resources from the service itself makes both paths agree.
+     */
+    public static android.content.res.Resources resourcesFor(
+            Context context, android.content.res.Resources base) {
+        if (context == null || base == null) return base;
+        if (!isEnabled(context) || isPortrait(context)) return base;
+        if (cachedResources != null && cachedContext != null
+                && cachedContext.get() == context) {
+            return cachedResources;
+        }
+        android.content.res.Configuration portrait =
+                new android.content.res.Configuration(base.getConfiguration());
+        portrait.orientation = android.content.res.Configuration.ORIENTATION_PORTRAIT;
+        int shortSide = Math.min(portrait.screenWidthDp, portrait.screenHeightDp);
+        int longSide = Math.max(portrait.screenWidthDp, portrait.screenHeightDp);
+        portrait.screenWidthDp = shortSide;
+        portrait.screenHeightDp = longSide;
+        cachedResources = context.createConfigurationContext(portrait).getResources();
+        cachedContext = new java.lang.ref.WeakReference<>(context);
+        return cachedResources;
+    }
+
+    private static android.content.res.Resources cachedResources;
+    private static java.lang.ref.WeakReference<Context> cachedContext;
+
+    /**
+     * The context the input view is inflated with.
+     *
+     * Landscape normally loads {@code values-land}: shorter dimensions, different header weights and
+     * a narrower candidate strip. That is why the card's candidate row and shortcuts do not sit
+     * where they do in portrait even when the aspect ratio matches. Inflating with a portrait
+     * configuration loads the same dimensions the portrait keyboard uses, so the card is identical
+     * in both orientations instead of merely similar.
+     *
+     * Returns the original context unless the floating card is on and the screen is landscape, so a
+     * docked landscape keyboard keeps its own layout.
+     */
+    public static Context portraitInflateContext(Context context) {
+        if (context == null || !isEnabled(context) || isPortrait(context)) return context;
+        android.content.res.Configuration portrait =
+                new android.content.res.Configuration(context.getResources().getConfiguration());
+        portrait.orientation = android.content.res.Configuration.ORIENTATION_PORTRAIT;
+        int shortSide = Math.min(portrait.screenWidthDp, portrait.screenHeightDp);
+        int longSide = Math.max(portrait.screenWidthDp, portrait.screenHeightDp);
+        portrait.screenWidthDp = shortSide;
+        portrait.screenHeightDp = longSide;
+        return new PortraitResourcesContext(context, portrait);
+    }
+
+    /**
+     * Keeps the service theme and swaps only the resources.
+     *
+     * <p>{@code createConfigurationContext} builds a fresh {@code ContextImpl} whose theme falls
+     * back to the application theme, and the keyboard's own attributes then fail to resolve
+     * during inflation. Wrapping instead inherits the theme through {@code ContextThemeWrapper}
+     * and overrides {@link #getResources()} alone.
+     */
+    private static final class PortraitResourcesContext
+            extends android.view.ContextThemeWrapper {
+        private final android.content.res.Configuration configuration;
+        private android.content.res.Resources resources;
+
+        PortraitResourcesContext(Context base, android.content.res.Configuration configuration) {
+            super(base, 0);
+            this.configuration = configuration;
+        }
+
+        @Override
+        public android.content.res.Resources getResources() {
+            if (resources == null) {
+                resources = getBaseContext()
+                        .createConfigurationContext(configuration)
+                        .getResources();
+            }
+            return resources;
+        }
     }
 
     private static void restoreAspectWidth(View area) {

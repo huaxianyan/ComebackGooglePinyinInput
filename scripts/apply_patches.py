@@ -2742,6 +2742,56 @@ def apply(
         "smali/com/google/android/apps/inputmethod/libs/framework/core/"
         "GoogleInputMethodService.smali"
     )
+    # The keyboard layout and its dimensions are inflated from service resources, not from the
+    # input view's context, so the view context alone left the header, the bottom row and the
+    # shortcut column at landscape sizes. Handing portrait resources out of the service itself
+    # makes both paths agree; the compat call returns the stock resources when the card is off.
+    replace_once(
+        framework,
+        ".method public onCreateInputView()Landroid/view/View;",
+        ".method public getResources()Landroid/content/res/Resources;\n"
+        "    .locals 2\n"
+        "\n"
+        "    invoke-super {p0}, Landroid/inputmethodservice/InputMethodService;"
+        "->getResources()Landroid/content/res/Resources;\n"
+        "\n"
+        "    move-result-object v0\n"
+        "\n"
+        "    invoke-static {p0, v0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;"
+        "->resourcesFor(Landroid/content/Context;Landroid/content/res/Resources;)"
+        "Landroid/content/res/Resources;\n"
+        "\n"
+        "    move-result-object v0\n"
+        "\n"
+        "    return-object v0\n"
+        ".end method\n"
+        "\n"
+        ".method public onCreateInputView()Landroid/view/View;",
+    )
+    # The floating card must look the same in both orientations. Landscape normally loads
+    # values-land, whose dimensions, header weights and candidate strip all differ, so the card is
+    # inflated with a portrait configuration while the card is on. A docked keyboard keeps the
+    # stock context, so nothing changes when the card is off.
+    replace_once(
+        framework,
+        "    const v0, 0x7f04004b\n"
+        "\n"
+        "    invoke-static {p0, v0, v7}, Landroid/view/View;->inflate(Landroid/content/Context;"
+        "ILandroid/view/ViewGroup;)Landroid/view/View;\n"
+        "\n"
+        "    move-result-object v0",
+        "    invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;"
+        "->portraitInflateContext(Landroid/content/Context;)Landroid/content/Context;\n"
+        "\n"
+        "    move-result-object v4\n"
+        "\n"
+        "    const v0, 0x7f04004b\n"
+        "\n"
+        "    invoke-static {v4, v0, v7}, Landroid/view/View;->inflate(Landroid/content/Context;"
+        "ILandroid/view/ViewGroup;)Landroid/view/View;\n"
+        "\n"
+        "    move-result-object v0",
+    )
     replace_once(
         framework,
         "    .line 1783\n"
