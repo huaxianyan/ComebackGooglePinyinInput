@@ -1618,7 +1618,13 @@ public final class FloatingKeyboardCompat {
      */
     private static void captureSnapshot() {
         InputMethodService service = lastService == null ? null : lastService.get();
-        if (service == null || !isCardEnabled(service)) {
+        // The switch has already flipped by the time c() runs, so isCardEnabled reflects the
+        // target mode, not what is on screen. A rebuild involves the floating card whenever
+        // either the view being replaced or the mode being requested is the card; without the
+        // old-view check the card-to-docked direction would never get a snapshot and its
+        // mislaid first frame would show.
+        boolean oldIsCard = inputViewInPortraitModeSet && inputViewInPortraitMode;
+        if (service == null || (!oldIsCard && !cardEnabled)) {
             snapshotBitmap = null;
             return;
         }
