@@ -38,6 +38,10 @@ public final class FloatingKeyboardCompat {
     private static final String KEY_ENABLED = "enabled";
     private static final String KEY_SCALE = "scale";
     private static final String KEY_IDLE_FADE = "idle_fade";
+    private static final String KEY_FOLLOW_PORTRAIT = "follow_portrait_in_landscape";
+    private static final String KEY_PORTRAIT_RATIO = "portrait_ratio";
+    private static final String KEY_ASPECT_PORTRAIT = "aspect_portrait";
+    private static final String KEY_ASPECT_LANDSCAPE = "aspect_landscape";
     private static final String KEY_X_FRACTION = "x_fraction_";
     private static final String KEY_Y_FRACTION = "y_fraction_";
 
@@ -257,6 +261,7 @@ public final class FloatingKeyboardCompat {
 
         final float factor = scale(service);
         View area = findKeyboardArea(decor);
+        if (area != null) applyAspectWidth(area);
         Rect region = new Rect();
         if (area != null && applyScale(area, factor)) {
             // Position before measuring the region: the translation is part of the view matrix
@@ -377,6 +382,7 @@ public final class FloatingKeyboardCompat {
         // listener; otherwise the docked keyboard keeps the flat look and an extra per-frame pass.
         restoreInputElevation();
         removeCardShadow();
+        restoreAspectWidthFromService(service);
         if (appliedScale == 1f && scaledView == null) return;
         appliedScale = 1f;
         scaledView = null;
@@ -656,6 +662,101 @@ public final class FloatingKeyboardCompat {
     }
 
     /** Returns false when the view has no size yet, so the caller can fall back. */
+    /**
+     * Narrows the keyboard so its width follows an aspect ratio instead of the window.
+     *
+     * <p>A ratio of zero means "leave it alone": the view keeps {@code MATCH_PARENT} and the stock
+     * layout fills the window, which is what every user got before this existed. Only the floating
+     * card narrows; the docked keyboard never reaches this code.
+     */
+    private static void applyAspectWidth(View area) {
+        Context context = area.getContext();
+        int height = area.getHeight();
+        if (height <= 0) return;
+        boolean portrait = isPortrait(context);
+        float ratio = resolveAspect(context, portrait);
+        if (ratio <= 0f) {
+            // Record the portrait shape while it is still untouched. Reading it back after the
+            // width changes would store the narrowed width, and the ratio would shrink on every
+            // pass until the card collapsed.
+            if (portrait) rememberPortraitRatio(context, area);
+            restoreAspectWidth(area);
+            return;
+        }
+        ViewGroup.LayoutParams params = area.getLayoutParams();
+        if (params == null) return;
+        int width = Math.round(height * ratio);
+        int available = area.getRootView().getWidth();
+        if (available > 0 && width > available) width = available;
+        if (params.width == width) return;
+        params.width = width;
+        if (params instanceof android.widget.FrameLayout.LayoutParams) {
+            ((android.widget.FrameLayout.LayoutParams) params).gravity =
+                    android.view.Gravity.CENTER_HORIZONTAL | android.view.Gravity.BOTTOM;
+        }
+        area.setLayoutParams(params);
+    }
+
+    /**
+     * The three layers, in order: a custom ratio wins, then the landscape-follows-portrait switch,
+     * then the stock full-width layout. Portrait has no switch of its own yet, so it always returns
+     * zero and keeps the stock shape.
+     */
+    private static float resolveAspect(Context context, boolean portrait) {
+        SharedPreferences prefs = preferences(context);
+        float custom = prefs.getFloat(portrait ? KEY_ASPECT_PORTRAIT : KEY_ASPECT_LANDSCAPE, 0f);
+        if (custom > 0f) return custom;
+        if (portrait) return 0f;
+        if (!prefs.getBoolean(KEY_FOLLOW_PORTRAIT, false)) return 0f;
+        return prefs.getFloat(KEY_PORTRAIT_RATIO, 0f);
+    }
+
+    /**
+     * Stores the portrait card's own width-to-height ratio, measured before anything narrows it.
+     *
+     * <p>Landscape cannot read portrait's layout, so the value has to be captured while the
+     * keyboard is actually laid out that way. Measuring beats deriving it from dimen resources: the
+     * card height carries several layers of padding on top of {@code keyboard_height}, and adding
+     * them up by hand drifts on devices with a different padding set.
+     */
+    private static void rememberPortraitRatio(Context context, View area) {
+        ViewGroup.LayoutParams params = area.getLayoutParams();
+        if (params != null && params.width != ViewGroup.LayoutParams.MATCH_PARENT) return;
+        int width = area.getWidth();
+        int height = area.getHeight();
+        if (width <= 0 || height <= 0) return;
+        float ratio = width / (float) height;
+        SharedPreferences prefs = preferences(context);
+        if (Math.abs(prefs.getFloat(KEY_PORTRAIT_RATIO, 0f) - ratio) < 0.001f) return;
+        prefs.edit().putFloat(KEY_PORTRAIT_RATIO, ratio).apply();
+    }
+
+    private static boolean isPortrait(Context context) {
+        return context.getResources().getConfiguration().orientation
+                == android.content.res.Configuration.ORIENTATION_PORTRAIT;
+    }
+
+    private static void restoreAspectWidth(View area) {
+        ViewGroup.LayoutParams params = area.getLayoutParams();
+        if (params == null || params.width == ViewGroup.LayoutParams.MATCH_PARENT) return;
+        params.width = ViewGroup.LayoutParams.MATCH_PARENT;
+        area.setLayoutParams(params);
+    }
+
+    /**
+     * Restores the full width when the card goes away. The guard inside {@link #resetScale} returns
+     * early when nothing was scaled, so this has to run before it: narrowing leaves the scale
+     * untouched, and a guarded exit would keep the docked keyboard narrow.
+     */
+    private static void restoreAspectWidthFromService(InputMethodService service) {
+        Window window = serviceWindow(service);
+        if (window == null) return;
+        View decor = window.getDecorView();
+        if (decor == null) return;
+        View area = findKeyboardArea(decor);
+        if (area != null) restoreAspectWidth(area);
+    }
+
     private static boolean applyScale(View area, float factor) {
         int width = area.getWidth();
         int height = area.getHeight();
@@ -683,12 +784,28 @@ public final class FloatingKeyboardCompat {
         if (dragging || scaling || editing || factor <= 0f) return false;
         float[] range = freeRange(decor, area, factor);
         if (range == null) return false;
-        float translateX = xFraction(decor.getContext()) * range[0] - (1f - factor) * decor.getWidth() / 2f;
+        float translateX = xFraction(decor.getContext()) * range[0]
+                - horizontalAnchor(decor, area, factor);
         float translateY = (yFraction(decor.getContext()) - 1f) * range[1];
         boolean moved = area.getTranslationX() != translateX || area.getTranslationY() != translateY;
         if (area.getTranslationX() != translateX) area.setTranslationX(translateX);
         if (area.getTranslationY() != translateY) area.setTranslationY(translateY);
         return moved;
+    }
+
+    /**
+     * Where the card's left edge sits before the placement offset is added.
+     *
+     * <p>The card is centred in the window and scales around its own centre, so its left edge
+     * lands at {@code (window - card) / 2 + card * (1 - factor) / 2}. A full-width card reduces
+     * that to {@code (1 - factor) * window / 2}, which is what this used to be hard-coded to. A
+     * narrowed card does not: the centred position no longer starts at zero, and using the old
+     * formula left the card short of the screen edge by {@code (window - card) * factor / 2}.
+     */
+    private static float horizontalAnchor(View decor, View area, float factor) {
+        float card = area.getWidth();
+        float window = decor.getWidth();
+        return (window - card) / 2f + card * (1f - factor) / 2f;
     }
 
     /** {free horizontal travel, free vertical travel} in pixels, or null before layout. */
@@ -707,8 +824,9 @@ public final class FloatingKeyboardCompat {
     private static void ensureHandle(View decor, View area, float factor) {
         // In edit mode the card is dragged directly; a handle would only get in the way.
         if (editing) return;
-        if (factor >= 1f) {
-            // Full width leaves nothing to drag or resize.
+        // "Nothing to drag" is about the card not reaching the window edge, not about the scale
+        // alone: a narrowed card can sit at scale 1 and still travel, so check the real extent.
+        if (factor >= 1f && area.getWidth() >= decor.getWidth()) {
             removeHandle();
             return;
         }
@@ -1607,7 +1725,7 @@ public final class FloatingKeyboardCompat {
     private static float fractionFromTranslation(
             View area, View decor, float factor, float[] range, boolean horizontal) {
         if (horizontal) {
-            return clamp01((area.getTranslationX() + (1f - factor) * decor.getWidth() / 2f)
+            return clamp01((area.getTranslationX() + horizontalAnchor(decor, area, factor))
                     / range[0]);
         }
         return clamp01(area.getTranslationY() / range[1] + 1f);
