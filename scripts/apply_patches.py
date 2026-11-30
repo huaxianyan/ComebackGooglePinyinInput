@@ -2840,8 +2840,8 @@ def apply(
         google_ime,
         ".method public final c()V\n    .locals 3\n\n    .prologue\n",
         ".method public final c()V\n    .locals 3\n\n    .prologue\n\n"
-        "    invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/"
-        "FloatingKeyboardCompat;->onCardRebuilt(Landroid/inputmethodservice/InputMethodService;)V\n",
+        "    invoke-static {}, Lcom/google/android/inputmethod/pinyin/"
+        "FloatingKeyboardCompat;->onCardRebuilt()V\n",
     )
 
     input_bundle = decoded / (

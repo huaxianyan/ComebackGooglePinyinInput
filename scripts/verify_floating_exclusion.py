@@ -148,7 +148,7 @@ def check_edit_mode_exits(compat: str) -> list[str]:
     problems = []
     for signature, why in (
         ("public static void onKeyboardHidden()", "键盘收起"),
-        ("public static void onCardRebuilt(InputMethodService service)", "输入视图重建"),
+        ("public static void onCardRebuilt()", "输入视图重建"),
     ):
         body = body_of(compat, signature)
         if body is None:
