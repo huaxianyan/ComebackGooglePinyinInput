@@ -183,6 +183,8 @@
     <string name="modern_settings_floating_keyboard_reset_title">Reset size and position</string>
     <string name="modern_settings_floating_keyboard_reset_summary">Puts the floating card back to its default size and place</string>
     <string name="modern_settings_idle_fade_summary">Fades to half transparent when idle, floating keyboard only</string>
+    <string name="modern_settings_follows_portrait_title">Match portrait in landscape</string>
+    <string name="modern_settings_follows_portrait_summary">Landscape keeps the portrait width-to-height ratio, measured once while the card is open in portrait</string>
     <string name="modern_settings_quick_bar_title">Toolbar shortcuts</string>
     <string name="modern_settings_quick_bar_summary">Which entries appear, and in what order</string>
     <string name="modern_settings_dictionary_import_failed">Dictionary import failed. The file may be invalid or inaccessible.</string>

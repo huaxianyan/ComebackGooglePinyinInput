@@ -16,6 +16,7 @@ object FloatingKeyboardSetting {
     const val ENABLED_KEY = "enabled"
     const val SCALE_KEY = "scale"
     const val IDLE_FADE_KEY = "idle_fade"
+    const val FOLLOW_PORTRAIT_KEY = "follow_portrait_in_landscape"
     const val DEFAULT_SCALE = 0.72f
     const val MIN_SCALE = 0.50f
     const val MAX_SCALE = 0.92f
@@ -37,6 +38,20 @@ object FloatingKeyboardSetting {
 
     fun setIdleFadeEnabled(context: Context, enabled: Boolean) {
         preferences(context).edit().putBoolean(IDLE_FADE_KEY, enabled).apply()
+    }
+
+    /**
+     * Whether the landscape card borrows portrait's width-to-height ratio.
+     *
+     * Portrait keeps the stock full-width layout either way; the ratio is measured there and
+     * reused in landscape, where the stock layout would otherwise stretch the keys across a wider
+     * window. Stored apart from [isEnabled] so switching the card off does not forget the choice.
+     */
+    fun followsPortraitInLandscape(context: Context): Boolean =
+        preferences(context).getBoolean(FOLLOW_PORTRAIT_KEY, false)
+
+    fun setFollowsPortraitInLandscape(context: Context, enabled: Boolean) {
+        preferences(context).edit().putBoolean(FOLLOW_PORTRAIT_KEY, enabled).apply()
     }
 
     fun scale(context: Context): Float =

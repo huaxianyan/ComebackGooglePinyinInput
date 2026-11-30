@@ -144,6 +144,17 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.keyboardAppearanceSe
         )
     }
     item {
+        // The ratio is measured in portrait and reused here. Portrait keeps the stock width either
+        // way, so this only changes what landscape looks like.
+        SettingsSwitchRow(
+            title = stringResource(R.string.modern_settings_follows_portrait_title),
+            supporting = stringResource(R.string.modern_settings_follows_portrait_summary),
+            checked = snapshot.followsPortraitInLandscape,
+            enabled = snapshot.floatingKeyboardEnabled,
+            onCheckedChange = actions.onFollowsPortraitInLandscapeChange,
+        )
+    }
+    item {
         // A way back from a card dragged or scaled into a state that is hard to recover by hand.
         // Only geometry is forgotten, so the switches above keep their settings.
         SettingsActionRow(

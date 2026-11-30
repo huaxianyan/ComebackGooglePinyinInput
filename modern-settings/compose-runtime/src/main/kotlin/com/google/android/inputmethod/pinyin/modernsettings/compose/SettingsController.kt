@@ -61,6 +61,9 @@ class SettingsController(
     fun setIdleFadeEnabled(enabled: Boolean): SettingsSnapshot =
         repository.setIdleFadeEnabled(enabled)
 
+    fun setFollowsPortraitInLandscape(enabled: Boolean): SettingsSnapshot =
+        repository.setFollowsPortraitInLandscape(enabled)
+
     fun setPinyinSchemeIndex(index: Int): SettingsSnapshot =
         repository.setPinyinSchemeIndex(index)
 

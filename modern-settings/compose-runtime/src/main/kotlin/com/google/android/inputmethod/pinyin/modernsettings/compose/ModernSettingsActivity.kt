@@ -537,6 +537,9 @@ class ModernSettingsActivity : ComponentActivity() {
                             onIdleFadeChange = { enabled ->
                                 snapshot = controller.setIdleFadeEnabled(enabled)
                             },
+                            onFollowsPortraitInLandscapeChange = { enabled ->
+                                snapshot = controller.setFollowsPortraitInLandscape(enabled)
+                            },
                             onFloatingKeyboardReset = {
                                 snapshot = controller.resetFloatingGeometry()
                             },
