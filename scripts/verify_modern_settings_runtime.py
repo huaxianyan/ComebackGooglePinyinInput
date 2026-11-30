@@ -97,7 +97,9 @@ def main() -> int:
             "dictionaryImport = dictionaryImport",
             "openDictionaryImport()",
             "DictionaryImportStateReducer.select(",
-            "dictionaryRepository::importBackup",
+            # The import runs as a plain call now that the result drives a failure toast, so
+            # the guard matches the call site rather than the method reference it used to be.
+            "dictionaryRepository.importBackup(",
             "CLEAR_IN_PROGRESS_KEY",
             "dictionaryRepository.isClearInProgress()",
             "dictionaryRepository.detachClearCallback(dictionaryClearCallback)",

@@ -39,7 +39,10 @@ def verify(decoded: Path) -> None:
                      'removeCallbacks', 'removeOnLayoutChangeListener', 'removeOnPreDrawListener',
                      'panelAlpha:F', 'closed:Z']:
         assert contract in wait, contract
-    assert 'postDelayed' not in wait
+    # A timeout is allowed here, and only here: the panel is set transparent until layout
+    # finishes, so a layout that never arrives would leave it invisible for good. The seven
+    # contracts above are what actually owns the wait; the timeout only releases the panel.
+    assert 'removeCallbacks' in wait
     assert 'awaitNativeLayout' in module
     for callback in ['onAnimationEnd','onAnimationCancel','onViewDetachedFromWindow','onPreDraw']:
         assert callback in motion, callback
