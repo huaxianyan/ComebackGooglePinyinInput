@@ -30,6 +30,18 @@
     move-result v0
 
     iget-object v1, p0, Lcom/google/android/inputmethod/pinyin/EdgeToEdgeCompat$ImeInsetsListener;->root:Landroid/view/View;
+
+    # The floating card owns the window while it is on: no bottom frame, no edge-to-edge
+    # geometry. The compat below re-applies both on every dispatch, so ask before any of it.
+    invoke-static {v1}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->suspendEdgeToEdge(Landroid/view/View;)Z
+
+    move-result v2
+
+    if-eqz v2, :edge_to_edge
+
+    return-object p2
+
+    :edge_to_edge
     invoke-virtual {v1}, Landroid/view/View;->getRootView()Landroid/view/View;
     move-result-object v3
 

@@ -5,6 +5,7 @@ import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.graphics.Rect;
 import android.inputmethodservice.InputMethodService;
+import android.os.Build;
 import android.util.DisplayMetrics;
 import android.util.Log;
 import android.view.MotionEvent;
@@ -241,7 +242,7 @@ public final class FloatingKeyboardCompat {
             resetScale(service);
             unwatchAccessPoints();
             requestAccessPointVisibility(service, false);
-            restoreNavigationFrame(service);
+            restoreEdgeToEdge(service);
             return;
         }
         Window window = serviceWindow(service);
@@ -252,7 +253,7 @@ public final class FloatingKeyboardCompat {
         // time misses the buttons. Watching layout catches every rebuild.
         watchAccessPoints(decor);
         requestAccessPointVisibility(decor, true);
-        dropNavigationFrame(decor);
+        dropEdgeToEdge(service, decor);
 
         // The window's own size, not the display metrics: the card is laid out from portrait
         // resources in landscape, and those metrics describe the portrait screen.
@@ -872,25 +873,30 @@ public final class FloatingKeyboardCompat {
 
     /** Tag {@code EdgeToEdgeCompat} gives the full-width strip it keeps under the keyboard. */
     private static final String NAVIGATION_FRAME_TAG = "ime-navigation-frame";
+    /** The IME navigation bar colour from before the card took the window over, or -1. */
+    private static int navBarColorBeforeCard = -1;
 
     /**
-     * Takes the edge-to-edge bottom strip away while the card is on.
+     * Edge-to-edge opt-out for the floating card, called from {@code EdgeToEdgeCompat}'s insets
+     * listener before it touches anything.
      *
-     * <p>{@code EdgeToEdgeCompat} keeps a full-width strip under the keyboard, painted in the
-     * keyboard colour, so that the docked keyboard reaches behind the navigation buttons. Under a
-     * floating card it is a bare band. In landscape it is worse: the buttons move to the side and
-     * the bottom inset is zero, but the compat falls back to the height it last measured in
-     * portrait, so a strip as tall as the portrait navigation bar is laid across the window.
+     * <p>The compat keeps the keyboard edge-to-edge at the bottom: a full-width strip painted in
+     * the keyboard colour sits under the keyboard, behind the navigation buttons. That is right
+     * for a docked keyboard and wrong for a card floating above the app, so while the card is on
+     * the listener leaves the tree alone and this class clears what the last dispatch left behind.
      *
-     * <p>The compat only touches this geometry when an inset is dispatched, and it only sets the
-     * keyboard area's bottom margin when the height is positive, so clearing the margin here
-     * sticks until the card goes away and the next dispatch comes in.
+     * @return true when the card owns the window and the listener must return the insets as is
      */
-    private static void dropNavigationFrame(View decor) {
-        View frame = decor.findViewWithTag(NAVIGATION_FRAME_TAG);
+    public static boolean suspendEdgeToEdge(View root) {
+        if (root == null || !isEnabled(root.getContext())) return false;
+        View frame = root.findViewWithTag(NAVIGATION_FRAME_TAG);
         if (frame != null && frame.getVisibility() != View.GONE) frame.setVisibility(View.GONE);
-        View area = findKeyboardArea(decor);
-        if (area == null) return;
+        View area = findKeyboardArea(root);
+        if (area != null) zeroBottomMargin(area);
+        return true;
+    }
+
+    private static void zeroBottomMargin(View area) {
         ViewGroup.LayoutParams params = area.getLayoutParams();
         if (!(params instanceof ViewGroup.MarginLayoutParams)) return;
         ViewGroup.MarginLayoutParams margin = (ViewGroup.MarginLayoutParams) params;
@@ -899,14 +905,49 @@ public final class FloatingKeyboardCompat {
         area.setLayoutParams(params);
     }
 
-    private static void restoreNavigationFrame(InputMethodService service) {
+    /**
+     * Takes the keyboard colour out of the navigation bar for as long as the card is on.
+     *
+     * <p>The window itself still reaches behind the buttons. It has to: while the IME window is
+     * visible at the bottom of the screen the system takes the button appearance from it, whatever
+     * it overlaps, and a dark keyboard asks for light buttons. Lifting the window above the bar
+     * leaves those buttons drawn by the app's theme, light on light for most apps. Keeping the
+     * window behind the bar makes it the bar's owner, so a transparent colour plus the system
+     * contrast guard gives the buttons a neutral translucent backing instead of keyboard colour.
+     *
+     * <p>{@code EdgeToEdgeCompat} had switched that guard off; the strip it drew replaced it.
+     */
+    private static void dropEdgeToEdge(InputMethodService service, View decor) {
+        Window window = serviceWindow(service);
+        if (window == null) return;
+        if (navBarColorBeforeCard < 0 && window.getNavigationBarColor() != 0) {
+            navBarColorBeforeCard = window.getNavigationBarColor();
+            window.setNavigationBarColor(android.graphics.Color.TRANSPARENT);
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) window.setNavigationBarContrastEnforced(true);
+        View frame = decor.findViewWithTag(NAVIGATION_FRAME_TAG);
+        if (frame != null && frame.getVisibility() != View.GONE) frame.setVisibility(View.GONE);
+        View area = findKeyboardArea(decor);
+        if (area != null) zeroBottomMargin(area);
+    }
+
+    private static void restoreEdgeToEdge(InputMethodService service) {
         Window window = serviceWindow(service);
         if (window == null || window.getDecorView() == null) return;
+        boolean changed = false;
         View frame = window.getDecorView().findViewWithTag(NAVIGATION_FRAME_TAG);
-        if (frame == null || frame.getVisibility() == View.VISIBLE) return;
-        frame.setVisibility(View.VISIBLE);
-        // The compat re-applies the keyboard area's bottom margin on dispatch; it has no reason to
-        // dispatch on its own while the keyboard is idle.
+        if (frame != null && frame.getVisibility() != View.VISIBLE) {
+            frame.setVisibility(View.VISIBLE);
+            changed = true;
+        }
+        if (navBarColorBeforeCard >= 0) {
+            window.setNavigationBarColor(navBarColorBeforeCard);
+            navBarColorBeforeCard = -1;
+            changed = true;
+        }
+        if (!changed) return;
+        // The listener re-applies the keyboard margin and the contrast setting, but only on a
+        // dispatch, and it has no reason to dispatch on its own while the keyboard is idle.
         window.getDecorView().requestApplyInsets();
     }
 
