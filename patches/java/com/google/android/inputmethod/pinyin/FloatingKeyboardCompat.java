@@ -1173,9 +1173,14 @@ public final class FloatingKeyboardCompat {
     private static View hairline;
 
     private static void hideTopHairline(View area) {
-        if (hairline != null && hairline.getParent() instanceof ViewGroup) return;
-        hairline = findHairline(area);
-        if (hairline != null) hairline.setVisibility(View.GONE);
+        // Re-asserted every pass: the stock code shows the line again on some of its own layout
+        // updates, and hiding it once only lasted until the next one.
+        if (hairline == null || !(hairline.getParent() instanceof ViewGroup)) {
+            hairline = findHairline(area);
+        }
+        if (hairline != null && hairline.getVisibility() != View.GONE) {
+            hairline.setVisibility(View.GONE);
+        }
     }
 
     private static View findHairline(View root) {
