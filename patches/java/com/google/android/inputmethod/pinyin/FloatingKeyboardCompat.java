@@ -269,6 +269,7 @@ public final class FloatingKeyboardCompat {
             restoreEdgeToEdge(service);
             restoreCardSurface();
             restoreTopHairline();
+            disarmHairlineWatcher();
             return;
         }
         Window window = serviceWindow(service);
@@ -1167,6 +1168,7 @@ public final class FloatingKeyboardCompat {
             if (layerColorFill != 0) paintCardSurface(area, layerColorFill);
         }
         hideTopHairline(area);
+        ensureHairlineWatcher(decor);
     }
 
     /** The area whose background this class replaced, or null. */
@@ -1196,9 +1198,54 @@ public final class FloatingKeyboardCompat {
      */
     private static View hairline;
 
+    private static ViewTreeObserver hairlineObserver;
+    private static java.lang.ref.WeakReference<View> hairlineDecor;
+
+    /**
+     * Re-asserts the hidden hairline before every frame the card is drawn in. The stock code
+     * shows the line again on some of its own layout updates (quick bar expansion among them)
+     * without touching layout, so a layout listener never fires and the next insets pass can
+     * be seconds away; on a pre-draw the line is caught before it reaches the screen. The
+     * check itself is one visibility read on a cached view.
+     */
+    private static final ViewTreeObserver.OnPreDrawListener HAIRLINE_DRAW_WATCHER =
+            new ViewTreeObserver.OnPreDrawListener() {
+                @Override
+                public boolean onPreDraw() {
+                    View decor = hairlineDecor == null ? null : hairlineDecor.get();
+                    if (decor == null || !cardOnScreen()) {
+                        disarmHairlineWatcher();
+                        return true;
+                    }
+                    View area = findKeyboardArea(decor);
+                    if (area != null) hideTopHairline(area);
+                    return true;
+                }
+            };
+
+    private static void ensureHairlineWatcher(View decor) {
+        if (decor == null) return;
+        ViewTreeObserver observer = decor.getViewTreeObserver();
+        if (hairlineObserver != observer) {
+            disarmHairlineWatcher();
+            observer.addOnPreDrawListener(HAIRLINE_DRAW_WATCHER);
+            hairlineObserver = observer;
+        }
+        hairlineDecor = new java.lang.ref.WeakReference<>(decor);
+    }
+
+    private static void disarmHairlineWatcher() {
+        if (hairlineObserver != null && hairlineObserver.isAlive()) {
+            hairlineObserver.removeOnPreDrawListener(HAIRLINE_DRAW_WATCHER);
+        }
+        hairlineObserver = null;
+        hairlineDecor = null;
+    }
+
     private static void hideTopHairline(View area) {
-        // Re-asserted every pass: the stock code shows the line again on some of its own layout
-        // updates, and hiding it once only lasted until the next one.
+        // Re-asserted on every insets pass and before every drawn frame: the stock code shows
+        // the line again on some of its own layout updates, and hiding it once only lasted
+        // until the next one.
         if (hairline == null || !(hairline.getParent() instanceof ViewGroup)) {
             hairline = findHairline(area);
         }
@@ -1584,6 +1631,8 @@ public final class FloatingKeyboardCompat {
     public static void onKeyboardHidden() {
         cancelGestures();
         leaveEditMode(true);
+        disarmFirstFrameGate();
+        disarmHairlineWatcher();
     }
 
     /**
@@ -1615,8 +1664,11 @@ public final class FloatingKeyboardCompat {
      * <p>A rebuild while the keyboard is shown replaces the view in a visible window. Layout
      * properties such as the narrowed width, the gutter padding and the hidden strip take effect
      * one layout pass later, so the raw view used to reach the screen for a frame or two: docked
-     * size, wrong place, dark band. The pre-draw listener below runs the same geometry code as
-     * {@link #applyInsets} and cancels every frame until a pass changes nothing layout-wise.
+     * size, wrong place, dark band. The pre-draw listener below only reads the layout state
+     * and cancels every frame until a pass changes nothing; it mutates nothing, so it cannot
+     * disturb the insets flow around it. The geometry is put in place by
+     * {@link #afterInputViewRebuild} before the first layout, and later corrected by the
+     * regular insets passes.
      */
     private static final ViewTreeObserver.OnPreDrawListener FIRST_FRAME_GATE =
             new ViewTreeObserver.OnPreDrawListener() {
@@ -1641,7 +1693,6 @@ public final class FloatingKeyboardCompat {
                     // out with the old values.
                     boolean layoutPending = decor.isLayoutRequested();
                     String before = cardLayoutSignature(decor, area);
-                    applyInsets(service, new InputMethodService.Insets());
                     if (!layoutPending && cardLayoutSignature(decor, area).equals(before)) {
                         disarmFirstFrameGate();
                         return true;
@@ -1658,6 +1709,9 @@ public final class FloatingKeyboardCompat {
      * has nothing to hold back and no frame is cancelled.
      */
     public static void afterInputViewRebuild(InputMethodService service) {
+        // Same scope as the gate: the landscape card is the only rebuild that needs the
+        // geometry before its first layout.
+        if (!cardOnScreen() || isPortrait(service)) return;
         Window window = serviceWindow(service);
         View decor = window == null ? null : window.getDecorView();
         if (decor == null) return;
@@ -1667,6 +1721,10 @@ public final class FloatingKeyboardCompat {
     }
 
     private static void armFirstFrameGate(InputMethodService service) {
+        // The gate only makes sense for the landscape card, whose view is inflated from
+        // portrait resources and needs a pass for the geometry. Everywhere else the rebuild
+        // is already clean, and gate traffic only stirred the insets flow around it.
+        if (!cardOnScreen() || isPortrait(service)) return;
         Window window = serviceWindow(service);
         View decor = window == null ? null : window.getDecorView();
         if (decor == null) return;
