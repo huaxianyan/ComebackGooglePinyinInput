@@ -395,28 +395,33 @@ gutter 前的高度。缩放的全部锚点数学都建立在枢轴 = `(w/2, h)`
 另外 `applyInsets` 的兜底触控区域和 `contentTopInsets` 原先取 `DisplayMetrics`，换成竖屏资源后
 横屏会量出 1080 × 2410，改成取 decor 自己的尺寸。
 
-### 没修的：横屏呼出时底部多一条深色条
+### 横屏呼出时底部多一条深色条：已修
 
 现象：输入法呼出后，屏幕底部出现一条 `(24, 25, 32)` 的实心条，高 126 px，
-x 172 到 2283，正好是输入法窗口的宽度。不是一闪而过，一直在。
+x 172 到 2283，正好是输入法窗口的宽度。
 
-已经排除的：
+排查时先后排除了我们的视图树、DecorView 的导航栏背景、应用自己的背景和独立窗口，
+最后是在输入法窗口里用 `PixelCopy` 读真实像素、发现黑条处是不透明的键盘色，
+再在那一轮把视图树打出来才抓到的：
 
-- 不在我们的视图树里。遍历 decor 下所有 view，覆盖那个点的只有根容器、`FloatingCardShadow`、
-空闲探针和 DecorView，都不画它。
-- 不是 DecorView 的导航栏背景。`getRootWindowInsets()` 的系统 insets 全是 0，
-  `android.R.id.navigationBarBackground` 视图不存在，把导航栏颜色设成透明也不消失。
-- 不是应用的背景。Chrome 里也是同一个颜色，而 Chrome 自己的背景是 `(18, 19, 24)`。
-- 不是单独的窗口。`dumpsys window windows` 里只有输入法这一个窗口。
+```
+InputView
+  FloatingCardShadow
+  View id=-1  loc=172,954  wh=2112x126  bg=bam    ← 黑条
+  FrameLayout（键盘区域）
+```
 
-已知的：
+来源是项目自己的 `EdgeToEdgeCompat`（`EdgeToEdgeCompat$ImeInsetsListener`）。它为了让竖屏
+键盘延伸到导航按钮底下，在 InputView 里加一条全宽的「底部帧」，tag 是
+`ime-navigation-frame`，高度取导航栏高度，由 `ImeSurfaceRendererCompat` 刷成键盘色。
 
-- 位置换算回显示器的原生方向，正好是竖屏导航栏那一块去掉两侧 cutout。
-- SurfaceFlinger 图层表里只有应用和输入法两层覆盖那里，按帧算输入法层到不了最底 63 px，
-  所以这条很可能画在**应用那一层**里。
-- 图层树里有一个 `ImePlaceholder`，输入法的 `insets_animation` leash 一直挂着。
+横屏时三键导航栏在右侧，底部 inset 是 0，但监听器会「记住」上次量到的竖屏高度
+（126 px）当稳定值兜底，于是横屏也铺了一条。停靠键盘时它正好藏在键盘底下看不出来；
+悬浮之后卡片不贴底，它就露出来了。这也解释了为什么时有时无：输入法进程只要在竖屏
+收到过一次 insets 就会记住并一直带进横屏；进程在横屏冷启动就没记过。稳定复现步骤：
+竖屏呼出一次 → 转横屏 → 呼出。
 
-下一步：查 WM 的 `ImePlaceholder` 和输入法 insets 动画背板的创建、撤销条件。
+修法在 `FloatingKeyboardCompat`：悬浮生效期间隐藏这条帧，并把键盘区域的 `bottomMargin`
+归零；悬浮关闭时恢复可见并重新派发 insets，让监听器把边距设回去。停靠键盘的行为没动，
+包括横屏停靠时那条帧仍垫在键盘下面。
 
-证据：`work/blackbar-evidence/show.mp4`（呼出过程录屏，第 35 帧灰、第 36 帧起黑）和
-`work/blackbar-evidence/landscape-strip.png`。量卡片矩形的小工具在 `work/cardbox.py`。

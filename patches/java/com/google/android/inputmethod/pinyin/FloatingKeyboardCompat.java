@@ -241,6 +241,7 @@ public final class FloatingKeyboardCompat {
             resetScale(service);
             unwatchAccessPoints();
             requestAccessPointVisibility(service, false);
+            restoreNavigationFrame(service);
             return;
         }
         Window window = serviceWindow(service);
@@ -251,6 +252,7 @@ public final class FloatingKeyboardCompat {
         // time misses the buttons. Watching layout catches every rebuild.
         watchAccessPoints(decor);
         requestAccessPointVisibility(decor, true);
+        dropNavigationFrame(decor);
 
         // The window's own size, not the display metrics: the card is laid out from portrait
         // resources in landscape, and those metrics describe the portrait screen.
@@ -866,6 +868,46 @@ public final class FloatingKeyboardCompat {
         if (decor == null) return;
         View area = findKeyboardArea(decor);
         if (area != null) restoreAspectWidth(area);
+    }
+
+    /** Tag {@code EdgeToEdgeCompat} gives the full-width strip it keeps under the keyboard. */
+    private static final String NAVIGATION_FRAME_TAG = "ime-navigation-frame";
+
+    /**
+     * Takes the edge-to-edge bottom strip away while the card is on.
+     *
+     * <p>{@code EdgeToEdgeCompat} keeps a full-width strip under the keyboard, painted in the
+     * keyboard colour, so that the docked keyboard reaches behind the navigation buttons. Under a
+     * floating card it is a bare band. In landscape it is worse: the buttons move to the side and
+     * the bottom inset is zero, but the compat falls back to the height it last measured in
+     * portrait, so a strip as tall as the portrait navigation bar is laid across the window.
+     *
+     * <p>The compat only touches this geometry when an inset is dispatched, and it only sets the
+     * keyboard area's bottom margin when the height is positive, so clearing the margin here
+     * sticks until the card goes away and the next dispatch comes in.
+     */
+    private static void dropNavigationFrame(View decor) {
+        View frame = decor.findViewWithTag(NAVIGATION_FRAME_TAG);
+        if (frame != null && frame.getVisibility() != View.GONE) frame.setVisibility(View.GONE);
+        View area = findKeyboardArea(decor);
+        if (area == null) return;
+        ViewGroup.LayoutParams params = area.getLayoutParams();
+        if (!(params instanceof ViewGroup.MarginLayoutParams)) return;
+        ViewGroup.MarginLayoutParams margin = (ViewGroup.MarginLayoutParams) params;
+        if (margin.bottomMargin == 0) return;
+        margin.bottomMargin = 0;
+        area.setLayoutParams(params);
+    }
+
+    private static void restoreNavigationFrame(InputMethodService service) {
+        Window window = serviceWindow(service);
+        if (window == null || window.getDecorView() == null) return;
+        View frame = window.getDecorView().findViewWithTag(NAVIGATION_FRAME_TAG);
+        if (frame == null || frame.getVisibility() == View.VISIBLE) return;
+        frame.setVisibility(View.VISIBLE);
+        // The compat re-applies the keyboard area's bottom margin on dispatch; it has no reason to
+        // dispatch on its own while the keyboard is idle.
+        window.getDecorView().requestApplyInsets();
     }
 
     private static boolean applyScale(View area, float factor) {
