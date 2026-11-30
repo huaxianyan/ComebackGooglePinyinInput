@@ -845,6 +845,7 @@ public final class FloatingKeyboardCompat {
     public static Context portraitInflateContext(Context context) {
         boolean portraitNow = isPortrait(context);
         boolean card = context != null && isCardEnabled(context) && !portraitNow;
+        inputViewIsCard = isCardEnabled(context);
         inputViewInflatedPortrait = portraitNow;
         inputViewInPortraitMode = card;
         inputViewInPortraitModeSet = true;
@@ -992,14 +993,16 @@ public final class FloatingKeyboardCompat {
     /**
      * Whether the input view on screen is a floating card. Until the first inflate that is the
      * setting; afterwards it is the mode the view was inflated in, which lags the setting by the
-     * one rebuild a flipped switch needs.
+     * one rebuild a flipped switch needs. Recorded at inflate time in
+     * {@link #portraitInflateContext}: the resource-mode flag is not usable here because it
+     * also reads false for a portrait card, which needs no resource override.
      *
      * <p>Applying the new setting to the old view showed for a frame: a docked keyboard gained the
      * gutter, a card sprang back to full width. The old view keeps its own geometry and the new
      * one arrives with its geometry already applied.
      */
     private static boolean cardOnScreen() {
-        return inputViewInPortraitModeSet ? inputViewInPortraitMode : cardEnabled;
+        return inputViewIsCardSet ? inputViewIsCard : cardEnabled;
     }
 
     /** Hands out the pending request after {@link #applyInsets} has just refreshed it. */
@@ -1014,6 +1017,10 @@ public final class FloatingKeyboardCompat {
     /** The screen orientation when the input view was inflated. */
     private static boolean inputViewInflatedPortrait;
     private static boolean inputViewInPortraitModeSet;
+
+    private static boolean inputViewIsCard;
+
+    private static boolean inputViewIsCardSet;
     private static boolean rebuildPending;
     private static long lastRebuildRequestMs;
 
@@ -1027,8 +1034,11 @@ public final class FloatingKeyboardCompat {
     private static void syncInputViewMode(InputMethodService service) {
         if (rebuildPending) return;
         boolean portraitNow = isPortrait(service);
-        boolean wantPortrait = isCardEnabled(service) && !portraitNow;
-        if (inputViewInPortraitModeSet && wantPortrait == inputViewInPortraitMode
+        // Compare the card state directly, not the resource-mode flag: a portrait card keeps
+        // inputViewInPortraitMode false, so a switch flipped while a portrait card was on screen
+        // used to compare equal and the stale card never rebuilt.
+        boolean wantCard = isCardEnabled(service);
+        if (inputViewIsCardSet && wantCard == inputViewIsCard
                 && portraitNow == inputViewInflatedPortrait) {
             return;
         }
