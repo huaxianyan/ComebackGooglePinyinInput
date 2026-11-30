@@ -1,0 +1,139 @@
+# 悬浮键盘重建机制研究（2026-12-01）
+
+动手修「快捷开关切换悬浮闪烁」之前的完整代码考古。此前四轮盲目修复全部失败
+（见 `2026-11-30-floating-aspect-ratio-design.md` 的结论一节），本轮目标是把
+反编译代码里的重建链、insets 分发、绘制时序全部摸清，再设计方案。
+研究基于 `work/floating-f-build/decoded/`（基线补丁后的解码产物），
+结论以「证据」/「推断」标注。
+
+## 一、重建链的真实形态
+
+### c() 是同步替换，没有跨帧空白窗
+
+`GoogleInputMethodService.c()V`（`GoogleInputMethodService.smali:2178`）按顺序：
+
+1. 补丁钩子 `onCardRebuilt()`（:2183）——此时**旧视图还在窗口上**；
+2. `i()`/`j()` 拆模块、清 KeyboardViewHolder 数组、清 keyboard_area 服务侧引用（:2184-2187）——只清引用，视图还挂着；
+3. `onCreateInputView()`（:2202）——inflate 新 InputView（`ims_input_view.xml`），
+   经 `portraitInflateContext` 钩子决定资源上下文；
+4. `setInputView(newView)`（:2206）——**框架在此移除旧视图、挂载新视图**（框架代码
+   不在 APK 内，推断；本类未覆写 setInputView，已核实）；
+5. 重新绑定单手模式、AccessPointsManager 等。
+
+【证据】旧视图移除与新视图挂载之间没有跨帧窗口（同一同步方法内完成）。用户看到的
+「旧键盘停留 70-90 ms」是 c() 本身的执行耗时（inflate + 绑定），期间窗口显示的还是旧视图。
+
+### 闪烁发生在挂载之后
+
+`setInputView` 后新视图经历 measure/layout 才能首次绘制。【推断】错位帧来自这里：
+新视图挂载后、几何（缩放/位置，由 `applyInsets` 在 insets 回调里设置）应用之前，
+带着原始几何绘制了一帧或几帧。
+
+### 重建触发链（关键：不可靠）
+
+`rebuildPending` 的置位在 `syncInputViewMode`（FKC:7984，模式不匹配 + 2000 ms 去抖），
+消费有两个入口：
+
+- `onStartInputView` 开头（`GoogleInputMethodService.smali:8579`）——只在焦点变化时走；
+- `onComputeInsets` 里（:5439）→ `FloatingRebuild.request` → **主线程 Handler post** → c()。
+
+【证据】悬浮开关点击（`FloatingAccessPointHandler.launchFeature` → `setEnabled` 写 prefs）
+**不触发重建**，只设 `rebuildPending`。之后能否切换取决于恰好有 insets 回调或输入焦点变化。
+
+**这解释了「有概率无法切换」**：键盘显示中点快捷开关，如果没有事件触发 insets 回调、
+焦点也不变，`rebuildPending` 就一直挂着（2 秒节流窗口外还需下一个 insets 事件），
+直到某个无关事件才切。【推断，可用日志验证】
+
+## 二、insets 分发机制
+
+- `onComputeInsets`（`GoogleInputMethodService.smali:5417`）是 AOSP 框架回调，应用内无调用者；
+  触发 = 框架窗口 frame 变化 / 显示隐藏 / `requestApplyInsets`。不是定时回调。
+- `requestApplyInsets` 全 APK 只有 7 处调用，其中补丁的
+  `EdgeToEdgeCompat$ApplyInsetsRunnable` 每次还会 `dispatchApplyWindowInsets + requestLayout`，
+  形成「每个布局回合都拉起 insets」的模式。
+- `FloatingKeyboardCompat.applyInsets`（FKC:846）挂在 onComputeInsets 里，每次 insets
+  计算都执行缩放/位置/装饰件调度。
+- 【证据】键盘内容布局变化本身不触发 insets；几何变化后靠框架重算或 `requestApplyInsets`。
+
+## 三、顶部分隔线（黑线）的真实机制
+
+【证据，此前的理解是错的】
+
+- 分隔线 = `ims_input_view.xml` 里 keyboard_area 末尾覆盖层中的
+  `<ImageView style="@style/KeyboardTopSeparator" />`（1dp 高，无 id，
+  tag `.divider.horizontal.top.for-keyboard-base-area`）。
+- 它**始终 VISIBLE，没有任何代码把它 setVisibility(VISIBLE)**。显示与否由主题颜色控制：
+  基础主题 `ColorKeyboardTopSeparator = transparent`，纯色主题 = opaque（`styles.xml:804/2925`）。
+  主题引擎 `baw.apply(View)` 按规则把颜色应用到 view。
+- 基线的 `hideTopHairline`（GONE）此后没有代码再设回 VISIBLE（`restoreTopHairline` 除外）。
+  6ef22211 注释说「布局更新会把它重新设回可见」，具体是哪条路径本轮没有找到，
+  【推断】是主题引擎在主题资产重载时重建该 view 或其 drawable。
+- 坏版本黑线复发的直接原因仍可归为：重建路径上的额外 insets 流量打乱了「GONE 后
+  原生重建 view」的时序。根修方向：**确保卡片模式下这条线的宿主覆盖层不含它，或
+  隐藏操作在主题重载后依然成立**（每次绘制前确认是有效手段但代价高，见四轮失败记录）。
+
+## 四、快捷栏（AccessPoints）机制
+
+- `>` 入口 = `key_pos_header_access_points_menu` SoftKeyView，keycode
+  `OPEN_ACCESS_POINTS(-0x2755)`，点击由 `GoogleInputMethodService` sparse-switch 分发到
+  `AccessPointsManager.a(Z)` 展开。
+- 展开只做 header 内部可见性切换 + bar 内部 addView + 动画，**不重建 InputView**【证据】。
+- 悬浮开关条目点击 → `FloatingAccessPointHandler.launchFeature` → `setEnabled(!enabled)` →
+  `collapseAccessPoints()`。【证据】
+- 【推断】点击入口瞬间的视觉变化来自：同帧多重可见性切换 + `requestLayout` +
+  补丁的 `HeaderMotionCoordinator.prepareNativeMotion` 几何协调，而非重建。
+
+## 五、手柄拖动
+
+【证据】拖动核心路径：`handle.onTouchEvent → FKC.onHandleTouch(MOVE) →
+setTranslationX/Y(keyboardArea) → RenderNode 重绘`，不走 layout，天然跟手。
+`applyInsets`/`applyPosition` 在 `dragging/editing` 时直接短路。
+【推断】ap137 的「拖动停住」来自常驻 pre-draw 监听的每帧开销 + visibility 切换引发的
+invalidate 循环，或拖动中恰好发生重建（c() 换视图导致拖动状态失效）。撤掉常驻监听后
+此症状应消失（基线用户已验证拖动正常）。
+
+## 六、快照遮挡方案的可行性（本轮设计，未实现）
+
+目标：重建期间让屏幕上的旧画面保持到新视图几何就绪，视觉上无中间态。
+
+【证据】结构上完全可行：
+
+1. **快照时机**：`onCardRebuilt` 钩子（c() 开头）时旧视图仍挂载在窗口上，
+   `View.draw(Canvas)` 会应用视图自身的 translation/scale（View.draw 内部处理变换），
+   画出的即当前屏幕上的键盘视觉。
+2. **遮挡层挂点**：新 InputView（FrameLayout 根）inflate 后、`setInputView` 前，
+   在其 index 0 插入显示快照的 ImageView——随新视图挂载，正好盖住新视图的错位帧。
+   补丁已有同类先例：EdgeToEdgeCompat 在 InputView 内 index 0 插
+   `ime-navigation-frame`；`ensureCardShadow` 以 index 0 插卡片父容器。
+   不触碰 DecorView 子树（遵守项目约束）。
+3. **撤除时机**：新视图完成布局且几何就绪（insets 回调应用过 applyScale/applyPosition）
+   后移除。可复用 `scheduleHandle` 的 post-to-view 等待模式（FKC:7099）。
+   不需要常驻每帧监听——只在重建后的短暂窗口存在。
+4. **边界条件**（设计时需覆盖）：
+   - 竖屏卡片/停靠重建同样可用（快照无方向条件）；
+   - 快照层的触摸：短暂窗口内拦截或穿透都可接受（<100 ms）；
+   - `cardShadow`/`handle` 是旧视图的子装饰，快照把它们一并画进去，新视图就绪后
+     移除快照的同时新装饰已在位；
+   - 深浅主题、qwerty/九宫格均不影响机制本身。
+
+## 七、可靠切换的修复（独立于遮挡）
+
+`setEnabled` 后不再依赖恰好发生的 insets 回调：点击入口处理链在拿到 service 引用的
+前提下直接 `FloatingRebuild.request(service)`（现有 post 机制，去抖保留）。
+需在 `FloatingAccessPointHandler.launchFeature` 与 `setEnabled` 之间打通 service 引用
+（候选：FloatingKeyboardCompat 缓存最近一次 service 弱引用）。
+与 2000 ms 节流的交互：rebuildPending 置位本来就走节流，直达触发复用同一标记即可。
+
+## 八、实施顺序建议
+
+1. 先做「可靠切换」（改动小、独立、可单独验证）；
+2. 再做「快照遮挡」（改动集中在重建路径两端，不引入任何常驻监听）；
+3. 每一步都先在所有模式（横/竖 × 卡/停）、两种布局（qwerty/九宫格）、拖动场景
+   建立录像对照，再请用户验收。
+
+## 附：本轮未覆盖的部分
+
+- 框架 InputMethodService（framework.jar）不在解码产物内；setInputView 的移除/挂载
+  行为、computeInsets 的精确触发时机为推断。验证方式：hook 日志或反编译设备 framework。
+- 主题引擎 `baw` 的资产重载链路（分隔线在主题重载时是否重建）未逐行确认。
+- FloatingKeyboardCompat 部分匿名 Runnable（fadeOut、enterEditRunnable 等）未逐行读。
