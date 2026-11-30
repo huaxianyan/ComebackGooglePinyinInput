@@ -333,3 +333,54 @@ private static float resolveLandscapeAspect(Context context, boolean hasPortrait
 - 开关在「外观与布局」页，悬浮键盘和待机透明之后，跟着悬浮开关一起置灰
 - `resetScale` 里先还原宽度再走早退判断，关掉悬浮后不会留下窄键盘
 - 自定义宽高比仍然只留了 key（`aspect_portrait`、`aspect_landscape`）和优先级，没有界面
+
+## 十一、「完全一样」不只是宽高比
+
+第一版只换了输入视图的 context，宽高比对上了，内部还是不一样：header 比竖屏矮一截，
+底行（空格那一行）偏高，右侧收起键没和退格、回车对齐。逐像素对比下来差异 9.05%，
+集中在 header 那 40 行（78%）。
+
+原因不在视图，在资源。键盘自己的 `res/xml` 布局和尺寸是 `GoogleInputMethodService` 读
+service 资源解析的，跟输入视图的 context 没关系。实测同一个包两种方向：
+
+| | header 高度 | service 资源方向 |
+| --- | --- | --- |
+| 竖屏 | 105 px（40 dip） | portrait |
+| 横屏（只换视图 context） | 89 px（34 dip） | landscape |
+
+所以 header 矮了 16 px，主体被撑高 16 px，底行跟着上移，右侧那列也就错开了。
+
+### 做法
+
+两层一起换：
+
+1. `GoogleInputMethodService.getResources()` 在悬浮开启且横屏时返回竖屏资源
+   （`FloatingKeyboardCompat.resourcesFor`，按 context 缓存）。键盘 XML、dimen 全走这条。
+2. 输入视图仍用竖屏配置的 `ContextThemeWrapper` inflate，保证 `view.getContext()` 也一致。
+
+两个坑：
+
+- **主题**：直接 `createConfigurationContext` 会丢掉服务主题，inflate 时自定义属性解析不了，
+  `InflateException: Failed to resolve attribute at index 13`。要用 `ContextThemeWrapper`
+  包一层只换 `getResources()`。
+- **方向判断**：`Configuration` 被自己覆盖之后，问它方向就是自问自答，永远答 portrait，
+  宽度限制永远不生效。方向改从 `display.getRotation()` 取（视图位置判断用 decor 几何）。
+
+### 结果
+
+Pixel 10 Pro，两张卡片按 `getLocationOnScreen` 的坐标裁成 994×763 逐像素比：
+
+| | 差异 |
+| --- | --- |
+| 只换视图 context | 9.05% |
+| 两层都换 | **0.34%** |
+
+前 680 行全部为 0，剩余差异只在底部拖拽条那块底色渐变。
+
+### 还没解决的交互问题
+
+- 拖动手柄时卡片跳动
+- 编辑模式下拖角缩放不动、方向感不对
+
+锚点映射核对过是对的（0 左上 / 1 右上 / 2 右下 / 3 左下，各自锚对角），
+`appliedScale` 也同步了。需要下一步在真机上抓触摸序列定位。
