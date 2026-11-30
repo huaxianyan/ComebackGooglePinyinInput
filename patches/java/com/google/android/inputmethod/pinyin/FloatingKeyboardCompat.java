@@ -11,6 +11,7 @@ import android.util.Log;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewTreeObserver;
 import android.view.Window;
 import android.widget.FrameLayout;
 
@@ -261,7 +262,7 @@ public final class FloatingKeyboardCompat {
         cardEnabled = isEnabled(service);
         cardEnabledKnown = true;
         syncInputViewMode(service);
-        if (!cardEnabled) {
+        if (!cardOnScreen()) {
             resetScale(service);
             unwatchAccessPoints();
             requestAccessPointVisibility(service, false);
@@ -926,7 +927,7 @@ public final class FloatingKeyboardCompat {
      * @return true when this class has styled the bar for the card and the caller must stop
      */
     public static boolean ownNavigationBar(InputMethodService service) {
-        if (!isCardEnabled(service)) return false;
+        if (!cardOnScreen()) return false;
         Window window = serviceWindow(service);
         if (window != null) styleNavBarForCard(window);
         return true;
@@ -950,7 +951,7 @@ public final class FloatingKeyboardCompat {
     }
 
     public static boolean suspendEdgeToEdge(View root) {
-        if (root == null || !isCardEnabled(root.getContext())) return false;
+        if (root == null || !cardOnScreen()) return false;
         View frame = root.findViewWithTag(NAVIGATION_FRAME_TAG);
         if (frame != null && frame.getVisibility() != View.GONE) frame.setVisibility(View.GONE);
         View area = findKeyboardArea(root);
@@ -986,6 +987,19 @@ public final class FloatingKeyboardCompat {
         // The listener brings the keyboard margin, the contrast setting and the bar colour back,
         // but only on a dispatch, and it has no reason to dispatch on its own while idle.
         window.getDecorView().requestApplyInsets();
+    }
+
+    /**
+     * Whether the input view on screen is a floating card. Until the first inflate that is the
+     * setting; afterwards it is the mode the view was inflated in, which lags the setting by the
+     * one rebuild a flipped switch needs.
+     *
+     * <p>Applying the new setting to the old view showed for a frame: a docked keyboard gained the
+     * gutter, a card sprang back to full width. The old view keeps its own geometry and the new
+     * one arrives with its geometry already applied.
+     */
+    private static boolean cardOnScreen() {
+        return inputViewInPortraitModeSet ? inputViewInPortraitMode : cardEnabled;
     }
 
     /** Hands out the pending request after {@link #applyInsets} has just refreshed it. */
@@ -1569,9 +1583,129 @@ public final class FloatingKeyboardCompat {
      * taken while editing belongs to a view that no longer exists. The previous position is
      * therefore restored from preferences instead of being written from the new view.
      */
-    public static void onCardRebuilt() {
+    public static void onCardRebuilt(InputMethodService service) {
         cancelGestures();
         leaveEditMode(false);
+        armFirstFrameGate(service);
+    }
+
+    /**
+     * Upper bound on the frames the gate may hold back. A view that never settles must not keep
+     * the window from drawing for good.
+     */
+    private static final int FIRST_FRAME_GATE_PASSES = 8;
+
+    private static ViewTreeObserver gateObserver;
+    private static java.lang.ref.WeakReference<InputMethodService> gateService;
+    private static int gatePasses;
+
+    /**
+     * Holds back frames until the rebuilt input view has the card's geometry.
+     *
+     * <p>A rebuild while the keyboard is shown replaces the view in a visible window. Layout
+     * properties such as the narrowed width, the gutter padding and the hidden strip take effect
+     * one layout pass later, so the raw view used to reach the screen for a frame or two: docked
+     * size, wrong place, dark band. The pre-draw listener below runs the same geometry code as
+     * {@link #applyInsets} and cancels every frame until a pass changes nothing layout-wise.
+     */
+    private static final ViewTreeObserver.OnPreDrawListener FIRST_FRAME_GATE =
+            new ViewTreeObserver.OnPreDrawListener() {
+                @Override
+                public boolean onPreDraw() {
+                    InputMethodService service = gateService == null ? null : gateService.get();
+                    Window window = service == null ? null : serviceWindow(service);
+                    View decor = window == null ? null : window.getDecorView();
+                    View area = decor == null ? null : findKeyboardArea(decor);
+                    if (area == null || ++gatePasses > FIRST_FRAME_GATE_PASSES) {
+                        disarmFirstFrameGate();
+                        return true;
+                    }
+                    if (area.getWidth() <= 0 || area.getHeight() <= 0) {
+                        // Dispatched before the new view is laid out. Nothing of the card is on
+                        // screen yet; keep the previous frame and wait for the layout.
+                        decor.requestLayout();
+                        return false;
+                    }
+                    // A layout may already be pending from the insets pass that just ran after
+                    // the last one: the properties are set but this frame would still be laid
+                    // out with the old values.
+                    boolean layoutPending = decor.isLayoutRequested();
+                    String before = cardLayoutSignature(decor, area);
+                    applyInsets(service, new InputMethodService.Insets());
+                    if (!layoutPending && cardLayoutSignature(decor, area).equals(before)) {
+                        disarmFirstFrameGate();
+                        return true;
+                    }
+                    // The layout properties set above reach the screen only after another pass.
+                    decor.requestLayout();
+                    return false;
+                }
+            };
+
+    /**
+     * Runs right after {@code c()} on the posted rebuild path, before the first layout of the new
+     * view: the geometry is in place by the time the view is first measured, so the gate below
+     * has nothing to hold back and no frame is cancelled.
+     */
+    public static void afterInputViewRebuild(InputMethodService service) {
+        Window window = serviceWindow(service);
+        View decor = window == null ? null : window.getDecorView();
+        if (decor == null) return;
+        View area = findKeyboardArea(decor);
+        if (area != null) applyInsets(service, new InputMethodService.Insets());
+        decor.requestLayout();
+    }
+
+    private static void armFirstFrameGate(InputMethodService service) {
+        Window window = serviceWindow(service);
+        View decor = window == null ? null : window.getDecorView();
+        if (decor == null) return;
+        ViewTreeObserver observer = decor.getViewTreeObserver();
+        if (gateObserver != observer) {
+            disarmFirstFrameGate();
+            observer.addOnPreDrawListener(FIRST_FRAME_GATE);
+            gateObserver = observer;
+        }
+        gateService = new java.lang.ref.WeakReference<>(service);
+        gatePasses = 0;
+    }
+
+    private static void disarmFirstFrameGate() {
+        if (gateObserver != null && gateObserver.isAlive()) {
+            gateObserver.removeOnPreDrawListener(FIRST_FRAME_GATE);
+        }
+        gateObserver = null;
+        gateService = null;
+    }
+
+    /** Everything the card code changes that needs a layout pass to show. */
+    private static String cardLayoutSignature(View decor, View area) {
+        StringBuilder out = new StringBuilder(48);
+        ViewGroup.LayoutParams params = area.getLayoutParams();
+        out.append(params.width).append('x').append(params.height);
+        if (params instanceof ViewGroup.MarginLayoutParams) {
+            ViewGroup.MarginLayoutParams margin = (ViewGroup.MarginLayoutParams) params;
+            out.append(' ').append(margin.leftMargin).append(',').append(margin.topMargin);
+            out.append(',').append(margin.rightMargin).append(',').append(margin.bottomMargin);
+        }
+        if (params instanceof FrameLayout.LayoutParams) {
+            out.append(' ').append(((FrameLayout.LayoutParams) params).gravity);
+        }
+        out.append(" pad").append(area.getPaddingBottom());
+        View frame = decor.findViewWithTag(NAVIGATION_FRAME_TAG);
+        out.append(" frame").append(frame == null ? -1 : frame.getVisibility());
+        out.append(" line").append(hairline == null ? -1 : hairline.getVisibility());
+        View content = decor.findViewById(android.R.id.content);
+        out.append(" content").append(content instanceof ViewGroup
+                ? ((ViewGroup) content).getChildCount() : -1);
+        out.append(" host").append(area.getParent() instanceof ViewGroup
+                ? ((ViewGroup) area.getParent()).getChildCount() : -1);
+        if (handle != null) {
+            ViewGroup.LayoutParams hp = handle.getLayoutParams();
+            out.append(" handle").append(hp == null ? "-" : hp.width + "x" + hp.height);
+            out.append(' ').append(handle.getLeft()).append(',').append(handle.getTop());
+        }
+        return out.toString();
     }
 
     /**

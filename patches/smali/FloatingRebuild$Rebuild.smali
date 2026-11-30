@@ -50,6 +50,8 @@
 
     invoke-virtual {v0}, Lcom/google/android/apps/inputmethod/libs/framework/core/GoogleInputMethodService;->c()V
 
+    invoke-static {v0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->afterInputViewRebuild(Landroid/inputmethodservice/InputMethodService;)V
+
     :done
     return-void
 .end method
