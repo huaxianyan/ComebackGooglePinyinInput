@@ -286,6 +286,8 @@ public final class FloatingKeyboardCompat {
         if (window == null) return;
         View decor = window.getDecorView();
         if (decor == null) return;
+        View lineHost = findKeyboardArea(decor);
+        if (lineHost != null) hideTopHairline(lineHost);
         // The toolbar is built lazily and rebuilt when it expands, so a single pass at insets
         // time misses the buttons. Watching layout catches every rebuild.
         watchAccessPoints(decor);
@@ -930,6 +932,8 @@ public final class FloatingKeyboardCompat {
 
     /** Tag {@code EdgeToEdgeCompat} gives the full-width strip it keeps under the keyboard. */
     private static final String NAVIGATION_FRAME_TAG = "ime-navigation-frame";
+    private static final String TOP_SEPARATOR_TAG =
+            ".divider.horizontal.top.for-keyboard-base-area";
     /**
      * Called from {@code NavigationBarCompat.apply}. The stock code paints the navigation bar in
      * the keyboard colour on every keyboard-strip change, which would put that colour back under
@@ -1015,6 +1019,54 @@ public final class FloatingKeyboardCompat {
     private static boolean rebuildPending;
 
     private static java.lang.ref.WeakReference<GoogleInputMethodService> lastService;
+
+    private static java.io.FileWriter probeWriter;
+
+    private static void probeLog(String line) {
+        try {
+            if (probeWriter == null) {
+                InputMethodService s = lastService == null ? null : lastService.get();
+                if (s == null) return;
+                probeWriter = new java.io.FileWriter(
+                        new java.io.File(s.getFilesDir(), "probe.txt"), true);
+            }
+            probeWriter.write(System.currentTimeMillis() + " " + line + "\n");
+            probeWriter.flush();
+        } catch (Throwable ignored) {
+        }
+    }
+
+    public static void dumpViewTree(String tag) {
+        InputMethodService s = lastService == null ? null : lastService.get();
+        Window w = s == null ? null : serviceWindow(s);
+        View decor = w == null ? null : w.getDecorView();
+        if (decor == null) return;
+        probeLog("TREE " + tag + " window=" + w.getAttributes().getTitle());
+        walkTree(decor, 0);
+    }
+
+    private static void walkTree(View v, int depth) {
+        if (v == null || depth > 14) return;
+        int[] loc = new int[2];
+        v.getLocationOnScreen(loc);
+        String background = "none";
+        android.graphics.drawable.Drawable bg = v.getBackground();
+        if (bg instanceof android.graphics.drawable.ColorDrawable) {
+            background = "color#" + Integer.toHexString(
+                    ((android.graphics.drawable.ColorDrawable) bg).getColor());
+        } else if (bg != null) {
+            background = bg.getClass().getSimpleName();
+        }
+        probeLog("TREE|" + depth + "|" + v.getClass().getSimpleName()
+                + "|" + loc[0] + "," + loc[1] + "," + v.getWidth() + "," + v.getHeight()
+                + "|vis=" + v.getVisibility() + ",alpha=" + v.getAlpha()
+                + ",elev=" + v.getElevation() + "|bg=" + background);
+        if (v instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) v;
+            int count = Math.min(group.getChildCount(), 40);
+            for (int i = 0; i < count; i++) walkTree(group.getChildAt(i), depth + 1);
+        }
+    }
 
     private static Bitmap snapshotBitmap;
 
@@ -1240,6 +1292,13 @@ public final class FloatingKeyboardCompat {
     }
 
     private static View findHairline(View root) {
+        // The style carries this tag, so look it up directly: the geometry heuristic below can
+        // settle on a different thin child of the same container, one that is already gone, and
+        // leave the visible separator untouched.
+        if (root != null) {
+            View tagged = root.findViewWithTag(TOP_SEPARATOR_TAG);
+            if (tagged != null) return tagged;
+        }
         if (!(root instanceof ViewGroup)) return null;
         ViewGroup group = (ViewGroup) root;
         for (int i = 0; i < group.getChildCount(); i++) {
@@ -1700,11 +1759,20 @@ public final class FloatingKeyboardCompat {
      */
     public static void attachFirstFrameGuard(View inputView) {
         if (inputView == null) return;
+        for (long delay : new long[] {250L, 900L, 2200L}) {
+            final long tag = delay;
+            idleHandler.postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    dumpViewTree("attach+" + tag);
+                }
+            }, delay);
+        }
         final View fresh = inputView;
-        final long attachedAt = android.os.SystemClock.uptimeMillis();
         inputView.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
             private int held;
             private String previous;
+            private long firstAttemptAt;
 
             private final ViewTreeObserver.OnPreDrawListener guard =
                     new ViewTreeObserver.OnPreDrawListener() {
@@ -1724,7 +1792,14 @@ public final class FloatingKeyboardCompat {
                             // an insets pass: the first pass on a fresh view reports the height
                             // without the reserved strip, which would show as the keyboard
                             // growing a moment after it appears.
-                            boolean settled = lastInsetsAppliedAtMs >= attachedAt
+                            if (firstAttemptAt == 0L) {
+                                firstAttemptAt = android.os.SystemClock.uptimeMillis();
+                            }
+                            // A pass that arrives after the first attempt is what carries the
+                            // settled layout: the pass that lands in the same millisecond still
+                            // reports the height without the reserved strip, and two such frames
+                            // in a row would look stable while both are one strip too short.
+                            boolean settled = lastInsetsAppliedAtMs > firstAttemptAt
                                     && now.equals(previous);
                             previous = now;
                             held++;

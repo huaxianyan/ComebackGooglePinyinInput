@@ -3,7 +3,7 @@
 .source "FloatingKeyboardCompat.java"
 
 # interfaces
-.implements Landroid/view/View$OnAttachStateChangeListener;
+.implements Ljava/lang/Runnable;
 
 
 # annotations
@@ -18,19 +18,11 @@
 
 
 # instance fields
-.field private final guard:Landroid/view/ViewTreeObserver$OnPreDrawListener;
-
-.field private held:I
-
-.field private previous:Ljava/lang/String;
-
-.field final synthetic val$attachedAt:J
-
-.field final synthetic val$fresh:Landroid/view/View;
+.field final synthetic val$tag:J
 
 
 # direct methods
-.method constructor <init>(Landroid/view/View;J)V
+.method constructor <init>(J)V
     .locals 0
     .annotation system Ldalvik/annotation/Signature;
         value = {
@@ -38,93 +30,42 @@
         }
     .end annotation
 
-    .line 1705
-    iput-object p1, p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$9;->val$fresh:Landroid/view/View;
-
-    iput-wide p2, p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$9;->val$attachedAt:J
+    .line 1764
+    iput-wide p1, p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$9;->val$tag:J
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    .line 1709
-    new-instance p1, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$9$1;
-
-    invoke-direct {p1, p0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$9$1;-><init>(Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$9;)V
-
-    iput-object p1, p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$9;->guard:Landroid/view/ViewTreeObserver$OnPreDrawListener;
-
     return-void
-.end method
-
-.method static synthetic access$2500(Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$9;)Ljava/lang/String;
-    .locals 0
-
-    .line 1705
-    iget-object p0, p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$9;->previous:Ljava/lang/String;
-
-    return-object p0
-.end method
-
-.method static synthetic access$2502(Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$9;Ljava/lang/String;)Ljava/lang/String;
-    .locals 0
-
-    .line 1705
-    iput-object p1, p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$9;->previous:Ljava/lang/String;
-
-    return-object p1
-.end method
-
-.method static synthetic access$2600(Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$9;)I
-    .locals 0
-
-    .line 1705
-    iget p0, p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$9;->held:I
-
-    return p0
-.end method
-
-.method static synthetic access$2608(Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$9;)I
-    .locals 2
-
-    .line 1705
-    iget v0, p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$9;->held:I
-
-    add-int/lit8 v1, v0, 0x1
-
-    iput v1, p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$9;->held:I
-
-    return v0
 .end method
 
 
 # virtual methods
-.method public onViewAttachedToWindow(Landroid/view/View;)V
-    .locals 1
+.method public run()V
+    .locals 3
 
-    .line 1741
-    invoke-virtual {p1}, Landroid/view/View;->getViewTreeObserver()Landroid/view/ViewTreeObserver;
+    .line 1767
+    new-instance v0, Ljava/lang/StringBuilder;
 
-    move-result-object p1
+    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
 
-    iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$9;->guard:Landroid/view/ViewTreeObserver$OnPreDrawListener;
+    const-string v1, "attach+"
 
-    invoke-virtual {p1, v0}, Landroid/view/ViewTreeObserver;->addOnPreDrawListener(Landroid/view/ViewTreeObserver$OnPreDrawListener;)V
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    .line 1742
-    return-void
-.end method
+    move-result-object v0
 
-.method public onViewDetachedFromWindow(Landroid/view/View;)V
-    .locals 1
+    iget-wide v1, p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$9;->val$tag:J
 
-    .line 1746
-    invoke-virtual {p1}, Landroid/view/View;->getViewTreeObserver()Landroid/view/ViewTreeObserver;
+    invoke-virtual {v0, v1, v2}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
 
-    move-result-object p1
+    move-result-object v0
 
-    iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$9;->guard:Landroid/view/ViewTreeObserver$OnPreDrawListener;
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
-    invoke-virtual {p1, v0}, Landroid/view/ViewTreeObserver;->removeOnPreDrawListener(Landroid/view/ViewTreeObserver$OnPreDrawListener;)V
+    move-result-object v0
 
-    .line 1747
+    invoke-static {v0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->dumpViewTree(Ljava/lang/String;)V
+
+    .line 1768
     return-void
 .end method
