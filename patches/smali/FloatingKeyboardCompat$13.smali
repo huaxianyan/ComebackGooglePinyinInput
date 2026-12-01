@@ -30,7 +30,7 @@
         }
     .end annotation
 
-    .line 2032
+    .line 2052
     iput-object p1, p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$13;->val$cover:Landroid/widget/ImageView;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -43,7 +43,7 @@
 .method public run()V
     .locals 2
 
-    .line 2035
+    .line 2055
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->access$3800()Landroid/widget/ImageView;
 
     move-result-object v0
@@ -54,7 +54,7 @@
 
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->access$3900()V
 
-    .line 2036
+    .line 2056
     :cond_0
     return-void
 .end method

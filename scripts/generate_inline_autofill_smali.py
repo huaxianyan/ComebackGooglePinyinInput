@@ -51,6 +51,7 @@ package androidx.autofill.inline.common;
 public class TextViewStyle extends BundledStyle {
     public static class Builder {
         public Builder setTextColor(int color) { return this; }
+        public Builder setTextSize(float size) { return this; }
         public TextViewStyle build() { return null; }
     }
 }
@@ -90,6 +91,14 @@ public final class InlineSuggestionUi {
 }
 
 LEGACY_THEME_STUBS = {
+    # Compile-only: the real class ships from patches/java, and only InlineAutofillCompat*
+    # is copied out of the generated Smali, so this declaration never reaches the APK.
+    "com/google/android/inputmethod/pinyin/FloatingKeyboardCompat.java": r"""
+package com.google.android.inputmethod.pinyin;
+public final class FloatingKeyboardCompat {
+    public static float currentCardScale(android.content.Context context) { return 1f; }
+}
+""",
     "com/google/android/apps/inputmethod/libs/framework/keyboard/IKeyboardTheme.java": r"""
 package com.google.android.apps.inputmethod.libs.framework.keyboard;
 public interface IKeyboardTheme {

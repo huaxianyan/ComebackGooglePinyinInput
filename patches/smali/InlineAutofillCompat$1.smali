@@ -21,7 +21,7 @@
 .method constructor <init>()V
     .locals 0
 
-    .line 64
+    .line 67
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
@@ -32,9 +32,9 @@
 .method public applyClip(Landroid/view/View;Landroid/graphics/Rect;)V
     .locals 0
 
-    .line 67
+    .line 70
     invoke-static {p1, p2}, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->applyRemoteClip(Landroid/view/View;Landroid/graphics/Rect;)V
 
-    .line 68
+    .line 71
     return-void
 .end method

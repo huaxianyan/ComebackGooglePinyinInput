@@ -53,6 +53,9 @@ public final class InlineAutofillCompat {
     private static final int ATTR_COLOR_LABEL_CANDIDATE = 0x7f010066;
     private static final int LAYOUT_SOFTKEY_CANDIDATE = 0x7f040171;
     private static final int ID_CANDIDATE_LABEL = 0x7f0f0183;
+    /** Type size relative to the chip height, matching the platform default at full size. */
+    private static final float TITLE_HEIGHT_RATIO = 0.34f;
+
     private static final int PRESENTATION_SPEC_COUNT = 3;
     private static final int MAX_SUGGESTION_COUNT = 6;
     private static final float MIN_CHIP_WIDTH_DP = 48.0f;
@@ -123,6 +126,11 @@ public final class InlineAutofillCompat {
 
         Resources resources = context.getResources();
         DisplayMetrics metrics = resources.getDisplayMetrics();
+        // The card is drawn through a render transform, which never reaches a surface another
+        // process renders into: the chip would arrive at full size inside a shrunken card.
+        // Asking for the geometry and the type already multiplied by the scale makes the
+        // provider render it at the size it will actually occupy.
+        float cardScale = FloatingKeyboardCompat.currentCardScale(context);
         int height = resources.getDimensionPixelSize(HEADER_HEIGHT_RES_ID);
         int minWidth = Math.max(1, Math.round(MIN_CHIP_WIDTH_DP * metrics.density));
         int requestedMaxWidth = Math.max(
@@ -132,6 +140,9 @@ public final class InlineAutofillCompat {
         int availableWidth = Math.max(minWidth, screenWidth - (2 * railWidth));
         int maxWidth = Math.max(minWidth, Math.min(requestedMaxWidth, availableWidth));
 
+        minWidth = Math.max(1, Math.round(minWidth * cardScale));
+        maxWidth = Math.max(minWidth, Math.round(maxWidth * cardScale));
+        height = Math.max(1, Math.round(height * cardScale));
         Size minSize = new Size(minWidth, height);
         Size maxSize = new Size(maxWidth, height);
         // A bound Header is the authoritative runtime theme source. Only
@@ -150,7 +161,8 @@ public final class InlineAutofillCompat {
                         & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
                 + " screen=" + screenWidth + "x" + metrics.heightPixels
                 + " specMin=" + minWidth + "x" + height
-                + " specMax=" + maxWidth + "x" + height);
+                + " specMax=" + maxWidth + "x" + height
+                + " cardScale=" + cardScale);
         // Official AndroidX protocol bundle required by ExtServices to render
         // androidx.autofill.inline.v1 Slice presentations. Native chrome remains
         // platform-owned; these styles only make the remote payload renderable.
@@ -169,6 +181,14 @@ public final class InlineAutofillCompat {
             int textColor = nativeCandidateColor.intValue();
             titleStyleBuilder.setTextColor(textColor);
             subtitleStyleBuilder.setTextColor(textColor);
+        }
+        if (cardScale < 1f) {
+            // Derived from the requested height rather than a fixed size, so the type follows the
+            // card and stays independent of the display density. The ratio is the one the
+            // platform's own chip uses at full height.
+            float textSp = height * TITLE_HEIGHT_RATIO / metrics.density;
+            titleStyleBuilder.setTextSize(textSp);
+            subtitleStyleBuilder.setTextSize(textSp);
         }
         TextViewStyle titleStyle = titleStyleBuilder.build();
         TextViewStyle subtitleStyle = subtitleStyleBuilder.build();

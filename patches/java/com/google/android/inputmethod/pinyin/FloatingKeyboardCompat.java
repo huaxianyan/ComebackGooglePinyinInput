@@ -197,6 +197,26 @@ public final class FloatingKeyboardCompat {
 
     private FloatingKeyboardCompat() {}
 
+    /**
+     * Scale the floating card is currently drawn at, or one when the card is not in use.
+     *
+     * <p>The card is shrunk with a render transform, and a transform never reaches a surface
+     * another process draws into. Anything that asks the system for a size therefore has to be
+     * divided by this, or it arrives at full size inside a shrunken card.
+     */
+    public static float currentCardScale(Context context) {
+        // The inline suggestion request is built when the input session starts, which can be
+        // before or after the scale is applied, so the preference is the authority whenever
+        // there is no live value.
+        if (appliedScale > 0f && appliedScale < 1f) return appliedScale;
+        try {
+            if (!preferences(context).getBoolean(KEY_ENABLED, false)) return 1f;
+            return scale(context);
+        } catch (Throwable unreadable) {
+            return 1f;
+        }
+    }
+
     public static boolean isEnabled(Context context) {
         return preferences(context).getBoolean(KEY_ENABLED, false);
     }
