@@ -67,6 +67,23 @@ def main() -> int:
             "}\n",
             encoding="utf-8",
         )
+        autofill_stub = root / "stubs/com/google/android/inputmethod/pinyin/InlineAutofillCompat.java"
+        autofill_stub.write_text(
+            "package com.google.android.inputmethod.pinyin;\n"
+            "public final class InlineAutofillCompat {\n"
+            "  public static void onCardScaleChanged(android.content.Context context, float scale) {}\n"
+            "}\n",
+            encoding="utf-8",
+        )
+        floating_stub = root / "stubs/com/google/android/inputmethod/pinyin/FloatingKeyboardCompat.java"
+        floating_stub.write_text(
+            "package com.google.android.inputmethod.pinyin;\n"
+            "public final class FloatingKeyboardCompat {\n"
+            "  public static boolean isEditing() { return false; }\n"
+            "  public static float currentCardScale(android.content.Context context) { return 1f; }\n"
+            "}\n",
+            encoding="utf-8",
+        )
         frame_rate_stub = write_frame_rate_binding_stub(root / "stubs")
         clipboard_stub = root / "stubs/com/google/android/apps/inputmethod/libs/framework/core/ClipboardCandidateCompat.java"
         clipboard_stub.parent.mkdir(parents=True)
@@ -81,7 +98,8 @@ def main() -> int:
         subprocess.run(
             [str(javac), "-source", "7", "-target", "7",
              "-bootclasspath", str(android_jar), "-d", str(classes),
-             *[str(path) for path in sources], str(feedback_stub), str(frame_rate_stub), str(clipboard_stub)],
+             *[str(path) for path in sources], str(feedback_stub), str(frame_rate_stub),
+             str(clipboard_stub), str(autofill_stub), str(floating_stub)],
             check=True,
             env=environment,
         )

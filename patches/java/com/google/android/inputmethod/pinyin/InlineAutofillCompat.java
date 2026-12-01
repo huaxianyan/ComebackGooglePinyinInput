@@ -78,6 +78,15 @@ public final class InlineAutofillCompat {
     private static WeakReference<InlineAutofillHeaderModule> pendingModule;
     private static long pendingSessionToken;
     private static long pendingHeaderToken;
+    private static volatile android.util.Size lastSpecMaxSize;
+    private static WeakReference<InlineAutofillHeaderModule> lastModule;
+    private static final FloatingKeyboardCompat.EditModeListener EDIT_MODE_LISTENER =
+            new FloatingKeyboardCompat.EditModeListener() {
+                @Override
+                public void onEditModeChanged(boolean editing) {
+                    onEditMode(editing);
+                }
+            };
     private static Runnable timeout;
     private static boolean published;
     private static Integer activeRequestCandidateTextColor;
@@ -87,6 +96,7 @@ public final class InlineAutofillCompat {
     public static synchronized void startInputSession() {
         generation++;
         activeInputSession = true;
+        FloatingKeyboardCompat.setEditModeListener(EDIT_MODE_LISTENER);
         cancelPendingLocked();
         HeaderAudit.log("inline session started generation=" + generation);
     }
@@ -140,11 +150,16 @@ public final class InlineAutofillCompat {
         int availableWidth = Math.max(minWidth, screenWidth - (2 * railWidth));
         int maxWidth = Math.max(minWidth, Math.min(requestedMaxWidth, availableWidth));
 
-        minWidth = Math.max(1, Math.round(minWidth * cardScale));
-        maxWidth = Math.max(minWidth, Math.round(maxWidth * cardScale));
-        height = Math.max(1, Math.round(height * cardScale));
-        Size minSize = new Size(minWidth, height);
-        Size maxSize = new Size(maxWidth, height);
+        // The spec is immutable once handed to Framework and every later inflate has to stay
+        // inside it, so declare the whole range the card can be resized to. The height actually
+        // asked for is the committed one, because a surface cannot change size after creation.
+        int inflateHeight = Math.max(1, Math.round(height * cardScale));
+        int minHeight = Math.max(1, Math.round(height * FloatingKeyboardCompat.minCardScale()));
+        int maxHeight = Math.max(minHeight,
+                Math.round(height * FloatingKeyboardCompat.maxCardScale()));
+        Size minSize = new Size(minWidth, minHeight);
+        Size maxSize = new Size(maxWidth, maxHeight);
+        lastSpecMaxSize = new Size(maxWidth, inflateHeight);
         // A bound Header is the authoritative runtime theme source. Only
         // fall back to isolated native-shell resolution when Framework asks
         // before the new Header exists.
@@ -160,8 +175,9 @@ public final class InlineAutofillCompat {
                 + " night=" + (resources.getConfiguration().uiMode
                         & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
                 + " screen=" + screenWidth + "x" + metrics.heightPixels
-                + " specMin=" + minWidth + "x" + height
-                + " specMax=" + maxWidth + "x" + height
+                + " specMin=" + minWidth + "x" + minHeight
+                + " specMax=" + maxWidth + "x" + maxHeight
+                + " inflate=" + inflateHeight
                 + " cardScale=" + cardScale);
         // Official AndroidX protocol bundle required by ExtServices to render
         // androidx.autofill.inline.v1 Slice presentations. Native chrome remains
@@ -186,7 +202,7 @@ public final class InlineAutofillCompat {
             // Derived from the requested height rather than a fixed size, so the type follows the
             // card and stays independent of the display density. The ratio is the one the
             // platform's own chip uses at full height.
-            float textSp = height * TITLE_HEIGHT_RATIO / metrics.density;
+            float textSp = inflateHeight * TITLE_HEIGHT_RATIO / metrics.density;
             titleStyleBuilder.setTextSize(textSp);
             subtitleStyleBuilder.setTextSize(textSp);
         }
@@ -211,6 +227,19 @@ public final class InlineAutofillCompat {
         return new InlineSuggestionsRequest.Builder(specs)
                 .setMaxSuggestionCount(MAX_SUGGESTION_COUNT)
                 .build();
+    }
+
+    /**
+     * Edit gestures only move a render transform, so nothing re-lays out and an embedded surface
+     * can never follow them. Framework also inflates a suggestion exactly once, so a chip cannot
+     * be resized afterwards: hide it for the gesture and let the next response carry the size the
+     * card has by then.
+     */
+    private static void onEditMode(final boolean editing) {
+        InlineAutofillHeaderModule module = lastModule == null ? null : lastModule.get();
+        if (module == null) return;
+        module.setRemoteHidden(editing);
+        HeaderAudit.log("inline edit mode=" + editing);
     }
 
     public static synchronized boolean handleResponse(
@@ -249,6 +278,7 @@ public final class InlineAutofillCompat {
         module.clearRemoteViews();
         HeaderAudit.log("inline response accepted count=" + count
                 + " generation=" + generation + " header=" + (module.getHeaderToken() > 0L));
+        lastModule = new WeakReference<>(module);
         final int callbackGeneration = generation;
         final WeakReference<InlineAutofillHeaderModule> moduleReference =
                 new WeakReference<InlineAutofillHeaderModule>(module);
@@ -265,8 +295,10 @@ public final class InlineAutofillCompat {
         // resource dimensions can already differ from that spec. WRAP_CONTENT
         // is explicitly valid for both axes and lets Framework constrain the
         // remote view to its own immutable min/max contract.
-        final Size inflateSize = new Size(ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT);
+        final Size inflateSize = lastSpecMaxSize != null
+                ? lastSpecMaxSize
+                : new Size(ViewGroup.LayoutParams.WRAP_CONTENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT);
 
         for (int i = 0; i < count; i++) {
             final int index = i;
@@ -283,7 +315,9 @@ public final class InlineAutofillCompat {
                         });
             } catch (RuntimeException failure) {
                 HeaderAudit.log("inline inflate threw index=" + index
-                        + " type=" + failure.getClass().getSimpleName());
+                        + " type=" + failure.getClass().getSimpleName()
+                        + " message=" + failure.getMessage()
+                        + " wanted=" + inflateSize.getWidth() + "x" + inflateSize.getHeight());
                 acceptInflated(callbackGeneration, moduleReference.get(), index, null);
             }
         }

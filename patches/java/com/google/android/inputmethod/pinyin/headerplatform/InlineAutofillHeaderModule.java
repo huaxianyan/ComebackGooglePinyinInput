@@ -110,6 +110,15 @@ public final class InlineAutofillHeaderModule implements HeaderModule {
         return true;
     }
 
+    /** Hides the chip without discarding it, e.g. while the card is being resized. */
+    public void setRemoteHidden(boolean hidden) {
+        if (hidden) {
+            withdraw();
+        } else if (payload != null) {
+            publishIfReady();
+        }
+    }
+
     public void clearRemoteViews() {
         withdraw();
         payload = null;

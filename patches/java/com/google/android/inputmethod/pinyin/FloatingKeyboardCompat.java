@@ -280,6 +280,42 @@ public final class FloatingKeyboardCompat {
         return context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE);
     }
 
+    public static float minCardScale() {
+        return MIN_SCALE;
+    }
+
+    public static float maxCardScale() {
+        return MAX_SCALE;
+    }
+
+    /**
+     * True while the card is being dragged or resized from the edit handles. Remote surfaces
+     * cannot follow the render transform, so nothing should try to fit geometry to it mid-gesture.
+     */
+    public static boolean isEditing() {
+        return editing || scaling;
+    }
+
+    /** Told when the card enters or leaves its edit gestures. */
+    public interface EditModeListener {
+        void onEditModeChanged(boolean editing);
+    }
+
+    private static EditModeListener editModeListener;
+
+    public static void setEditModeListener(EditModeListener listener) {
+        editModeListener = listener;
+    }
+
+    /**
+     * Edit gestures only change a render transform, so they never trigger a layout pass. Anything
+     * that has to react to them has to be told instead of polling in onLayout.
+     */
+    private static void dispatchEditMode(boolean active) {
+        EditModeListener listener = editModeListener;
+        if (listener != null) listener.onEditModeChanged(active);
+    }
+
     /**
      * Called from {@code GoogleInputMethodService.onComputeInsets} after the original calculation.
      * Leaves the original insets untouched when the card is off.
@@ -421,6 +457,7 @@ public final class FloatingKeyboardCompat {
      * would otherwise leave an edit overlay and a handle behind.
      */
     private static void dropFloatingChrome() {
+        if (editing) dispatchEditMode(false);
         editing = false;
         dragging = false;
         scaling = false;
@@ -1720,6 +1757,7 @@ public final class FloatingKeyboardCompat {
         dragging = false;
         scaling = false;
         armingEdit = false;
+        dispatchEditMode(true);
         idleHandler.removeCallbacks(fadeOut);
         // The handle only drags; in edit mode the whole card drags, so it is not needed.
         removeHandle();
@@ -2153,6 +2191,7 @@ public final class FloatingKeyboardCompat {
         if (area == null && decor != null) area = findKeyboardArea(decor);
         if (area == null || decor == null) {
             editing = false;
+            dispatchEditMode(false);
             removeEditOverlay();
             return;
         }
@@ -2166,6 +2205,7 @@ public final class FloatingKeyboardCompat {
     private static void exitEditMode(View decor, View area, boolean persistGeometry) {
         if (!editing) return;
         editing = false;
+        dispatchEditMode(false);
         dragging = false;
         scaling = false;
         float factor = appliedScale > 0f ? appliedScale : scale(area.getContext());

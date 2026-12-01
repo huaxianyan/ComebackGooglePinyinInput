@@ -21,7 +21,7 @@
 .method constructor <init>()V
     .locals 0
 
-    .line 1601
+    .line 1638
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
@@ -32,10 +32,10 @@
 .method public onPreDraw()Z
     .locals 1
 
-    .line 1604
+    .line 1641
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->access$1700()V
 
-    .line 1605
+    .line 1642
     const/4 v0, 0x1
 
     return v0

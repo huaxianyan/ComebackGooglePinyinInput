@@ -3698,22 +3698,6 @@ def apply(
             "smali/com/google/android/inputmethod/pinyin/PasswordBodyView.smali",
         ),
         (
-            "InlineAutofillCompat.smali",
-            "smali/com/google/android/inputmethod/pinyin/InlineAutofillCompat.smali",
-        ),
-        (
-            "InlineAutofillCompat$1.smali",
-            "smali/com/google/android/inputmethod/pinyin/InlineAutofillCompat$1.smali",
-        ),
-        (
-            "InlineAutofillCompat$2.smali",
-            "smali/com/google/android/inputmethod/pinyin/InlineAutofillCompat$2.smali",
-        ),
-        (
-            "InlineAutofillCompat$3.smali",
-            "smali/com/google/android/inputmethod/pinyin/InlineAutofillCompat$3.smali",
-        ),
-        (
             "Md3SwitchView.smali",
             "smali/com/google/android/inputmethod/pinyin/Md3SwitchView.smali",
         ),
@@ -3726,6 +3710,20 @@ def apply(
     for helper_name, relative_destination in first_run_helpers:
         helper_src = ROOT / "patches/smali" / helper_name
         helper_dst = decoded / relative_destination
+        if helper_dst.exists():
+            raise RuntimeError(f"Refusing to overwrite existing helper: {helper_dst}")
+        helper_dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(helper_src, helper_dst)
+
+    # Inline autofill ships as a class plus however many anonymous classes the compiler
+    # happened to emit; listing them by hand silently drops new ones at runtime.
+    autofill_sources = sorted((ROOT / "patches/smali").glob("InlineAutofillCompat*.smali"))
+    if not autofill_sources:
+        raise RuntimeError("Missing InlineAutofillCompat Smali")
+    for helper_src in autofill_sources:
+        helper_dst = decoded / (
+            "smali/com/google/android/inputmethod/pinyin/" + helper_src.name
+        )
         if helper_dst.exists():
             raise RuntimeError(f"Refusing to overwrite existing helper: {helper_dst}")
         helper_dst.parent.mkdir(parents=True, exist_ok=True)

@@ -96,7 +96,12 @@ LEGACY_THEME_STUBS = {
     "com/google/android/inputmethod/pinyin/FloatingKeyboardCompat.java": r"""
 package com.google.android.inputmethod.pinyin;
 public final class FloatingKeyboardCompat {
+    public interface EditModeListener { void onEditModeChanged(boolean editing); }
+    public static void setEditModeListener(EditModeListener listener) { }
     public static float currentCardScale(android.content.Context context) { return 1f; }
+    public static boolean isEditing() { return false; }
+    public static float minCardScale() { return 0.5f; }
+    public static float maxCardScale() { return 0.92f; }
 }
 """,
     "com/google/android/apps/inputmethod/libs/framework/keyboard/IKeyboardTheme.java": r"""

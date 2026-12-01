@@ -1,0 +1,48 @@
+# 2026-12-02 悬浮卡片缩放后的内联填充条
+
+用户报：缩放出悬浮卡片后，内联填充条（autofill chip）不适配新尺寸，退出编辑仍然是旧尺寸。诉求是编辑时临时隐藏，改完尺寸后按新尺寸出现。
+
+现在的处理：编辑期隐藏已完成并复测；尺寸只能等下一次响应，用户已确认当前视觉可接受。
+
+## 结论一：编辑期隐藏
+
+`FloatingKeyboardCompat` 新增编辑态回调，`InlineAutofillCompat` 订阅后调用 `setRemoteHidden`：进入编辑 `withdraw()`（保留 payload 不丢弃），退出恢复。实测日志 `inline edit mode=true` / `inline edit mode=false`，进入编辑时填充条消失，退出后回来并重新居中。
+
+## 结论二：三条「按新尺寸重建」的路都不通
+
+| 思路 | 结果 |
+| --- | --- |
+| 用新尺寸重新 `inflate()` | 一次性接口。AOSP 源码 `throw new IllegalStateException("Already called #inflate()")`，第二次必抛 |
+| 自己拿 Slice 渲染 | 公开 API 不给内容。`javap android-36` 显示 `InlineSuggestionInfo` 只暴露 hints、spec、source、type、isPinned，拿内容只能反射读隐藏字段，违反约定 |
+| 用 `SurfaceControl` 变换缩放已有 surface | 句柄无效。`InlineContentView.getSurfaceControl()` 与 `Transaction.setScale/setPosition/setBufferSize` 都自 API 33 公开，但施加 2.0 倍缩放后画面完全不变；真正合成的是 ExtServices 进程的 `SurfaceControlViewHost` 层（`dumpsys SurfaceFlinger --list` 可见 `SurfaceControlViewHost[com.google.android.ext.services]`），IME 侧拿到的句柄管不到它 |
+
+判断依据：四组截图按同一条带对齐比对，`inflate=105` 配合 scale 0.72 / 不施加 / 2.0 三组文字完全一致，只有 `inflate=76` 那组明显更小。差异来自 inflate 尺寸，不是施加的变换。
+
+## 结论三：presentation spec 的范围是硬约束
+
+spec 的 min/max 高度原来都等于请求那一刻的缩放高度，任何别的尺寸 `inflate()` 都抛 `IllegalArgumentException`。现在 spec 声明整个可缩放区间（`specMin=126x53 specMax=630x97`，对应 0.50～0.92），inflate 高度仍取当前提交的缩放值——surface 建好之后改不了尺寸，只能在创建时给对。
+
+## 当前行为
+
+| 阶段 | 行为 |
+| --- | --- |
+| 进入编辑（拖动、缩放） | 填充条隐藏，不参与任何几何适配 |
+| 退出编辑 | 立即恢复并按当前卡片重新居中 |
+| 框架下一次下发响应 | 按当时的缩放比创建填充条，尺寸随之正确 |
+
+缩放确认后的尺寸更新依赖下一次响应，这是 `InlineSuggestion` 的接口限制，不是实现取舍。用户接受：停留在 autofill 响应的输入框上调整卡片大小本身就是窄场景。
+
+## 复测方式
+
+```bash
+adb logcat -s HeaderPlatformAudit | grep -E "inline (edit mode|centre|request geometry|inflate threw)"
+```
+
+进编辑看到 `inline edit mode=true` 且填充条消失，退出看到 `false` 后紧接着一条 `inline centre`，即表示恢复且居中。
+
+## 涉及文件
+
+- `patches/java/com/google/android/inputmethod/pinyin/FloatingKeyboardCompat.java`：编辑态回调、`minCardScale()` / `maxCardScale()`
+- `patches/java/com/google/android/inputmethod/pinyin/InlineAutofillCompat.java`：spec 区间、inflate 尺寸、编辑态订阅
+- `patches/java/com/google/android/inputmethod/pinyin/headerplatform/InlineAutofillHeaderModule.java`：`setRemoteHidden`
+- `patches/java/com/google/android/inputmethod/pinyin/headerplatform/InlineAutofillRemoteContent.java`：按卡片变换重新居中

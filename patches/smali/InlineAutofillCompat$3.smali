@@ -3,7 +3,7 @@
 .source "InlineAutofillCompat.java"
 
 # interfaces
-.implements Ljava/lang/Runnable;
+.implements Ljava/util/function/Consumer;
 
 
 # annotations
@@ -16,15 +16,26 @@
     name = null
 .end annotation
 
+.annotation system Ldalvik/annotation/Signature;
+    value = {
+        "Ljava/lang/Object;",
+        "Ljava/util/function/Consumer<",
+        "Landroid/widget/inline/InlineContentView;",
+        ">;"
+    }
+.end annotation
+
 
 # instance fields
 .field final synthetic val$callbackGeneration:I
+
+.field final synthetic val$index:I
 
 .field final synthetic val$moduleReference:Ljava/lang/ref/WeakReference;
 
 
 # direct methods
-.method constructor <init>(ILjava/lang/ref/WeakReference;)V
+.method constructor <init>(ILjava/lang/ref/WeakReference;I)V
     .locals 0
     .annotation system Ldalvik/annotation/Signature;
         value = {
@@ -32,10 +43,12 @@
         }
     .end annotation
 
-    .line 292
+    .line 310
     iput p1, p0, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat$3;->val$callbackGeneration:I
 
     iput-object p2, p0, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat$3;->val$moduleReference:Ljava/lang/ref/WeakReference;
+
+    iput p3, p0, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat$3;->val$index:I
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -44,10 +57,10 @@
 
 
 # virtual methods
-.method public run()V
-    .locals 2
+.method public accept(Landroid/widget/inline/InlineContentView;)V
+    .locals 3
 
-    .line 295
+    .line 313
     iget v0, p0, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat$3;->val$callbackGeneration:I
 
     iget-object v1, p0, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat$3;->val$moduleReference:Ljava/lang/ref/WeakReference;
@@ -58,8 +71,21 @@
 
     check-cast v1, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillHeaderModule;
 
-    invoke-static {v0, v1}, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->access$100(ILcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillHeaderModule;)V
+    iget v2, p0, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat$3;->val$index:I
 
-    .line 296
+    invoke-static {v0, v1, v2, p1}, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->access$100(ILcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillHeaderModule;ILandroid/view/View;)V
+
+    .line 314
+    return-void
+.end method
+
+.method public bridge synthetic accept(Ljava/lang/Object;)V
+    .locals 0
+
+    .line 310
+    check-cast p1, Landroid/widget/inline/InlineContentView;
+
+    invoke-virtual {p0, p1}, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat$3;->accept(Landroid/widget/inline/InlineContentView;)V
+
     return-void
 .end method

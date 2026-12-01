@@ -37,7 +37,7 @@
 .method private publishIfReady()Z
     .locals 13
 
-    .line 119
+    .line 128
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillHeaderModule;->payload:Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillRemotePayload;
 
     if-eqz v0, :cond_1
@@ -50,7 +50,7 @@
 
     goto :goto_0
 
-    .line 124
+    .line 133
     :cond_0
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillHeaderModule;->platform:Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderPlatformContext;
 
@@ -80,7 +80,7 @@
 
     move-result v0
 
-    .line 128
+    .line 137
     new-instance v1, Ljava/lang/StringBuilder;
 
     invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
@@ -101,10 +101,10 @@
 
     invoke-static {v1}, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderAudit;->log(Ljava/lang/String;)V
 
-    .line 129
+    .line 138
     return v0
 
-    .line 120
+    .line 129
     :cond_1
     :goto_0
     new-instance v0, Ljava/lang/StringBuilder;
@@ -143,7 +143,7 @@
 
     move-result-object v0
 
-    .line 121
+    .line 130
     invoke-virtual {p0}, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillHeaderModule;->isSessionAvailable()Z
 
     move-result v1
@@ -180,17 +180,17 @@
 
     move-result-object v0
 
-    .line 120
+    .line 129
     invoke-static {v0}, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderAudit;->log(Ljava/lang/String;)V
 
-    .line 122
+    .line 131
     return v3
 .end method
 
 .method private withdraw()V
     .locals 2
 
-    .line 133
+    .line 142
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillHeaderModule;->platform:Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderPlatformContext;
 
     if-eqz v0, :cond_0
@@ -201,7 +201,7 @@
 
     invoke-interface {v0, v1}, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderPlatformContext;->withdrawModule(Ljava/lang/String;)V
 
-    .line 134
+    .line 143
     :cond_0
     return-void
 .end method
@@ -211,15 +211,15 @@
 .method public clearRemoteViews()V
     .locals 1
 
-    .line 114
+    .line 123
     invoke-direct {p0}, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillHeaderModule;->withdraw()V
 
-    .line 115
+    .line 124
     const/4 v0, 0x0
 
     iput-object v0, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillHeaderModule;->payload:Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillRemotePayload;
 
-    .line 116
+    .line 125
     return-void
 .end method
 
@@ -597,6 +597,32 @@
     .locals 0
 
     .line 52
+    return-void
+.end method
+
+.method public setRemoteHidden(Z)V
+    .locals 0
+
+    .line 115
+    if-eqz p1, :cond_0
+
+    .line 116
+    invoke-direct {p0}, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillHeaderModule;->withdraw()V
+
+    goto :goto_0
+
+    .line 117
+    :cond_0
+    iget-object p1, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillHeaderModule;->payload:Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillRemotePayload;
+
+    if-eqz p1, :cond_1
+
+    .line 118
+    invoke-direct {p0}, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillHeaderModule;->publishIfReady()Z
+
+    .line 120
+    :cond_1
+    :goto_0
     return-void
 .end method
 

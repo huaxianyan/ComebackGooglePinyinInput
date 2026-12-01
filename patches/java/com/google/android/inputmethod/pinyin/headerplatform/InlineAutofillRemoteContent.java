@@ -2,6 +2,7 @@ package com.google.android.inputmethod.pinyin.headerplatform;
 
 import android.content.Context;
 import android.graphics.Rect;
+import android.util.DisplayMetrics;
 import android.util.Log;
 import android.view.Gravity;
 import android.view.View;
@@ -9,6 +10,7 @@ import android.view.ViewGroup;
 import android.view.ViewParent;
 import android.widget.FrameLayout;
 
+import com.google.android.inputmethod.pinyin.FloatingKeyboardCompat;
 import com.google.android.inputmethod.pinyin.InlineAutofillFeedbackCompat;
 
 import java.util.ArrayList;
@@ -30,10 +32,12 @@ final class InlineAutofillRemoteContent implements HeaderRenderedContent,
     private final Rect childRect = new Rect();
     private final int railWidth;
     private final int leadingInset;
+    private boolean hiddenForEdit;
     private final int trailingInset;
     private final HeaderRemoteSurfaceClipper clipper;
     private int currentIndex;
     private boolean released;
+
 
     InlineAutofillRemoteContent(Context context, InlineAutofillRemotePayload payload,
             HeaderChromeFactory chromeFactory) {
@@ -56,7 +60,7 @@ final class InlineAutofillRemoteContent implements HeaderRenderedContent,
                 ? nextSlot.getRailWidth() : fallbackRailWidth;
         leadingInset = previousSlot.getLeadingInset();
         trailingInset = nextSlot.getTrailingInset();
-        root.addView(candidateSlot.getRoot(), centerParams(context, payload.getViews()));
+        root.addView(candidateSlot.getRoot(), contentParams(context, payload.getViews()));
         root.addView(previousSlot.getRoot(), railParams(Gravity.START, leadingInset));
         root.addView(nextSlot.getRoot(), railParams(Gravity.END, trailingInset));
         previousSlot.getRoot().setContentDescription(
@@ -123,14 +127,6 @@ final class InlineAutofillRemoteContent implements HeaderRenderedContent,
                     width, height, Gravity.CENTER);
             content.addView(view, params);
             views.add(view);
-            // InlineContentView dispatches this callback after its embedded
-            // remote Surface completes a click. Observing that completion does
-            // not intercept or replace the Framework/Provider fill action.
-            view.setOnClickListener(new View.OnClickListener() {
-                @Override public void onClick(View clicked) {
-                    onRemoteSuggestionClick(clicked);
-                }
-            });
         }
     }
 
@@ -167,7 +163,87 @@ final class InlineAutofillRemoteContent implements HeaderRenderedContent,
         root.post(this);
     }
 
+    /**
+     * The embedded Surface takes its position from the SurfaceView through the window transform
+     * but is composited with its own pixel size, so on a scaled floating card it lands at the
+     * transformed origin while keeping unscaled dimensions. Centre it inside the slot in screen
+     * space on both axes: derive the card scale from the transformed origin of the root, then
+     * convert the pixel delta back into view units. Docked windows come out at scale 1 with no
+     * delta, so their layout is untouched.
+     */
+    private float currentCardScale() {
+        Rect railRect = new Rect();
+        View rail = previousSlot.getRoot();
+        if (rail != null && rail.getWidth() > 0 && rail.getGlobalVisibleRect(railRect)
+                && railRect.width() > 0) {
+            return railRect.width() / (float) rail.getWidth();
+        }
+        return FloatingKeyboardCompat.currentCardScale(root.getContext());
+    }
+
+    private void centreRemote(View host, View child) {
+        if (released || hiddenForEdit || host.getWidth() <= 0 || child.getWidth() <= 0) return;
+        View rootView = child.getRootView();
+        if (rootView == null || rootView == child) return;
+        int viewSpaceLeft = child.getLeft() + host.getLeft();
+        if (viewSpaceLeft <= 0) return;
+        int[] childPoint = new int[2];
+        int[] hostPoint = new int[2];
+        int[] rootPoint = new int[2];
+        child.getLocationOnScreen(childPoint);
+        host.getLocationOnScreen(hostPoint);
+        rootView.getLocationOnScreen(rootPoint);
+        // Measure the card scale from the rail: it is a plain View that is always fully on
+        // screen, so the ratio between its transformed width and its layout width is the
+        // transform the card is drawn with, whatever the pivot or translation happens to be.
+        Rect railRect = new Rect();
+        View rail = previousSlot.getRoot();
+        float scale;
+        if (rail != null && rail.getWidth() > 0 && rail.getGlobalVisibleRect(railRect)
+                && railRect.width() > 0) {
+            scale = railRect.width() / (float) rail.getWidth();
+        } else {
+            float expand = (childPoint[0] - rootPoint[0]) / (float) viewSpaceLeft;
+            if (expand <= 0f) return;
+            scale = 1f / expand;
+        }
+        if (scale <= 0f) return;
+        float wantedX = hostPoint[0] + (host.getWidth() * scale - child.getWidth()) / 2f;
+        float wantedY = hostPoint[1] + (host.getHeight() * scale - child.getHeight()) / 2f;
+        float currentX = childPoint[0] - child.getTranslationX() * scale;
+        float currentY = childPoint[1] - child.getTranslationY() * scale;
+        float translateX = (wantedX - currentX) / scale;
+        float translateY = (wantedY - currentY) / scale;
+        if (Math.abs(translateX - child.getTranslationX()) > 0.5f) {
+            child.setTranslationX(translateX);
+        }
+        if (Math.abs(translateY - child.getTranslationY()) > 0.5f) {
+            child.setTranslationY(translateY);
+        }
+        HeaderAudit.log("inline centre scale=" + scale
+                + " host=" + hostPoint[0] + "," + hostPoint[1]
+                + " child=" + childPoint[0] + "," + childPoint[1]
+                + " wanted=" + wantedX + "," + wantedY
+                + " translation=" + translateX + "," + translateY);
+    }
+
     private void updateRemoteClip() {
+        // Resizing happens through a render transform, which no embedded Surface can follow.
+        // Hide the chip for the whole gesture and rebuild it at the final size afterwards
+        // instead of chasing a moving target frame by frame.
+        if (FloatingKeyboardCompat.isEditing()) {
+            if (!hiddenForEdit) {
+                hiddenForEdit = true;
+                root.setVisibility(View.INVISIBLE);
+                HeaderAudit.log("inline hidden for edit");
+            }
+            return;
+        }
+        if (hiddenForEdit) {
+            hiddenForEdit = false;
+            root.setVisibility(View.VISIBLE);
+            HeaderAudit.log("inline shown after edit");
+        }
         FrameLayout content = candidateSlot.getContentHost();
         if (released || views.isEmpty() || root.getVisibility() != View.VISIBLE
                 || content.getWidth() <= 0 || content.getHeight() <= 0) return;
@@ -190,6 +266,7 @@ final class InlineAutofillRemoteContent implements HeaderRenderedContent,
             if (!childRect.intersect(0, 0, child.getWidth(), child.getHeight())) {
                 childRect.set(0, 0, 0, 0);
             }
+            centreRemote(content, child);
             HeaderAudit.log("inline layout index=" + i
                     + " root=" + root.getWidth() + "x" + root.getHeight()
                     + " host=" + content.getWidth() + "x" + content.getHeight()
@@ -201,16 +278,13 @@ final class InlineAutofillRemoteContent implements HeaderRenderedContent,
         }
     }
 
-    private FrameLayout.LayoutParams centerParams(Context context, List<View> remoteViews) {
-        int fallback = Math.max(1,
-                Math.round(240.0f * context.getResources().getDisplayMetrics().density));
-        int width = 0;
-        for (View view : remoteViews) {
-            ViewGroup.LayoutParams params = view.getLayoutParams();
-            if (params != null && params.width > width) width = params.width;
-        }
-        if (width <= 0) width = fallback;
-        return new FrameLayout.LayoutParams(width,
+    /**
+     * Lets the candidate slot span the whole row and leaves the alignment to the platform, the
+     * way the docked chrome is laid out. Sizing the slot to the chip and centring it here put
+     * the content a few dozen pixels to the right of where the same chip lands when docked.
+     */
+    private FrameLayout.LayoutParams contentParams(Context context, List<View> remoteViews) {
+        return new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT, Gravity.CENTER);
     }
 

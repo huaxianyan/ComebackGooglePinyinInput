@@ -24,15 +24,15 @@
 .method constructor <init>(Landroid/content/Context;Landroid/content/res/Configuration;)V
     .locals 1
 
-    .line 918
+    .line 955
     const/4 v0, 0x0
 
     invoke-direct {p0, p1, v0}, Landroid/view/ContextThemeWrapper;-><init>(Landroid/content/Context;I)V
 
-    .line 919
+    .line 956
     iput-object p2, p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$PortraitResourcesContext;->configuration:Landroid/content/res/Configuration;
 
-    .line 920
+    .line 957
     return-void
 .end method
 
@@ -41,31 +41,31 @@
 .method public getResources()Landroid/content/res/Resources;
     .locals 2
 
-    .line 924
+    .line 961
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$PortraitResourcesContext;->resources:Landroid/content/res/Resources;
 
     if-nez v0, :cond_0
 
-    .line 925
+    .line 962
     invoke-virtual {p0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$PortraitResourcesContext;->getBaseContext()Landroid/content/Context;
 
     move-result-object v0
 
     iget-object v1, p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$PortraitResourcesContext;->configuration:Landroid/content/res/Configuration;
 
-    .line 926
+    .line 963
     invoke-virtual {v0, v1}, Landroid/content/Context;->createConfigurationContext(Landroid/content/res/Configuration;)Landroid/content/Context;
 
     move-result-object v0
 
-    .line 927
+    .line 964
     invoke-virtual {v0}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
 
     move-result-object v0
 
     iput-object v0, p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$PortraitResourcesContext;->resources:Landroid/content/res/Resources;
 
-    .line 929
+    .line 966
     :cond_0
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$PortraitResourcesContext;->resources:Landroid/content/res/Resources;
 
