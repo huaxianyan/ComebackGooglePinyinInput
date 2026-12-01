@@ -20,20 +20,29 @@
 # instance fields
 .field private final preDraw:Landroid/view/ViewTreeObserver$OnPreDrawListener;
 
+.field final synthetic val$fresh:Landroid/view/View;
+
 
 # direct methods
-.method constructor <init>()V
-    .locals 1
+.method constructor <init>(Landroid/view/View;)V
+    .locals 0
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()V"
+        }
+    .end annotation
 
-    .line 1681
+    .line 1727
+    iput-object p1, p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$9;->val$fresh:Landroid/view/View;
+
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    .line 1682
-    new-instance v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$9$1;
+    .line 1728
+    new-instance p1, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$9$1;
 
-    invoke-direct {v0, p0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$9$1;-><init>(Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$9;)V
+    invoke-direct {p1, p0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$9$1;-><init>(Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$9;)V
 
-    iput-object v0, p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$9;->preDraw:Landroid/view/ViewTreeObserver$OnPreDrawListener;
+    iput-object p1, p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$9;->preDraw:Landroid/view/ViewTreeObserver$OnPreDrawListener;
 
     return-void
 .end method
@@ -43,7 +52,7 @@
 .method public onViewAttachedToWindow(Landroid/view/View;)V
     .locals 1
 
-    .line 1704
+    .line 1752
     invoke-virtual {p1}, Landroid/view/View;->getViewTreeObserver()Landroid/view/ViewTreeObserver;
 
     move-result-object p1
@@ -52,14 +61,14 @@
 
     invoke-virtual {p1, v0}, Landroid/view/ViewTreeObserver;->addOnPreDrawListener(Landroid/view/ViewTreeObserver$OnPreDrawListener;)V
 
-    .line 1705
+    .line 1753
     return-void
 .end method
 
 .method public onViewDetachedFromWindow(Landroid/view/View;)V
     .locals 1
 
-    .line 1709
+    .line 1757
     invoke-virtual {p1}, Landroid/view/View;->getViewTreeObserver()Landroid/view/ViewTreeObserver;
 
     move-result-object p1
@@ -68,6 +77,6 @@
 
     invoke-virtual {p1, v0}, Landroid/view/ViewTreeObserver;->removeOnPreDrawListener(Landroid/view/ViewTreeObserver$OnPreDrawListener;)V
 
-    .line 1710
+    .line 1758
     return-void
 .end method

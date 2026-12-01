@@ -351,6 +351,32 @@ FLIP -> false
    快照层照同样方式挂到内容帧、按旧视图的屏幕矩形定位，等新视图几何就绪后移除。
 3. 不再需要「延后复位」那类时序补丁：重建路径上的错位来自首帧布局，与变换无关。
 
+## 十四、修复与验证（2026-12-01）
+
+### 改动
+
+1. **单次重建**：`requestRebuildForToggle` 在 post 重建的同时更新 `lastRebuildRequestMs`。此前 `rebuildPending` 被 `consumeInputViewRebuild` 取走时新视图尚未创建，`syncInputViewMode` 随即又置一次标记，导致同一开产生两次重建（实测间隔 123 毫秒）。
+2. **遮挡层改挂窗口内容帧**：`captureSnapshot` 改为按可见矩形拍摄键盘区域（`round(w × scaleX)` 尺寸 + `getLocationOnScreen` 定位，`canvas.scale` 后再 `draw`）；`attachSnapshotCover` 把 ImageView 加到 `android.R.id.content`，用 margin 定位到旧位置并 `bringToFront`。移除条件改为「新视图的键盘区域 `getTop() > 0`」，即它回到窗口顶部以下，另有 12 帧与 700 毫秒硬上限。
+
+### 验证方法
+
+检测器：统计每帧上半屏（y 170 到 1000）内键面色 `(236,239,241)` 的像素数。先用已知有问题的旧录屏校验有效性：旧帧分别得 407224 与 604782，正常帧约 500，阈值取 15000。
+
+### 结果
+
+两次独立试验（每个方向各一次，真实 `setEnabled` 路径，竖屏，30 fps 逐帧）：
+
+| 方向 | 帧数 | 顶部异常帧 | 最终状态 |
+| --- | --- | --- | --- |
+| 卡片到停靠 | 308 | 无 | enabled=false |
+| 停靠到卡片 | 318 | 无 | enabled=true |
+
+末帧检查：卡片正常（居中浮动、有阴影与手柄），无遮挡层残留。
+
+### 注意
+
+两次改动同时落地，未单独归因；从机制上看双重建会重复制造错位帧，遮挡层负责掩盖剩余的那一帧，两者都需要。横屏与 qwerty 布局未在本轮自动化覆盖，留用户手测。
+
 ## 附：本轮未覆盖的部分
 
 - 框架 InputMethodService（framework.jar）不在解码产物内；setInputView 的移除/挂载

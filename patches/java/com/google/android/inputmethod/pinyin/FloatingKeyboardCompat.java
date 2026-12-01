@@ -1049,6 +1049,10 @@ public final class FloatingKeyboardCompat {
         // window shrink that follows setInputView was split across two frames, showing the
         // docked keyboard for one frame at the top of the screen.
         rebuildPending = true;
+        // Counts as the request for debounce purposes: consumeInputViewRebuild clears the
+        // pending flag before the new view exists, and without this the next insets pass
+        // asks for a second rebuild of the same toggle.
+        lastRebuildRequestMs = now;
         captureSnapshot(service);
         FloatingRebuild.request(service);
     }
@@ -1622,6 +1626,9 @@ public final class FloatingKeyboardCompat {
      * flush and no frame is caught in mid-geometry. Drawing includes the view's
      * own translation and scale, so the bitmap is what is actually on screen.
      */
+    private static int snapshotLeft;
+    private static int snapshotTop;
+
     private static void captureSnapshot(InputMethodService service) {
         // The switch has already flipped by the time the rebuild runs, so isCardEnabled
         // reflects the target mode, not what is on screen. A rebuild involves the floating
@@ -1636,20 +1643,30 @@ public final class FloatingKeyboardCompat {
         Window window = serviceWindow(service);
         View decor = window == null ? null : window.getDecorView();
         View area = decor == null ? null : findKeyboardArea(decor);
-        if (!(area != null && area.getParent() instanceof View)) {
+        float scaleX = area == null ? 0f : area.getScaleX();
+        float scaleY = area == null ? 0f : area.getScaleY();
+        if (area == null || area.getWidth() <= 0 || area.getHeight() <= 0
+                || scaleX <= 0f || scaleY <= 0f) {
             snapshotBitmap = null;
             return;
         }
-        View inputView = (View) area.getParent();
-        int width = inputView.getWidth();
-        int height = inputView.getHeight();
+        // The visible rectangle, not the layout box: the card is scaled, and the cover has to
+        // reproduce exactly the pixels that are on screen.
+        int width = Math.round(area.getWidth() * scaleX);
+        int height = Math.round(area.getHeight() * scaleY);
         if (width <= 0 || height <= 0) {
             snapshotBitmap = null;
             return;
         }
+        int[] location = new int[2];
+        area.getLocationOnScreen(location);
         Bitmap bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
-        inputView.draw(new Canvas(bitmap));
+        Canvas canvas = new Canvas(bitmap);
+        canvas.scale(scaleX, scaleY);
+        area.draw(canvas);
         snapshotBitmap = bitmap;
+        snapshotLeft = location[0];
+        snapshotTop = location[1];
         snapshotPortrait = isPortrait(service);
         snapshotTakenAtMs = android.os.SystemClock.uptimeMillis();
     }
@@ -1661,10 +1678,23 @@ public final class FloatingKeyboardCompat {
      * previous frame instead of one caught mid-rebuild. Hard caps on draw count
      * and elapsed time guarantee the rebuild can never wedge the window.
      */
+    /**
+     * Installs the shield in the window content frame, at the rectangle the keyboard occupied
+     * a moment ago, so the screen keeps showing the previous picture while the rebuilt view is
+     * being attached and laid out. Inside the input view it could not work: the first frame of
+     * a rebuilt view lays the keyboard area out at the top of the window, so a shield parented
+     * there travels to the top with it. The handle is placed in that same frame for the same
+     * kind of reason.
+     *
+     * <p>The shield leaves on the first frame where the keyboard area has a top offset, i.e.
+     * once it sits below the window top again; caps on frames and elapsed time guarantee the
+     * rebuild can never leave it behind.
+     */
     public static void attachSnapshotCover(View inputView) {
         detachSnapshotCover();
         Bitmap bitmap = snapshotBitmap;
-        if (bitmap == null || !(inputView instanceof ViewGroup)) {
+        InputMethodService service = lastService == null ? null : lastService.get();
+        if (bitmap == null || inputView == null || service == null) {
             snapshotBitmap = null;
             return;
         }
@@ -1673,29 +1703,47 @@ public final class FloatingKeyboardCompat {
             snapshotBitmap = null;
             return;
         }
-        ImageView cover = new ImageView(inputView.getContext());
+        Window window = serviceWindow(service);
+        View decor = window == null ? null : window.getDecorView();
+        ViewGroup host = decor == null ? null : handleHost(decor, null);
+        if (host == null) {
+            snapshotBitmap = null;
+            return;
+        }
+        int[] decorLocation = new int[2];
+        decor.getLocationOnScreen(decorLocation);
+        final ImageView cover = new ImageView(inputView.getContext());
         cover.setImageBitmap(bitmap);
-        cover.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        cover.setLayoutParams(new ViewGroup.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        cover.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+        cover.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        FrameLayout.LayoutParams params =
+                new FrameLayout.LayoutParams(bitmap.getWidth(), bitmap.getHeight());
+        params.leftMargin = snapshotLeft - decorLocation[0];
+        params.topMargin = snapshotTop - decorLocation[1];
+        host.addView(cover, params);
+        cover.bringToFront();
+        snapshotCover = cover;
+        snapshotPreDraws = 0;
+        final View fresh = inputView;
+        inputView.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
             private final ViewTreeObserver.OnPreDrawListener preDraw =
                     new ViewTreeObserver.OnPreDrawListener() {
                         @Override
                         public boolean onPreDraw() {
-                            ImageView shown = snapshotCover;
-                            if (shown == null) return true;
-                            View parent = (View) shown.getParent();
-                            boolean ready = lastInsetsAppliedAtMs >= snapshotTakenAtMs
-                                    && parent != null && parent.isLaidOut()
-                                    && parent.getWidth() > 0;
+                            if (snapshotCover == null) return true;
+                            if (keyboardAreaId == 0) {
+                                keyboardAreaId = fresh.getResources().getIdentifier(
+                                        "keyboard_area", "id",
+                                        fresh.getContext().getPackageName());
+                            }
+                            View area = fresh.findViewById(keyboardAreaId);
+                            boolean placed = area != null && area.getTop() > 0;
                             snapshotPreDraws++;
                             long ageMs = android.os.SystemClock.uptimeMillis()
                                     - snapshotTakenAtMs;
-                            if (ready || snapshotPreDraws >= 12 || ageMs > 600L) {
+                            if (placed || snapshotPreDraws >= 12 || ageMs > 700L) {
                                 detachSnapshotCover();
                             }
-                            return snapshotCover == null;
+                            return true;
                         }
                     };
 
@@ -1709,9 +1757,6 @@ public final class FloatingKeyboardCompat {
                 v.getViewTreeObserver().removeOnPreDrawListener(preDraw);
             }
         });
-        ((ViewGroup) inputView).addView(cover);
-        snapshotCover = cover;
-        snapshotPreDraws = 0;
     }
 
     private static void detachSnapshotCover() {

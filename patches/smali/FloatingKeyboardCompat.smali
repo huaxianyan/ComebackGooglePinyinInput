@@ -224,11 +224,15 @@
 
 .field private static snapshotCover:Landroid/widget/ImageView;
 
+.field private static snapshotLeft:I
+
 .field private static snapshotPortrait:Z
 
 .field private static snapshotPreDraws:I
 
 .field private static snapshotTakenAtMs:J
+
+.field private static snapshotTop:I
 
 .field private static surfaceBeforeCard:Landroid/graphics/drawable/Drawable;
 
@@ -328,7 +332,7 @@
 
     sput v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->gravityBeforeNarrow:I
 
-    .line 1547
+    .line 1551
     new-instance v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$7;
 
     invoke-direct {v0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$7;-><init>()V
@@ -511,25 +515,25 @@
     return-object v0
 .end method
 
-.method static synthetic access$2400()J
-    .locals 2
+.method static synthetic access$2400()I
+    .locals 1
 
     .line 40
-    sget-wide v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->lastInsetsAppliedAtMs:J
+    sget v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->keyboardAreaId:I
 
-    return-wide v0
+    return v0
 .end method
 
-.method static synthetic access$2500()J
-    .locals 2
+.method static synthetic access$2402(I)I
+    .locals 0
 
     .line 40
-    sget-wide v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->snapshotTakenAtMs:J
+    sput p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->keyboardAreaId:I
 
-    return-wide v0
+    return p0
 .end method
 
-.method static synthetic access$2600()I
+.method static synthetic access$2500()I
     .locals 1
 
     .line 40
@@ -538,7 +542,7 @@
     return v0
 .end method
 
-.method static synthetic access$2608()I
+.method static synthetic access$2508()I
     .locals 2
 
     .line 40
@@ -549,6 +553,15 @@
     sput v1, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->snapshotPreDraws:I
 
     return v0
+.end method
+
+.method static synthetic access$2600()J
+    .locals 2
+
+    .line 40
+    sget-wide v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->snapshotTakenAtMs:J
+
+    return-wide v0
 .end method
 
 .method static synthetic access$2700()V
@@ -1283,7 +1296,7 @@
 .method private static applyPosition(Landroid/view/View;Landroid/view/View;F)Z
     .locals 4
 
-    .line 1119
+    .line 1123
     sget-boolean v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->dragging:Z
 
     const/4 v1, 0x0
@@ -1306,18 +1319,18 @@
 
     goto :goto_0
 
-    .line 1120
+    .line 1124
     :cond_0
     invoke-static {p0, p1, p2}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->freeRange(Landroid/view/View;Landroid/view/View;F)[F
 
     move-result-object v0
 
-    .line 1121
+    .line 1125
     if-nez v0, :cond_1
 
     return v1
 
-    .line 1122
+    .line 1126
     :cond_1
     invoke-virtual {p0}, Landroid/view/View;->getContext()Landroid/content/Context;
 
@@ -1331,14 +1344,14 @@
 
     mul-float v2, v2, v3
 
-    .line 1123
+    .line 1127
     invoke-static {p0, p1, p2}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->horizontalAnchor(Landroid/view/View;Landroid/view/View;F)F
 
     move-result p2
 
     sub-float/2addr v2, p2
 
-    .line 1124
+    .line 1128
     invoke-virtual {p0}, Landroid/view/View;->getContext()Landroid/content/Context;
 
     move-result-object p0
@@ -1357,7 +1370,7 @@
 
     mul-float p0, p0, v0
 
-    .line 1125
+    .line 1129
     invoke-virtual {p1}, Landroid/view/View;->getTranslationX()F
 
     move-result v0
@@ -1377,7 +1390,7 @@
     :cond_2
     const/4 v1, 0x1
 
-    .line 1126
+    .line 1130
     :cond_3
     invoke-virtual {p1}, Landroid/view/View;->getTranslationX()F
 
@@ -1389,7 +1402,7 @@
 
     invoke-virtual {p1, v2}, Landroid/view/View;->setTranslationX(F)V
 
-    .line 1127
+    .line 1131
     :cond_4
     invoke-virtual {p1}, Landroid/view/View;->getTranslationY()F
 
@@ -1401,11 +1414,11 @@
 
     invoke-virtual {p1, p0}, Landroid/view/View;->setTranslationY(F)V
 
-    .line 1128
+    .line 1132
     :cond_5
     return v1
 
-    .line 1119
+    .line 1123
     :cond_6
     :goto_0
     return v1
@@ -1414,30 +1427,30 @@
 .method private static applyScale(Landroid/view/View;F)Z
     .locals 5
 
-    .line 1093
+    .line 1097
     invoke-virtual {p0}, Landroid/view/View;->getWidth()I
 
     move-result v0
 
-    .line 1094
+    .line 1098
     invoke-virtual {p0}, Landroid/view/View;->getHeight()I
 
     move-result v1
 
-    .line 1095
+    .line 1099
     if-lez v0, :cond_7
 
     if-gtz v1, :cond_0
 
     goto :goto_0
 
-    .line 1096
+    .line 1100
     :cond_0
     const/4 v2, 0x1
 
     invoke-static {p0, v2}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->applyGutter(Landroid/view/View;Z)V
 
-    .line 1099
+    .line 1103
     sget-boolean v3, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->scaling:Z
 
     if-nez v3, :cond_1
@@ -1449,7 +1462,7 @@
     :cond_1
     sget p1, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->appliedScale:F
 
-    .line 1103
+    .line 1107
     :cond_2
     invoke-virtual {p0}, Landroid/view/View;->getPivotX()F
 
@@ -1467,7 +1480,7 @@
 
     invoke-virtual {p0, v0}, Landroid/view/View;->setPivotX(F)V
 
-    .line 1104
+    .line 1108
     :cond_3
     invoke-virtual {p0}, Landroid/view/View;->getPivotY()F
 
@@ -1481,7 +1494,7 @@
 
     invoke-virtual {p0, v1}, Landroid/view/View;->setPivotY(F)V
 
-    .line 1105
+    .line 1109
     :cond_4
     sget v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->appliedScale:F
 
@@ -1493,24 +1506,24 @@
 
     if-eq v0, p0, :cond_6
 
-    .line 1106
+    .line 1110
     :cond_5
     sput p1, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->appliedScale:F
 
-    .line 1107
+    .line 1111
     sput-object p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->scaledView:Landroid/view/View;
 
-    .line 1108
+    .line 1112
     invoke-virtual {p0, p1}, Landroid/view/View;->setScaleX(F)V
 
-    .line 1109
+    .line 1113
     invoke-virtual {p0, p1}, Landroid/view/View;->setScaleY(F)V
 
-    .line 1111
+    .line 1115
     :cond_6
     return v2
 
-    .line 1095
+    .line 1099
     :cond_7
     :goto_0
     const/4 p0, 0x0
@@ -1521,29 +1534,29 @@
 .method private static armLongPress(Landroid/view/View;Landroid/view/View;Landroid/view/View;)V
     .locals 2
 
-    .line 2089
+    .line 2134
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->cancelLongPress(Landroid/view/View;)V
 
-    .line 2090
+    .line 2135
     const/4 v0, 0x1
 
     sput-boolean v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->pendingDrag:Z
 
-    .line 2091
+    .line 2136
     new-instance v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$10;
 
     invoke-direct {v0, p0, p1, p2}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$10;-><init>(Landroid/view/View;Landroid/view/View;Landroid/view/View;)V
 
     sput-object v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->pendingLongPress:Ljava/lang/Runnable;
 
-    .line 2102
+    .line 2147
     sget-object p1, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->pendingLongPress:Ljava/lang/Runnable;
 
     const-wide/16 v0, 0x17c
 
     invoke-virtual {p0, p1, v0, v1}, Landroid/view/View;->postDelayed(Ljava/lang/Runnable;J)Z
 
-    .line 2103
+    .line 2148
     return-void
 .end method
 
@@ -1638,133 +1651,228 @@
 .end method
 
 .method public static attachSnapshotCover(Landroid/view/View;)V
-    .locals 7
+    .locals 8
 
-    .line 1665
+    .line 1694
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->detachSnapshotCover()V
 
-    .line 1666
+    .line 1695
     sget-object v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->snapshotBitmap:Landroid/graphics/Bitmap;
 
-    .line 1667
-    const/4 v1, 0x0
+    .line 1696
+    sget-object v1, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->lastService:Ljava/lang/ref/WeakReference;
 
-    if-eqz v0, :cond_3
+    const/4 v2, 0x0
 
-    instance-of v2, p0, Landroid/view/ViewGroup;
+    if-nez v1, :cond_0
 
-    if-nez v2, :cond_0
-
-    goto :goto_1
-
-    .line 1671
-    :cond_0
-    invoke-static {}, Landroid/os/SystemClock;->uptimeMillis()J
-
-    move-result-wide v2
-
-    sget-wide v4, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->snapshotTakenAtMs:J
-
-    sub-long/2addr v2, v4
-
-    .line 1672
-    const-wide/16 v4, 0x0
-
-    cmp-long v6, v2, v4
-
-    if-ltz v6, :cond_2
-
-    const-wide/16 v4, 0x320
-
-    cmp-long v6, v2, v4
-
-    if-gtz v6, :cond_2
-
-    sget-boolean v2, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->snapshotPortrait:Z
-
-    invoke-virtual {p0}, Landroid/view/View;->getContext()Landroid/content/Context;
-
-    move-result-object v3
-
-    invoke-static {v3}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->isPortrait(Landroid/content/Context;)Z
-
-    move-result v3
-
-    if-eq v2, v3, :cond_1
+    move-object v1, v2
 
     goto :goto_0
 
-    .line 1676
+    :cond_0
+    sget-object v1, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->lastService:Ljava/lang/ref/WeakReference;
+
+    invoke-virtual {v1}, Ljava/lang/ref/WeakReference;->get()Ljava/lang/Object;
+
+    move-result-object v1
+
+    check-cast v1, Lcom/google/android/apps/inputmethod/libs/framework/core/GoogleInputMethodService;
+
+    .line 1697
+    :goto_0
+    if-eqz v0, :cond_7
+
+    if-eqz p0, :cond_7
+
+    if-nez v1, :cond_1
+
+    goto/16 :goto_4
+
+    .line 1701
     :cond_1
+    invoke-static {}, Landroid/os/SystemClock;->uptimeMillis()J
+
+    move-result-wide v3
+
+    sget-wide v5, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->snapshotTakenAtMs:J
+
+    sub-long/2addr v3, v5
+
+    .line 1702
+    const-wide/16 v5, 0x0
+
+    cmp-long v7, v3, v5
+
+    if-ltz v7, :cond_6
+
+    const-wide/16 v5, 0x320
+
+    cmp-long v7, v3, v5
+
+    if-gtz v7, :cond_6
+
+    sget-boolean v3, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->snapshotPortrait:Z
+
+    invoke-virtual {p0}, Landroid/view/View;->getContext()Landroid/content/Context;
+
+    move-result-object v4
+
+    invoke-static {v4}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->isPortrait(Landroid/content/Context;)Z
+
+    move-result v4
+
+    if-eq v3, v4, :cond_2
+
+    goto :goto_3
+
+    .line 1706
+    :cond_2
+    invoke-static {v1}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->serviceWindow(Landroid/inputmethodservice/InputMethodService;)Landroid/view/Window;
+
+    move-result-object v1
+
+    .line 1707
+    if-nez v1, :cond_3
+
+    move-object v1, v2
+
+    goto :goto_1
+
+    :cond_3
+    invoke-virtual {v1}, Landroid/view/Window;->getDecorView()Landroid/view/View;
+
+    move-result-object v1
+
+    .line 1708
+    :goto_1
+    if-nez v1, :cond_4
+
+    move-object v3, v2
+
+    goto :goto_2
+
+    :cond_4
+    invoke-static {v1, v2}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->handleHost(Landroid/view/View;Landroid/view/View;)Landroid/view/ViewGroup;
+
+    move-result-object v3
+
+    .line 1709
+    :goto_2
+    if-nez v3, :cond_5
+
+    .line 1710
+    sput-object v2, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->snapshotBitmap:Landroid/graphics/Bitmap;
+
+    .line 1711
+    return-void
+
+    .line 1713
+    :cond_5
+    const/4 v2, 0x2
+
+    new-array v4, v2, [I
+
+    .line 1714
+    invoke-virtual {v1, v4}, Landroid/view/View;->getLocationOnScreen([I)V
+
+    .line 1715
     new-instance v1, Landroid/widget/ImageView;
 
     invoke-virtual {p0}, Landroid/view/View;->getContext()Landroid/content/Context;
 
-    move-result-object v2
+    move-result-object v5
 
-    invoke-direct {v1, v2}, Landroid/widget/ImageView;-><init>(Landroid/content/Context;)V
+    invoke-direct {v1, v5}, Landroid/widget/ImageView;-><init>(Landroid/content/Context;)V
 
-    .line 1677
+    .line 1716
     invoke-virtual {v1, v0}, Landroid/widget/ImageView;->setImageBitmap(Landroid/graphics/Bitmap;)V
 
-    .line 1678
-    sget-object v0, Landroid/widget/ImageView$ScaleType;->FIT_CENTER:Landroid/widget/ImageView$ScaleType;
+    .line 1717
+    invoke-virtual {v1, v2}, Landroid/widget/ImageView;->setImportantForAccessibility(I)V
 
-    invoke-virtual {v1, v0}, Landroid/widget/ImageView;->setScaleType(Landroid/widget/ImageView$ScaleType;)V
+    .line 1718
+    new-instance v2, Landroid/widget/FrameLayout$LayoutParams;
 
-    .line 1679
-    new-instance v0, Landroid/view/ViewGroup$LayoutParams;
+    .line 1719
+    invoke-virtual {v0}, Landroid/graphics/Bitmap;->getWidth()I
 
-    const/4 v2, -0x1
+    move-result v5
 
-    invoke-direct {v0, v2, v2}, Landroid/view/ViewGroup$LayoutParams;-><init>(II)V
+    invoke-virtual {v0}, Landroid/graphics/Bitmap;->getHeight()I
 
-    invoke-virtual {v1, v0}, Landroid/widget/ImageView;->setLayoutParams(Landroid/view/ViewGroup$LayoutParams;)V
+    move-result v0
 
-    .line 1681
-    new-instance v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$9;
+    invoke-direct {v2, v5, v0}, Landroid/widget/FrameLayout$LayoutParams;-><init>(II)V
 
-    invoke-direct {v0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$9;-><init>()V
+    .line 1720
+    sget v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->snapshotLeft:I
 
-    invoke-virtual {v1, v0}, Landroid/widget/ImageView;->addOnAttachStateChangeListener(Landroid/view/View$OnAttachStateChangeListener;)V
+    const/4 v5, 0x0
 
-    .line 1712
-    check-cast p0, Landroid/view/ViewGroup;
+    aget v6, v4, v5
 
-    invoke-virtual {p0, v1}, Landroid/view/ViewGroup;->addView(Landroid/view/View;)V
+    sub-int/2addr v0, v6
 
-    .line 1713
+    iput v0, v2, Landroid/widget/FrameLayout$LayoutParams;->leftMargin:I
+
+    .line 1721
+    sget v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->snapshotTop:I
+
+    const/4 v6, 0x1
+
+    aget v4, v4, v6
+
+    sub-int/2addr v0, v4
+
+    iput v0, v2, Landroid/widget/FrameLayout$LayoutParams;->topMargin:I
+
+    .line 1722
+    invoke-virtual {v3, v1, v2}, Landroid/view/ViewGroup;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
+
+    .line 1723
+    invoke-virtual {v1}, Landroid/widget/ImageView;->bringToFront()V
+
+    .line 1724
     sput-object v1, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->snapshotCover:Landroid/widget/ImageView;
 
-    .line 1714
-    const/4 p0, 0x0
+    .line 1725
+    sput v5, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->snapshotPreDraws:I
 
-    sput p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->snapshotPreDraws:I
+    .line 1726
+    nop
 
-    .line 1715
+    .line 1727
+    new-instance v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$9;
+
+    invoke-direct {v0, p0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$9;-><init>(Landroid/view/View;)V
+
+    invoke-virtual {p0, v0}, Landroid/view/View;->addOnAttachStateChangeListener(Landroid/view/View$OnAttachStateChangeListener;)V
+
+    .line 1760
     return-void
 
-    .line 1673
-    :cond_2
-    :goto_0
-    sput-object v1, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->snapshotBitmap:Landroid/graphics/Bitmap;
+    .line 1703
+    :cond_6
+    :goto_3
+    sput-object v2, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->snapshotBitmap:Landroid/graphics/Bitmap;
 
-    .line 1674
+    .line 1704
     return-void
 
-    .line 1668
-    :cond_3
-    :goto_1
-    sput-object v1, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->snapshotBitmap:Landroid/graphics/Bitmap;
+    .line 1698
+    :cond_7
+    :goto_4
+    sput-object v2, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->snapshotBitmap:Landroid/graphics/Bitmap;
 
-    .line 1669
+    .line 1699
     return-void
 .end method
 
 .method private static beginDrag(Landroid/view/View;Landroid/view/View;Landroid/view/View;)Z
     .locals 4
 
-    .line 2077
+    .line 2122
     sget v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->appliedScale:F
 
     const/4 v1, 0x0
@@ -1786,69 +1894,69 @@
 
     move-result p0
 
-    .line 2078
+    .line 2123
     :goto_0
     invoke-static {p1, p2, p0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->freeRange(Landroid/view/View;Landroid/view/View;F)[F
 
     move-result-object v0
 
-    .line 2079
+    .line 2124
     const/4 v1, 0x0
 
     if-nez v0, :cond_1
 
     return v1
 
-    .line 2080
+    .line 2125
     :cond_1
     const/4 v2, 0x1
 
     sput-boolean v2, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->dragging:Z
 
-    .line 2081
+    .line 2126
     sget v3, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->downRawX:F
 
     sput v3, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->dragDownRawX:F
 
-    .line 2082
+    .line 2127
     sget v3, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->downRawY:F
 
     sput v3, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->dragDownRawY:F
 
-    .line 2083
+    .line 2128
     invoke-static {p2, p1, p0, v0, v2}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->fractionFromTranslation(Landroid/view/View;Landroid/view/View;F[FZ)F
 
     move-result v3
 
     sput v3, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->dragStartX:F
 
-    .line 2084
+    .line 2129
     invoke-static {p2, p1, p0, v0, v1}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->fractionFromTranslation(Landroid/view/View;Landroid/view/View;F[FZ)F
 
     move-result p0
 
     sput p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->dragStartY:F
 
-    .line 2085
+    .line 2130
     return v2
 .end method
 
 .method private static cancelGestures()V
     .locals 9
 
-    .line 1747
+    .line 1792
     sget-object v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->idleHandler:Landroid/os/Handler;
 
     sget-object v1, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->enterEditRunnable:Ljava/lang/Runnable;
 
     invoke-virtual {v0, v1}, Landroid/os/Handler;->removeCallbacks(Ljava/lang/Runnable;)V
 
-    .line 1748
+    .line 1793
     const/4 v0, 0x0
 
     sput-boolean v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->armingEdit:Z
 
-    .line 1749
+    .line 1794
     sget-object v1, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->handle:Lcom/google/android/inputmethod/pinyin/FloatingKeyboardHandle;
 
     if-eqz v1, :cond_0
@@ -1857,11 +1965,11 @@
 
     invoke-static {v1}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->cancelLongPress(Landroid/view/View;)V
 
-    .line 1750
+    .line 1795
     :cond_0
     sput-boolean v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->pendingDrag:Z
 
-    .line 1751
+    .line 1796
     sget-boolean v1, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->dragging:Z
 
     if-eqz v1, :cond_3
@@ -1880,7 +1988,7 @@
 
     if-eqz v1, :cond_3
 
-    .line 1753
+    .line 1798
     sget-object v1, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->handle:Lcom/google/android/inputmethod/pinyin/FloatingKeyboardHandle;
 
     invoke-virtual {v1}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardHandle;->getParent()Landroid/view/ViewParent;
@@ -1889,12 +1997,12 @@
 
     check-cast v1, Landroid/view/View;
 
-    .line 1754
+    .line 1799
     invoke-static {v1}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->findKeyboardArea(Landroid/view/View;)Landroid/view/View;
 
     move-result-object v2
 
-    .line 1755
+    .line 1800
     sget v3, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->appliedScale:F
 
     const/4 v4, 0x0
@@ -1918,7 +2026,7 @@
 
     move-result v3
 
-    .line 1756
+    .line 1801
     :goto_0
     if-nez v2, :cond_2
 
@@ -1931,18 +2039,18 @@
 
     move-result-object v4
 
-    .line 1757
+    .line 1802
     :goto_1
     if-eqz v4, :cond_3
 
-    .line 1758
+    .line 1803
     sget-object v5, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->handle:Lcom/google/android/inputmethod/pinyin/FloatingKeyboardHandle;
 
     invoke-virtual {v5}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardHandle;->getContext()Landroid/content/Context;
 
     move-result-object v5
 
-    .line 1759
+    .line 1804
     invoke-static {v5}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->preferences(Landroid/content/Context;)Landroid/content/SharedPreferences;
 
     move-result-object v6
@@ -1961,7 +2069,7 @@
 
     move-result-object v7
 
-    .line 1760
+    .line 1805
     invoke-static {v5}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->orientation(Landroid/content/Context;)Ljava/lang/String;
 
     move-result-object v8
@@ -1974,14 +2082,14 @@
 
     move-result-object v7
 
-    .line 1761
+    .line 1806
     const/4 v8, 0x1
 
     invoke-static {v2, v1, v3, v4, v8}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->fractionFromTranslation(Landroid/view/View;Landroid/view/View;F[FZ)F
 
     move-result v8
 
-    .line 1760
+    .line 1805
     invoke-interface {v6, v7, v8}, Landroid/content/SharedPreferences$Editor;->putFloat(Ljava/lang/String;F)Landroid/content/SharedPreferences$Editor;
 
     move-result-object v6
@@ -1996,7 +2104,7 @@
 
     move-result-object v7
 
-    .line 1762
+    .line 1807
     invoke-static {v5}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->orientation(Landroid/content/Context;)Ljava/lang/String;
 
     move-result-object v5
@@ -2009,63 +2117,67 @@
 
     move-result-object v5
 
-    .line 1763
+    .line 1808
     invoke-static {v2, v1, v3, v4, v0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->fractionFromTranslation(Landroid/view/View;Landroid/view/View;F[FZ)F
 
     move-result v1
 
-    .line 1762
+    .line 1807
     invoke-interface {v6, v5, v1}, Landroid/content/SharedPreferences$Editor;->putFloat(Ljava/lang/String;F)Landroid/content/SharedPreferences$Editor;
 
     move-result-object v1
 
-    .line 1764
+    .line 1809
     invoke-interface {v1}, Landroid/content/SharedPreferences$Editor;->apply()V
 
-    .line 1767
+    .line 1812
     :cond_3
     sput-boolean v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->dragging:Z
 
-    .line 1768
+    .line 1813
     sput-boolean v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->scaling:Z
 
-    .line 1769
+    .line 1814
     return-void
 .end method
 
 .method private static cancelLongPress(Landroid/view/View;)V
     .locals 1
 
-    .line 2058
+    .line 2103
     sget-object v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->pendingLongPress:Ljava/lang/Runnable;
 
     if-eqz v0, :cond_0
 
-    .line 2059
+    .line 2104
     sget-object v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->pendingLongPress:Ljava/lang/Runnable;
 
     invoke-virtual {p0, v0}, Landroid/view/View;->removeCallbacks(Ljava/lang/Runnable;)Z
 
-    .line 2060
+    .line 2105
     const/4 p0, 0x0
 
     sput-object p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->pendingLongPress:Ljava/lang/Runnable;
 
-    .line 2062
+    .line 2107
     :cond_0
     const/4 p0, 0x0
 
     sput-boolean p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->pendingDrag:Z
 
-    .line 2063
+    .line 2108
     return-void
 .end method
 
 .method private static captureSnapshot(Landroid/inputmethodservice/InputMethodService;)V
-    .locals 4
+    .locals 9
 
-    .line 1631
+    .line 1638
     sget-boolean v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->inputViewInPortraitModeSet:Z
+
+    const/4 v1, 0x1
+
+    const/4 v2, 0x0
 
     if-eqz v0, :cond_0
 
@@ -2080,11 +2192,11 @@
     :cond_0
     const/4 v0, 0x0
 
-    .line 1632
+    .line 1639
     :goto_0
-    const/4 v1, 0x0
+    const/4 v3, 0x0
 
-    if-eqz p0, :cond_8
+    if-eqz p0, :cond_a
 
     if-nez v0, :cond_1
 
@@ -2092,18 +2204,18 @@
 
     if-nez v0, :cond_1
 
-    goto :goto_5
+    goto/16 :goto_7
 
-    .line 1636
+    .line 1643
     :cond_1
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->serviceWindow(Landroid/inputmethodservice/InputMethodService;)Landroid/view/Window;
 
     move-result-object v0
 
-    .line 1637
+    .line 1644
     if-nez v0, :cond_2
 
-    move-object v0, v1
+    move-object v0, v3
 
     goto :goto_1
 
@@ -2112,11 +2224,11 @@
 
     move-result-object v0
 
-    .line 1638
+    .line 1645
     :goto_1
     if-nez v0, :cond_3
 
-    move-object v0, v1
+    move-object v0, v3
 
     goto :goto_2
 
@@ -2125,109 +2237,180 @@
 
     move-result-object v0
 
-    .line 1639
-    :goto_2
-    if-eqz v0, :cond_7
-
-    invoke-virtual {v0}, Landroid/view/View;->getParent()Landroid/view/ViewParent;
-
-    move-result-object v2
-
-    instance-of v2, v2, Landroid/view/View;
-
-    if-nez v2, :cond_4
-
-    goto :goto_4
-
-    .line 1643
-    :cond_4
-    invoke-virtual {v0}, Landroid/view/View;->getParent()Landroid/view/ViewParent;
-
-    move-result-object v0
-
-    check-cast v0, Landroid/view/View;
-
-    .line 1644
-    invoke-virtual {v0}, Landroid/view/View;->getWidth()I
-
-    move-result v2
-
-    .line 1645
-    invoke-virtual {v0}, Landroid/view/View;->getHeight()I
-
-    move-result v3
-
     .line 1646
-    if-lez v2, :cond_6
+    :goto_2
+    const/4 v4, 0x0
 
-    if-gtz v3, :cond_5
+    if-nez v0, :cond_4
+
+    const/4 v5, 0x0
 
     goto :goto_3
 
-    .line 1650
+    :cond_4
+    invoke-virtual {v0}, Landroid/view/View;->getScaleX()F
+
+    move-result v5
+
+    .line 1647
+    :goto_3
+    if-nez v0, :cond_5
+
+    const/4 v6, 0x0
+
+    goto :goto_4
+
     :cond_5
-    sget-object v1, Landroid/graphics/Bitmap$Config;->ARGB_8888:Landroid/graphics/Bitmap$Config;
+    invoke-virtual {v0}, Landroid/view/View;->getScaleY()F
 
-    invoke-static {v2, v3, v1}, Landroid/graphics/Bitmap;->createBitmap(IILandroid/graphics/Bitmap$Config;)Landroid/graphics/Bitmap;
+    move-result v6
 
-    move-result-object v1
+    .line 1648
+    :goto_4
+    if-eqz v0, :cond_9
 
-    .line 1651
-    new-instance v2, Landroid/graphics/Canvas;
+    invoke-virtual {v0}, Landroid/view/View;->getWidth()I
 
-    invoke-direct {v2, v1}, Landroid/graphics/Canvas;-><init>(Landroid/graphics/Bitmap;)V
+    move-result v7
 
-    invoke-virtual {v0, v2}, Landroid/view/View;->draw(Landroid/graphics/Canvas;)V
+    if-lez v7, :cond_9
 
-    .line 1652
-    sput-object v1, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->snapshotBitmap:Landroid/graphics/Bitmap;
+    invoke-virtual {v0}, Landroid/view/View;->getHeight()I
 
-    .line 1653
+    move-result v7
+
+    if-lez v7, :cond_9
+
+    cmpg-float v7, v5, v4
+
+    if-lez v7, :cond_9
+
+    cmpg-float v4, v6, v4
+
+    if-gtz v4, :cond_6
+
+    goto :goto_6
+
+    .line 1655
+    :cond_6
+    invoke-virtual {v0}, Landroid/view/View;->getWidth()I
+
+    move-result v4
+
+    int-to-float v4, v4
+
+    mul-float v4, v4, v5
+
+    invoke-static {v4}, Ljava/lang/Math;->round(F)I
+
+    move-result v4
+
+    .line 1656
+    invoke-virtual {v0}, Landroid/view/View;->getHeight()I
+
+    move-result v7
+
+    int-to-float v7, v7
+
+    mul-float v7, v7, v6
+
+    invoke-static {v7}, Ljava/lang/Math;->round(F)I
+
+    move-result v7
+
+    .line 1657
+    if-lez v4, :cond_8
+
+    if-gtz v7, :cond_7
+
+    goto :goto_5
+
+    .line 1661
+    :cond_7
+    const/4 v3, 0x2
+
+    new-array v3, v3, [I
+
+    .line 1662
+    invoke-virtual {v0, v3}, Landroid/view/View;->getLocationOnScreen([I)V
+
+    .line 1663
+    sget-object v8, Landroid/graphics/Bitmap$Config;->ARGB_8888:Landroid/graphics/Bitmap$Config;
+
+    invoke-static {v4, v7, v8}, Landroid/graphics/Bitmap;->createBitmap(IILandroid/graphics/Bitmap$Config;)Landroid/graphics/Bitmap;
+
+    move-result-object v4
+
+    .line 1664
+    new-instance v7, Landroid/graphics/Canvas;
+
+    invoke-direct {v7, v4}, Landroid/graphics/Canvas;-><init>(Landroid/graphics/Bitmap;)V
+
+    .line 1665
+    invoke-virtual {v7, v5, v6}, Landroid/graphics/Canvas;->scale(FF)V
+
+    .line 1666
+    invoke-virtual {v0, v7}, Landroid/view/View;->draw(Landroid/graphics/Canvas;)V
+
+    .line 1667
+    sput-object v4, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->snapshotBitmap:Landroid/graphics/Bitmap;
+
+    .line 1668
+    aget v0, v3, v2
+
+    sput v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->snapshotLeft:I
+
+    .line 1669
+    aget v0, v3, v1
+
+    sput v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->snapshotTop:I
+
+    .line 1670
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->isPortrait(Landroid/content/Context;)Z
 
     move-result p0
 
     sput-boolean p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->snapshotPortrait:Z
 
-    .line 1654
+    .line 1671
     invoke-static {}, Landroid/os/SystemClock;->uptimeMillis()J
 
     move-result-wide v0
 
     sput-wide v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->snapshotTakenAtMs:J
 
-    .line 1655
+    .line 1672
     return-void
 
-    .line 1647
-    :cond_6
-    :goto_3
-    sput-object v1, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->snapshotBitmap:Landroid/graphics/Bitmap;
+    .line 1658
+    :cond_8
+    :goto_5
+    sput-object v3, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->snapshotBitmap:Landroid/graphics/Bitmap;
 
-    .line 1648
+    .line 1659
+    return-void
+
+    .line 1650
+    :cond_9
+    :goto_6
+    sput-object v3, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->snapshotBitmap:Landroid/graphics/Bitmap;
+
+    .line 1651
     return-void
 
     .line 1640
-    :cond_7
-    :goto_4
-    sput-object v1, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->snapshotBitmap:Landroid/graphics/Bitmap;
+    :cond_a
+    :goto_7
+    sput-object v3, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->snapshotBitmap:Landroid/graphics/Bitmap;
 
     .line 1641
-    return-void
-
-    .line 1633
-    :cond_8
-    :goto_5
-    sput-object v1, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->snapshotBitmap:Landroid/graphics/Bitmap;
-
-    .line 1634
     return-void
 .end method
 
 .method private static clamp01(F)F
     .locals 1
 
-    .line 2290
+    .line 2335
     const/high16 v0, 0x3f800000    # 1.0f
 
     invoke-static {v0, p0}, Ljava/lang/Math;->min(FF)F
@@ -2268,7 +2451,7 @@
 .method private static density(Landroid/view/View;)F
     .locals 0
 
-    .line 2294
+    .line 2339
     invoke-virtual {p0}, Landroid/view/View;->getResources()Landroid/content/res/Resources;
 
     move-result-object p0
@@ -2285,20 +2468,20 @@
 .method private static detachSnapshotCover()V
     .locals 3
 
-    .line 1718
+    .line 1763
     sget-object v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->snapshotCover:Landroid/widget/ImageView;
 
-    .line 1719
+    .line 1764
     const/4 v1, 0x0
 
     sput-object v1, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->snapshotCover:Landroid/widget/ImageView;
 
-    .line 1720
+    .line 1765
     if-nez v0, :cond_0
 
     return-void
 
-    .line 1721
+    .line 1766
     :cond_0
     invoke-virtual {v0}, Landroid/widget/ImageView;->getParent()Landroid/view/ViewParent;
 
@@ -2308,7 +2491,7 @@
 
     if-eqz v2, :cond_1
 
-    .line 1722
+    .line 1767
     invoke-virtual {v0}, Landroid/widget/ImageView;->getParent()Landroid/view/ViewParent;
 
     move-result-object v2
@@ -2317,24 +2500,24 @@
 
     invoke-virtual {v2, v0}, Landroid/view/ViewGroup;->removeView(Landroid/view/View;)V
 
-    .line 1724
+    .line 1769
     :cond_1
     invoke-virtual {v0, v1}, Landroid/widget/ImageView;->setImageBitmap(Landroid/graphics/Bitmap;)V
 
-    .line 1725
+    .line 1770
     return-void
 .end method
 
 .method private static distance(FFFF)F
     .locals 0
 
-    .line 2021
+    .line 2066
     sub-float/2addr p0, p2
 
-    .line 2022
+    .line 2067
     sub-float/2addr p1, p3
 
-    .line 2023
+    .line 2068
     mul-float p0, p0, p0
 
     mul-float p1, p1, p1
@@ -2355,7 +2538,7 @@
 .method private static distanceSquared(II)I
     .locals 3
 
-    .line 1388
+    .line 1392
     invoke-static {p0}, Landroid/graphics/Color;->red(I)I
 
     move-result v0
@@ -2366,7 +2549,7 @@
 
     sub-int/2addr v0, v1
 
-    .line 1389
+    .line 1393
     invoke-static {p0}, Landroid/graphics/Color;->green(I)I
 
     move-result v1
@@ -2377,7 +2560,7 @@
 
     sub-int/2addr v1, v2
 
-    .line 1390
+    .line 1394
     invoke-static {p0}, Landroid/graphics/Color;->blue(I)I
 
     move-result p0
@@ -2388,7 +2571,7 @@
 
     sub-int/2addr p0, p1
 
-    .line 1391
+    .line 1395
     mul-int v0, v0, v0
 
     mul-int v1, v1, v1
@@ -2498,7 +2681,7 @@
 .method private static ensureCardShadow(Landroid/view/View;F)V
     .locals 3
 
-    .line 1435
+    .line 1439
     invoke-virtual {p0}, Landroid/view/View;->getParent()Landroid/view/ViewParent;
 
     move-result-object p1
@@ -2509,7 +2692,7 @@
 
     return-void
 
-    .line 1436
+    .line 1440
     :cond_0
     invoke-virtual {p0}, Landroid/view/View;->getParent()Landroid/view/ViewParent;
 
@@ -2517,7 +2700,7 @@
 
     check-cast p1, Landroid/view/ViewGroup;
 
-    .line 1437
+    .line 1441
     sget-object v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->cardShadow:Lcom/google/android/inputmethod/pinyin/FloatingCardShadow;
 
     if-eqz v0, :cond_1
@@ -2530,11 +2713,11 @@
 
     if-eq v0, p1, :cond_2
 
-    .line 1438
+    .line 1442
     :cond_1
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->removeCardShadow()V
 
-    .line 1439
+    .line 1443
     new-instance v0, Lcom/google/android/inputmethod/pinyin/FloatingCardShadow;
 
     invoke-virtual {p0}, Landroid/view/View;->getContext()Landroid/content/Context;
@@ -2549,7 +2732,7 @@
 
     sput-object v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->cardShadow:Lcom/google/android/inputmethod/pinyin/FloatingCardShadow;
 
-    .line 1440
+    .line 1444
     sget-object v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->cardShadow:Lcom/google/android/inputmethod/pinyin/FloatingCardShadow;
 
     new-instance v1, Landroid/widget/FrameLayout$LayoutParams;
@@ -2562,21 +2745,21 @@
 
     invoke-virtual {p1, v0, v2, v1}, Landroid/view/ViewGroup;->addView(Landroid/view/View;ILandroid/view/ViewGroup$LayoutParams;)V
 
-    .line 1442
+    .line 1446
     sget-object v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->cardShadow:Lcom/google/android/inputmethod/pinyin/FloatingCardShadow;
 
     const/high16 v1, -0x40800000    # -1.0f
 
     invoke-virtual {v0, v1}, Lcom/google/android/inputmethod/pinyin/FloatingCardShadow;->setTranslationZ(F)V
 
-    .line 1443
+    .line 1447
     new-instance v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$6;
 
     invoke-direct {v0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$6;-><init>()V
 
     sput-object v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->cardShadowSync:Landroid/view/ViewTreeObserver$OnPreDrawListener;
 
-    .line 1450
+    .line 1454
     invoke-virtual {p1}, Landroid/view/ViewGroup;->getViewTreeObserver()Landroid/view/ViewTreeObserver;
 
     move-result-object p1
@@ -2585,28 +2768,28 @@
 
     invoke-virtual {p1, v0}, Landroid/view/ViewTreeObserver;->addOnPreDrawListener(Landroid/view/ViewTreeObserver$OnPreDrawListener;)V
 
-    .line 1454
+    .line 1458
     :cond_2
     sput-object p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->cardShadowArea:Landroid/view/View;
 
-    .line 1455
+    .line 1459
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->syncCardShadow()V
 
-    .line 1456
+    .line 1460
     return-void
 .end method
 
 .method private static ensureHandle(Landroid/view/View;Landroid/view/View;F)V
     .locals 3
 
-    .line 1161
+    .line 1165
     sget-boolean v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->editing:Z
 
     if-eqz v0, :cond_0
 
     return-void
 
-    .line 1164
+    .line 1168
     :cond_0
     const/high16 v0, 0x3f800000    # 1.0f
 
@@ -2624,24 +2807,24 @@
 
     if-lt p2, v0, :cond_1
 
-    .line 1165
+    .line 1169
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->removeHandle()V
 
-    .line 1166
+    .line 1170
     return-void
 
-    .line 1168
+    .line 1172
     :cond_1
     invoke-static {p0, p1}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->handleHost(Landroid/view/View;Landroid/view/View;)Landroid/view/ViewGroup;
 
     move-result-object p2
 
-    .line 1169
+    .line 1173
     if-nez p2, :cond_2
 
     return-void
 
-    .line 1170
+    .line 1174
     :cond_2
     const/high16 v0, 0x41a00000    # 20.0f
 
@@ -2655,7 +2838,7 @@
 
     move-result v0
 
-    .line 1171
+    .line 1175
     sget-object v1, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->handle:Lcom/google/android/inputmethod/pinyin/FloatingKeyboardHandle;
 
     if-eqz v1, :cond_3
@@ -2668,11 +2851,11 @@
 
     if-eq v1, p2, :cond_4
 
-    .line 1172
+    .line 1176
     :cond_3
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->removeHandle()V
 
-    .line 1173
+    .line 1177
     new-instance v1, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardHandle;
 
     invoke-virtual {p0}, Landroid/view/View;->getContext()Landroid/content/Context;
@@ -2683,7 +2866,7 @@
 
     sput-object v1, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->handle:Lcom/google/android/inputmethod/pinyin/FloatingKeyboardHandle;
 
-    .line 1174
+    .line 1178
     sget-object p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->handle:Lcom/google/android/inputmethod/pinyin/FloatingKeyboardHandle;
 
     new-instance v1, Landroid/widget/FrameLayout$LayoutParams;
@@ -2694,41 +2877,41 @@
 
     invoke-virtual {p0, v1}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardHandle;->setLayoutParams(Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 1175
+    .line 1179
     sget-object p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->handle:Lcom/google/android/inputmethod/pinyin/FloatingKeyboardHandle;
 
     invoke-virtual {p2, p0}, Landroid/view/ViewGroup;->addView(Landroid/view/View;)V
 
-    .line 1176
+    .line 1180
     sget-object p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->handle:Lcom/google/android/inputmethod/pinyin/FloatingKeyboardHandle;
 
     invoke-virtual {p0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardHandle;->bringToFront()V
 
-    .line 1177
+    .line 1181
     sget p0, Landroid/os/Build$VERSION;->SDK_INT:I
 
     const/16 v1, 0x15
 
     if-lt p0, v1, :cond_4
 
-    .line 1180
+    .line 1184
     sget-object p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->handle:Lcom/google/android/inputmethod/pinyin/FloatingKeyboardHandle;
 
     int-to-float v1, v0
 
     invoke-virtual {p0, v1}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardHandle;->setElevation(F)V
 
-    .line 1183
+    .line 1187
     :cond_4
     invoke-static {p2, p1}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->attachIdleProbe(Landroid/view/ViewGroup;Landroid/view/View;)V
 
-    .line 1184
+    .line 1188
     invoke-static {p1}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->scheduleIdleFade(Landroid/view/View;)V
 
-    .line 1185
+    .line 1189
     invoke-static {p2, p1, v0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->updateHandleBounds(Landroid/view/ViewGroup;Landroid/view/View;I)V
 
-    .line 1188
+    .line 1192
     sget-object p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->handle:Lcom/google/android/inputmethod/pinyin/FloatingKeyboardHandle;
 
     if-eqz p0, :cond_6
@@ -2737,45 +2920,45 @@
 
     if-eq p0, p1, :cond_6
 
-    .line 1189
+    .line 1193
     invoke-static {p1}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->functionLayerColor(Landroid/view/View;)I
 
     move-result p0
 
-    .line 1190
+    .line 1194
     invoke-static {p1}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->functionLayerFill(Landroid/view/View;)I
 
     move-result p2
 
-    .line 1191
+    .line 1195
     if-eqz p0, :cond_5
 
-    .line 1192
+    .line 1196
     sget-object v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->handle:Lcom/google/android/inputmethod/pinyin/FloatingKeyboardHandle;
 
     invoke-virtual {v0, p0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardHandle;->setBarColor(I)V
 
-    .line 1193
+    .line 1197
     sput-object p1, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->handleColorSource:Landroid/view/View;
 
-    .line 1195
+    .line 1199
     :cond_5
     if-eqz p2, :cond_6
 
     invoke-static {p1, p2}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->paintCardSurface(Landroid/view/View;I)V
 
-    .line 1197
+    .line 1201
     :cond_6
     invoke-static {p1}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->hideTopHairline(Landroid/view/View;)V
 
-    .line 1198
+    .line 1202
     return-void
 .end method
 
 .method private static enterEditMode(Landroid/view/View;Landroid/view/View;)V
     .locals 5
 
-    .line 1558
+    .line 1562
     sget-boolean v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->editing:Z
 
     if-nez v0, :cond_3
@@ -2784,48 +2967,48 @@
 
     goto :goto_0
 
-    .line 1559
+    .line 1563
     :cond_0
     invoke-static {p0, p1}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->handleHost(Landroid/view/View;Landroid/view/View;)Landroid/view/ViewGroup;
 
     move-result-object v0
 
-    .line 1560
+    .line 1564
     if-nez v0, :cond_1
 
     return-void
 
-    .line 1561
+    .line 1565
     :cond_1
     const/4 v1, 0x1
 
     sput-boolean v1, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->editing:Z
 
-    .line 1562
+    .line 1566
     const/4 v1, 0x0
 
     sput-boolean v1, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->dragging:Z
 
-    .line 1563
+    .line 1567
     sput-boolean v1, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->scaling:Z
 
-    .line 1564
+    .line 1568
     sput-boolean v1, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->armingEdit:Z
 
-    .line 1565
+    .line 1569
     sget-object v2, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->idleHandler:Landroid/os/Handler;
 
     sget-object v3, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->fadeOut:Ljava/lang/Runnable;
 
     invoke-virtual {v2, v3}, Landroid/os/Handler;->removeCallbacks(Ljava/lang/Runnable;)V
 
-    .line 1567
+    .line 1571
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->removeHandle()V
 
-    .line 1568
+    .line 1572
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->removeEditOverlay()V
 
-    .line 1571
+    .line 1575
     new-instance v2, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardEditView;
 
     invoke-virtual {p1}, Landroid/view/View;->getContext()Landroid/content/Context;
@@ -2836,7 +3019,7 @@
 
     sput-object v2, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->editOverlay:Lcom/google/android/inputmethod/pinyin/FloatingKeyboardEditView;
 
-    .line 1572
+    .line 1576
     sget-object v2, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->editOverlay:Lcom/google/android/inputmethod/pinyin/FloatingKeyboardEditView;
 
     new-instance v3, Landroid/widget/FrameLayout$LayoutParams;
@@ -2847,7 +3030,7 @@
 
     invoke-virtual {v2, v3}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardEditView;->setLayoutParams(Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 1574
+    .line 1578
     sget-object v2, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->editOverlay:Lcom/google/android/inputmethod/pinyin/FloatingKeyboardEditView;
 
     new-instance v3, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$8;
@@ -2856,24 +3039,24 @@
 
     invoke-virtual {v2, v3}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardEditView;->setListener(Lcom/google/android/inputmethod/pinyin/FloatingKeyboardEditView$Listener;)V
 
-    .line 1597
+    .line 1601
     sget-object v2, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->editOverlay:Lcom/google/android/inputmethod/pinyin/FloatingKeyboardEditView;
 
     invoke-virtual {v0, v2}, Landroid/view/ViewGroup;->addView(Landroid/view/View;)V
 
-    .line 1598
+    .line 1602
     sget-object v2, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->editOverlay:Lcom/google/android/inputmethod/pinyin/FloatingKeyboardEditView;
 
     invoke-virtual {v2}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardEditView;->bringToFront()V
 
-    .line 1599
+    .line 1603
     sget v2, Landroid/os/Build$VERSION;->SDK_INT:I
 
     const/16 v3, 0x15
 
     if-lt v2, v3, :cond_2
 
-    .line 1600
+    .line 1604
     sget-object v2, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->editOverlay:Lcom/google/android/inputmethod/pinyin/FloatingKeyboardEditView;
 
     const/high16 v3, 0x41a00000    # 20.0f
@@ -2896,20 +3079,20 @@
 
     invoke-virtual {v2, p0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardEditView;->setElevation(F)V
 
-    .line 1602
+    .line 1606
     :cond_2
     invoke-static {v0, p1}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->updateEditBounds(Landroid/view/ViewGroup;Landroid/view/View;)V
 
-    .line 1603
+    .line 1607
     invoke-virtual {p1, v1}, Landroid/view/View;->performHapticFeedback(I)Z
 
-    .line 1604
+    .line 1608
     invoke-virtual {p1}, Landroid/view/View;->invalidate()V
 
-    .line 1605
+    .line 1609
     return-void
 
-    .line 1558
+    .line 1562
     :cond_3
     :goto_0
     return-void
@@ -2918,38 +3101,38 @@
 .method private static exitEditMode(Landroid/view/View;Landroid/view/View;)V
     .locals 1
 
-    .line 1786
+    .line 1831
     const/4 v0, 0x1
 
     invoke-static {p0, p1, v0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->exitEditMode(Landroid/view/View;Landroid/view/View;Z)V
 
-    .line 1787
+    .line 1832
     return-void
 .end method
 
 .method private static exitEditMode(Landroid/view/View;Landroid/view/View;Z)V
     .locals 6
 
-    .line 1790
+    .line 1835
     sget-boolean v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->editing:Z
 
     if-nez v0, :cond_0
 
     return-void
 
-    .line 1791
+    .line 1836
     :cond_0
     const/4 v0, 0x0
 
     sput-boolean v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->editing:Z
 
-    .line 1792
+    .line 1837
     sput-boolean v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->dragging:Z
 
-    .line 1793
+    .line 1838
     sput-boolean v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->scaling:Z
 
-    .line 1794
+    .line 1839
     sget v1, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->appliedScale:F
 
     const/4 v2, 0x0
@@ -2971,35 +3154,35 @@
 
     move-result v1
 
-    .line 1795
+    .line 1840
     :goto_0
     invoke-static {p0, p1, v1}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->freeRange(Landroid/view/View;Landroid/view/View;F)[F
 
     move-result-object v2
 
-    .line 1796
+    .line 1841
     if-eqz p2, :cond_2
 
     if-eqz v2, :cond_2
 
-    .line 1797
+    .line 1842
     invoke-virtual {p1}, Landroid/view/View;->getContext()Landroid/content/Context;
 
     move-result-object p2
 
-    .line 1798
+    .line 1843
     const/4 v3, 0x1
 
     invoke-static {p1, p0, v1, v2, v3}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->fractionFromTranslation(Landroid/view/View;Landroid/view/View;F[FZ)F
 
     move-result v3
 
-    .line 1799
+    .line 1844
     invoke-static {p1, p0, v1, v2, v0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->fractionFromTranslation(Landroid/view/View;Landroid/view/View;F[FZ)F
 
     move-result v0
 
-    .line 1800
+    .line 1845
     invoke-static {p2}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->preferences(Landroid/content/Context;)Landroid/content/SharedPreferences;
 
     move-result-object v2
@@ -3008,7 +3191,7 @@
 
     move-result-object v2
 
-    .line 1801
+    .line 1846
     const-string v4, "scale"
 
     invoke-interface {v2, v4, v1}, Landroid/content/SharedPreferences$Editor;->putFloat(Ljava/lang/String;F)Landroid/content/SharedPreferences$Editor;
@@ -3025,7 +3208,7 @@
 
     move-result-object v4
 
-    .line 1802
+    .line 1847
     invoke-static {p2}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->orientation(Landroid/content/Context;)Ljava/lang/String;
 
     move-result-object v5
@@ -3052,7 +3235,7 @@
 
     move-result-object v3
 
-    .line 1803
+    .line 1848
     invoke-static {p2}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->orientation(Landroid/content/Context;)Ljava/lang/String;
 
     move-result-object p2
@@ -3069,26 +3252,26 @@
 
     move-result-object p2
 
-    .line 1804
+    .line 1849
     invoke-interface {p2}, Landroid/content/SharedPreferences$Editor;->apply()V
 
-    .line 1806
+    .line 1851
     :cond_2
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->removeEditOverlay()V
 
-    .line 1807
+    .line 1852
     invoke-static {p0, p1, v1}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->applyPosition(Landroid/view/View;Landroid/view/View;F)Z
 
-    .line 1808
+    .line 1853
     invoke-static {p0, p1, v1}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->ensureHandle(Landroid/view/View;Landroid/view/View;F)V
 
-    .line 1809
+    .line 1854
     invoke-static {p1}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->scheduleIdleFade(Landroid/view/View;)V
 
-    .line 1810
+    .line 1855
     invoke-virtual {p0}, Landroid/view/View;->requestLayout()V
 
-    .line 1811
+    .line 1856
     return-void
 .end method
 
@@ -3143,7 +3326,7 @@
 .method private static findHairline(Landroid/view/View;)Landroid/view/View;
     .locals 9
 
-    .line 1239
+    .line 1243
     instance-of v0, p0, Landroid/view/ViewGroup;
 
     const/4 v1, 0x0
@@ -3152,11 +3335,11 @@
 
     return-object v1
 
-    .line 1240
+    .line 1244
     :cond_0
     check-cast p0, Landroid/view/ViewGroup;
 
-    .line 1241
+    .line 1245
     const/4 v0, 0x0
 
     const/4 v2, 0x0
@@ -3168,12 +3351,12 @@
 
     if-ge v2, v3, :cond_4
 
-    .line 1242
+    .line 1246
     invoke-virtual {p0, v2}, Landroid/view/ViewGroup;->getChildAt(I)Landroid/view/View;
 
     move-result-object v3
 
-    .line 1243
+    .line 1247
     invoke-virtual {v3}, Landroid/view/View;->getId()I
 
     move-result v4
@@ -3188,7 +3371,7 @@
 
     if-nez v4, :cond_1
 
-    .line 1244
+    .line 1248
     invoke-virtual {v3}, Landroid/view/View;->getHeight()I
 
     move-result v4
@@ -3215,7 +3398,7 @@
 
     if-gtz v8, :cond_1
 
-    .line 1245
+    .line 1249
     invoke-virtual {v3}, Landroid/view/View;->getWidth()I
 
     move-result v4
@@ -3245,30 +3428,30 @@
     :cond_1
     const/4 v4, 0x0
 
-    .line 1246
+    .line 1250
     :goto_1
     if-eqz v4, :cond_2
 
     return-object v3
 
-    .line 1247
+    .line 1251
     :cond_2
     invoke-static {v3}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->findHairline(Landroid/view/View;)Landroid/view/View;
 
     move-result-object v3
 
-    .line 1248
+    .line 1252
     if-eqz v3, :cond_3
 
     return-object v3
 
-    .line 1241
+    .line 1245
     :cond_3
     add-int/lit8 v2, v2, 0x1
 
     goto :goto_0
 
-    .line 1250
+    .line 1254
     :cond_4
     return-object v1
 .end method
@@ -3276,12 +3459,12 @@
 .method private static findKeyboardArea(Landroid/view/View;)Landroid/view/View;
     .locals 4
 
-    .line 2307
+    .line 2352
     sget v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->keyboardAreaId:I
 
     if-nez v0, :cond_0
 
-    .line 2308
+    .line 2353
     invoke-virtual {p0}, Landroid/view/View;->getContext()Landroid/content/Context;
 
     move-result-object v0
@@ -3290,7 +3473,7 @@
 
     move-result-object v0
 
-    .line 2309
+    .line 2354
     invoke-virtual {p0}, Landroid/view/View;->getResources()Landroid/content/res/Resources;
 
     move-result-object v1
@@ -3305,12 +3488,12 @@
 
     sput v1, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->keyboardAreaId:I
 
-    .line 2310
+    .line 2355
     sget v1, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->keyboardAreaId:I
 
     if-nez v1, :cond_0
 
-    .line 2311
+    .line 2356
     new-instance p0, Ljava/lang/StringBuilder;
 
     invoke-direct {p0}, Ljava/lang/StringBuilder;-><init>()V
@@ -3333,12 +3516,12 @@
 
     invoke-static {v0, p0}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;)I
 
-    .line 2312
+    .line 2357
     const/4 p0, 0x0
 
     return-object p0
 
-    .line 2315
+    .line 2360
     :cond_0
     sget v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->keyboardAreaId:I
 
@@ -3352,10 +3535,10 @@
 .method private static fractionFromTranslation(Landroid/view/View;Landroid/view/View;F[FZ)F
     .locals 0
 
-    .line 2262
+    .line 2307
     if-eqz p4, :cond_0
 
-    .line 2263
+    .line 2308
     invoke-virtual {p0}, Landroid/view/View;->getTranslationX()F
 
     move-result p4
@@ -3378,7 +3561,7 @@
 
     return p0
 
-    .line 2266
+    .line 2311
     :cond_0
     invoke-virtual {p0}, Landroid/view/View;->getTranslationY()F
 
@@ -3404,27 +3587,27 @@
 .method private static freeRange(Landroid/view/View;Landroid/view/View;F)[F
     .locals 2
 
-    .line 1148
+    .line 1152
     invoke-virtual {p0}, Landroid/view/View;->getWidth()I
 
     move-result v0
 
-    .line 1149
+    .line 1153
     invoke-virtual {p0}, Landroid/view/View;->getHeight()I
 
     move-result p0
 
-    .line 1150
+    .line 1154
     invoke-virtual {p1}, Landroid/view/View;->getWidth()I
 
     move-result v1
 
-    .line 1151
+    .line 1155
     invoke-virtual {p1}, Landroid/view/View;->getHeight()I
 
     move-result p1
 
-    .line 1152
+    .line 1156
     if-lez v0, :cond_1
 
     if-lez p0, :cond_1
@@ -3435,7 +3618,7 @@
 
     goto :goto_0
 
-    .line 1153
+    .line 1157
     :cond_0
     int-to-float v0, v0
 
@@ -3445,7 +3628,7 @@
 
     sub-float/2addr v0, v1
 
-    .line 1154
+    .line 1158
     const/high16 v1, 0x3f800000    # 1.0f
 
     invoke-static {v1, v0}, Ljava/lang/Math;->max(FF)F
@@ -3460,7 +3643,7 @@
 
     sub-float/2addr p0, p1
 
-    .line 1155
+    .line 1159
     invoke-static {v1, p0}, Ljava/lang/Math;->max(FF)F
 
     move-result p0
@@ -3477,10 +3660,10 @@
 
     aput p0, p1, p2
 
-    .line 1153
+    .line 1157
     return-object p1
 
-    .line 1152
+    .line 1156
     :cond_1
     :goto_0
     const/4 p0, 0x0
@@ -3491,19 +3674,19 @@
 .method private static functionLayerColor(Landroid/view/View;)I
     .locals 7
 
-    .line 1301
+    .line 1305
     const/4 v0, 0x7
 
     new-array v1, v0, [I
 
     fill-array-data v1, :array_0
 
-    .line 1303
+    .line 1307
     invoke-virtual {p0}, Landroid/view/View;->getRootView()Landroid/view/View;
 
     move-result-object v2
 
-    .line 1304
+    .line 1308
     const/4 v3, 0x0
 
     const/4 v4, 0x0
@@ -3513,7 +3696,7 @@
 
     aget v5, v1, v4
 
-    .line 1305
+    .line 1309
     if-nez v2, :cond_0
 
     const/4 v5, 0x0
@@ -3525,7 +3708,7 @@
 
     move-result-object v5
 
-    .line 1306
+    .line 1310
     :goto_1
     if-eqz v5, :cond_3
 
@@ -3537,7 +3720,7 @@
 
     goto :goto_2
 
-    .line 1309
+    .line 1313
     :cond_1
     invoke-virtual {v5}, Landroid/view/View;->getWidth()I
 
@@ -3553,25 +3736,25 @@
 
     goto :goto_2
 
-    .line 1310
+    .line 1314
     :cond_2
     invoke-static {p0, v5}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->functionRowInk(Landroid/view/View;Landroid/view/View;)I
 
     move-result v5
 
-    .line 1311
+    .line 1315
     if-eqz v5, :cond_3
 
     return v5
 
-    .line 1304
+    .line 1308
     :cond_3
     :goto_2
     add-int/lit8 v4, v4, 0x1
 
     goto :goto_0
 
-    .line 1313
+    .line 1317
     :cond_4
     return v3
 
@@ -3592,17 +3775,17 @@
 .method private static functionLayerFill(Landroid/view/View;)I
     .locals 6
 
-    .line 1277
+    .line 1281
     invoke-virtual {p0}, Landroid/view/View;->getWidth()I
 
     move-result v0
 
-    .line 1278
+    .line 1282
     invoke-virtual {p0}, Landroid/view/View;->getHeight()I
 
     move-result v1
 
-    .line 1279
+    .line 1283
     const/4 v2, 0x0
 
     const/16 v3, 0x8
@@ -3613,7 +3796,7 @@
 
     goto :goto_1
 
-    .line 1280
+    .line 1284
     :cond_0
     invoke-virtual {p0}, Landroid/view/View;->getPaddingBottom()I
 
@@ -3631,7 +3814,7 @@
 
     sub-int/2addr v3, v4
 
-    .line 1281
+    .line 1285
     if-ltz v3, :cond_1
 
     if-lt v3, v1, :cond_2
@@ -3639,7 +3822,7 @@
     :cond_1
     add-int/lit8 v3, v1, -0x2
 
-    .line 1283
+    .line 1287
     :cond_2
     :try_start_0
     sget-object v5, Landroid/graphics/Bitmap$Config;->ARGB_8888:Landroid/graphics/Bitmap$Config;
@@ -3648,29 +3831,29 @@
 
     move-result-object v1
 
-    .line 1285
+    .line 1289
     new-instance v5, Landroid/graphics/Canvas;
 
     invoke-direct {v5, v1}, Landroid/graphics/Canvas;-><init>(Landroid/graphics/Bitmap;)V
 
     invoke-virtual {p0, v5}, Landroid/view/View;->draw(Landroid/graphics/Canvas;)V
 
-    .line 1286
+    .line 1290
     invoke-virtual {v1, v4, v3}, Landroid/graphics/Bitmap;->getPixel(II)I
 
     move-result p0
 
-    .line 1287
+    .line 1291
     add-int/lit8 v0, v0, -0x3
 
     invoke-virtual {v1, v0, v3}, Landroid/graphics/Bitmap;->getPixel(II)I
 
     move-result v0
 
-    .line 1288
+    .line 1292
     invoke-virtual {v1}, Landroid/graphics/Bitmap;->recycle()V
 
-    .line 1289
+    .line 1293
     invoke-static {p0}, Landroid/graphics/Color;->alpha(I)I
 
     move-result v1
@@ -3681,7 +3864,7 @@
 
     return p0
 
-    .line 1290
+    .line 1294
     :cond_3
     invoke-static {v0}, Landroid/graphics/Color;->alpha(I)I
 
@@ -3693,19 +3876,19 @@
 
     return v0
 
-    .line 1293
+    .line 1297
     :cond_4
     goto :goto_0
 
-    .line 1291
+    .line 1295
     :catchall_0
     move-exception p0
 
-    .line 1294
+    .line 1298
     :goto_0
     return v2
 
-    .line 1279
+    .line 1283
     :cond_5
     :goto_1
     return v2
@@ -3714,24 +3897,24 @@
 .method private static functionRowInk(Landroid/view/View;Landroid/view/View;)I
     .locals 17
 
-    .line 1326
+    .line 1330
     move-object/from16 v0, p0
 
     invoke-virtual {v0}, Landroid/view/View;->getWidth()I
 
     move-result v1
 
-    .line 1327
+    .line 1331
     invoke-virtual {v0}, Landroid/view/View;->getHeight()I
 
     move-result v2
 
-    .line 1328
+    .line 1332
     invoke-virtual {v0}, Landroid/view/View;->getScaleX()F
 
     move-result v3
 
-    .line 1329
+    .line 1333
     const/4 v4, 0x0
 
     if-lez v1, :cond_e
@@ -3746,25 +3929,25 @@
 
     goto/16 :goto_8
 
-    .line 1331
+    .line 1335
     :cond_0
     const/4 v5, 0x2
 
     :try_start_0
     new-array v6, v5, [I
 
-    .line 1332
+    .line 1336
     new-array v5, v5, [I
 
-    .line 1333
+    .line 1337
     invoke-virtual {v0, v6}, Landroid/view/View;->getLocationOnScreen([I)V
 
-    .line 1334
+    .line 1338
     move-object/from16 v7, p1
 
     invoke-virtual {v7, v5}, Landroid/view/View;->getLocationOnScreen([I)V
 
-    .line 1336
+    .line 1340
     aget v8, v5, v4
 
     aget v9, v6, v4
@@ -3779,7 +3962,7 @@
 
     move-result v8
 
-    .line 1337
+    .line 1341
     const/4 v9, 0x1
 
     aget v5, v5, v9
@@ -3796,39 +3979,39 @@
 
     move-result v3
 
-    .line 1338
+    .line 1342
     invoke-virtual {v7}, Landroid/view/View;->getWidth()I
 
     move-result v5
 
-    .line 1339
+    .line 1343
     invoke-virtual {v7}, Landroid/view/View;->getHeight()I
 
     move-result v6
 
-    .line 1341
+    .line 1345
     sget-object v7, Landroid/graphics/Bitmap$Config;->ARGB_8888:Landroid/graphics/Bitmap$Config;
 
     invoke-static {v1, v2, v7}, Landroid/graphics/Bitmap;->createBitmap(IILandroid/graphics/Bitmap$Config;)Landroid/graphics/Bitmap;
 
     move-result-object v7
 
-    .line 1343
+    .line 1347
     new-instance v10, Landroid/graphics/Canvas;
 
     invoke-direct {v10, v7}, Landroid/graphics/Canvas;-><init>(Landroid/graphics/Bitmap;)V
 
     invoke-virtual {v0, v10}, Landroid/view/View;->draw(Landroid/graphics/Canvas;)V
 
-    .line 1344
+    .line 1348
     const/16 v0, 0x40
 
     new-array v10, v0, [I
 
-    .line 1345
+    .line 1349
     nop
 
-    .line 1346
+    .line 1350
     const/4 v11, 0x1
 
     const/4 v12, 0x0
@@ -3840,21 +4023,21 @@
 
     if-ge v12, v0, :cond_5
 
-    .line 1347
+    .line 1351
     mul-int v13, v6, v11
 
     div-int/lit8 v13, v13, 0x5
 
     add-int/2addr v13, v3
 
-    .line 1348
+    .line 1352
     if-ltz v13, :cond_4
 
     if-lt v13, v2, :cond_1
 
     goto :goto_3
 
-    .line 1349
+    .line 1353
     :cond_1
     const/4 v14, 0x1
 
@@ -3865,21 +4048,21 @@
 
     if-ge v12, v0, :cond_4
 
-    .line 1350
+    .line 1354
     mul-int v15, v5, v14
 
     div-int/lit8 v15, v15, 0x11
 
     add-int/2addr v15, v8
 
-    .line 1351
+    .line 1355
     if-ltz v15, :cond_3
 
     if-lt v15, v1, :cond_2
 
     goto :goto_2
 
-    .line 1352
+    .line 1356
     :cond_2
     add-int/lit8 v16, v12, 0x1
 
@@ -3891,37 +4074,37 @@
 
     move/from16 v12, v16
 
-    .line 1349
+    .line 1353
     :cond_3
     :goto_2
     add-int/lit8 v14, v14, 0x1
 
     goto :goto_1
 
-    .line 1346
+    .line 1350
     :cond_4
     :goto_3
     add-int/lit8 v11, v11, 0x1
 
     goto :goto_0
 
-    .line 1355
+    .line 1359
     :cond_5
     invoke-virtual {v7}, Landroid/graphics/Bitmap;->recycle()V
 
-    .line 1356
+    .line 1360
     if-nez v12, :cond_6
 
     return v4
 
-    .line 1358
+    .line 1362
     :cond_6
     nop
 
-    .line 1359
+    .line 1363
     nop
 
-    .line 1360
+    .line 1364
     const/4 v0, 0x0
 
     const/4 v1, 0x0
@@ -3931,10 +4114,10 @@
     :goto_4
     if-ge v0, v12, :cond_a
 
-    .line 1361
+    .line 1365
     nop
 
-    .line 1362
+    .line 1366
     const/4 v3, 0x0
 
     const/4 v5, 0x0
@@ -3942,7 +4125,7 @@
     :goto_5
     if-ge v3, v12, :cond_8
 
-    .line 1363
+    .line 1367
     aget v6, v10, v3
 
     aget v7, v10, v0
@@ -3951,38 +4134,38 @@
 
     add-int/lit8 v5, v5, 0x1
 
-    .line 1362
+    .line 1366
     :cond_7
     add-int/lit8 v3, v3, 0x1
 
     goto :goto_5
 
-    .line 1365
+    .line 1369
     :cond_8
     if-le v5, v2, :cond_9
 
-    .line 1366
+    .line 1370
     nop
 
-    .line 1367
+    .line 1371
     aget v1, v10, v0
 
     move v2, v5
 
-    .line 1360
+    .line 1364
     :cond_9
     add-int/lit8 v0, v0, 0x1
 
     goto :goto_4
 
-    .line 1371
+    .line 1375
     :cond_a
     nop
 
-    .line 1372
+    .line 1376
     nop
 
-    .line 1373
+    .line 1377
     const/4 v0, 0x0
 
     const/4 v2, 0x0
@@ -3992,33 +4175,33 @@
     :goto_6
     if-ge v0, v12, :cond_c
 
-    .line 1374
+    .line 1378
     aget v5, v10, v0
 
     invoke-static {v5, v1}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->distanceSquared(II)I
 
     move-result v5
 
-    .line 1375
+    .line 1379
     if-le v5, v2, :cond_b
 
-    .line 1376
+    .line 1380
     nop
 
-    .line 1377
+    .line 1381
     aget v3, v10, v0
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
     move v2, v5
 
-    .line 1373
+    .line 1377
     :cond_b
     add-int/lit8 v0, v0, 0x1
 
     goto :goto_6
 
-    .line 1381
+    .line 1385
     :cond_c
     const/16 v0, 0x640
 
@@ -4032,14 +4215,14 @@
     :goto_7
     return v4
 
-    .line 1382
+    .line 1386
     :catchall_0
     move-exception v0
 
-    .line 1383
+    .line 1387
     return v4
 
-    .line 1329
+    .line 1333
     :cond_e
     :goto_8
     return v4
@@ -4048,21 +4231,21 @@
 .method private static handleEditDrag(FFZ)V
     .locals 9
 
-    .line 1882
+    .line 1927
     sget-object v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->idleArea:Landroid/view/View;
 
-    .line 1883
+    .line 1928
     if-nez v0, :cond_0
 
     return-void
 
-    .line 1884
+    .line 1929
     :cond_0
     invoke-virtual {v0}, Landroid/view/View;->getRootView()Landroid/view/View;
 
     move-result-object v1
 
-    .line 1885
+    .line 1930
     sget v2, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->appliedScale:F
 
     const/4 v3, 0x0
@@ -4080,18 +4263,18 @@
     :cond_1
     const/high16 v2, 0x3f800000    # 1.0f
 
-    .line 1886
+    .line 1931
     :goto_0
     invoke-static {v1, v0, v2}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->freeRange(Landroid/view/View;Landroid/view/View;F)[F
 
     move-result-object v3
 
-    .line 1887
+    .line 1932
     if-nez v3, :cond_2
 
     return-void
 
-    .line 1889
+    .line 1934
     :cond_2
     sget-boolean v5, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->dragging:Z
 
@@ -4101,39 +4284,39 @@
 
     if-nez v5, :cond_3
 
-    .line 1890
+    .line 1935
     sput p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->dragDownRawX:F
 
-    .line 1891
+    .line 1936
     sput p1, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->dragDownRawY:F
 
-    .line 1892
+    .line 1937
     invoke-static {v0, v1, v2, v3, v6}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->fractionFromTranslation(Landroid/view/View;Landroid/view/View;F[FZ)F
 
     move-result v5
 
     sput v5, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->dragStartX:F
 
-    .line 1893
+    .line 1938
     invoke-static {v0, v1, v2, v3, v7}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->fractionFromTranslation(Landroid/view/View;Landroid/view/View;F[FZ)F
 
     move-result v5
 
     sput v5, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->dragStartY:F
 
-    .line 1894
+    .line 1939
     sput-boolean v6, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->dragging:Z
 
-    .line 1895
+    .line 1940
     if-eqz p2, :cond_3
 
-    .line 1896
+    .line 1941
     sput-boolean v7, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->dragging:Z
 
-    .line 1897
+    .line 1942
     return-void
 
-    .line 1901
+    .line 1946
     :cond_3
     sget v5, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->dragStartX:F
 
@@ -4151,7 +4334,7 @@
 
     move-result p0
 
-    .line 1902
+    .line 1947
     sget v5, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->dragStartY:F
 
     sget v8, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->dragDownRawY:F
@@ -4168,7 +4351,7 @@
 
     move-result p1
 
-    .line 1903
+    .line 1948
     aget v5, v3, v7
 
     mul-float v5, v5, p0
@@ -4181,7 +4364,7 @@
 
     invoke-virtual {v0, v5}, Landroid/view/View;->setTranslationX(F)V
 
-    .line 1904
+    .line 1949
     sub-float v2, p1, v4
 
     aget v3, v3, v6
@@ -4190,7 +4373,7 @@
 
     invoke-virtual {v0, v2}, Landroid/view/View;->setTranslationY(F)V
 
-    .line 1905
+    .line 1950
     sget-object v2, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->editOverlay:Lcom/google/android/inputmethod/pinyin/FloatingKeyboardEditView;
 
     if-eqz v2, :cond_4
@@ -4205,7 +4388,7 @@
 
     if-eqz v2, :cond_4
 
-    .line 1906
+    .line 1951
     sget-object v2, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->editOverlay:Lcom/google/android/inputmethod/pinyin/FloatingKeyboardEditView;
 
     invoke-virtual {v2}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardEditView;->getParent()Landroid/view/ViewParent;
@@ -4216,19 +4399,19 @@
 
     invoke-static {v2, v0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->updateEditBounds(Landroid/view/ViewGroup;Landroid/view/View;)V
 
-    .line 1908
+    .line 1953
     :cond_4
     if-eqz p2, :cond_5
 
-    .line 1909
+    .line 1954
     sput-boolean v7, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->dragging:Z
 
-    .line 1910
+    .line 1955
     invoke-virtual {v0}, Landroid/view/View;->getContext()Landroid/content/Context;
 
     move-result-object p2
 
-    .line 1911
+    .line 1956
     invoke-static {p2}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->preferences(Landroid/content/Context;)Landroid/content/SharedPreferences;
 
     move-result-object v0
@@ -4247,7 +4430,7 @@
 
     move-result-object v2
 
-    .line 1912
+    .line 1957
     invoke-static {p2}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->orientation(Landroid/content/Context;)Ljava/lang/String;
 
     move-result-object v3
@@ -4274,7 +4457,7 @@
 
     move-result-object v0
 
-    .line 1913
+    .line 1958
     invoke-static {p2}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->orientation(Landroid/content/Context;)Ljava/lang/String;
 
     move-result-object p2
@@ -4291,21 +4474,21 @@
 
     move-result-object p0
 
-    .line 1914
+    .line 1959
     invoke-interface {p0}, Landroid/content/SharedPreferences$Editor;->apply()V
 
-    .line 1916
+    .line 1961
     :cond_5
     invoke-virtual {v1}, Landroid/view/View;->requestLayout()V
 
-    .line 1917
+    .line 1962
     return-void
 .end method
 
 .method private static handleEditScale(IFFZ)V
     .locals 17
 
-    .line 1922
+    .line 1967
     move/from16 v0, p0
 
     move/from16 v1, p1
@@ -4314,18 +4497,18 @@
 
     sget-object v3, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->idleArea:Landroid/view/View;
 
-    .line 1923
+    .line 1968
     if-nez v3, :cond_0
 
     return-void
 
-    .line 1924
+    .line 1969
     :cond_0
     invoke-virtual {v3}, Landroid/view/View;->getRootView()Landroid/view/View;
 
     move-result-object v4
 
-    .line 1926
+    .line 1971
     sget-boolean v5, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->scaling:Z
 
     const/high16 v6, 0x3f800000    # 1.0f
@@ -4340,24 +4523,24 @@
 
     if-nez v5, :cond_5
 
-    .line 1927
+    .line 1972
     invoke-virtual {v3}, Landroid/view/View;->getWidth()I
 
     move-result v5
 
-    .line 1928
+    .line 1973
     invoke-virtual {v3}, Landroid/view/View;->getHeight()I
 
     move-result v11
 
-    .line 1929
+    .line 1974
     if-lez v5, :cond_4
 
     if-gtz v11, :cond_1
 
     goto :goto_2
 
-    .line 1930
+    .line 1975
     :cond_1
     sget v12, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->appliedScale:F
 
@@ -4372,103 +4555,103 @@
     :cond_2
     const/high16 v12, 0x3f800000    # 1.0f
 
-    .line 1931
+    .line 1976
     :goto_0
     new-array v13, v7, [I
 
-    .line 1932
+    .line 1977
     invoke-virtual {v3, v13}, Landroid/view/View;->getLocationOnScreen([I)V
 
-    .line 1933
+    .line 1978
     aget v14, v13, v8
 
     int-to-float v14, v14
 
-    .line 1934
+    .line 1979
     aget v13, v13, v9
 
     int-to-float v13, v13
 
-    .line 1935
+    .line 1980
     int-to-float v5, v5
 
     mul-float v15, v5, v12
 
     add-float/2addr v15, v14
 
-    .line 1936
+    .line 1981
     int-to-float v11, v11
 
     mul-float v16, v11, v12
 
     add-float v16, v13, v16
 
-    .line 1937
+    .line 1982
     packed-switch v0, :pswitch_data_0
 
-    .line 1957
+    .line 2002
     sput v15, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->scaleAnchorX:F
 
-    .line 1958
+    .line 2003
     sput v13, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->scaleAnchorY:F
 
-    .line 1959
+    .line 2004
     sput v5, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->scaleAnchorOffX:F
 
-    .line 1960
+    .line 2005
     sput v10, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->scaleAnchorOffY:F
 
     goto :goto_1
 
-    .line 1951
+    .line 1996
     :pswitch_0
     sput v14, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->scaleAnchorX:F
 
-    .line 1952
+    .line 1997
     sput v13, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->scaleAnchorY:F
 
-    .line 1953
+    .line 1998
     sput v10, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->scaleAnchorOffX:F
 
-    .line 1954
+    .line 1999
     sput v10, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->scaleAnchorOffY:F
 
-    .line 1955
+    .line 2000
     goto :goto_1
 
-    .line 1945
+    .line 1990
     :pswitch_1
     sput v14, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->scaleAnchorX:F
 
-    .line 1946
+    .line 1991
     sput v16, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->scaleAnchorY:F
 
-    .line 1947
+    .line 1992
     sput v10, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->scaleAnchorOffX:F
 
-    .line 1948
+    .line 1993
     sput v11, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->scaleAnchorOffY:F
 
-    .line 1949
+    .line 1994
     goto :goto_1
 
-    .line 1939
+    .line 1984
     :pswitch_2
     sput v15, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->scaleAnchorX:F
 
-    .line 1940
+    .line 1985
     sput v16, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->scaleAnchorY:F
 
-    .line 1941
+    .line 1986
     sput v5, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->scaleAnchorOffX:F
 
-    .line 1942
+    .line 1987
     sput v11, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->scaleAnchorOffY:F
 
-    .line 1943
+    .line 1988
     nop
 
-    .line 1963
+    .line 2008
     :goto_1
     sget v5, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->scaleAnchorX:F
 
@@ -4480,7 +4663,7 @@
 
     sput v5, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->scaleStartDistance:F
 
-    .line 1964
+    .line 2009
     sget v5, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->scaleStartDistance:F
 
     cmpg-float v5, v5, v6
@@ -4489,49 +4672,49 @@
 
     return-void
 
-    .line 1965
+    .line 2010
     :cond_3
     sput v12, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->scaleStartFactor:F
 
-    .line 1966
+    .line 2011
     invoke-virtual {v3}, Landroid/view/View;->getTranslationX()F
 
     move-result v5
 
     sput v5, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->scaleStartTx:F
 
-    .line 1967
+    .line 2012
     invoke-virtual {v3}, Landroid/view/View;->getTranslationY()F
 
     move-result v5
 
     sput v5, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->scaleStartTy:F
 
-    .line 1968
+    .line 2013
     sput-boolean v9, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->scaling:Z
 
-    .line 1969
+    .line 2014
     if-eqz p3, :cond_5
 
-    .line 1970
+    .line 2015
     sput-boolean v8, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->scaling:Z
 
-    .line 1971
+    .line 2016
     return-void
 
-    .line 1929
+    .line 1974
     :cond_4
     :goto_2
     return-void
 
-    .line 1975
+    .line 2020
     :cond_5
     if-eqz p3, :cond_8
 
-    .line 1976
+    .line 2021
     sput-boolean v8, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->scaling:Z
 
-    .line 1977
+    .line 2022
     sget v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->appliedScale:F
 
     cmpl-float v0, v0, v10
@@ -4540,13 +4723,13 @@
 
     sget v6, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->appliedScale:F
 
-    .line 1978
+    .line 2023
     :cond_6
     invoke-virtual {v3}, Landroid/view/View;->getContext()Landroid/content/Context;
 
     move-result-object v0
 
-    .line 1979
+    .line 2024
     invoke-static {v0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->preferences(Landroid/content/Context;)Landroid/content/SharedPreferences;
 
     move-result-object v0
@@ -4563,7 +4746,7 @@
 
     invoke-interface {v0}, Landroid/content/SharedPreferences$Editor;->apply()V
 
-    .line 1980
+    .line 2025
     sget-object v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->editOverlay:Lcom/google/android/inputmethod/pinyin/FloatingKeyboardEditView;
 
     if-eqz v0, :cond_7
@@ -4578,7 +4761,7 @@
 
     if-eqz v0, :cond_7
 
-    .line 1981
+    .line 2026
     sget-object v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->editOverlay:Lcom/google/android/inputmethod/pinyin/FloatingKeyboardEditView;
 
     invoke-virtual {v0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardEditView;->getParent()Landroid/view/ViewParent;
@@ -4589,11 +4772,11 @@
 
     invoke-static {v0, v3}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->updateEditBounds(Landroid/view/ViewGroup;Landroid/view/View;)V
 
-    .line 1983
+    .line 2028
     :cond_7
     return-void
 
-    .line 1986
+    .line 2031
     :cond_8
     sget v5, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->scaleAnchorX:F
 
@@ -4603,7 +4786,7 @@
 
     move-result v1
 
-    .line 1987
+    .line 2032
     sget v2, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->scaleStartFactor:F
 
     mul-float v2, v2, v1
@@ -4612,34 +4795,34 @@
 
     div-float/2addr v2, v1
 
-    .line 1988
+    .line 2033
     const v1, 0x3f6b851f    # 0.92f
 
     invoke-static {v1, v2}, Ljava/lang/Math;->min(FF)F
 
     move-result v1
 
-    .line 1987
+    .line 2032
     const/high16 v2, 0x3f000000    # 0.5f
 
     invoke-static {v2, v1}, Ljava/lang/Math;->max(FF)F
 
     move-result v1
 
-    .line 1992
+    .line 2037
     new-array v2, v7, [I
 
-    .line 1993
+    .line 2038
     invoke-virtual {v4, v2}, Landroid/view/View;->getLocationOnScreen([I)V
 
-    .line 1994
+    .line 2039
     if-eq v0, v9, :cond_a
 
     if-ne v0, v7, :cond_9
 
     goto :goto_3
 
-    .line 1996
+    .line 2041
     :cond_9
     sget v5, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->scaleAnchorX:F
 
@@ -4651,7 +4834,7 @@
 
     goto :goto_4
 
-    .line 1995
+    .line 2040
     :cond_a
     :goto_3
     aget v5, v2, v8
@@ -4668,7 +4851,7 @@
 
     sub-float/2addr v5, v6
 
-    .line 1997
+    .line 2042
     :goto_4
     if-eq v0, v7, :cond_c
 
@@ -4678,7 +4861,7 @@
 
     goto :goto_5
 
-    .line 1999
+    .line 2044
     :cond_b
     sget v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->scaleAnchorY:F
 
@@ -4690,7 +4873,7 @@
 
     goto :goto_6
 
-    .line 1998
+    .line 2043
     :cond_c
     :goto_5
     aget v0, v2, v9
@@ -4707,7 +4890,7 @@
 
     sub-float/2addr v0, v2
 
-    .line 2000
+    .line 2045
     :goto_6
     cmpl-float v2, v5, v10
 
@@ -4717,7 +4900,7 @@
 
     if-lez v2, :cond_d
 
-    .line 2001
+    .line 2046
     invoke-virtual {v3}, Landroid/view/View;->getWidth()I
 
     move-result v2
@@ -4738,12 +4921,12 @@
 
     move-result v0
 
-    .line 2004
+    .line 2049
     invoke-static {v1, v0}, Ljava/lang/Math;->min(FF)F
 
     move-result v1
 
-    .line 2006
+    .line 2051
     :cond_d
     invoke-virtual {v3}, Landroid/view/View;->getWidth()I
 
@@ -4755,28 +4938,28 @@
 
     div-float/2addr v0, v2
 
-    .line 2007
+    .line 2052
     invoke-virtual {v3}, Landroid/view/View;->getHeight()I
 
     move-result v2
 
     int-to-float v2, v2
 
-    .line 2008
+    .line 2053
     sget v5, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->scaleStartFactor:F
 
     sub-float/2addr v5, v1
 
-    .line 2009
+    .line 2054
     invoke-virtual {v3, v1}, Landroid/view/View;->setScaleX(F)V
 
-    .line 2010
+    .line 2055
     invoke-virtual {v3, v1}, Landroid/view/View;->setScaleY(F)V
 
-    .line 2011
+    .line 2056
     sput v1, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->appliedScale:F
 
-    .line 2012
+    .line 2057
     sget v1, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->scaleStartTx:F
 
     sget v6, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->scaleAnchorOffX:F
@@ -4789,7 +4972,7 @@
 
     invoke-virtual {v3, v1}, Landroid/view/View;->setTranslationX(F)V
 
-    .line 2013
+    .line 2058
     sget v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->scaleStartTy:F
 
     sget v1, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->scaleAnchorOffY:F
@@ -4802,7 +4985,7 @@
 
     invoke-virtual {v3, v0}, Landroid/view/View;->setTranslationY(F)V
 
-    .line 2014
+    .line 2059
     sget-object v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->editOverlay:Lcom/google/android/inputmethod/pinyin/FloatingKeyboardEditView;
 
     if-eqz v0, :cond_e
@@ -4817,7 +5000,7 @@
 
     if-eqz v0, :cond_e
 
-    .line 2015
+    .line 2060
     sget-object v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->editOverlay:Lcom/google/android/inputmethod/pinyin/FloatingKeyboardEditView;
 
     invoke-virtual {v0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardEditView;->getParent()Landroid/view/ViewParent;
@@ -4828,11 +5011,11 @@
 
     invoke-static {v0, v3}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->updateEditBounds(Landroid/view/ViewGroup;Landroid/view/View;)V
 
-    .line 2017
+    .line 2062
     :cond_e
     invoke-virtual {v4}, Landroid/view/View;->requestLayout()V
 
-    .line 2018
+    .line 2063
     return-void
 
     nop
@@ -4848,14 +5031,14 @@
 .method private static handleHost(Landroid/view/View;Landroid/view/View;)Landroid/view/ViewGroup;
     .locals 1
 
-    .line 1400
+    .line 1404
     const p1, 0x1020002
 
     invoke-virtual {p0, p1}, Landroid/view/View;->findViewById(I)Landroid/view/View;
 
     move-result-object p1
 
-    .line 1401
+    .line 1405
     instance-of v0, p1, Landroid/view/ViewGroup;
 
     if-eqz v0, :cond_0
@@ -4864,7 +5047,7 @@
 
     return-object p1
 
-    .line 1402
+    .line 1406
     :cond_0
     instance-of p1, p0, Landroid/view/ViewGroup;
 
@@ -4884,7 +5067,7 @@
 .method private static hideTopHairline(Landroid/view/View;)V
     .locals 1
 
-    .line 1230
+    .line 1234
     sget-object v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->hairline:Landroid/view/View;
 
     if-eqz v0, :cond_0
@@ -4899,7 +5082,7 @@
 
     if-nez v0, :cond_1
 
-    .line 1231
+    .line 1235
     :cond_0
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->findHairline(Landroid/view/View;)Landroid/view/View;
 
@@ -4907,7 +5090,7 @@
 
     sput-object p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->hairline:Landroid/view/View;
 
-    .line 1233
+    .line 1237
     :cond_1
     sget-object p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->hairline:Landroid/view/View;
 
@@ -4923,12 +5106,12 @@
 
     if-eq p0, v0, :cond_2
 
-    .line 1234
+    .line 1238
     sget-object p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->hairline:Landroid/view/View;
 
     invoke-virtual {p0, v0}, Landroid/view/View;->setVisibility(I)V
 
-    .line 1236
+    .line 1240
     :cond_2
     return-void
 .end method
@@ -4936,21 +5119,21 @@
 .method private static horizontalAnchor(Landroid/view/View;Landroid/view/View;F)F
     .locals 2
 
-    .line 1141
+    .line 1145
     invoke-virtual {p1}, Landroid/view/View;->getWidth()I
 
     move-result p1
 
     int-to-float p1, p1
 
-    .line 1142
+    .line 1146
     invoke-virtual {p0}, Landroid/view/View;->getWidth()I
 
     move-result p0
 
     int-to-float p0, p0
 
-    .line 1143
+    .line 1147
     sub-float/2addr p0, p1
 
     const/high16 v0, 0x40000000    # 2.0f
@@ -5147,18 +5330,18 @@
 .method private static leaveEditMode(Z)V
     .locals 2
 
-    .line 1772
+    .line 1817
     sget-boolean v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->editing:Z
 
     if-nez v0, :cond_0
 
     return-void
 
-    .line 1773
+    .line 1818
     :cond_0
     sget-object v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->idleArea:Landroid/view/View;
 
-    .line 1774
+    .line 1819
     if-eqz v0, :cond_1
 
     invoke-virtual {v0}, Landroid/view/View;->getRootView()Landroid/view/View;
@@ -5167,7 +5350,7 @@
 
     goto :goto_0
 
-    .line 1775
+    .line 1820
     :cond_1
     sget-object v1, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->editOverlay:Lcom/google/android/inputmethod/pinyin/FloatingKeyboardEditView;
 
@@ -5184,7 +5367,7 @@
     :cond_2
     const/4 v1, 0x0
 
-    .line 1776
+    .line 1821
     :goto_0
     if-nez v0, :cond_3
 
@@ -5194,7 +5377,7 @@
 
     move-result-object v0
 
-    .line 1777
+    .line 1822
     :cond_3
     if-eqz v0, :cond_5
 
@@ -5202,44 +5385,44 @@
 
     goto :goto_1
 
-    .line 1782
+    .line 1827
     :cond_4
     invoke-static {v1, v0, p0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->exitEditMode(Landroid/view/View;Landroid/view/View;Z)V
 
-    .line 1783
+    .line 1828
     return-void
 
-    .line 1778
+    .line 1823
     :cond_5
     :goto_1
     const/4 p0, 0x0
 
     sput-boolean p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->editing:Z
 
-    .line 1779
+    .line 1824
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->removeEditOverlay()V
 
-    .line 1780
+    .line 1825
     return-void
 .end method
 
 .method private static moveHandle(Landroid/view/View;Landroid/view/View;)V
     .locals 2
 
-    .line 1528
+    .line 1532
     sget-object v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->handle:Lcom/google/android/inputmethod/pinyin/FloatingKeyboardHandle;
 
     if-nez v0, :cond_0
 
     return-void
 
-    .line 1529
+    .line 1533
     :cond_0
     invoke-static {p0, p1}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->handleHost(Landroid/view/View;Landroid/view/View;)Landroid/view/ViewGroup;
 
     move-result-object v0
 
-    .line 1530
+    .line 1534
     if-eqz v0, :cond_2
 
     sget-object v1, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->handle:Lcom/google/android/inputmethod/pinyin/FloatingKeyboardHandle;
@@ -5252,7 +5435,7 @@
 
     goto :goto_0
 
-    .line 1531
+    .line 1535
     :cond_1
     const/high16 v1, 0x41a00000    # 20.0f
 
@@ -5268,10 +5451,10 @@
 
     invoke-static {v0, p1, p0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->updateHandleBounds(Landroid/view/ViewGroup;Landroid/view/View;I)V
 
-    .line 1532
+    .line 1536
     return-void
 
-    .line 1530
+    .line 1534
     :cond_2
     :goto_0
     return-void
@@ -5280,22 +5463,22 @@
 .method public static onCardRebuilt()V
     .locals 1
 
-    .line 1735
+    .line 1780
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->cancelGestures()V
 
-    .line 1736
+    .line 1781
     const/4 v0, 0x0
 
     invoke-static {v0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->leaveEditMode(Z)V
 
-    .line 1737
+    .line 1782
     return-void
 .end method
 
 .method public static onHandleTouch(Landroid/view/View;Landroid/view/MotionEvent;)Z
     .locals 9
 
-    .line 2106
+    .line 2151
     invoke-virtual {p0}, Landroid/view/View;->getParent()Landroid/view/ViewParent;
 
     move-result-object v0
@@ -5308,7 +5491,7 @@
 
     return v1
 
-    .line 2107
+    .line 2152
     :cond_0
     invoke-virtual {p0}, Landroid/view/View;->getParent()Landroid/view/ViewParent;
 
@@ -5316,7 +5499,7 @@
 
     check-cast v0, Landroid/view/View;
 
-    .line 2108
+    .line 2153
     invoke-virtual {p1}, Landroid/view/MotionEvent;->getActionMasked()I
 
     move-result v2
@@ -5327,68 +5510,68 @@
 
     packed-switch v2, :pswitch_data_0
 
-    .line 2207
+    .line 2252
     return v1
 
-    .line 2172
+    .line 2217
     :pswitch_0
     sget-boolean p1, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->armingEdit:Z
 
-    .line 2173
+    .line 2218
     sget-boolean v2, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->dragging:Z
 
-    .line 2174
+    .line 2219
     sput-boolean v1, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->armingEdit:Z
 
-    .line 2175
+    .line 2220
     sput-boolean v1, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->dragging:Z
 
-    .line 2176
+    .line 2221
     sput-boolean v1, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->pendingDrag:Z
 
-    .line 2177
+    .line 2222
     sget-object v1, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->idleHandler:Landroid/os/Handler;
 
     sget-object v3, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->enterEditRunnable:Ljava/lang/Runnable;
 
     invoke-virtual {v1, v3}, Landroid/os/Handler;->removeCallbacks(Ljava/lang/Runnable;)V
 
-    .line 2178
+    .line 2223
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->cancelLongPress(Landroid/view/View;)V
 
-    .line 2180
+    .line 2225
     if-eqz v2, :cond_1
 
     invoke-static {p0, v0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->persistPosition(Landroid/view/View;Landroid/view/View;)V
 
-    .line 2181
+    .line 2226
     :cond_1
     if-nez p1, :cond_2
 
     if-eqz v2, :cond_3
 
-    .line 2182
+    .line 2227
     :cond_2
     invoke-static {v0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->findKeyboardArea(Landroid/view/View;)Landroid/view/View;
 
     move-result-object p0
 
-    .line 2183
+    .line 2228
     if-eqz p0, :cond_3
 
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->scheduleIdleFade(Landroid/view/View;)V
 
-    .line 2185
+    .line 2230
     :cond_3
     return v4
 
-    .line 2130
+    .line 2175
     :pswitch_1
     sget-boolean v2, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->armingEdit:Z
 
     if-eqz v2, :cond_5
 
-    .line 2131
+    .line 2176
     invoke-virtual {p1}, Landroid/view/MotionEvent;->getRawX()F
 
     move-result v0
@@ -5397,7 +5580,7 @@
 
     sub-float/2addr v0, v2
 
-    .line 2132
+    .line 2177
     invoke-virtual {p1}, Landroid/view/MotionEvent;->getRawY()F
 
     move-result p1
@@ -5406,12 +5589,12 @@
 
     sub-float/2addr p1, v2
 
-    .line 2133
+    .line 2178
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->touchSlop(Landroid/view/View;)I
 
     move-result p0
 
-    .line 2134
+    .line 2179
     mul-float v0, v0, v0
 
     mul-float p1, p1, p1
@@ -5426,32 +5609,32 @@
 
     if-lez p0, :cond_4
 
-    .line 2138
+    .line 2183
     sput-boolean v1, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->armingEdit:Z
 
-    .line 2139
+    .line 2184
     sget-object p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->idleHandler:Landroid/os/Handler;
 
     sget-object p1, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->enterEditRunnable:Ljava/lang/Runnable;
 
     invoke-virtual {p0, p1}, Landroid/os/Handler;->removeCallbacks(Ljava/lang/Runnable;)V
 
-    .line 2141
+    .line 2186
     :cond_4
     return v4
 
-    .line 2143
+    .line 2188
     :cond_5
     sget-boolean v2, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->dragging:Z
 
     if-nez v2, :cond_7
 
-    .line 2144
+    .line 2189
     sget-boolean v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->pendingDrag:Z
 
     if-eqz v0, :cond_6
 
-    .line 2145
+    .line 2190
     invoke-virtual {p1}, Landroid/view/MotionEvent;->getRawX()F
 
     move-result v0
@@ -5460,7 +5643,7 @@
 
     sub-float/2addr v0, v1
 
-    .line 2146
+    .line 2191
     invoke-virtual {p1}, Landroid/view/MotionEvent;->getRawY()F
 
     move-result p1
@@ -5469,12 +5652,12 @@
 
     sub-float/2addr p1, v1
 
-    .line 2147
+    .line 2192
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->touchSlop(Landroid/view/View;)I
 
     move-result v1
 
-    .line 2148
+    .line 2193
     mul-float v0, v0, v0
 
     mul-float p1, p1, p1
@@ -5491,17 +5674,17 @@
 
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->cancelLongPress(Landroid/view/View;)V
 
-    .line 2150
+    .line 2195
     :cond_6
     return v4
 
-    .line 2152
+    .line 2197
     :cond_7
     invoke-static {v0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->findKeyboardArea(Landroid/view/View;)Landroid/view/View;
 
     move-result-object v2
 
-    .line 2153
+    .line 2198
     sget v5, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->appliedScale:F
 
     cmpl-float v3, v5, v3
@@ -5521,7 +5704,7 @@
 
     move-result p0
 
-    .line 2154
+    .line 2199
     :goto_0
     if-nez v2, :cond_9
 
@@ -5534,17 +5717,17 @@
 
     move-result-object v3
 
-    .line 2158
+    .line 2203
     :goto_1
     if-nez v3, :cond_a
 
     return v4
 
-    .line 2159
+    .line 2204
     :cond_a
     sget v5, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->dragStartX:F
 
-    .line 2160
+    .line 2205
     invoke-virtual {p1}, Landroid/view/MotionEvent;->getRawX()F
 
     move-result v6
@@ -5559,15 +5742,15 @@
 
     add-float/2addr v5, v6
 
-    .line 2159
+    .line 2204
     invoke-static {v5}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->clamp01(F)F
 
     move-result v5
 
-    .line 2161
+    .line 2206
     sget v6, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->dragStartY:F
 
-    .line 2162
+    .line 2207
     invoke-virtual {p1}, Landroid/view/MotionEvent;->getRawY()F
 
     move-result p1
@@ -5582,12 +5765,12 @@
 
     add-float/2addr v6, p1
 
-    .line 2161
+    .line 2206
     invoke-static {v6}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->clamp01(F)F
 
     move-result p1
 
-    .line 2163
+    .line 2208
     aget v1, v3, v1
 
     mul-float v5, v5, v1
@@ -5600,7 +5783,7 @@
 
     invoke-virtual {v2, v5}, Landroid/view/View;->setTranslationX(F)V
 
-    .line 2164
+    .line 2209
     const/high16 p0, 0x3f800000    # 1.0f
 
     sub-float/2addr p1, p0
@@ -5611,83 +5794,83 @@
 
     invoke-virtual {v2, p1}, Landroid/view/View;->setTranslationY(F)V
 
-    .line 2165
+    .line 2210
     invoke-static {v0, v2}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->moveHandle(Landroid/view/View;Landroid/view/View;)V
 
-    .line 2166
+    .line 2211
     return v4
 
-    .line 2188
+    .line 2233
     :pswitch_2
     sget-boolean p1, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->armingEdit:Z
 
     if-eqz p1, :cond_b
 
-    .line 2189
+    .line 2234
     sput-boolean v1, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->armingEdit:Z
 
-    .line 2190
+    .line 2235
     sget-object p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->idleHandler:Landroid/os/Handler;
 
     sget-object p1, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->enterEditRunnable:Ljava/lang/Runnable;
 
     invoke-virtual {p0, p1}, Landroid/os/Handler;->removeCallbacks(Ljava/lang/Runnable;)V
 
-    .line 2191
+    .line 2236
     return v4
 
-    .line 2193
+    .line 2238
     :cond_b
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->cancelLongPress(Landroid/view/View;)V
 
-    .line 2194
+    .line 2239
     sget-boolean p1, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->dragging:Z
 
     if-nez p1, :cond_c
 
-    .line 2197
+    .line 2242
     invoke-static {}, Landroid/os/SystemClock;->uptimeMillis()J
 
     move-result-wide p0
 
     sput-wide p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->lastHandleUp:J
 
-    .line 2198
+    .line 2243
     return v4
 
-    .line 2200
+    .line 2245
     :cond_c
     sput-boolean v1, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->dragging:Z
 
-    .line 2201
+    .line 2246
     invoke-static {p0, v0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->settle(Landroid/view/View;Landroid/view/View;)V
 
-    .line 2202
+    .line 2247
     invoke-static {v0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->findKeyboardArea(Landroid/view/View;)Landroid/view/View;
 
     move-result-object p0
 
-    .line 2203
+    .line 2248
     if-eqz p0, :cond_d
 
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->scheduleIdleFade(Landroid/view/View;)V
 
-    .line 2204
+    .line 2249
     :cond_d
     return v4
 
-    .line 2110
+    .line 2155
     :pswitch_3
     invoke-static {v0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->findKeyboardArea(Landroid/view/View;)Landroid/view/View;
 
     move-result-object v2
 
-    .line 2111
+    .line 2156
     if-nez v2, :cond_e
 
     return v1
 
-    .line 2112
+    .line 2157
     :cond_e
     sget v5, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->appliedScale:F
 
@@ -5708,18 +5891,18 @@
 
     move-result v3
 
-    .line 2113
+    .line 2158
     :goto_2
     invoke-static {v0, v2, v3}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->freeRange(Landroid/view/View;Landroid/view/View;F)[F
 
     move-result-object v3
 
-    .line 2114
+    .line 2159
     if-nez v3, :cond_10
 
     return v1
 
-    .line 2115
+    .line 2160
     :cond_10
     invoke-virtual {p1}, Landroid/view/MotionEvent;->getRawX()F
 
@@ -5727,22 +5910,22 @@
 
     sput v3, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->downRawX:F
 
-    .line 2116
+    .line 2161
     invoke-virtual {p1}, Landroid/view/MotionEvent;->getRawY()F
 
     move-result p1
 
     sput p1, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->downRawY:F
 
-    .line 2117
+    .line 2162
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->wakeIdle()V
 
-    .line 2118
+    .line 2163
     invoke-static {}, Landroid/os/SystemClock;->uptimeMillis()J
 
     move-result-wide v5
 
-    .line 2119
+    .line 2164
     sget-wide v7, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->lastHandleUp:J
 
     sub-long/2addr v5, v7
@@ -5753,10 +5936,10 @@
 
     if-gtz p1, :cond_11
 
-    .line 2121
+    .line 2166
     sput-boolean v4, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->armingEdit:Z
 
-    .line 2122
+    .line 2167
     sget-object p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->idleHandler:Landroid/os/Handler;
 
     sget-object p1, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->enterEditRunnable:Ljava/lang/Runnable;
@@ -5767,14 +5950,14 @@
 
     goto :goto_3
 
-    .line 2124
+    .line 2169
     :cond_11
     sput-boolean v1, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->armingEdit:Z
 
-    .line 2125
+    .line 2170
     invoke-static {p0, v0, v2}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->armLongPress(Landroid/view/View;Landroid/view/View;Landroid/view/View;)V
 
-    .line 2127
+    .line 2172
     :goto_3
     return v4
 
@@ -5792,30 +5975,30 @@
 .method public static onKeyboardHidden()V
     .locals 1
 
-    .line 1613
+    .line 1617
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->detachSnapshotCover()V
 
-    .line 1614
+    .line 1618
     const/4 v0, 0x0
 
     sput-object v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->snapshotBitmap:Landroid/graphics/Bitmap;
 
-    .line 1615
+    .line 1619
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->cancelGestures()V
 
-    .line 1616
+    .line 1620
     const/4 v0, 0x1
 
     invoke-static {v0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->leaveEditMode(Z)V
 
-    .line 1617
+    .line 1621
     return-void
 .end method
 
 .method private static orientation(Landroid/content/Context;)Ljava/lang/String;
     .locals 0
 
-    .line 2286
+    .line 2331
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->isPortrait(Landroid/content/Context;)Z
 
     move-result p0
@@ -5868,14 +6051,14 @@
 .method private static paintCardSurface(Landroid/view/View;I)V
     .locals 1
 
-    .line 1205
+    .line 1209
     sget-object v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->surfaceSource:Landroid/view/View;
 
     if-eq v0, p0, :cond_0
 
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->restoreCardSurface()V
 
-    .line 1206
+    .line 1210
     :cond_0
     sget-object v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->surfaceSource:Landroid/view/View;
 
@@ -5883,7 +6066,7 @@
 
     return-void
 
-    .line 1207
+    .line 1211
     :cond_1
     invoke-virtual {p0}, Landroid/view/View;->getBackground()Landroid/graphics/drawable/Drawable;
 
@@ -5891,34 +6074,34 @@
 
     sput-object v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->surfaceBeforeCard:Landroid/graphics/drawable/Drawable;
 
-    .line 1208
+    .line 1212
     new-instance v0, Landroid/graphics/drawable/ColorDrawable;
 
     invoke-direct {v0, p1}, Landroid/graphics/drawable/ColorDrawable;-><init>(I)V
 
     invoke-virtual {p0, v0}, Landroid/view/View;->setBackground(Landroid/graphics/drawable/Drawable;)V
 
-    .line 1209
+    .line 1213
     sput-object p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->surfaceSource:Landroid/view/View;
 
-    .line 1210
+    .line 1214
     return-void
 .end method
 
 .method private static persistPosition(Landroid/view/View;Landroid/view/View;)V
     .locals 6
 
-    .line 2213
+    .line 2258
     invoke-static {p1}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->findKeyboardArea(Landroid/view/View;)Landroid/view/View;
 
     move-result-object v0
 
-    .line 2214
+    .line 2259
     if-nez v0, :cond_0
 
     return-void
 
-    .line 2215
+    .line 2260
     :cond_0
     sget v1, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->appliedScale:F
 
@@ -5941,24 +6124,24 @@
 
     move-result v1
 
-    .line 2216
+    .line 2261
     :goto_0
     invoke-static {p1, v0, v1}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->freeRange(Landroid/view/View;Landroid/view/View;F)[F
 
     move-result-object v2
 
-    .line 2217
+    .line 2262
     if-nez v2, :cond_2
 
     return-void
 
-    .line 2218
+    .line 2263
     :cond_2
     invoke-virtual {p0}, Landroid/view/View;->getContext()Landroid/content/Context;
 
     move-result-object p0
 
-    .line 2219
+    .line 2264
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->preferences(Landroid/content/Context;)Landroid/content/SharedPreferences;
 
     move-result-object v3
@@ -5977,7 +6160,7 @@
 
     move-result-object v4
 
-    .line 2220
+    .line 2265
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->orientation(Landroid/content/Context;)Ljava/lang/String;
 
     move-result-object v5
@@ -5990,14 +6173,14 @@
 
     move-result-object v4
 
-    .line 2221
+    .line 2266
     const/4 v5, 0x1
 
     invoke-static {v0, p1, v1, v2, v5}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->fractionFromTranslation(Landroid/view/View;Landroid/view/View;F[FZ)F
 
     move-result v5
 
-    .line 2220
+    .line 2265
     invoke-interface {v3, v4, v5}, Landroid/content/SharedPreferences$Editor;->putFloat(Ljava/lang/String;F)Landroid/content/SharedPreferences$Editor;
 
     move-result-object v3
@@ -6012,7 +6195,7 @@
 
     move-result-object v4
 
-    .line 2222
+    .line 2267
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->orientation(Landroid/content/Context;)Ljava/lang/String;
 
     move-result-object p0
@@ -6025,28 +6208,28 @@
 
     move-result-object p0
 
-    .line 2223
+    .line 2268
     const/4 v4, 0x0
 
     invoke-static {v0, p1, v1, v2, v4}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->fractionFromTranslation(Landroid/view/View;Landroid/view/View;F[FZ)F
 
     move-result v1
 
-    .line 2222
+    .line 2267
     invoke-interface {v3, p0, v1}, Landroid/content/SharedPreferences$Editor;->putFloat(Ljava/lang/String;F)Landroid/content/SharedPreferences$Editor;
 
     move-result-object p0
 
-    .line 2224
+    .line 2269
     invoke-interface {p0}, Landroid/content/SharedPreferences$Editor;->apply()V
 
-    .line 2227
+    .line 2272
     invoke-static {p1, v0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->moveHandle(Landroid/view/View;Landroid/view/View;)V
 
-    .line 2228
+    .line 2273
     invoke-virtual {p1}, Landroid/view/View;->requestLayout()V
 
-    .line 2229
+    .line 2274
     return-void
 .end method
 
@@ -6321,7 +6504,7 @@
 .method private static removeCardShadow()V
     .locals 3
 
-    .line 1406
+    .line 1410
     sget-object v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->cardShadowSync:Landroid/view/ViewTreeObserver$OnPreDrawListener;
 
     if-eqz v0, :cond_0
@@ -6332,7 +6515,7 @@
 
     sget-object v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->cardShadow:Lcom/google/android/inputmethod/pinyin/FloatingCardShadow;
 
-    .line 1407
+    .line 1411
     invoke-virtual {v0}, Lcom/google/android/inputmethod/pinyin/FloatingCardShadow;->getParent()Landroid/view/ViewParent;
 
     move-result-object v0
@@ -6341,7 +6524,7 @@
 
     if-eqz v0, :cond_0
 
-    .line 1408
+    .line 1412
     sget-object v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->cardShadow:Lcom/google/android/inputmethod/pinyin/FloatingCardShadow;
 
     invoke-virtual {v0}, Lcom/google/android/inputmethod/pinyin/FloatingCardShadow;->getParent()Landroid/view/ViewParent;
@@ -6356,26 +6539,26 @@
 
     sget-object v1, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->cardShadowSync:Landroid/view/ViewTreeObserver$OnPreDrawListener;
 
-    .line 1409
+    .line 1413
     invoke-virtual {v0, v1}, Landroid/view/ViewTreeObserver;->removeOnPreDrawListener(Landroid/view/ViewTreeObserver$OnPreDrawListener;)V
 
-    .line 1411
+    .line 1415
     :cond_0
     const/4 v0, 0x0
 
     sput-object v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->cardShadowSync:Landroid/view/ViewTreeObserver$OnPreDrawListener;
 
-    .line 1412
+    .line 1416
     sput-object v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->cardShadowArea:Landroid/view/View;
 
-    .line 1413
+    .line 1417
     sget-object v1, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->cardShadow:Lcom/google/android/inputmethod/pinyin/FloatingCardShadow;
 
     if-nez v1, :cond_1
 
     return-void
 
-    .line 1414
+    .line 1418
     :cond_1
     sget-object v1, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->cardShadow:Lcom/google/android/inputmethod/pinyin/FloatingCardShadow;
 
@@ -6387,7 +6570,7 @@
 
     if-eqz v1, :cond_2
 
-    .line 1415
+    .line 1419
     sget-object v1, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->cardShadow:Lcom/google/android/inputmethod/pinyin/FloatingCardShadow;
 
     invoke-virtual {v1}, Lcom/google/android/inputmethod/pinyin/FloatingCardShadow;->getParent()Landroid/view/ViewParent;
@@ -6398,11 +6581,11 @@
 
     goto :goto_0
 
-    .line 1416
+    .line 1420
     :cond_2
     move-object v1, v0
 
-    .line 1417
+    .line 1421
     :goto_0
     if-eqz v1, :cond_3
 
@@ -6410,25 +6593,25 @@
 
     invoke-virtual {v1, v2}, Landroid/view/ViewGroup;->removeView(Landroid/view/View;)V
 
-    .line 1418
+    .line 1422
     :cond_3
     sput-object v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->cardShadow:Lcom/google/android/inputmethod/pinyin/FloatingCardShadow;
 
-    .line 1419
+    .line 1423
     return-void
 .end method
 
 .method private static removeEditOverlay()V
     .locals 3
 
-    .line 1872
+    .line 1917
     sget-object v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->editOverlay:Lcom/google/android/inputmethod/pinyin/FloatingKeyboardEditView;
 
     if-nez v0, :cond_0
 
     return-void
 
-    .line 1873
+    .line 1918
     :cond_0
     sget-object v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->editOverlay:Lcom/google/android/inputmethod/pinyin/FloatingKeyboardEditView;
 
@@ -6442,7 +6625,7 @@
 
     if-eqz v0, :cond_1
 
-    .line 1874
+    .line 1919
     sget-object v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->editOverlay:Lcom/google/android/inputmethod/pinyin/FloatingKeyboardEditView;
 
     invoke-virtual {v0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardEditView;->getParent()Landroid/view/ViewParent;
@@ -6453,11 +6636,11 @@
 
     goto :goto_0
 
-    .line 1875
+    .line 1920
     :cond_1
     move-object v0, v1
 
-    .line 1876
+    .line 1921
     :goto_0
     if-eqz v0, :cond_2
 
@@ -6465,31 +6648,31 @@
 
     invoke-virtual {v0, v2}, Landroid/view/ViewGroup;->removeView(Landroid/view/View;)V
 
-    .line 1877
+    .line 1922
     :cond_2
     sput-object v1, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->editOverlay:Lcom/google/android/inputmethod/pinyin/FloatingKeyboardEditView;
 
-    .line 1878
+    .line 1923
     return-void
 .end method
 
 .method private static removeHandle()V
     .locals 3
 
-    .line 1535
+    .line 1539
     sget-object v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->handle:Lcom/google/android/inputmethod/pinyin/FloatingKeyboardHandle;
 
     if-nez v0, :cond_0
 
     return-void
 
-    .line 1537
+    .line 1541
     :cond_0
     sget-object v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->handle:Lcom/google/android/inputmethod/pinyin/FloatingKeyboardHandle;
 
     invoke-static {v0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->cancelLongPress(Landroid/view/View;)V
 
-    .line 1538
+    .line 1542
     sget-object v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->handle:Lcom/google/android/inputmethod/pinyin/FloatingKeyboardHandle;
 
     invoke-virtual {v0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardHandle;->getParent()Landroid/view/ViewParent;
@@ -6502,7 +6685,7 @@
 
     if-eqz v0, :cond_1
 
-    .line 1539
+    .line 1543
     sget-object v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->handle:Lcom/google/android/inputmethod/pinyin/FloatingKeyboardHandle;
 
     invoke-virtual {v0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardHandle;->getParent()Landroid/view/ViewParent;
@@ -6513,11 +6696,11 @@
 
     goto :goto_0
 
-    .line 1540
+    .line 1544
     :cond_1
     move-object v0, v1
 
-    .line 1541
+    .line 1545
     :goto_0
     if-eqz v0, :cond_2
 
@@ -6525,14 +6708,14 @@
 
     invoke-virtual {v0, v2}, Landroid/view/ViewGroup;->removeView(Landroid/view/View;)V
 
-    .line 1542
+    .line 1546
     :cond_2
     sput-object v1, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->handle:Lcom/google/android/inputmethod/pinyin/FloatingKeyboardHandle;
 
-    .line 1544
+    .line 1548
     sput-object v1, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->handleColorSource:Landroid/view/View;
 
-    .line 1545
+    .line 1549
     return-void
 .end method
 
@@ -6758,17 +6941,20 @@
     sput-wide v1, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->lastToggleRequestMs:J
 
     .line 1051
-    const/4 v1, 0x1
+    const/4 v3, 0x1
 
-    sput-boolean v1, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->rebuildPending:Z
+    sput-boolean v3, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->rebuildPending:Z
 
-    .line 1052
+    .line 1055
+    sput-wide v1, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->lastRebuildRequestMs:J
+
+    .line 1056
     invoke-static {v0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->captureSnapshot(Landroid/inputmethodservice/InputMethodService;)V
 
-    .line 1053
+    .line 1057
     invoke-static {v0}, Lcom/google/android/inputmethod/pinyin/FloatingRebuild;->request(Lcom/google/android/apps/inputmethod/libs/framework/core/GoogleInputMethodService;)V
 
-    .line 1054
+    .line 1058
     return-void
 
     .line 1043
@@ -6780,42 +6966,42 @@
 .method private static resetFromEdit()V
     .locals 8
 
-    .line 1814
+    .line 1859
     sget-object v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->idleArea:Landroid/view/View;
 
-    .line 1815
+    .line 1860
     if-nez v0, :cond_0
 
     return-void
 
-    .line 1816
+    .line 1861
     :cond_0
     invoke-virtual {v0}, Landroid/view/View;->getRootView()Landroid/view/View;
 
     move-result-object v1
 
-    .line 1817
+    .line 1862
     invoke-virtual {v0}, Landroid/view/View;->getContext()Landroid/content/Context;
 
     move-result-object v2
 
-    .line 1821
+    .line 1866
     const v3, 0x3f3851ec    # 0.72f
 
     sput v3, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->appliedScale:F
 
-    .line 1822
+    .line 1867
     invoke-virtual {v0, v3}, Landroid/view/View;->setScaleX(F)V
 
-    .line 1823
+    .line 1868
     invoke-virtual {v0, v3}, Landroid/view/View;->setScaleY(F)V
 
-    .line 1824
+    .line 1869
     invoke-static {v1, v0, v3}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->freeRange(Landroid/view/View;Landroid/view/View;F)[F
 
     move-result-object v4
 
-    .line 1825
+    .line 1870
     invoke-static {v2}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->preferences(Landroid/content/Context;)Landroid/content/SharedPreferences;
 
     move-result-object v5
@@ -6824,17 +7010,17 @@
 
     move-result-object v5
 
-    .line 1826
+    .line 1871
     const-string v6, "scale"
 
     invoke-interface {v5, v6, v3}, Landroid/content/SharedPreferences$Editor;->putFloat(Ljava/lang/String;F)Landroid/content/SharedPreferences$Editor;
 
     move-result-object v5
 
-    .line 1827
+    .line 1872
     if-eqz v4, :cond_1
 
-    .line 1828
+    .line 1873
     new-instance v6, Ljava/lang/StringBuilder;
 
     invoke-direct {v6}, Ljava/lang/StringBuilder;-><init>()V
@@ -6857,17 +7043,17 @@
 
     move-result-object v6
 
-    .line 1829
+    .line 1874
     const/4 v7, 0x1
 
     invoke-static {v0, v1, v3, v4, v7}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->fractionFromTranslation(Landroid/view/View;Landroid/view/View;F[FZ)F
 
     move-result v7
 
-    .line 1828
+    .line 1873
     invoke-interface {v5, v6, v7}, Landroid/content/SharedPreferences$Editor;->putFloat(Ljava/lang/String;F)Landroid/content/SharedPreferences$Editor;
 
-    .line 1830
+    .line 1875
     new-instance v6, Ljava/lang/StringBuilder;
 
     invoke-direct {v6}, Ljava/lang/StringBuilder;-><init>()V
@@ -6890,21 +7076,21 @@
 
     move-result-object v2
 
-    .line 1831
+    .line 1876
     const/4 v6, 0x0
 
     invoke-static {v0, v1, v3, v4, v6}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->fractionFromTranslation(Landroid/view/View;Landroid/view/View;F[FZ)F
 
     move-result v3
 
-    .line 1830
+    .line 1875
     invoke-interface {v5, v2, v3}, Landroid/content/SharedPreferences$Editor;->putFloat(Ljava/lang/String;F)Landroid/content/SharedPreferences$Editor;
 
-    .line 1833
+    .line 1878
     :cond_1
     invoke-interface {v5}, Landroid/content/SharedPreferences$Editor;->apply()V
 
-    .line 1834
+    .line 1879
     sget-object v2, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->editOverlay:Lcom/google/android/inputmethod/pinyin/FloatingKeyboardEditView;
 
     if-eqz v2, :cond_2
@@ -6919,7 +7105,7 @@
 
     if-eqz v2, :cond_2
 
-    .line 1835
+    .line 1880
     sget-object v2, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->editOverlay:Lcom/google/android/inputmethod/pinyin/FloatingKeyboardEditView;
 
     invoke-virtual {v2}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardEditView;->getParent()Landroid/view/ViewParent;
@@ -6930,11 +7116,11 @@
 
     invoke-static {v2, v0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->updateEditBounds(Landroid/view/ViewGroup;Landroid/view/View;)V
 
-    .line 1837
+    .line 1882
     :cond_2
     invoke-virtual {v1}, Landroid/view/View;->requestLayout()V
 
-    .line 1838
+    .line 1883
     return-void
 .end method
 
@@ -7374,7 +7560,7 @@
 .method private static restoreCardSurface()V
     .locals 2
 
-    .line 1213
+    .line 1217
     sget-object v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->surfaceSource:Landroid/view/View;
 
     if-eqz v0, :cond_0
@@ -7383,23 +7569,23 @@
 
     if-eqz v0, :cond_0
 
-    .line 1214
+    .line 1218
     sget-object v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->surfaceSource:Landroid/view/View;
 
     sget-object v1, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->surfaceBeforeCard:Landroid/graphics/drawable/Drawable;
 
     invoke-virtual {v0, v1}, Landroid/view/View;->setBackground(Landroid/graphics/drawable/Drawable;)V
 
-    .line 1216
+    .line 1220
     :cond_0
     const/4 v0, 0x0
 
     sput-object v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->surfaceSource:Landroid/view/View;
 
-    .line 1217
+    .line 1221
     sput-object v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->surfaceBeforeCard:Landroid/graphics/drawable/Drawable;
 
-    .line 1218
+    .line 1222
     return-void
 .end method
 
@@ -7552,14 +7738,14 @@
 .method private static restoreTopHairline()V
     .locals 2
 
-    .line 1254
+    .line 1258
     sget-object v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->hairline:Landroid/view/View;
 
     if-nez v0, :cond_0
 
     return-void
 
-    .line 1255
+    .line 1259
     :cond_0
     sget-object v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->hairline:Landroid/view/View;
 
@@ -7567,12 +7753,12 @@
 
     invoke-virtual {v0, v1}, Landroid/view/View;->setVisibility(I)V
 
-    .line 1256
+    .line 1260
     const/4 v0, 0x0
 
     sput-object v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->hairline:Landroid/view/View;
 
-    .line 1257
+    .line 1261
     return-void
 .end method
 
@@ -7693,12 +7879,12 @@
 .method private static serviceWindow(Landroid/inputmethodservice/InputMethodService;)Landroid/view/Window;
     .locals 0
 
-    .line 2298
+    .line 2343
     invoke-virtual {p0}, Landroid/inputmethodservice/InputMethodService;->getWindow()Landroid/app/Dialog;
 
     move-result-object p0
 
-    .line 2299
+    .line 2344
     if-nez p0, :cond_0
 
     const/4 p0, 0x0
@@ -8089,17 +8275,17 @@
 .method private static settle(Landroid/view/View;Landroid/view/View;)V
     .locals 7
 
-    .line 2232
+    .line 2277
     invoke-static {p1}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->findKeyboardArea(Landroid/view/View;)Landroid/view/View;
 
     move-result-object v0
 
-    .line 2233
+    .line 2278
     if-nez v0, :cond_0
 
     return-void
 
-    .line 2234
+    .line 2279
     :cond_0
     sget v1, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->appliedScale:F
 
@@ -8122,18 +8308,18 @@
 
     move-result v1
 
-    .line 2235
+    .line 2280
     :goto_0
     invoke-static {p1, v0, v1}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->freeRange(Landroid/view/View;Landroid/view/View;F)[F
 
     move-result-object v2
 
-    .line 2236
+    .line 2281
     if-nez v2, :cond_2
 
     return-void
 
-    .line 2237
+    .line 2282
     :cond_2
     const/4 v3, 0x1
 
@@ -8141,14 +8327,14 @@
 
     move-result v3
 
-    .line 2238
+    .line 2283
     const/4 v4, 0x0
 
     invoke-static {v0, p1, v1, v2, v4}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->fractionFromTranslation(Landroid/view/View;Landroid/view/View;F[FZ)F
 
     move-result v2
 
-    .line 2244
+    .line 2289
     const v4, 0x3f6b851f    # 0.92f
 
     cmpl-float v5, v2, v4
@@ -8161,21 +8347,21 @@
 
     if-gez v4, :cond_3
 
-    .line 2245
+    .line 2290
     nop
 
-    .line 2246
+    .line 2291
     const/high16 v2, 0x3f800000    # 1.0f
 
     const/high16 v3, 0x3f000000    # 0.5f
 
-    .line 2248
+    .line 2293
     :cond_3
     invoke-virtual {p0}, Landroid/view/View;->getContext()Landroid/content/Context;
 
     move-result-object p0
 
-    .line 2249
+    .line 2294
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->preferences(Landroid/content/Context;)Landroid/content/SharedPreferences;
 
     move-result-object v4
@@ -8194,7 +8380,7 @@
 
     move-result-object v5
 
-    .line 2250
+    .line 2295
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->orientation(Landroid/content/Context;)Ljava/lang/String;
 
     move-result-object v6
@@ -8221,7 +8407,7 @@
 
     move-result-object v4
 
-    .line 2251
+    .line 2296
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->orientation(Landroid/content/Context;)Ljava/lang/String;
 
     move-result-object p0
@@ -8238,19 +8424,19 @@
 
     move-result-object p0
 
-    .line 2252
+    .line 2297
     invoke-interface {p0}, Landroid/content/SharedPreferences$Editor;->apply()V
 
-    .line 2253
+    .line 2298
     invoke-static {p1, v0, v1}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->applyPosition(Landroid/view/View;Landroid/view/View;F)Z
 
-    .line 2254
+    .line 2299
     invoke-static {p1, v0, v1}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->ensureHandle(Landroid/view/View;Landroid/view/View;F)V
 
-    .line 2257
+    .line 2302
     invoke-virtual {p1}, Landroid/view/View;->requestLayout()V
 
-    .line 2258
+    .line 2303
     return-void
 .end method
 
@@ -8353,10 +8539,10 @@
 .method private static syncCardShadow()V
     .locals 7
 
-    .line 1460
+    .line 1464
     sget-object v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->cardShadowArea:Landroid/view/View;
 
-    .line 1461
+    .line 1465
     sget-object v1, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->cardShadow:Lcom/google/android/inputmethod/pinyin/FloatingCardShadow;
 
     if-eqz v1, :cond_5
@@ -8373,7 +8559,7 @@
 
     goto :goto_2
 
-    .line 1462
+    .line 1466
     :cond_0
     invoke-virtual {v0}, Landroid/view/View;->getScaleX()F
 
@@ -8383,7 +8569,7 @@
 
     move-result v1
 
-    .line 1463
+    .line 1467
     invoke-virtual {v0}, Landroid/view/View;->getScaleY()F
 
     move-result v2
@@ -8392,7 +8578,7 @@
 
     move-result v2
 
-    .line 1464
+    .line 1468
     const/4 v3, 0x0
 
     cmpg-float v4, v1, v3
@@ -8405,7 +8591,7 @@
 
     goto :goto_1
 
-    .line 1467
+    .line 1471
     :cond_1
     invoke-virtual {v0}, Landroid/view/View;->getWidth()I
 
@@ -8415,7 +8601,7 @@
 
     mul-float v4, v4, v1
 
-    .line 1468
+    .line 1472
     invoke-virtual {v0}, Landroid/view/View;->getHeight()I
 
     move-result v1
@@ -8424,7 +8610,7 @@
 
     mul-float v1, v1, v2
 
-    .line 1469
+    .line 1473
     cmpg-float v2, v4, v3
 
     if-lez v2, :cond_3
@@ -8435,24 +8621,24 @@
 
     goto :goto_0
 
-    .line 1470
+    .line 1474
     :cond_2
     const/4 v2, 0x2
 
     new-array v3, v2, [I
 
-    .line 1471
+    .line 1475
     invoke-virtual {v0, v3}, Landroid/view/View;->getLocationOnScreen([I)V
 
-    .line 1472
+    .line 1476
     new-array v0, v2, [I
 
-    .line 1473
+    .line 1477
     sget-object v2, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->cardShadow:Lcom/google/android/inputmethod/pinyin/FloatingCardShadow;
 
     invoke-virtual {v2, v0}, Lcom/google/android/inputmethod/pinyin/FloatingCardShadow;->getLocationOnScreen([I)V
 
-    .line 1474
+    .line 1478
     sget-object v2, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->cardShadow:Lcom/google/android/inputmethod/pinyin/FloatingCardShadow;
 
     const/4 v5, 0x0
@@ -8477,20 +8663,20 @@
 
     invoke-virtual {v2, v5, v0, v4, v1}, Lcom/google/android/inputmethod/pinyin/FloatingCardShadow;->setCardRect(FFFF)V
 
-    .line 1479
+    .line 1483
     return-void
 
-    .line 1469
+    .line 1473
     :cond_3
     :goto_0
     return-void
 
-    .line 1464
+    .line 1468
     :cond_4
     :goto_1
     return-void
 
-    .line 1461
+    .line 1465
     :cond_5
     :goto_2
     return-void
@@ -8499,20 +8685,20 @@
 .method private static syncInputViewMode(Landroid/inputmethodservice/InputMethodService;)V
     .locals 8
 
-    .line 1065
+    .line 1069
     sget-boolean v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->rebuildPending:Z
 
     if-eqz v0, :cond_0
 
     return-void
 
-    .line 1066
+    .line 1070
     :cond_0
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->isPortrait(Landroid/content/Context;)Z
 
     move-result v0
 
-    .line 1067
+    .line 1071
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->isCardEnabled(Landroid/content/Context;)Z
 
     move-result p0
@@ -8530,7 +8716,7 @@
     :cond_1
     const/4 p0, 0x0
 
-    .line 1068
+    .line 1072
     :goto_0
     sget-boolean v2, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->inputViewInPortraitModeSet:Z
 
@@ -8544,16 +8730,16 @@
 
     if-ne v0, p0, :cond_2
 
-    .line 1070
+    .line 1074
     return-void
 
-    .line 1074
+    .line 1078
     :cond_2
     invoke-static {}, Landroid/os/SystemClock;->uptimeMillis()J
 
     move-result-wide v2
 
-    .line 1075
+    .line 1079
     sget-wide v4, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->lastRebuildRequestMs:J
 
     sub-long v4, v2, v4
@@ -8566,21 +8752,21 @@
 
     return-void
 
-    .line 1076
+    .line 1080
     :cond_3
     sput-wide v2, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->lastRebuildRequestMs:J
 
-    .line 1077
+    .line 1081
     sput-boolean v1, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->rebuildPending:Z
 
-    .line 1078
+    .line 1082
     return-void
 .end method
 
 .method public static takeInputViewRebuild(Landroid/inputmethodservice/InputMethodService;)Z
     .locals 2
 
-    .line 1085
+    .line 1089
     new-instance v0, Ljava/lang/ref/WeakReference;
 
     move-object v1, p0
@@ -8591,10 +8777,10 @@
 
     sput-object v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->lastService:Ljava/lang/ref/WeakReference;
 
-    .line 1086
+    .line 1090
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->syncInputViewMode(Landroid/inputmethodservice/InputMethodService;)V
 
-    .line 1087
+    .line 1091
     sget-boolean p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->rebuildPending:Z
 
     const/4 v0, 0x0
@@ -8603,11 +8789,11 @@
 
     return v0
 
-    .line 1088
+    .line 1092
     :cond_0
     sput-boolean v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->rebuildPending:Z
 
-    .line 1089
+    .line 1093
     const/4 p0, 0x1
 
     return p0
@@ -8616,12 +8802,12 @@
 .method private static touchSlop(Landroid/view/View;)I
     .locals 1
 
-    .line 2051
+    .line 2096
     sget v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->touchSlop:I
 
     if-gez v0, :cond_0
 
-    .line 2052
+    .line 2097
     invoke-virtual {p0}, Landroid/view/View;->getContext()Landroid/content/Context;
 
     move-result-object p0
@@ -8636,7 +8822,7 @@
 
     sput p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->touchSlop:I
 
-    .line 2054
+    .line 2099
     :cond_0
     sget p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->touchSlop:I
 
@@ -8676,29 +8862,29 @@
 .method private static updateEditBounds(Landroid/view/ViewGroup;Landroid/view/View;)V
     .locals 4
 
-    .line 1841
+    .line 1886
     sget-object v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->editOverlay:Lcom/google/android/inputmethod/pinyin/FloatingKeyboardEditView;
 
     if-nez v0, :cond_0
 
     return-void
 
-    .line 1842
+    .line 1887
     :cond_0
     const/4 v0, 0x2
 
     new-array v1, v0, [I
 
-    .line 1843
+    .line 1888
     invoke-virtual {p1, v1}, Landroid/view/View;->getLocationOnScreen([I)V
 
-    .line 1844
+    .line 1889
     new-array v0, v0, [I
 
-    .line 1845
+    .line 1890
     invoke-virtual {p0, v0}, Landroid/view/ViewGroup;->getLocationOnScreen([I)V
 
-    .line 1846
+    .line 1891
     sget p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->appliedScale:F
 
     const/4 v2, 0x0
@@ -8714,7 +8900,7 @@
     :cond_1
     const/high16 p0, 0x3f800000    # 1.0f
 
-    .line 1847
+    .line 1892
     :goto_0
     invoke-virtual {p1}, Landroid/view/View;->getWidth()I
 
@@ -8728,7 +8914,7 @@
 
     move-result v2
 
-    .line 1848
+    .line 1893
     invoke-virtual {p1}, Landroid/view/View;->getHeight()I
 
     move-result p1
@@ -8741,14 +8927,14 @@
 
     move-result p0
 
-    .line 1849
+    .line 1894
     if-lez v2, :cond_5
 
     if-gtz p0, :cond_2
 
     goto :goto_2
 
-    .line 1850
+    .line 1895
     :cond_2
     const/4 p1, 0x0
 
@@ -8758,7 +8944,7 @@
 
     sub-int/2addr v3, p1
 
-    .line 1851
+    .line 1896
     const/4 p1, 0x1
 
     aget v1, v1, p1
@@ -8767,7 +8953,7 @@
 
     sub-int/2addr v1, p1
 
-    .line 1853
+    .line 1898
     sget-object p1, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->editOverlay:Lcom/google/android/inputmethod/pinyin/FloatingKeyboardEditView;
 
     invoke-virtual {p1}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardEditView;->getLayoutParams()Landroid/view/ViewGroup$LayoutParams;
@@ -8778,7 +8964,7 @@
 
     if-eqz p1, :cond_3
 
-    .line 1854
+    .line 1899
     sget-object p1, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->editOverlay:Lcom/google/android/inputmethod/pinyin/FloatingKeyboardEditView;
 
     invoke-virtual {p1}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardEditView;->getLayoutParams()Landroid/view/ViewGroup$LayoutParams;
@@ -8789,13 +8975,13 @@
 
     goto :goto_1
 
-    .line 1855
+    .line 1900
     :cond_3
     new-instance p1, Landroid/widget/FrameLayout$LayoutParams;
 
     invoke-direct {p1, v2, p0}, Landroid/widget/FrameLayout$LayoutParams;-><init>(II)V
 
-    .line 1858
+    .line 1903
     :goto_1
     iget v0, p1, Landroid/widget/FrameLayout$LayoutParams;->width:I
 
@@ -8813,41 +8999,41 @@
 
     if-ne v0, v1, :cond_4
 
-    .line 1860
+    .line 1905
     return-void
 
-    .line 1862
+    .line 1907
     :cond_4
     iput v2, p1, Landroid/widget/FrameLayout$LayoutParams;->width:I
 
-    .line 1863
+    .line 1908
     iput p0, p1, Landroid/widget/FrameLayout$LayoutParams;->height:I
 
-    .line 1864
+    .line 1909
     const/16 p0, 0x33
 
     iput p0, p1, Landroid/widget/FrameLayout$LayoutParams;->gravity:I
 
-    .line 1865
+    .line 1910
     iput v3, p1, Landroid/widget/FrameLayout$LayoutParams;->leftMargin:I
 
-    .line 1866
+    .line 1911
     iput v1, p1, Landroid/widget/FrameLayout$LayoutParams;->topMargin:I
 
-    .line 1867
+    .line 1912
     sget-object p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->editOverlay:Lcom/google/android/inputmethod/pinyin/FloatingKeyboardEditView;
 
     invoke-virtual {p0, p1}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardEditView;->setLayoutParams(Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 1868
+    .line 1913
     sget-object p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->editOverlay:Lcom/google/android/inputmethod/pinyin/FloatingKeyboardEditView;
 
     invoke-virtual {p0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardEditView;->fitFrame()V
 
-    .line 1869
+    .line 1914
     return-void
 
-    .line 1849
+    .line 1894
     :cond_5
     :goto_2
     return-void
@@ -8856,29 +9042,29 @@
 .method private static updateHandleBounds(Landroid/view/ViewGroup;Landroid/view/View;I)V
     .locals 6
 
-    .line 1482
+    .line 1486
     sget-object v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->handle:Lcom/google/android/inputmethod/pinyin/FloatingKeyboardHandle;
 
     if-nez v0, :cond_0
 
     return-void
 
-    .line 1486
+    .line 1490
     :cond_0
     const/4 v0, 0x2
 
     new-array v1, v0, [I
 
-    .line 1487
+    .line 1491
     invoke-virtual {p1, v1}, Landroid/view/View;->getLocationOnScreen([I)V
 
-    .line 1488
+    .line 1492
     new-array v0, v0, [I
 
-    .line 1489
+    .line 1493
     invoke-virtual {p0, v0}, Landroid/view/ViewGroup;->getLocationOnScreen([I)V
 
-    .line 1490
+    .line 1494
     sget p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->appliedScale:F
 
     const/4 v2, 0x0
@@ -8894,7 +9080,7 @@
     :cond_1
     const/high16 p0, 0x3f800000    # 1.0f
 
-    .line 1491
+    .line 1495
     :goto_0
     invoke-virtual {p1}, Landroid/view/View;->getWidth()I
 
@@ -8908,7 +9094,7 @@
 
     move-result v2
 
-    .line 1492
+    .line 1496
     invoke-virtual {p1}, Landroid/view/View;->getHeight()I
 
     move-result v3
@@ -8921,14 +9107,14 @@
 
     move-result v3
 
-    .line 1493
+    .line 1497
     if-lez v2, :cond_5
 
     if-gtz v3, :cond_2
 
     goto :goto_2
 
-    .line 1494
+    .line 1498
     :cond_2
     const/4 v4, 0x0
 
@@ -8938,7 +9124,7 @@
 
     sub-int/2addr v5, v4
 
-    .line 1496
+    .line 1500
     const/4 v4, 0x1
 
     aget v1, v1, v4
@@ -8951,7 +9137,7 @@
 
     sub-int/2addr v1, p2
 
-    .line 1498
+    .line 1502
     sget-object v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->handle:Lcom/google/android/inputmethod/pinyin/FloatingKeyboardHandle;
 
     invoke-virtual {v0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardHandle;->getLayoutParams()Landroid/view/ViewGroup$LayoutParams;
@@ -8962,7 +9148,7 @@
 
     if-eqz v0, :cond_3
 
-    .line 1499
+    .line 1503
     sget-object v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->handle:Lcom/google/android/inputmethod/pinyin/FloatingKeyboardHandle;
 
     invoke-virtual {v0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardHandle;->getLayoutParams()Landroid/view/ViewGroup$LayoutParams;
@@ -8973,13 +9159,13 @@
 
     goto :goto_1
 
-    .line 1500
+    .line 1504
     :cond_3
     new-instance v0, Landroid/widget/FrameLayout$LayoutParams;
 
     invoke-direct {v0, v2, p2}, Landroid/widget/FrameLayout$LayoutParams;-><init>(II)V
 
-    .line 1509
+    .line 1513
     :goto_1
     const/high16 v3, 0x40800000    # 4.0f
 
@@ -8989,7 +9175,7 @@
 
     mul-float v4, v4, v3
 
-    .line 1510
+    .line 1514
     invoke-virtual {p1}, Landroid/view/View;->getPaddingBottom()I
 
     move-result p1
@@ -9002,7 +9188,7 @@
 
     div-float/2addr p1, p0
 
-    .line 1511
+    .line 1515
     int-to-float p0, p2
 
     sub-float/2addr p0, v4
@@ -9015,12 +9201,12 @@
 
     move-result p0
 
-    .line 1512
+    .line 1516
     sget-object p1, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->handle:Lcom/google/android/inputmethod/pinyin/FloatingKeyboardHandle;
 
     invoke-virtual {p1, p0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardHandle;->setBarCenterFromBottom(F)V
 
-    .line 1513
+    .line 1517
     iget p0, v0, Landroid/widget/FrameLayout$LayoutParams;->width:I
 
     if-ne p0, v2, :cond_4
@@ -9037,36 +9223,36 @@
 
     if-ne p0, v1, :cond_4
 
-    .line 1515
+    .line 1519
     return-void
 
-    .line 1517
+    .line 1521
     :cond_4
     iput v2, v0, Landroid/widget/FrameLayout$LayoutParams;->width:I
 
-    .line 1518
+    .line 1522
     iput p2, v0, Landroid/widget/FrameLayout$LayoutParams;->height:I
 
-    .line 1519
+    .line 1523
     const/16 p0, 0x33
 
     iput p0, v0, Landroid/widget/FrameLayout$LayoutParams;->gravity:I
 
-    .line 1522
+    .line 1526
     iput v5, v0, Landroid/widget/FrameLayout$LayoutParams;->leftMargin:I
 
-    .line 1523
+    .line 1527
     iput v1, v0, Landroid/widget/FrameLayout$LayoutParams;->topMargin:I
 
-    .line 1524
+    .line 1528
     sget-object p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->handle:Lcom/google/android/inputmethod/pinyin/FloatingKeyboardHandle;
 
     invoke-virtual {p0, v0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardHandle;->setLayoutParams(Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 1525
+    .line 1529
     return-void
 
-    .line 1493
+    .line 1497
     :cond_5
     :goto_2
     return-void
@@ -9075,7 +9261,7 @@
 .method private static visualRegion(Landroid/view/View;Landroid/graphics/Rect;)Z
     .locals 6
 
-    .line 2038
+    .line 2083
     invoke-virtual {p0}, Landroid/view/View;->getWidth()I
 
     move-result v0
@@ -9092,16 +9278,16 @@
 
     goto :goto_1
 
-    .line 2039
+    .line 2084
     :cond_0
     const/4 v0, 0x2
 
     new-array v0, v0, [I
 
-    .line 2040
+    .line 2085
     invoke-virtual {p0, v0}, Landroid/view/View;->getLocationOnScreen([I)V
 
-    .line 2041
+    .line 2086
     sget v2, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->appliedScale:F
 
     const/4 v3, 0x0
@@ -9117,7 +9303,7 @@
     :cond_1
     const/high16 v2, 0x3f800000    # 1.0f
 
-    .line 2042
+    .line 2087
     :goto_0
     invoke-virtual {p0}, Landroid/view/View;->getWidth()I
 
@@ -9131,7 +9317,7 @@
 
     move-result v3
 
-    .line 2043
+    .line 2088
     invoke-virtual {p0}, Landroid/view/View;->getHeight()I
 
     move-result p0
@@ -9144,7 +9330,7 @@
 
     move-result p0
 
-    .line 2044
+    .line 2089
     aget v2, v0, v1
 
     const/4 v4, 0x1
@@ -9161,7 +9347,7 @@
 
     invoke-virtual {p1, v2, v5, v1, v0}, Landroid/graphics/Rect;->set(IIII)V
 
-    .line 2046
+    .line 2091
     invoke-virtual {p1}, Landroid/graphics/Rect;->isEmpty()Z
 
     move-result p0
@@ -9170,7 +9356,7 @@
 
     return p0
 
-    .line 2038
+    .line 2083
     :cond_2
     :goto_1
     return v1
@@ -9235,7 +9421,7 @@
 .method private static xFraction(Landroid/content/Context;)F
     .locals 3
 
-    .line 2270
+    .line 2315
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->preferences(Landroid/content/Context;)Landroid/content/SharedPreferences;
 
     move-result-object v0
@@ -9250,7 +9436,7 @@
 
     move-result-object v1
 
-    .line 2271
+    .line 2316
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->orientation(Landroid/content/Context;)Ljava/lang/String;
 
     move-result-object p0
@@ -9269,14 +9455,14 @@
 
     move-result p0
 
-    .line 2270
+    .line 2315
     return p0
 .end method
 
 .method private static yFraction(Landroid/content/Context;)F
     .locals 3
 
-    .line 2275
+    .line 2320
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->preferences(Landroid/content/Context;)Landroid/content/SharedPreferences;
 
     move-result-object v0
@@ -9291,7 +9477,7 @@
 
     move-result-object v1
 
-    .line 2276
+    .line 2321
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->orientation(Landroid/content/Context;)Ljava/lang/String;
 
     move-result-object p0
@@ -9310,7 +9496,7 @@
 
     move-result p0
 
-    .line 2275
+    .line 2320
     return p0
 .end method
 
