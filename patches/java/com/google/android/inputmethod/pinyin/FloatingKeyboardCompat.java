@@ -1138,7 +1138,8 @@ public final class FloatingKeyboardCompat {
         if (range == null) return false;
         float translateX = xFraction(decor.getContext()) * range[0]
                 - horizontalAnchor(decor, area, factor);
-        float translateY = (yFraction(decor.getContext()) - 1f) * range[1];
+        float translateY = (yFraction(decor.getContext()) - 1f) * range[1]
+                + verticalAnchor(decor);
         boolean moved = area.getTranslationX() != translateX || area.getTranslationY() != translateY;
         if (area.getTranslationX() != translateX) area.setTranslationX(translateX);
         if (area.getTranslationY() != translateY) area.setTranslationY(translateY);
@@ -1161,6 +1162,30 @@ public final class FloatingKeyboardCompat {
     }
 
     /** {free horizontal travel, free vertical travel} in pixels, or null before layout. */
+    /**
+     * Height of the navigation bar inside the keyboard window.
+     *
+     * <p>The floating card is laid out to the very bottom of the window, which sits behind the
+     * navigation bar. Its drag handle is drawn in the gutter along the bottom edge, so at the
+     * lowest position the handle is covered by the system navigation buttons and cannot be
+     * grabbed at all: the card could be opened there and never moved again. Lifting the whole
+     * travel range above the bar keeps the handle reachable.
+     */
+    private static int bottomInset(View decor) {
+        if (decor == null) return 0;
+        android.view.WindowInsets insets = decor.getRootWindowInsets();
+        if (insets == null) return 0;
+        if (android.os.Build.VERSION.SDK_INT >= 30) {
+            return insets.getInsets(android.view.WindowInsets.Type.navigationBars()).bottom;
+        }
+        return insets.getSystemWindowInsetBottom();
+    }
+
+    /** Resting offset: the card never sinks below the navigation bar. */
+    private static float verticalAnchor(View decor) {
+        return -bottomInset(decor);
+    }
+
     private static float[] freeRange(View decor, View area, float factor) {
         int width = decor.getWidth();
         int height = decor.getHeight();
@@ -1169,7 +1194,7 @@ public final class FloatingKeyboardCompat {
         if (width <= 0 || height <= 0 || areaWidth <= 0 || areaHeight <= 0) return null;
         return new float[] {
                 Math.max(1f, width - areaWidth * factor),
-                Math.max(1f, height - areaHeight * factor),
+                Math.max(1f, height - areaHeight * factor - bottomInset(decor)),
         };
     }
 
@@ -2233,7 +2258,7 @@ public final class FloatingKeyboardCompat {
         float fractionX = clamp01(dragStartX + (screenX - dragDownRawX) / range[0]);
         float fractionY = clamp01(dragStartY + (screenY - dragDownRawY) / range[1]);
         area.setTranslationX(fractionX * range[0] - horizontalAnchor(decor, area, factor));
-        area.setTranslationY((fractionY - 1f) * range[1]);
+        area.setTranslationY((fractionY - 1f) * range[1] + verticalAnchor(decor));
         if (editOverlay != null && editOverlay.getParent() instanceof ViewGroup) {
             updateEditBounds((ViewGroup) editOverlay.getParent(), area);
         }
@@ -2493,7 +2518,7 @@ public final class FloatingKeyboardCompat {
                 float fractionY = clamp01(
                         dragStartY + (event.getRawY() - dragDownRawY) / range[1]);
                 area.setTranslationX(fractionX * range[0] - horizontalAnchor(decor, area, factor));
-                area.setTranslationY((fractionY - 1f) * range[1]);
+                area.setTranslationY((fractionY - 1f) * range[1] + verticalAnchor(decor));
                 moveHandle(decor, area);
                 return true;
             }
@@ -2595,7 +2620,7 @@ public final class FloatingKeyboardCompat {
             return clamp01((area.getTranslationX() + horizontalAnchor(decor, area, factor))
                     / range[0]);
         }
-        return clamp01(area.getTranslationY() / range[1] + 1f);
+        return clamp01((area.getTranslationY() - verticalAnchor(decor)) / range[1] + 1f);
     }
 
     private static float xFraction(Context context) {
