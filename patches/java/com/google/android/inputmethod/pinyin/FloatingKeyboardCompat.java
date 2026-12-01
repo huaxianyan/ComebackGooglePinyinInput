@@ -290,8 +290,12 @@ public final class FloatingKeyboardCompat {
         if (window == null) return;
         View decor = window.getDecorView();
         if (decor == null) return;
-        View lineHost = findKeyboardArea(decor);
-        if (lineHost != null) hideTopHairline(lineHost);
+        if (separatorGuard == null) {
+            // Only needed until the layout listener takes over: from then on the separator is
+            // hidden after each layout, which is where the stock code brings it back.
+            View lineHost = findKeyboardArea(decor);
+            if (lineHost != null) hideTopHairline(lineHost);
+        }
         watchSeparators(decor);
         // The toolbar is built lazily and rebuilt when it expands, so a single pass at insets
         // time misses the buttons. Watching layout catches every rebuild.
@@ -1240,6 +1244,7 @@ public final class FloatingKeyboardCompat {
     private static View[] separatorCandidates;
     private static View separatorRoot;
     private static ViewTreeObserver.OnGlobalLayoutListener separatorGuard;
+    private static View separatorDecor;
 
     /**
      * Hooks layout instead of the draw loop: the native layout is what puts the separator back,
@@ -1248,13 +1253,17 @@ public final class FloatingKeyboardCompat {
      * keystroke, for no benefit on frames where nothing moved.
      */
     private static void watchSeparators(final View decor) {
-        if (separatorGuard != null) return;
+        if (separatorGuard != null && separatorDecor == decor) return;
+        // The window is recreated on rotation, and a listener bound to the previous decor would
+        // keep looking at a tree that is no longer on screen.
+        unwatchSeparators(separatorDecor);
         separatorGuard = new ViewTreeObserver.OnGlobalLayoutListener() {
             @Override
             public void onGlobalLayout() {
                 hideSeparators(decor);
             }
         };
+        separatorDecor = decor;
         decor.getViewTreeObserver().addOnGlobalLayoutListener(separatorGuard);
     }
 
@@ -1264,6 +1273,7 @@ public final class FloatingKeyboardCompat {
             decor.getViewTreeObserver().removeOnGlobalLayoutListener(separatorGuard);
         }
         separatorGuard = null;
+        separatorDecor = null;
     }
 
     /**
@@ -1288,22 +1298,35 @@ public final class FloatingKeyboardCompat {
     }
 
     private static View[] collectSeparators(View area) {
-        java.util.ArrayList<View> found = new java.util.ArrayList<>();
-        collectThin(area, found, 0);
-        return found.toArray(new View[0]);
+        java.util.ArrayList<View> tagged = new java.util.ArrayList<>();
+        collectSeparators(area, tagged, 0, true);
+        if (!tagged.isEmpty()) return tagged.toArray(new View[0]);
+        // Only when the layout carries no tag: the separator is 1dp tall and sits at the top of
+        // its container. Narrow enough to skip the rest of the tree, broad enough to catch a
+        // renamed copy.
+        java.util.ArrayList<View> thin = new java.util.ArrayList<>();
+        collectSeparators(area, thin, 0, false);
+        return thin.toArray(new View[0]);
     }
 
-    private static void collectThin(View view, java.util.List<View> out, int depth) {
+    private static void collectSeparators(View view, java.util.List<View> out, int depth,
+            boolean byTag) {
         if (view == null || depth > 10) return;
-        if (view != separatorRoot && view.getTop() == 0 && view.getHeight() > 0
-                && view.getHeight() <= Math.max(1, Math.round(density(view)))
-                && view.getWidth() > 300) {
-            out.add(view);
+        if (view != separatorRoot) {
+            if (byTag) {
+                if (TOP_SEPARATOR_TAG.equals(view.getTag())) out.add(view);
+            } else if (view.getTop() == 0 && view.getHeight() > 0
+                    && view.getHeight() <= Math.max(1, Math.round(density(view)))
+                    && view.getWidth() > 300) {
+                out.add(view);
+            }
         }
         if (view instanceof ViewGroup) {
             ViewGroup group = (ViewGroup) view;
             int count = Math.min(group.getChildCount(), 40);
-            for (int i = 0; i < count; i++) collectThin(group.getChildAt(i), out, depth + 1);
+            for (int i = 0; i < count; i++) {
+                collectSeparators(group.getChildAt(i), out, depth + 1, byTag);
+            }
         }
     }
 
@@ -1843,6 +1866,7 @@ public final class FloatingKeyboardCompat {
     public static void attachFirstFrameGuard(View inputView) {
         if (inputView == null) return;
         final View fresh = inputView;
+        guardArea = null;
         guardHeld = 0;
         guardHasShown = false;
         guardHasPending = false;
@@ -1978,6 +2002,14 @@ public final class FloatingKeyboardCompat {
         cover.bringToFront();
         snapshotCover = cover;
         snapshotPreDraws = 0;
+        // The removal below runs from the new view's pre-draw. A view that is replaced or taken
+        // down before it ever draws would otherwise leave the shield on screen for good.
+        idleHandler.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                if (snapshotCover == cover) detachSnapshotCover();
+            }
+        }, 900L);
         final View fresh = inputView;
         inputView.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
             private final ViewTreeObserver.OnPreDrawListener preDraw =

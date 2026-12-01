@@ -25,7 +25,7 @@
 .method constructor <init>(Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$14;)V
     .locals 0
 
-    .line 2056
+    .line 2016
     iput-object p1, p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$14$1;->this$0:Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$14;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -38,8 +38,8 @@
 .method public onPreDraw()Z
     .locals 6
 
-    .line 2059
-    invoke-static {}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->access$3600()Landroid/widget/ImageView;
+    .line 2019
+    invoke-static {}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->access$3800()Landroid/widget/ImageView;
 
     move-result-object v0
 
@@ -49,15 +49,15 @@
 
     return v1
 
-    .line 2060
+    .line 2020
     :cond_0
-    invoke-static {}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->access$2400()I
+    invoke-static {}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->access$2500()I
 
     move-result v0
 
     if-nez v0, :cond_1
 
-    .line 2061
+    .line 2021
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$14$1;->this$0:Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$14;
 
     iget-object v0, v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$14;->val$fresh:Landroid/view/View;
@@ -70,7 +70,7 @@
 
     iget-object v2, v2, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$14;->val$fresh:Landroid/view/View;
 
-    .line 2063
+    .line 2023
     invoke-virtual {v2}, Landroid/view/View;->getContext()Landroid/content/Context;
 
     move-result-object v2
@@ -79,7 +79,7 @@
 
     move-result-object v2
 
-    .line 2061
+    .line 2021
     const-string v3, "keyboard_area"
 
     const-string v4, "id"
@@ -88,15 +88,15 @@
 
     move-result v0
 
-    invoke-static {v0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->access$2402(I)I
+    invoke-static {v0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->access$2502(I)I
 
-    .line 2065
+    .line 2025
     :cond_1
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$14$1;->this$0:Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$14;
 
     iget-object v0, v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$14;->val$fresh:Landroid/view/View;
 
-    invoke-static {}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->access$2400()I
+    invoke-static {}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->access$2500()I
 
     move-result v2
 
@@ -104,7 +104,7 @@
 
     move-result-object v0
 
-    .line 2066
+    .line 2026
     if-eqz v0, :cond_2
 
     invoke-virtual {v0}, Landroid/view/View;->getTop()I
@@ -120,26 +120,26 @@
     :cond_2
     const/4 v0, 0x0
 
-    .line 2067
+    .line 2027
     :goto_0
-    invoke-static {}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->access$3708()I
+    invoke-static {}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->access$4008()I
 
-    .line 2068
+    .line 2028
     invoke-static {}, Landroid/os/SystemClock;->uptimeMillis()J
 
     move-result-wide v2
 
-    .line 2069
-    invoke-static {}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->access$3800()J
+    .line 2029
+    invoke-static {}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->access$4100()J
 
     move-result-wide v4
 
     sub-long/2addr v2, v4
 
-    .line 2070
+    .line 2030
     if-nez v0, :cond_3
 
-    invoke-static {}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->access$3700()I
+    invoke-static {}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->access$4000()I
 
     move-result v0
 
@@ -153,11 +153,11 @@
 
     if-lez v0, :cond_4
 
-    .line 2071
+    .line 2031
     :cond_3
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->access$3900()V
 
-    .line 2073
+    .line 2033
     :cond_4
     return v1
 .end method
