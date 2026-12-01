@@ -21,7 +21,7 @@
 .method constructor <init>()V
     .locals 0
 
-    .line 1568
+    .line 1574
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
@@ -32,17 +32,17 @@
 .method public onDone()V
     .locals 2
 
-    .line 1586
+    .line 1592
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->access$700()Landroid/view/View;
 
     move-result-object v0
 
-    .line 1587
+    .line 1593
     if-nez v0, :cond_0
 
     return-void
 
-    .line 1588
+    .line 1594
     :cond_0
     invoke-virtual {v0}, Landroid/view/View;->getRootView()Landroid/view/View;
 
@@ -50,36 +50,36 @@
 
     invoke-static {v1, v0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->access$2200(Landroid/view/View;Landroid/view/View;)V
 
-    .line 1589
+    .line 1595
     return-void
 .end method
 
 .method public onDrag(FFZ)V
     .locals 0
 
-    .line 1571
+    .line 1577
     invoke-static {p1, p2, p3}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->access$1900(FFZ)V
 
-    .line 1572
+    .line 1578
     return-void
 .end method
 
 .method public onReset()V
     .locals 0
 
-    .line 1581
+    .line 1587
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->access$2100()V
 
-    .line 1582
+    .line 1588
     return-void
 .end method
 
 .method public onScale(IFFZ)V
     .locals 0
 
-    .line 1576
+    .line 1582
     invoke-static {p1, p2, p3, p4}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->access$2000(IFFZ)V
 
-    .line 1577
+    .line 1583
     return-void
 .end method

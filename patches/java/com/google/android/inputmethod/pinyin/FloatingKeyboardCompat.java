@@ -1044,6 +1044,12 @@ public final class FloatingKeyboardCompat {
         long now = android.os.SystemClock.uptimeMillis();
         if (now - lastToggleRequestMs < 500L) return;
         lastToggleRequestMs = now;
+        // Capture here, inside this insets pass, not inside c(): the draw holds the main
+        // thread for several milliseconds, and when it ran at the head of the rebuild the
+        // window shrink that follows setInputView was split across two frames, showing the
+        // docked keyboard for one frame at the top of the screen.
+        rebuildPending = true;
+        captureSnapshot(service);
         FloatingRebuild.request(service);
     }
     private static long lastRebuildRequestMs;
@@ -1616,13 +1622,12 @@ public final class FloatingKeyboardCompat {
      * flush and no frame is caught in mid-geometry. Drawing includes the view's
      * own translation and scale, so the bitmap is what is actually on screen.
      */
-    private static void captureSnapshot() {
-        InputMethodService service = lastService == null ? null : lastService.get();
-        // The switch has already flipped by the time c() runs, so isCardEnabled reflects the
-        // target mode, not what is on screen. A rebuild involves the floating card whenever
-        // either the view being replaced or the mode being requested is the card; without the
-        // old-view check the card-to-docked direction would never get a snapshot and its
-        // mislaid first frame would show.
+    private static void captureSnapshot(InputMethodService service) {
+        // The switch has already flipped by the time the rebuild runs, so isCardEnabled
+        // reflects the target mode, not what is on screen. A rebuild involves the floating
+        // card whenever either the view being replaced or the mode being requested is the
+        // card; without the old-view check the card-to-docked direction would never get a
+        // snapshot and its mislaid first frame would show.
         boolean oldIsCard = inputViewInPortraitModeSet && inputViewInPortraitMode;
         if (service == null || (!oldIsCard && !cardEnabled)) {
             snapshotBitmap = null;
@@ -1727,7 +1732,6 @@ public final class FloatingKeyboardCompat {
      * therefore restored from preferences instead of being written from the new view.
      */
     public static void onCardRebuilt() {
-        captureSnapshot();
         cancelGestures();
         leaveEditMode(false);
     }
