@@ -39,8 +39,25 @@
 
 守卫与分隔线原本都在绘制前回调里每帧执行 `findViewById` / `findViewWithTag`，视图树 1269 个节点，等于每帧三次上千节点遍历加一次字符串分配。现已改为缓存引用加四个整数比较，分隔线只在布局时处理。键盘收起后输入视图移除，监听器不执行，空闲开销为零。
 
+
+## 日常使用版
+
+隔离测试包已卸载，正式包名覆盖升级为含本次修复的构建，供日常使用测试：
+
+- 产物：`dist/ComebackGooglePinyinInput-2.1.11-compat-formal.apk`
+- 包名 `com.google.android.inputmethod.pinyin.compat`，版本 2.1.11 / 4520429，非 Debug
+- 签名：正式新密钥，证书 SHA-256 `7e258bb029ff14ae24771d21cba9d5b0c9b0fd303d3787c6705e121122b2ace0`
+
+签名走密钥轮换：旧密钥只在 CI Secrets，本机不持有。设备为 API 37，高于
+`rotationMinSdk: 33`，用新密钥重签即可覆盖升级，实测安装成功。
+
+数据保留已核对：词库状态显示中英文词库均可正常读取，上次备份时间与 Rime
+同步时间仍是升级前的时间；设置页四个分组正常渲染，拼音输入可正常上屏。
+
+安装顺序是「覆盖安装 → 切默认输入法 → 卸载隔离包」，任一步失败都不会让输入法失效。
+
 ## 状态
 
-- 最终构建 `work/floating-f-build/ap179.apk`，探针代码全部移除，四项门禁通过。
+- 诊断构建 `work/floating-f-build/ap181.apk`（含 review 修正），探针代码全部移除，四项门禁通过。
 - 设备上是浮动测试包 `com.google.android.inputmethod.pinyin.floatingtest`，正式包未动。
 - 未打标签、未建 Release。
