@@ -1701,8 +1701,10 @@ public final class FloatingKeyboardCompat {
     public static void attachFirstFrameGuard(View inputView) {
         if (inputView == null) return;
         final View fresh = inputView;
+        final long attachedAt = android.os.SystemClock.uptimeMillis();
         inputView.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
             private int held;
+            private String previous;
 
             private final ViewTreeObserver.OnPreDrawListener guard =
                     new ViewTreeObserver.OnPreDrawListener() {
@@ -1714,10 +1716,19 @@ public final class FloatingKeyboardCompat {
                                         fresh.getContext().getPackageName());
                             }
                             View area = fresh.findViewById(keyboardAreaId);
-                            boolean placed = area == null || area.getTop() > 0;
+                            String now = area == null ? "none" : area.getTop() + "/"
+                                    + area.getBottom() + "/" + area.getHeight() + "/"
+                                    + area.getPaddingBottom() + "/" + area.getScaleX() + "/"
+                                    + area.getTranslationY();
+                            // Released on the second frame that reports the same geometry after
+                            // an insets pass: the first pass on a fresh view reports the height
+                            // without the reserved strip, which would show as the keyboard
+                            // growing a moment after it appears.
+                            boolean settled = lastInsetsAppliedAtMs >= attachedAt
+                                    && now.equals(previous);
+                            previous = now;
                             held++;
-                            if (!placed && held > 6) placed = true;
-                            if (placed) {
+                            if (settled || held > 12) {
                                 fresh.getViewTreeObserver().removeOnPreDrawListener(this);
                                 return true;
                             }
