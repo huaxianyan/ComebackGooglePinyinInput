@@ -1690,6 +1690,53 @@ public final class FloatingKeyboardCompat {
      * once it sits below the window top again; caps on frames and elapsed time guarantee the
      * rebuild can never leave it behind.
      */
+    /**
+     * Holds the first frame of a freshly attached input view. On that frame the input method
+     * window is still parked at the top of the screen with a height equal to the keyboard's,
+     * so the keyboard area lays out at offset zero and would be drawn across the top of the
+     * display; the window is only moved into place on the following traversal. Refusing the
+     * draw keeps the previous pixels on screen instead of showing that frame. Capped so a
+     * layout that never satisfies the condition cannot wedge the window.
+     */
+    public static void attachFirstFrameGuard(View inputView) {
+        if (inputView == null) return;
+        final View fresh = inputView;
+        inputView.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+            private int held;
+
+            private final ViewTreeObserver.OnPreDrawListener guard =
+                    new ViewTreeObserver.OnPreDrawListener() {
+                        @Override
+                        public boolean onPreDraw() {
+                            if (keyboardAreaId == 0) {
+                                keyboardAreaId = fresh.getResources().getIdentifier(
+                                        "keyboard_area", "id",
+                                        fresh.getContext().getPackageName());
+                            }
+                            View area = fresh.findViewById(keyboardAreaId);
+                            boolean placed = area == null || area.getTop() > 0;
+                            held++;
+                            if (!placed && held > 6) placed = true;
+                            if (placed) {
+                                fresh.getViewTreeObserver().removeOnPreDrawListener(this);
+                                return true;
+                            }
+                            return false;
+                        }
+                    };
+
+            @Override
+            public void onViewAttachedToWindow(View v) {
+                v.getViewTreeObserver().addOnPreDrawListener(guard);
+            }
+
+            @Override
+            public void onViewDetachedFromWindow(View v) {
+                v.getViewTreeObserver().removeOnPreDrawListener(guard);
+            }
+        });
+    }
+
     public static void attachSnapshotCover(View inputView) {
         detachSnapshotCover();
         Bitmap bitmap = snapshotBitmap;
