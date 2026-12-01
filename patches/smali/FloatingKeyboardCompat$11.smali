@@ -25,10 +25,10 @@
 .method constructor <init>()V
     .locals 1
 
-    .line 1768
+    .line 1802
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    .line 1769
+    .line 1803
     new-instance v0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$11$1;
 
     invoke-direct {v0, p0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$11$1;-><init>(Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$11;)V
@@ -43,7 +43,7 @@
 .method public onViewAttachedToWindow(Landroid/view/View;)V
     .locals 1
 
-    .line 1791
+    .line 1825
     invoke-virtual {p1}, Landroid/view/View;->getViewTreeObserver()Landroid/view/ViewTreeObserver;
 
     move-result-object p1
@@ -52,14 +52,14 @@
 
     invoke-virtual {p1, v0}, Landroid/view/ViewTreeObserver;->addOnPreDrawListener(Landroid/view/ViewTreeObserver$OnPreDrawListener;)V
 
-    .line 1792
+    .line 1826
     return-void
 .end method
 
 .method public onViewDetachedFromWindow(Landroid/view/View;)V
     .locals 1
 
-    .line 1796
+    .line 1830
     invoke-virtual {p1}, Landroid/view/View;->getViewTreeObserver()Landroid/view/ViewTreeObserver;
 
     move-result-object p1
@@ -68,6 +68,6 @@
 
     invoke-virtual {p1, v0}, Landroid/view/ViewTreeObserver;->removeOnPreDrawListener(Landroid/view/ViewTreeObserver$OnPreDrawListener;)V
 
-    .line 1797
+    .line 1831
     return-void
 .end method

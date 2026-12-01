@@ -306,6 +306,51 @@ f=3 的 `sx=1.0 ty=0` 只有 `resetScale` 能产出：`applyScale` 的 factor �
 下一步应先用带「视图身份、bottomMargin、可见矩形、是否真正绘制」四个字段的探针，配合录屏
 时间戳对齐，把两类现象分开取证，再分别定修法。直接按第十一节的方案改代码不可取。
 
+## 十三、四字段探针取证结果（2026-12-01）
+
+探针记录：墙钟毫秒、视图身份（`System.identityHashCode`）、布局盒、padding、bottomMargin、
+scale/translation、可见矩形、nav-frame 可见性，以及 `PRE`（绘制前）与 `DRAW`（真实绘制）成对标记。
+触发走真实路径（`setEnabled`）。关键片段：
+
+```
+翻转前      id=ad105fb t=1409 b=2238 h=829 pad=89 margin=0   sx=0.866   vis=65,1058,1000,1776
+FLIP -> false
++154ms      id=cd03db9 t=0    b=740  h=740 pad=0  margin=126 sx=1.0     vis=0,172,1080,912
++277ms      id=e98d12f t=0    b=740  h=740 pad=0  margin=126 sx=1.0     vis=0,172,1080,912
++290ms      id=e98d12f t=1372 b=2112 h=740 pad=0  margin=126 sx=1.0     vis=0,1544,1080,2284
+```
+
+### 事实一：B 类跳动的根因是新视图首帧被排在窗口顶部
+
+新视图的 `keyboard_area` 第一帧布局在 `t=0`（可见矩形 `0,172,1080,912`，即屏幕上部），
+下一帧才落到 `t=1372`（导航栏上方）。`PRE` 与 `DRAW` 成对出现，说明这一帧**确实被绘制到屏幕**，
+不是被跳过的帧。这与第十节录屏里「底部功能行出现在屏幕上部」完全吻合。
+
+- 机制：新输入视图挂载时父容器高度尚未确定，`keyboard_area` 的 `layout_gravity=bottom`
+  在高度为 0 的父容器上等价于贴顶；insets pass 后父容器拿到全高，子视图才落到底部。
+- 与 A 类（`resetScale` 变换/布局不同帧）无关：这条路径上是新视图的首次布局，
+  没有旧变换参与。两类现象由此彻底分开。
+
+### 事实二：切换触发了两次重建
+
+`id` 从 `cd03db9` 变为 `e98d12f`、输入视图从 `0xc9a2a14` 变为 `0x3272cc2`，两次间隔 123 毫秒。
+原因是第一步的改动存在缺陷：`requestRebuildForToggle` 直接 post 一次 `FloatingRebuild`，
+随后 `applyInsets` 里的 `syncInputViewMode` 因模式不匹配又置 `rebuildPending`、再由
+`consumeInputViewRebuild` post 第二次。**双重建把可见异常放大了一倍**（顶部错位帧出现两次）。
+
+### 事实三：margin 在首帧已是 126
+
+首帧的 `pad=0 margin=126` 说明垫子与边距的恢复在同一次布局里已经生效，问题只是父容器高度。
+这与第十一节「垫子晚一帧」的推断不符——在重建路径上并不成立，该推断只适用于不重建的重设路径。
+
+### 修正后的修法方向
+
+1. **先修双重建**：`requestRebuildForToggle` 与 `syncInputViewMode` 只能有一条路径产出重建。
+2. **遮挡层改挂到窗口内容帧**：现有快照层挂在 `InputView` 内部，会跟着新视图一起被排到顶部，
+   所以盖不住（这与实测一致）。手柄已经是加到 `android.R.id.content` 的先例，
+   快照层照同样方式挂到内容帧、按旧视图的屏幕矩形定位，等新视图几何就绪后移除。
+3. 不再需要「延后复位」那类时序补丁：重建路径上的错位来自首帧布局，与变换无关。
+
 ## 附：本轮未覆盖的部分
 
 - 框架 InputMethodService（framework.jar）不在解码产物内；setInputView 的移除/挂载
