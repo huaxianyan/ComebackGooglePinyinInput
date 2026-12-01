@@ -1780,13 +1780,37 @@ public final class FloatingKeyboardCompat {
      * draw keeps the previous pixels on screen instead of showing that frame. Capped so a
      * layout that never satisfies the condition cannot wedge the window.
      */
+    private static String structuralKey(View area) {
+        if (area == null) return "none";
+        int margin = -1;
+        ViewGroup.LayoutParams params = area.getLayoutParams();
+        if (params instanceof ViewGroup.MarginLayoutParams) {
+            margin = ((ViewGroup.MarginLayoutParams) params).bottomMargin;
+        }
+        return area.getTop() + "/" + area.getHeight() + "/" + area.getPaddingBottom()
+                + "/" + margin;
+    }
+
+    /**
+     * Keeps the keyboard from showing a layout that is halfway through a change.
+     *
+     * <p>Two paths reach this: a rebuilt view, whose first frame reports the height without the
+     * reserved strip, and the same view restyled in place, which happens whenever the toggle
+     * lands inside the rebuild debounce and no new view is created at all. Both show up as a
+     * structural change (height, reserved strip, bottom margin) that a later pass completes.
+     * The listener stays for the lifetime of the view so the restyle path is covered too, and
+     * holds at most a couple of frames; scale and translation are ignored, so dragging and the
+     * card's own motion are unaffected.
+     */
     public static void attachFirstFrameGuard(View inputView) {
         if (inputView == null) return;
         final View fresh = inputView;
         inputView.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
             private int held;
-            private String previous;
+            private String shown;
+            private String pending;
             private long firstAttemptAt;
+            private boolean firstFrameDone;
 
             private final ViewTreeObserver.OnPreDrawListener guard =
                     new ViewTreeObserver.OnPreDrawListener() {
@@ -1798,27 +1822,40 @@ public final class FloatingKeyboardCompat {
                                         fresh.getContext().getPackageName());
                             }
                             View area = fresh.findViewById(keyboardAreaId);
-                            String now = area == null ? "none" : area.getTop() + "/"
-                                    + area.getBottom() + "/" + area.getHeight() + "/"
-                                    + area.getPaddingBottom() + "/" + area.getScaleX() + "/"
-                                    + area.getTranslationY();
-                            // Released on the second frame that reports the same geometry after
-                            // an insets pass: the first pass on a fresh view reports the height
-                            // without the reserved strip, which would show as the keyboard
-                            // growing a moment after it appears.
-                            if (firstAttemptAt == 0L) {
-                                firstAttemptAt = android.os.SystemClock.uptimeMillis();
+                            String now = structuralKey(area);
+                            long at = android.os.SystemClock.uptimeMillis();
+                            if (firstAttemptAt == 0L) firstAttemptAt = at;
+                            boolean passSeen = lastInsetsAppliedAtMs > firstAttemptAt;
+                            if (!firstFrameDone) {
+                                // First frame of a rebuilt view: wait for the pass that carries
+                                // the settled layout, then for one frame that repeats it.
+                                if (passSeen && now.equals(pending)) {
+                                    firstFrameDone = true;
+                                    shown = now;
+                                    held = 0;
+                                    return true;
+                                }
+                                pending = now;
+                                held++;
+                                if (held > 12) {
+                                    firstFrameDone = true;
+                                    shown = now;
+                                    held = 0;
+                                    return true;
+                                }
+                                return false;
                             }
-                            // A pass that arrives after the first attempt is what carries the
-                            // settled layout: the pass that lands in the same millisecond still
-                            // reports the height without the reserved strip, and two such frames
-                            // in a row would look stable while both are one strip too short.
-                            boolean settled = lastInsetsAppliedAtMs > firstAttemptAt
-                                    && now.equals(previous);
-                            previous = now;
+                            if (now.equals(shown)) {
+                                held = 0;
+                                return true;
+                            }
+                            // A change mid-flight: give the next pass a chance to finish it.
+                            boolean stable = passSeen && now.equals(pending);
+                            pending = now;
                             held++;
-                            if (settled || held > 12) {
-                                fresh.getViewTreeObserver().removeOnPreDrawListener(this);
+                            if (stable || held > 3) {
+                                shown = now;
+                                held = 0;
                                 return true;
                             }
                             return false;
