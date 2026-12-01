@@ -1239,24 +1239,29 @@ public final class FloatingKeyboardCompat {
 
     private static View[] separatorCandidates;
     private static View separatorRoot;
-    private static ViewTreeObserver.OnPreDrawListener separatorGuard;
+    private static ViewTreeObserver.OnGlobalLayoutListener separatorGuard;
 
+    /**
+     * Hooks layout instead of the draw loop: the native layout is what puts the separator back,
+     * and hiding it right after layout is early enough for the frame that follows. Listening to
+     * pre-draw would run a tree lookup on every frame the keyboard draws, including every
+     * keystroke, for no benefit on frames where nothing moved.
+     */
     private static void watchSeparators(final View decor) {
         if (separatorGuard != null) return;
-        separatorGuard = new ViewTreeObserver.OnPreDrawListener() {
+        separatorGuard = new ViewTreeObserver.OnGlobalLayoutListener() {
             @Override
-            public boolean onPreDraw() {
+            public void onGlobalLayout() {
                 hideSeparators(decor);
-                return true;
             }
         };
-        decor.getViewTreeObserver().addOnPreDrawListener(separatorGuard);
+        decor.getViewTreeObserver().addOnGlobalLayoutListener(separatorGuard);
     }
 
     private static void unwatchSeparators(View decor) {
         if (separatorGuard == null) return;
         if (decor != null && decor.getViewTreeObserver().isAlive()) {
-            decor.getViewTreeObserver().removeOnPreDrawListener(separatorGuard);
+            decor.getViewTreeObserver().removeOnGlobalLayoutListener(separatorGuard);
         }
         separatorGuard = null;
     }
@@ -1268,18 +1273,17 @@ public final class FloatingKeyboardCompat {
      * each frame, which keeps the cost of walking the tree out of the draw path.
      */
     private static void hideSeparators(View decor) {
-        View area = findKeyboardArea(decor);
-        if (area == null) return;
-        if (area != separatorRoot || separatorCandidates == null) {
+        View area = separatorRoot;
+        if (area == null || !area.isAttachedToWindow()) {
+            area = findKeyboardArea(decor);
+            if (area == null) return;
             separatorRoot = area;
+            separatorCandidates = collectSeparators(area);
+        } else if (separatorCandidates == null) {
             separatorCandidates = collectSeparators(area);
         }
         for (View candidate : separatorCandidates) {
             if (candidate.getVisibility() != View.GONE) candidate.setVisibility(View.GONE);
-        }
-        View tagged = area.findViewWithTag(TOP_SEPARATOR_TAG);
-        if (tagged != null && tagged.getVisibility() != View.GONE) {
-            tagged.setVisibility(View.GONE);
         }
     }
 
@@ -1780,15 +1784,28 @@ public final class FloatingKeyboardCompat {
      * draw keeps the previous pixels on screen instead of showing that frame. Capped so a
      * layout that never satisfies the condition cannot wedge the window.
      */
-    private static String structuralKey(View area) {
-        if (area == null) return "none";
+    /** Fills {@code out} with the fields whose change means the layout is mid-flight. */
+    private static boolean sameStructure(int[] left, int[] right) {
+        return left[0] == right[0] && left[1] == right[1]
+                && left[2] == right[2] && left[3] == right[3];
+    }
+
+    private static void copyStructure(int[] from, int[] to) {
+        System.arraycopy(from, 0, to, 0, 4);
+    }
+
+    private static boolean readStructure(View area, int[] out) {
+        if (area == null) return false;
         int margin = -1;
         ViewGroup.LayoutParams params = area.getLayoutParams();
         if (params instanceof ViewGroup.MarginLayoutParams) {
             margin = ((ViewGroup.MarginLayoutParams) params).bottomMargin;
         }
-        return area.getTop() + "/" + area.getHeight() + "/" + area.getPaddingBottom()
-                + "/" + margin;
+        out[0] = area.getTop();
+        out[1] = area.getHeight();
+        out[2] = area.getPaddingBottom();
+        out[3] = margin;
+        return true;
     }
 
     /**
@@ -1803,8 +1820,12 @@ public final class FloatingKeyboardCompat {
      * card's own motion are unaffected.
      */
     private static int guardHeld;
-    private static String guardShown;
-    private static String guardPending;
+    private static View guardArea;
+    private static final int[] guardShown = new int[4];
+    private static final int[] guardPending = new int[4];
+    private static final int[] guardNow = new int[4];
+    private static boolean guardHasShown;
+    private static boolean guardHasPending;
     private static long guardFirstAttemptAt;
     private static boolean guardFirstFrameDone;
 
@@ -1823,8 +1844,8 @@ public final class FloatingKeyboardCompat {
         if (inputView == null) return;
         final View fresh = inputView;
         guardHeld = 0;
-        guardShown = null;
-        guardPending = null;
+        guardHasShown = false;
+        guardHasPending = false;
         guardFirstAttemptAt = 0L;
         guardFirstFrameDone = false;
 
@@ -1832,12 +1853,17 @@ public final class FloatingKeyboardCompat {
                 new ViewTreeObserver.OnPreDrawListener() {
                     @Override
                     public boolean onPreDraw() {
-                        if (keyboardAreaId == 0) {
-                            keyboardAreaId = fresh.getResources().getIdentifier(
-                                    "keyboard_area", "id", fresh.getContext().getPackageName());
+                        View area = guardArea;
+                        if (area == null || !area.isAttachedToWindow()) {
+                            if (keyboardAreaId == 0) {
+                                keyboardAreaId = fresh.getResources().getIdentifier(
+                                        "keyboard_area", "id",
+                                        fresh.getContext().getPackageName());
+                            }
+                            area = fresh.findViewById(keyboardAreaId);
+                            guardArea = area;
                         }
-                        View area = fresh.findViewById(keyboardAreaId);
-                        String key = structuralKey(area);
+                        boolean readable = readStructure(area, guardNow);
                         long at = android.os.SystemClock.uptimeMillis();
                         if (guardFirstAttemptAt == 0L) guardFirstAttemptAt = at;
                         boolean passSeen = lastInsetsAppliedAtMs > guardFirstAttemptAt;
@@ -1849,31 +1875,38 @@ public final class FloatingKeyboardCompat {
                         boolean placed = area != null && area.getTop() > 0
                                 && area.getHeight() > 0;
                         if (!guardFirstFrameDone) {
-                            if (placed && passSeen && key.equals(guardPending)) {
+                            if (placed && passSeen && guardHasPending
+                                    && sameStructure(guardNow, guardPending)) {
                                 guardFirstFrameDone = true;
-                                guardShown = key;
+                                copyStructure(guardNow, guardShown);
+                                guardHasShown = readable;
                                 guardHeld = 0;
                                 return true;
                             }
-                            guardPending = key;
+                            copyStructure(guardNow, guardPending);
+                            guardHasPending = readable;
                             guardHeld++;
                             if (guardHeld > 12) {
                                 guardFirstFrameDone = true;
-                                guardShown = key;
+                                copyStructure(guardNow, guardShown);
+                                guardHasShown = readable;
                                 guardHeld = 0;
                                 return true;
                             }
                             return false;
                         }
-                        if (key.equals(guardShown)) {
+                        if (guardHasShown && sameStructure(guardNow, guardShown)) {
                             guardHeld = 0;
                             return true;
                         }
-                        boolean stable = placed && passSeen && key.equals(guardPending);
-                        guardPending = key;
+                        boolean stable = placed && passSeen && guardHasPending
+                                && sameStructure(guardNow, guardPending);
+                        copyStructure(guardNow, guardPending);
+                        guardHasPending = readable;
                         guardHeld++;
                         if (stable || guardHeld > 3) {
-                            guardShown = key;
+                            copyStructure(guardNow, guardShown);
+                            guardHasShown = readable;
                             guardHeld = 0;
                             return true;
                         }
