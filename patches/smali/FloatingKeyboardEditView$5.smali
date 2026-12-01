@@ -20,13 +20,22 @@
 # instance fields
 .field final synthetic this$0:Lcom/google/android/inputmethod/pinyin/FloatingKeyboardEditView;
 
+.field final synthetic val$corner:I
+
 
 # direct methods
-.method constructor <init>(Lcom/google/android/inputmethod/pinyin/FloatingKeyboardEditView;)V
+.method constructor <init>(Lcom/google/android/inputmethod/pinyin/FloatingKeyboardEditView;I)V
     .locals 0
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()V"
+        }
+    .end annotation
 
-    .line 127
+    .line 153
     iput-object p1, p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardEditView$5;->this$0:Lcom/google/android/inputmethod/pinyin/FloatingKeyboardEditView;
+
+    iput p2, p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardEditView$5;->val$corner:I
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -36,12 +45,14 @@
 
 # virtual methods
 .method public onTouch(Landroid/view/View;Landroid/view/MotionEvent;)Z
-    .locals 0
+    .locals 1
 
-    .line 130
+    .line 156
     iget-object p1, p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardEditView$5;->this$0:Lcom/google/android/inputmethod/pinyin/FloatingKeyboardEditView;
 
-    invoke-static {p1, p2}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardEditView;->access$200(Lcom/google/android/inputmethod/pinyin/FloatingKeyboardEditView;Landroid/view/MotionEvent;)Z
+    iget v0, p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardEditView$5;->val$corner:I
+
+    invoke-static {p1, v0, p2}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardEditView;->access$200(Lcom/google/android/inputmethod/pinyin/FloatingKeyboardEditView;ILandroid/view/MotionEvent;)Z
 
     move-result p1
 

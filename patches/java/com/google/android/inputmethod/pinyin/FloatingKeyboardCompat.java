@@ -1764,7 +1764,18 @@ public final class FloatingKeyboardCompat {
         removeEditOverlay();
         // Stock chrome: the theme supplies the dim, the border and the buttons, so they stay
         // legible on any palette. Only the geometry and the gestures belong to the card.
-        editOverlay = new FloatingKeyboardEditView(area.getContext());
+        // The card inflates against portrait resources so its layout never depends on the
+        // orientation. That resource override also hides the theme's own drawables from the
+        // stock chrome, which then falls back to flat colours: the dim turns black and the
+        // translucent border reads as a different colour. The chrome has no orientation-specific
+        // resources of its own, so it is inflated with the unwrapped context and keeps the theme.
+        Context chromeContext = area.getContext();
+        while (chromeContext instanceof android.view.ContextThemeWrapper) {
+            Context base = ((android.view.ContextThemeWrapper) chromeContext).getBaseContext();
+            if (base == null || base == chromeContext) break;
+            chromeContext = base;
+        }
+        editOverlay = new FloatingKeyboardEditView(chromeContext);
         editOverlay.setLayoutParams(new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         editOverlay.setListener(new FloatingKeyboardEditView.Listener() {
