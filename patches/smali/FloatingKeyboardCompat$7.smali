@@ -3,12 +3,12 @@
 .source "FloatingKeyboardCompat.java"
 
 # interfaces
-.implements Ljava/lang/Runnable;
+.implements Landroid/view/ViewTreeObserver$OnPreDrawListener;
 
 
 # annotations
-.annotation system Ldalvik/annotation/EnclosingClass;
-    value = Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;
+.annotation system Ldalvik/annotation/EnclosingMethod;
+    value = Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->ensureCardShadow(Landroid/view/View;F)V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -21,7 +21,7 @@
 .method constructor <init>()V
     .locals 0
 
-    .line 1610
+    .line 1529
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
@@ -29,32 +29,14 @@
 
 
 # virtual methods
-.method public run()V
-    .locals 2
+.method public onPreDraw()Z
+    .locals 1
 
-    .line 1613
-    const/4 v0, 0x0
+    .line 1532
+    invoke-static {}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->access$1700()V
 
-    invoke-static {v0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->access$1702(Z)Z
+    .line 1533
+    const/4 v0, 0x1
 
-    .line 1614
-    invoke-static {}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->access$700()Landroid/view/View;
-
-    move-result-object v0
-
-    .line 1615
-    if-nez v0, :cond_0
-
-    return-void
-
-    .line 1616
-    :cond_0
-    invoke-virtual {v0}, Landroid/view/View;->getRootView()Landroid/view/View;
-
-    move-result-object v1
-
-    invoke-static {v1, v0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->access$1800(Landroid/view/View;Landroid/view/View;)V
-
-    .line 1617
-    return-void
+    return v0
 .end method

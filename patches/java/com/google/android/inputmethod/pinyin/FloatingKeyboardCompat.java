@@ -280,6 +280,10 @@ public final class FloatingKeyboardCompat {
             restoreEdgeToEdge(service);
             restoreCardSurface();
             restoreTopHairline();
+            Window plainWindow = serviceWindow(service);
+            unwatchSeparators(plainWindow == null ? null : plainWindow.getDecorView());
+            separatorRoot = null;
+            separatorCandidates = null;
             return;
         }
         Window window = serviceWindow(service);
@@ -288,6 +292,7 @@ public final class FloatingKeyboardCompat {
         if (decor == null) return;
         View lineHost = findKeyboardArea(decor);
         if (lineHost != null) hideTopHairline(lineHost);
+        watchSeparators(decor);
         // The toolbar is built lazily and rebuilt when it expands, so a single pass at insets
         // time misses the buttons. Watching layout catches every rebuild.
         watchAccessPoints(decor);
@@ -1020,54 +1025,6 @@ public final class FloatingKeyboardCompat {
 
     private static java.lang.ref.WeakReference<GoogleInputMethodService> lastService;
 
-    private static java.io.FileWriter probeWriter;
-
-    private static void probeLog(String line) {
-        try {
-            if (probeWriter == null) {
-                InputMethodService s = lastService == null ? null : lastService.get();
-                if (s == null) return;
-                probeWriter = new java.io.FileWriter(
-                        new java.io.File(s.getFilesDir(), "probe.txt"), true);
-            }
-            probeWriter.write(System.currentTimeMillis() + " " + line + "\n");
-            probeWriter.flush();
-        } catch (Throwable ignored) {
-        }
-    }
-
-    public static void dumpViewTree(String tag) {
-        InputMethodService s = lastService == null ? null : lastService.get();
-        Window w = s == null ? null : serviceWindow(s);
-        View decor = w == null ? null : w.getDecorView();
-        if (decor == null) return;
-        probeLog("TREE " + tag + " window=" + w.getAttributes().getTitle());
-        walkTree(decor, 0);
-    }
-
-    private static void walkTree(View v, int depth) {
-        if (v == null || depth > 14) return;
-        int[] loc = new int[2];
-        v.getLocationOnScreen(loc);
-        String background = "none";
-        android.graphics.drawable.Drawable bg = v.getBackground();
-        if (bg instanceof android.graphics.drawable.ColorDrawable) {
-            background = "color#" + Integer.toHexString(
-                    ((android.graphics.drawable.ColorDrawable) bg).getColor());
-        } else if (bg != null) {
-            background = bg.getClass().getSimpleName();
-        }
-        probeLog("TREE|" + depth + "|" + v.getClass().getSimpleName()
-                + "|" + loc[0] + "," + loc[1] + "," + v.getWidth() + "," + v.getHeight()
-                + "|vis=" + v.getVisibility() + ",alpha=" + v.getAlpha()
-                + ",elev=" + v.getElevation() + "|bg=" + background);
-        if (v instanceof ViewGroup) {
-            ViewGroup group = (ViewGroup) v;
-            int count = Math.min(group.getChildCount(), 40);
-            for (int i = 0; i < count; i++) walkTree(group.getChildAt(i), depth + 1);
-        }
-    }
-
     private static Bitmap snapshotBitmap;
 
     private static boolean snapshotPortrait;
@@ -1279,6 +1236,72 @@ public final class FloatingKeyboardCompat {
      * a black line on the light one.
      */
     private static View hairline;
+
+    private static View[] separatorCandidates;
+    private static View separatorRoot;
+    private static ViewTreeObserver.OnPreDrawListener separatorGuard;
+
+    private static void watchSeparators(final View decor) {
+        if (separatorGuard != null) return;
+        separatorGuard = new ViewTreeObserver.OnPreDrawListener() {
+            @Override
+            public boolean onPreDraw() {
+                hideSeparators(decor);
+                return true;
+            }
+        };
+        decor.getViewTreeObserver().addOnPreDrawListener(separatorGuard);
+    }
+
+    private static void unwatchSeparators(View decor) {
+        if (separatorGuard == null) return;
+        if (decor != null && decor.getViewTreeObserver().isAlive()) {
+            decor.getViewTreeObserver().removeOnPreDrawListener(separatorGuard);
+        }
+        separatorGuard = null;
+    }
+
+    /**
+     * The stock layout shows its top separator again during its own layout passes, so hiding it
+     * once per insets pass is not enough: the line is put back before the frame is drawn. The
+     * candidates are collected once per keyboard area and only their visibility is touched on
+     * each frame, which keeps the cost of walking the tree out of the draw path.
+     */
+    private static void hideSeparators(View decor) {
+        View area = findKeyboardArea(decor);
+        if (area == null) return;
+        if (area != separatorRoot || separatorCandidates == null) {
+            separatorRoot = area;
+            separatorCandidates = collectSeparators(area);
+        }
+        for (View candidate : separatorCandidates) {
+            if (candidate.getVisibility() != View.GONE) candidate.setVisibility(View.GONE);
+        }
+        View tagged = area.findViewWithTag(TOP_SEPARATOR_TAG);
+        if (tagged != null && tagged.getVisibility() != View.GONE) {
+            tagged.setVisibility(View.GONE);
+        }
+    }
+
+    private static View[] collectSeparators(View area) {
+        java.util.ArrayList<View> found = new java.util.ArrayList<>();
+        collectThin(area, found, 0);
+        return found.toArray(new View[0]);
+    }
+
+    private static void collectThin(View view, java.util.List<View> out, int depth) {
+        if (view == null || depth > 10) return;
+        if (view != separatorRoot && view.getTop() == 0 && view.getHeight() > 0
+                && view.getHeight() <= Math.max(1, Math.round(density(view)))
+                && view.getWidth() > 300) {
+            out.add(view);
+        }
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            int count = Math.min(group.getChildCount(), 40);
+            for (int i = 0; i < count; i++) collectThin(group.getChildAt(i), out, depth + 1);
+        }
+    }
 
     private static void hideTopHairline(View area) {
         // Re-asserted every pass: the stock code shows the line again on some of its own layout
@@ -1759,15 +1782,6 @@ public final class FloatingKeyboardCompat {
      */
     public static void attachFirstFrameGuard(View inputView) {
         if (inputView == null) return;
-        for (long delay : new long[] {250L, 900L, 2200L}) {
-            final long tag = delay;
-            idleHandler.postDelayed(new Runnable() {
-                @Override
-                public void run() {
-                    dumpViewTree("attach+" + tag);
-                }
-            }, delay);
-        }
         final View fresh = inputView;
         inputView.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
             private int held;
