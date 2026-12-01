@@ -1802,77 +1802,115 @@ public final class FloatingKeyboardCompat {
      * holds at most a couple of frames; scale and translation are ignored, so dragging and the
      * card's own motion are unaffected.
      */
+    private static int guardHeld;
+    private static String guardShown;
+    private static String guardPending;
+    private static long guardFirstAttemptAt;
+    private static boolean guardFirstFrameDone;
+
+    /**
+     * Keeps the keyboard from showing a layout that is halfway through a change.
+     *
+     * <p>Two paths reach this: a rebuilt view, whose first frame reports the height without the
+     * reserved strip, and the same view restyled in place, which happens whenever the toggle
+     * lands inside the rebuild debounce and no new view is created at all. Both show up as a
+     * structural change (height, reserved strip, bottom margin) that a later pass completes.
+     * The listener stays for the lifetime of the view so the restyle path is covered too, and
+     * holds at most a couple of frames; scale and translation are ignored, so dragging and the
+     * card's own motion are unaffected.
+     */
     public static void attachFirstFrameGuard(View inputView) {
         if (inputView == null) return;
         final View fresh = inputView;
-        inputView.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
-            private int held;
-            private String shown;
-            private String pending;
-            private long firstAttemptAt;
-            private boolean firstFrameDone;
+        guardHeld = 0;
+        guardShown = null;
+        guardPending = null;
+        guardFirstAttemptAt = 0L;
+        guardFirstFrameDone = false;
 
-            private final ViewTreeObserver.OnPreDrawListener guard =
-                    new ViewTreeObserver.OnPreDrawListener() {
-                        @Override
-                        public boolean onPreDraw() {
-                            if (keyboardAreaId == 0) {
-                                keyboardAreaId = fresh.getResources().getIdentifier(
-                                        "keyboard_area", "id",
-                                        fresh.getContext().getPackageName());
-                            }
-                            View area = fresh.findViewById(keyboardAreaId);
-                            String now = structuralKey(area);
-                            long at = android.os.SystemClock.uptimeMillis();
-                            if (firstAttemptAt == 0L) firstAttemptAt = at;
-                            boolean passSeen = lastInsetsAppliedAtMs > firstAttemptAt;
-                            if (!firstFrameDone) {
-                                // First frame of a rebuilt view: wait for the pass that carries
-                                // the settled layout, then for one frame that repeats it.
-                                if (passSeen && now.equals(pending)) {
-                                    firstFrameDone = true;
-                                    shown = now;
-                                    held = 0;
-                                    return true;
-                                }
-                                pending = now;
-                                held++;
-                                if (held > 12) {
-                                    firstFrameDone = true;
-                                    shown = now;
-                                    held = 0;
-                                    return true;
-                                }
-                                return false;
-                            }
-                            if (now.equals(shown)) {
-                                held = 0;
+        final ViewTreeObserver.OnPreDrawListener guard =
+                new ViewTreeObserver.OnPreDrawListener() {
+                    @Override
+                    public boolean onPreDraw() {
+                        if (keyboardAreaId == 0) {
+                            keyboardAreaId = fresh.getResources().getIdentifier(
+                                    "keyboard_area", "id", fresh.getContext().getPackageName());
+                        }
+                        View area = fresh.findViewById(keyboardAreaId);
+                        String key = structuralKey(area);
+                        long at = android.os.SystemClock.uptimeMillis();
+                        if (guardFirstAttemptAt == 0L) guardFirstAttemptAt = at;
+                        boolean passSeen = lastInsetsAppliedAtMs > guardFirstAttemptAt;
+                        // A layout that repeats an impossible geometry is not settled: a window
+                        // parked at the top lays the keyboard out at offset zero, and that state
+                        // repeats for a frame or two before the window is moved. Stability alone
+                        // therefore releases it, which is what kept showing the keyboard across
+                        // the top of the display.
+                        boolean placed = area != null && area.getTop() > 0
+                                && area.getHeight() > 0;
+                        if (!guardFirstFrameDone) {
+                            if (placed && passSeen && key.equals(guardPending)) {
+                                guardFirstFrameDone = true;
+                                guardShown = key;
+                                guardHeld = 0;
                                 return true;
                             }
-                            // A change mid-flight: give the next pass a chance to finish it.
-                            boolean stable = passSeen && now.equals(pending);
-                            pending = now;
-                            held++;
-                            if (stable || held > 3) {
-                                shown = now;
-                                held = 0;
+                            guardPending = key;
+                            guardHeld++;
+                            if (guardHeld > 12) {
+                                guardFirstFrameDone = true;
+                                guardShown = key;
+                                guardHeld = 0;
                                 return true;
                             }
                             return false;
                         }
-                    };
+                        if (key.equals(guardShown)) {
+                            guardHeld = 0;
+                            return true;
+                        }
+                        boolean stable = placed && passSeen && key.equals(guardPending);
+                        guardPending = key;
+                        guardHeld++;
+                        if (stable || guardHeld > 3) {
+                            guardShown = key;
+                            guardHeld = 0;
+                            return true;
+                        }
+                        return false;
+                    }
+                };
 
+        final boolean[] registered = {false};
+        final Runnable register = new Runnable() {
+            @Override
+            public void run() {
+                if (registered[0]) return;
+                ViewTreeObserver observer = fresh.getViewTreeObserver();
+                if (!observer.isAlive()) return;
+                observer.addOnPreDrawListener(guard);
+                registered[0] = true;
+            }
+        };
+
+        inputView.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
             @Override
             public void onViewAttachedToWindow(View v) {
-                v.getViewTreeObserver().addOnPreDrawListener(guard);
+                register.run();
             }
 
             @Override
             public void onViewDetachedFromWindow(View v) {
-                v.getViewTreeObserver().removeOnPreDrawListener(guard);
+                ViewTreeObserver observer = v.getViewTreeObserver();
+                if (observer.isAlive()) observer.removeOnPreDrawListener(guard);
+                registered[0] = false;
             }
         });
+        // The service can hand over a view that is already attached; the attach callback would
+        // never arrive in that case, so register on the next loop turn regardless.
+        inputView.post(register);
     }
+
 
     public static void attachSnapshotCover(View inputView) {
         detachSnapshotCover();
