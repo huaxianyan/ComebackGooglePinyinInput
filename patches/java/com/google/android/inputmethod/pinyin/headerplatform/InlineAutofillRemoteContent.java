@@ -127,6 +127,14 @@ final class InlineAutofillRemoteContent implements HeaderRenderedContent,
                     width, height, Gravity.CENTER);
             content.addView(view, params);
             views.add(view);
+            // InlineContentView dispatches this callback after its embedded
+            // remote Surface completes a click. Observing that completion does
+            // not intercept or replace the Framework/Provider fill action.
+            view.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View clicked) {
+                    onRemoteSuggestionClick(clicked);
+                }
+            });
         }
     }
 

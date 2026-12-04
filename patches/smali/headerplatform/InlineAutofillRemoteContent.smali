@@ -369,10 +369,19 @@
     return-void
 .end method
 
+.method static synthetic access$200(Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillRemoteContent;Landroid/view/View;)V
+    .locals 0
+
+    .line 20
+    invoke-direct {p0, p1}, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillRemoteContent;->onRemoteSuggestionClick(Landroid/view/View;)V
+
+    return-void
+.end method
+
 .method private centreRemote(Landroid/view/View;Landroid/view/View;)V
     .locals 10
 
-    .line 185
+    .line 193
     iget-boolean v0, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillRemoteContent;->released:Z
 
     if-nez v0, :cond_9
@@ -395,20 +404,20 @@
 
     goto/16 :goto_2
 
-    .line 186
+    .line 194
     :cond_0
     invoke-virtual {p2}, Landroid/view/View;->getRootView()Landroid/view/View;
 
     move-result-object v0
 
-    .line 187
+    .line 195
     if-eqz v0, :cond_8
 
     if-ne v0, p2, :cond_1
 
     goto/16 :goto_1
 
-    .line 188
+    .line 196
     :cond_1
     invoke-virtual {p2}, Landroid/view/View;->getLeft()I
 
@@ -420,45 +429,45 @@
 
     add-int/2addr v1, v2
 
-    .line 189
+    .line 197
     if-gtz v1, :cond_2
 
     return-void
 
-    .line 190
+    .line 198
     :cond_2
     const/4 v2, 0x2
 
     new-array v3, v2, [I
 
-    .line 191
+    .line 199
     new-array v4, v2, [I
 
-    .line 192
+    .line 200
     new-array v2, v2, [I
 
-    .line 193
+    .line 201
     invoke-virtual {p2, v3}, Landroid/view/View;->getLocationOnScreen([I)V
 
-    .line 194
+    .line 202
     invoke-virtual {p1, v4}, Landroid/view/View;->getLocationOnScreen([I)V
 
-    .line 195
+    .line 203
     invoke-virtual {v0, v2}, Landroid/view/View;->getLocationOnScreen([I)V
 
-    .line 199
+    .line 207
     new-instance v0, Landroid/graphics/Rect;
 
     invoke-direct {v0}, Landroid/graphics/Rect;-><init>()V
 
-    .line 200
+    .line 208
     iget-object v5, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillRemoteContent;->previousSlot:Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderActionSlot;
 
     invoke-virtual {v5}, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderActionSlot;->getRoot()Landroid/view/View;
 
     move-result-object v5
 
-    .line 202
+    .line 210
     const/4 v6, 0x0
 
     const/4 v7, 0x0
@@ -477,14 +486,14 @@
 
     if-eqz v8, :cond_3
 
-    .line 203
+    .line 211
     invoke-virtual {v0}, Landroid/graphics/Rect;->width()I
 
     move-result v8
 
     if-lez v8, :cond_3
 
-    .line 204
+    .line 212
     invoke-virtual {v0}, Landroid/graphics/Rect;->width()I
 
     move-result v0
@@ -501,7 +510,7 @@
 
     goto :goto_0
 
-    .line 206
+    .line 214
     :cond_3
     aget v0, v3, v7
 
@@ -515,20 +524,20 @@
 
     div-float/2addr v0, v1
 
-    .line 207
+    .line 215
     cmpg-float v1, v0, v6
 
     if-gtz v1, :cond_4
 
     return-void
 
-    .line 208
+    .line 216
     :cond_4
     const/high16 v1, 0x3f800000    # 1.0f
 
     div-float v0, v1, v0
 
-    .line 210
+    .line 218
     :goto_0
     cmpg-float v1, v0, v6
 
@@ -536,7 +545,7 @@
 
     return-void
 
-    .line 211
+    .line 219
     :cond_5
     aget v1, v4, v7
 
@@ -564,7 +573,7 @@
 
     add-float/2addr v1, v2
 
-    .line 212
+    .line 220
     const/4 v2, 0x1
 
     aget v6, v4, v2
@@ -591,7 +600,7 @@
 
     add-float/2addr v6, p1
 
-    .line 213
+    .line 221
     aget p1, v3, v7
 
     int-to-float p1, p1
@@ -604,7 +613,7 @@
 
     sub-float/2addr p1, v5
 
-    .line 214
+    .line 222
     aget v5, v3, v2
 
     int-to-float v5, v5
@@ -617,17 +626,17 @@
 
     sub-float/2addr v5, v8
 
-    .line 215
+    .line 223
     sub-float p1, v1, p1
 
     div-float/2addr p1, v0
 
-    .line 216
+    .line 224
     sub-float v5, v6, v5
 
     div-float/2addr v5, v0
 
-    .line 217
+    .line 225
     invoke-virtual {p2}, Landroid/view/View;->getTranslationX()F
 
     move-result v8
@@ -644,10 +653,10 @@
 
     if-lez v8, :cond_6
 
-    .line 218
+    .line 226
     invoke-virtual {p2, p1}, Landroid/view/View;->setTranslationX(F)V
 
-    .line 220
+    .line 228
     :cond_6
     invoke-virtual {p2}, Landroid/view/View;->getTranslationY()F
 
@@ -663,10 +672,10 @@
 
     if-lez v8, :cond_7
 
-    .line 221
+    .line 229
     invoke-virtual {p2, v5}, Landroid/view/View;->setTranslationY(F)V
 
-    .line 223
+    .line 231
     :cond_7
     new-instance p2, Ljava/lang/StringBuilder;
 
@@ -770,15 +779,15 @@
 
     invoke-static {p1}, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderAudit;->log(Ljava/lang/String;)V
 
-    .line 228
+    .line 236
     return-void
 
-    .line 187
+    .line 195
     :cond_8
     :goto_1
     return-void
 
-    .line 185
+    .line 193
     :cond_9
     :goto_2
     return-void
@@ -797,7 +806,7 @@
         }
     .end annotation
 
-    .line 287
+    .line 295
     new-instance p1, Landroid/widget/FrameLayout$LayoutParams;
 
     const/4 p2, -0x1
@@ -812,19 +821,19 @@
 .method private currentCardScale()F
     .locals 3
 
-    .line 175
+    .line 183
     new-instance v0, Landroid/graphics/Rect;
 
     invoke-direct {v0}, Landroid/graphics/Rect;-><init>()V
 
-    .line 176
+    .line 184
     iget-object v1, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillRemoteContent;->previousSlot:Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderActionSlot;
 
     invoke-virtual {v1}, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderActionSlot;->getRoot()Landroid/view/View;
 
     move-result-object v1
 
-    .line 177
+    .line 185
     if-eqz v1, :cond_0
 
     invoke-virtual {v1}, Landroid/view/View;->getWidth()I
@@ -839,14 +848,14 @@
 
     if-eqz v2, :cond_0
 
-    .line 178
+    .line 186
     invoke-virtual {v0}, Landroid/graphics/Rect;->width()I
 
     move-result v2
 
     if-lez v2, :cond_0
 
-    .line 179
+    .line 187
     invoke-virtual {v0}, Landroid/graphics/Rect;->width()I
 
     move-result v0
@@ -863,7 +872,7 @@
 
     return v0
 
-    .line 181
+    .line 189
     :cond_0
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillRemoteContent;->root:Landroid/widget/FrameLayout;
 
@@ -983,10 +992,17 @@
 
     invoke-virtual {v2, v1}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
 
-    .line 130
+    .line 133
+    new-instance v2, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillRemoteContent$3;
+
+    invoke-direct {v2, p0}, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillRemoteContent$3;-><init>(Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillRemoteContent;)V
+
+    invoke-virtual {v1, v2}, Landroid/view/View;->setOnClickListener(Landroid/view/View$OnClickListener;)V
+
+    .line 138
     goto :goto_0
 
-    .line 131
+    .line 139
     :cond_3
     return-void
 .end method
@@ -994,7 +1010,7 @@
 .method private onRemoteSuggestionClick(Landroid/view/View;)V
     .locals 2
 
-    .line 134
+    .line 142
     iget-boolean v0, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillRemoteContent;->released:Z
 
     if-nez v0, :cond_1
@@ -1015,7 +1031,7 @@
 
     iget-object v1, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillRemoteContent;->views:Ljava/util/ArrayList;
 
-    .line 135
+    .line 143
     invoke-virtual {v1}, Ljava/util/ArrayList;->size()I
 
     move-result v1
@@ -1026,7 +1042,7 @@
 
     iget v1, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillRemoteContent;->currentIndex:I
 
-    .line 136
+    .line 144
     invoke-virtual {v0, v1}, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
 
     move-result-object v0
@@ -1039,7 +1055,7 @@
 
     if-eqz v0, :cond_1
 
-    .line 137
+    .line 145
     invoke-virtual {p1}, Landroid/view/View;->getVisibility()I
 
     move-result v0
@@ -1048,14 +1064,14 @@
 
     goto :goto_0
 
-    .line 138
+    .line 146
     :cond_0
     invoke-static {p1}, Lcom/google/android/inputmethod/pinyin/InlineAutofillFeedbackCompat;->perform(Landroid/view/View;)V
 
-    .line 139
+    .line 147
     return-void
 
-    .line 137
+    .line 145
     :cond_1
     :goto_0
     return-void
@@ -1064,7 +1080,7 @@
 .method private railParams(II)Landroid/widget/FrameLayout$LayoutParams;
     .locals 3
 
-    .line 292
+    .line 300
     new-instance v0, Landroid/widget/FrameLayout$LayoutParams;
 
     iget v1, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillRemoteContent;->railWidth:I
@@ -1073,7 +1089,7 @@
 
     invoke-direct {v0, v1, v2, p1}, Landroid/widget/FrameLayout$LayoutParams;-><init>(III)V
 
-    .line 294
+    .line 302
     const v1, 0x800003
 
     if-ne p1, v1, :cond_0
@@ -1082,11 +1098,11 @@
 
     goto :goto_0
 
-    .line 295
+    .line 303
     :cond_0
     iput p2, v0, Landroid/widget/FrameLayout$LayoutParams;->rightMargin:I
 
-    .line 296
+    .line 304
     :goto_0
     return-object v0
 .end method
@@ -1094,7 +1110,7 @@
 .method private showIndex(I)V
     .locals 6
 
-    .line 142
+    .line 150
     iget-boolean v0, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillRemoteContent;->released:Z
 
     if-nez v0, :cond_8
@@ -1111,18 +1127,18 @@
 
     goto/16 :goto_5
 
-    .line 143
+    .line 151
     :cond_0
     iput p1, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillRemoteContent;->currentIndex:I
 
-    .line 144
+    .line 152
     new-instance p1, Landroid/graphics/Rect;
 
     const/4 v0, 0x0
 
     invoke-direct {p1, v0, v0, v0, v0}, Landroid/graphics/Rect;-><init>(IIII)V
 
-    .line 145
+    .line 153
     const/4 v1, 0x0
 
     :goto_0
@@ -1136,7 +1152,7 @@
 
     if-ge v1, v2, :cond_5
 
-    .line 146
+    .line 154
     iget-object v2, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillRemoteContent;->views:Ljava/util/ArrayList;
 
     invoke-virtual {v2, v1}, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
@@ -1145,7 +1161,7 @@
 
     check-cast v2, Landroid/view/View;
 
-    .line 147
+    .line 155
     iget v4, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillRemoteContent;->currentIndex:I
 
     if-ne v1, v4, :cond_1
@@ -1155,13 +1171,13 @@
     :cond_1
     const/4 v3, 0x0
 
-    .line 148
+    .line 156
     :goto_1
     const/4 v4, 0x0
 
     invoke-virtual {v2, v4}, Landroid/view/View;->setTranslationX(F)V
 
-    .line 149
+    .line 157
     const/4 v4, 0x4
 
     if-eqz v3, :cond_2
@@ -1176,39 +1192,39 @@
     :goto_2
     invoke-virtual {v2, v5}, Landroid/view/View;->setVisibility(I)V
 
-    .line 150
+    .line 158
     invoke-virtual {v2, v3}, Landroid/view/View;->setEnabled(Z)V
 
-    .line 151
+    .line 159
     if-eqz v3, :cond_3
 
-    .line 152
+    .line 160
     const/4 v4, 0x0
 
     goto :goto_3
 
-    .line 153
+    .line 161
     :cond_3
     nop
 
-    .line 151
+    .line 159
     :goto_3
     invoke-virtual {v2, v4}, Landroid/view/View;->setImportantForAccessibility(I)V
 
-    .line 154
+    .line 162
     if-nez v3, :cond_4
 
     iget-object v3, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillRemoteContent;->clipper:Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderRemoteSurfaceClipper;
 
     invoke-interface {v3, v2, p1}, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderRemoteSurfaceClipper;->applyClip(Landroid/view/View;Landroid/graphics/Rect;)V
 
-    .line 145
+    .line 153
     :cond_4
     add-int/lit8 v1, v1, 0x1
 
     goto :goto_0
 
-    .line 159
+    .line 167
     :cond_5
     iget-object p1, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillRemoteContent;->previousSlot:Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderActionSlot;
 
@@ -1218,7 +1234,7 @@
 
     invoke-virtual {p1, v0}, Landroid/view/View;->setVisibility(I)V
 
-    .line 160
+    .line 168
     iget-object p1, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillRemoteContent;->nextSlot:Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderActionSlot;
 
     invoke-virtual {p1}, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderActionSlot;->getRoot()Landroid/view/View;
@@ -1227,7 +1243,7 @@
 
     invoke-virtual {p1, v0}, Landroid/view/View;->setVisibility(I)V
 
-    .line 161
+    .line 169
     iget-object p1, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillRemoteContent;->previousSlot:Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderActionSlot;
 
     iget v1, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillRemoteContent;->currentIndex:I
@@ -1244,7 +1260,7 @@
     :goto_4
     invoke-virtual {p1, v1}, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderActionSlot;->setEnabled(Z)V
 
-    .line 162
+    .line 170
     iget-object p1, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillRemoteContent;->nextSlot:Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderActionSlot;
 
     iget v1, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillRemoteContent;->currentIndex:I
@@ -1264,15 +1280,15 @@
     :cond_7
     invoke-virtual {p1, v0}, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderActionSlot;->setEnabled(Z)V
 
-    .line 163
+    .line 171
     iget-object p1, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillRemoteContent;->root:Landroid/widget/FrameLayout;
 
     invoke-virtual {p1, p0}, Landroid/widget/FrameLayout;->post(Ljava/lang/Runnable;)Z
 
-    .line 164
+    .line 172
     return-void
 
-    .line 142
+    .line 150
     :cond_8
     :goto_5
     return-void
@@ -1281,40 +1297,40 @@
 .method private updateRemoteClip()V
     .locals 7
 
-    .line 234
+    .line 242
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->isEditing()Z
 
     move-result v0
 
     if-eqz v0, :cond_1
 
-    .line 235
+    .line 243
     iget-boolean v0, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillRemoteContent;->hiddenForEdit:Z
 
     if-nez v0, :cond_0
 
-    .line 236
+    .line 244
     const/4 v0, 0x1
 
     iput-boolean v0, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillRemoteContent;->hiddenForEdit:Z
 
-    .line 237
+    .line 245
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillRemoteContent;->root:Landroid/widget/FrameLayout;
 
     const/4 v1, 0x4
 
     invoke-virtual {v0, v1}, Landroid/widget/FrameLayout;->setVisibility(I)V
 
-    .line 238
+    .line 246
     const-string v0, "inline hidden for edit"
 
     invoke-static {v0}, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderAudit;->log(Ljava/lang/String;)V
 
-    .line 240
+    .line 248
     :cond_0
     return-void
 
-    .line 242
+    .line 250
     :cond_1
     iget-boolean v0, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillRemoteContent;->hiddenForEdit:Z
 
@@ -1322,20 +1338,20 @@
 
     if-eqz v0, :cond_2
 
-    .line 243
+    .line 251
     iput-boolean v1, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillRemoteContent;->hiddenForEdit:Z
 
-    .line 244
+    .line 252
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillRemoteContent;->root:Landroid/widget/FrameLayout;
 
     invoke-virtual {v0, v1}, Landroid/widget/FrameLayout;->setVisibility(I)V
 
-    .line 245
+    .line 253
     const-string v0, "inline shown after edit"
 
     invoke-static {v0}, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderAudit;->log(Ljava/lang/String;)V
 
-    .line 247
+    .line 255
     :cond_2
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillRemoteContent;->candidateSlot:Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderVisualSlot;
 
@@ -1343,7 +1359,7 @@
 
     move-result-object v0
 
-    .line 248
+    .line 256
     iget-boolean v2, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillRemoteContent;->released:Z
 
     if-nez v2, :cond_7
@@ -1364,7 +1380,7 @@
 
     if-nez v2, :cond_7
 
-    .line 249
+    .line 257
     invoke-virtual {v0}, Landroid/widget/FrameLayout;->getWidth()I
 
     move-result v2
@@ -1379,7 +1395,7 @@
 
     goto/16 :goto_2
 
-    .line 250
+    .line 258
     :cond_3
     const/4 v2, 0x0
 
@@ -1392,7 +1408,7 @@
 
     if-ge v2, v3, :cond_6
 
-    .line 251
+    .line 259
     iget-object v3, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillRemoteContent;->views:Ljava/util/ArrayList;
 
     invoke-virtual {v3, v2}, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
@@ -1401,12 +1417,12 @@
 
     check-cast v3, Landroid/view/View;
 
-    .line 252
+    .line 260
     iget v4, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillRemoteContent;->currentIndex:I
 
     if-eq v2, v4, :cond_4
 
-    .line 253
+    .line 261
     iget-object v4, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillRemoteContent;->clipper:Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderRemoteSurfaceClipper;
 
     new-instance v5, Landroid/graphics/Rect;
@@ -1415,10 +1431,10 @@
 
     invoke-interface {v4, v3, v5}, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderRemoteSurfaceClipper;->applyClip(Landroid/view/View;Landroid/graphics/Rect;)V
 
-    .line 254
+    .line 262
     goto/16 :goto_1
 
-    .line 263
+    .line 271
     :cond_4
     iget-object v4, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillRemoteContent;->hostRect:Landroid/graphics/Rect;
 
@@ -1432,19 +1448,19 @@
 
     invoke-virtual {v4, v1, v1, v5, v6}, Landroid/graphics/Rect;->set(IIII)V
 
-    .line 264
+    .line 272
     iget-object v4, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillRemoteContent;->childRect:Landroid/graphics/Rect;
 
     iget-object v5, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillRemoteContent;->hostRect:Landroid/graphics/Rect;
 
     invoke-virtual {v4, v5}, Landroid/graphics/Rect;->set(Landroid/graphics/Rect;)V
 
-    .line 265
+    .line 273
     iget-object v4, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillRemoteContent;->childRect:Landroid/graphics/Rect;
 
     invoke-virtual {v0, v3, v4}, Landroid/widget/FrameLayout;->offsetRectIntoDescendantCoords(Landroid/view/View;Landroid/graphics/Rect;)V
 
-    .line 266
+    .line 274
     iget-object v4, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillRemoteContent;->childRect:Landroid/graphics/Rect;
 
     invoke-virtual {v3}, Landroid/view/View;->getWidth()I
@@ -1461,16 +1477,16 @@
 
     if-nez v4, :cond_5
 
-    .line 267
+    .line 275
     iget-object v4, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillRemoteContent;->childRect:Landroid/graphics/Rect;
 
     invoke-virtual {v4, v1, v1, v1, v1}, Landroid/graphics/Rect;->set(IIII)V
 
-    .line 269
+    .line 277
     :cond_5
     invoke-direct {p0, v0, v3}, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillRemoteContent;->centreRemote(Landroid/view/View;Landroid/view/View;)V
 
-    .line 270
+    .line 278
     new-instance v4, Ljava/lang/StringBuilder;
 
     invoke-direct {v4}, Ljava/lang/StringBuilder;-><init>()V
@@ -1493,7 +1509,7 @@
 
     iget-object v5, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillRemoteContent;->root:Landroid/widget/FrameLayout;
 
-    .line 271
+    .line 279
     invoke-virtual {v5}, Landroid/widget/FrameLayout;->getWidth()I
 
     move-result v5
@@ -1524,7 +1540,7 @@
 
     move-result-object v4
 
-    .line 272
+    .line 280
     invoke-virtual {v0}, Landroid/widget/FrameLayout;->getWidth()I
 
     move-result v6
@@ -1551,7 +1567,7 @@
 
     move-result-object v4
 
-    .line 273
+    .line 281
     invoke-virtual {v3}, Landroid/view/View;->getWidth()I
 
     move-result v6
@@ -1578,7 +1594,7 @@
 
     move-result-object v4
 
-    .line 274
+    .line 282
     invoke-virtual {v3}, Landroid/view/View;->getLeft()I
 
     move-result v5
@@ -1655,10 +1671,10 @@
 
     move-result-object v4
 
-    .line 270
+    .line 278
     invoke-static {v4}, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderAudit;->log(Ljava/lang/String;)V
 
-    .line 277
+    .line 285
     iget-object v4, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillRemoteContent;->clipper:Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderRemoteSurfaceClipper;
 
     new-instance v5, Landroid/graphics/Rect;
@@ -1669,17 +1685,17 @@
 
     invoke-interface {v4, v3, v5}, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderRemoteSurfaceClipper;->applyClip(Landroid/view/View;Landroid/graphics/Rect;)V
 
-    .line 250
+    .line 258
     :goto_1
     add-int/lit8 v2, v2, 0x1
 
     goto/16 :goto_0
 
-    .line 279
+    .line 287
     :cond_6
     return-void
 
-    .line 249
+    .line 257
     :cond_7
     :goto_2
     return-void
