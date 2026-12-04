@@ -301,12 +301,31 @@ def main() -> int:
             "}\n",
             encoding="utf-8",
         )
+        # The inline chip reads the committed card scale from the floating card, which ships as
+        # its own patched class and is not part of this compile set.
+        floating_stub = root / "com/google/android/inputmethod/pinyin/FloatingKeyboardCompat.java"
+        floating_stub.write_text(
+            "package com.google.android.inputmethod.pinyin;\n"
+            "public final class FloatingKeyboardCompat {\n"
+            "  public interface EditModeListener {\n"
+            "    void onEditModeChanged(boolean editing);\n"
+            "  }\n"
+            "  public static final EditModeListener EDIT_MODE_LISTENER = null;\n"
+            "  public static void setEditModeListener(EditModeListener listener) {}\n"
+            "  public static boolean isEditing() { return false; }\n"
+            "  public static float currentCardScale(android.content.Context context) { return 1f; }\n"
+            "  public static float minCardScale() { return 0.5f; }\n"
+            "  public static float maxCardScale() { return 0.92f; }\n"
+            "}\n",
+            encoding="utf-8",
+        )
         from generate_header_platform_smali import write_frame_rate_binding_stub
         frame_rate_stub = write_frame_rate_binding_stub(root)
         subprocess.run(
             [str(javac), "-source", "7", "-target", "7",
              "-bootclasspath", str(android_jar), "-d", str(root),
-             *[str(path) for path in sources], str(feedback_stub), str(frame_rate_stub), str(harness)],
+             *[str(path) for path in sources], str(feedback_stub), str(frame_rate_stub),
+             str(floating_stub), str(harness)],
             check=True,
         )
         subprocess.run(

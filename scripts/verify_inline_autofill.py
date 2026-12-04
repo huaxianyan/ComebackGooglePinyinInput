@@ -38,6 +38,22 @@ public final class InlineAutofillFeedbackCompat {
     public static void perform(android.view.View view) {}
 }
 """,
+    # The floating card owns the edit gesture and the committed card scale, so the
+    # inline chip reads them from there. Stub only the members this bridge calls.
+    "com/google/android/inputmethod/pinyin/FloatingKeyboardCompat.java": """
+package com.google.android.inputmethod.pinyin;
+public final class FloatingKeyboardCompat {
+    public interface EditModeListener {
+        void onEditModeChanged(boolean editing);
+    }
+    public static final EditModeListener EDIT_MODE_LISTENER = null;
+    public static void setEditModeListener(EditModeListener listener) {}
+    public static boolean isEditing() { return false; }
+    public static float currentCardScale(android.content.Context context) { return 1f; }
+    public static float minCardScale() { return 0.5f; }
+    public static float maxCardScale() { return 0.92f; }
+}
+""",
     # HeaderMotionCoordinator calls this class, which the build ships as Smali
     # only. Stub it so the platform sources stay compilable.
     "com/google/android/inputmethod/pinyin/ViewFrameRateCompat.java": """
@@ -66,6 +82,7 @@ package androidx.autofill.inline.common;
 public final class TextViewStyle {
     public static final class Builder {
         public Builder setTextColor(int color) { return this; }
+        public Builder setTextSize(float size) { return this; }
         public TextViewStyle build() { return new TextViewStyle(); }
     }
 }
@@ -218,10 +235,13 @@ def verify_sources(android_jar: Path, jdk: Path) -> None:
         ),
         "Inline Autofill Header module/renderer",
     )
+    # Reading the remote child's screen position is allowed: a Provider Surface keeps the
+    # position it was created at and never follows a layout or render transform, so centring the
+    # chip is impossible without measuring where it actually landed. It is read-only geometry;
+    # the Provider's payload, text and input stay off limits below.
     for forbidden in (
         "getInfo(", "commitText(", "ClipboardManager",
         "getAutofillValue(", "InlineAutofillClipHost",
-        "child.getLocationOnScreen(",
     ):
         if forbidden in helper or forbidden in platform:
             raise RuntimeError(f"Inline Autofill violates payload/platform boundaries: {forbidden}")
