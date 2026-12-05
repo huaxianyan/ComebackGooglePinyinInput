@@ -59,3 +59,13 @@ adb logcat -s HeaderPlatformAudit | grep -E "inline (edit mode|centre|request ge
 卡片为了布局稳定，inflate 时用的是强制竖屏资源的 `PortraitResourcesContext`。这个资源包装让原生编辑外框取不到主题里的那张 drawable，于是回退成主题默认的纯黑；半透明描边压在黑底上就从浅蓝变成青绿。按钮的椭圆底也跟着一起退化。
 
 修法：外框本身没有任何方向相关资源，改用未包装的上下文创建它，主题就完整保留。修后两个方向的边框像素完全一致（上边 `196,216,249`，下边 `198,218,251`）。
+
+## 追加：返回键语义
+
+编辑态以前没有返回键钩子，按返回会走 `GoogleInputMethodService.onKeyDown` 的默认分支，把整个键盘窗口收起，再由 `onKeyboardHidden` 兜底退出编辑。表现就是「按一下返回，键盘连同编辑一起没了」。
+
+按用户决定改成：编辑态下返回只退出编辑，键盘留在原处（尺寸与位置照常持久化）；非编辑态按返回仍然照旧收键盘。
+
+实现是在 `GoogleInputMethodService.onKeyDown` 头部插钩子调用 `FloatingKeyboardCompat.onBackKey(int)`，命中编辑态返回 `true` 提前返回，其余情况返回 `false` 走原生逻辑。
+
+复测：进编辑 → 按返回 → 编辑框消失、键盘仍在；再按返回 → 键盘收起。

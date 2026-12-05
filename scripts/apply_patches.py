@@ -2834,6 +2834,25 @@ def apply(
         "    invoke-super {p0, p1}, Labp;->onFinishInputView(Z)V\n\n"
         "    .line 98",
     )
+    # Back leaves edit mode and keeps the keyboard up. The stock handler takes the whole window
+    # down instead, which also ends edit mode but reads as the keyboard disappearing.
+    replace_once(
+        google_ime,
+        ".method public onKeyDown(ILandroid/view/KeyEvent;)Z\n"
+        "    .locals 5\n\n"
+        "    .prologue\n",
+        ".method public onKeyDown(ILandroid/view/KeyEvent;)Z\n"
+        "    .locals 5\n\n"
+        "    .prologue\n\n"
+        "    invoke-static {p1}, Lcom/google/android/inputmethod/pinyin/"
+        "FloatingKeyboardCompat;->onBackKey(I)Z\n\n"
+        "    move-result v0\n\n"
+        "    if-eqz v0, :cond_floating_back\n\n"
+        "    const/4 v0, 0x1\n\n"
+        "    return v0\n\n"
+        "    :cond_floating_back\n",
+    )
+
     # Rebuilding the input view is what a theme change does underneath. The card being edited is
     # replaced there, so edit mode ends rather than being carried onto a view that no longer exists.
     replace_once(

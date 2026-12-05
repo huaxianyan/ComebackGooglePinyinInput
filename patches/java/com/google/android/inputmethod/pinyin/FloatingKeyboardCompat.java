@@ -12,6 +12,7 @@ import com.google.android.apps.inputmethod.libs.framework.core.GoogleInputMethod
 import android.os.Build;
 import android.util.DisplayMetrics;
 import android.util.Log;
+import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.ViewTreeObserver;
 import android.widget.ImageView;
@@ -275,6 +276,20 @@ public final class FloatingKeyboardCompat {
      */
     public static boolean isEditing() {
         return editing || scaling;
+    }
+
+    /**
+     * Back leaves edit mode and keeps the keyboard where it is. The stock handler would pull the
+     * whole window down instead, which also ends edit mode but reads as the keyboard vanishing.
+     *
+     * @return true when the key was consumed here.
+     */
+    public static boolean onBackKey(int keyCode) {
+        if (keyCode != KeyEvent.KEYCODE_BACK) return false;
+        View area = currentCard;
+        if (!editing || area == null) return false;
+        exitEditMode(area.getRootView(), area);
+        return true;
     }
 
     /** Told when the card enters or leaves its edit gestures. */
