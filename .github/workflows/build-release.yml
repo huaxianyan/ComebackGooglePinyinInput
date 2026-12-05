@@ -6,6 +6,11 @@ on:
       - master
     tags:
       - "v*"
+    # Record-keeping docs never reach the build. Path filters are not evaluated for tag pushes,
+    # so a release build still starts from a tag no matter what the tagged commit touches.
+    paths-ignore:
+      - "docs/handoff/**"
+      - "docs/research/**"
   workflow_dispatch:
     inputs:
       operation:
