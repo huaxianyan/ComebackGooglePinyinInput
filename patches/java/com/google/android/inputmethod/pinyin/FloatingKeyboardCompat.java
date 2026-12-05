@@ -44,7 +44,6 @@ public final class FloatingKeyboardCompat {
     private static final String PREFERENCES = "floating_keyboard_preferences";
     private static final String KEY_ENABLED = "enabled";
     private static final String KEY_SCALE = "scale";
-    private static final String KEY_IDLE_FADE = "idle_fade";
     private static final String KEY_FOLLOW_PORTRAIT = "follow_portrait_in_landscape";
     private static final String KEY_PORTRAIT_RATIO = "portrait_ratio";
     // Reserved for a future settings screen. Nothing writes them yet; resolveAspect already
@@ -73,6 +72,12 @@ public final class FloatingKeyboardCompat {
     private static final float DEFAULT_X_FRACTION = 0.5f;
     private static final float DEFAULT_Y_FRACTION = 1f;
     /** Releasing near the bottom docks the card instead of leaving it hovering mid-screen. */
+    /**
+     * Drag starts as soon as the finger travels past the touch slop. The long press path below
+     * stays compiled as the deliberate alternative, but it is off: waiting 380 ms for a card to
+     * move reads as broken, and a tap on the handle must not move anything either way.
+     */
+    private static final boolean DRAG_ON_PRESS = true;
     /** Hold this long on the handle before it lets go and starts following the finger. */
     private static final long DRAG_LONG_PRESS_MS = 380L;
     /** Pending long press; non-null only between a touch down and its resolution. */
@@ -87,18 +92,6 @@ public final class FloatingKeyboardCompat {
      * gets pulled down; the card otherwise stays wherever it was dropped.
      */
     private static final float DOCK_THRESHOLD = 0.92f;
-    /** How long the card stays fully opaque after the last touch. */
-    private static final long IDLE_FADE_DELAY_MS = 5000L;
-    /** Alpha the card drops to while idle, so the app behind it stays readable. */
-    private static final float IDLE_ALPHA = 0.5f;
-    /** Second press must follow the first within this to count as a double tap. */
-    private static final long DOUBLE_TAP_MS = 320L;
-    /** How long the second press has to be held before edit mode opens. */
-    private static final long EDIT_HOLD_MS = 300L;
-    /** Fade out gently; it is a background event. */
-    private static final long IDLE_FADE_OUT_MS = 320L;
-    /** Come back quickly, so the first touch never feels laggy. */
-    private static final long IDLE_WAKE_MS = 120L;
 
     /**
      * Scale currently applied to the keyboard view. {@code setScaleX} requests a layout pass, and
@@ -127,8 +120,6 @@ public final class FloatingKeyboardCompat {
     /** True while the card is in edit mode: keys frozen, whole card draggable. */
     private static boolean editing;
     /** Time of the last lift inside the drag handle, used for the double tap. */
-    private static long lastHandleUp;
-    private static boolean armingEdit;
     /** True while a corner square is held; the placement belongs to the finger until release. */
     private static boolean scaling;
     private static float scaleStartFactor;
@@ -140,8 +131,8 @@ public final class FloatingKeyboardCompat {
     private static float scaleAnchorOffX;
     private static float scaleAnchorOffY;
     private static float scaleStartDistance;
-    /** Card watched for idleness; null while docked. */
-    private static View idleArea;
+    /** Card currently mounted, or null while it is docked full width. */
+    private static View currentCard;
     private static long lastAccessPointPost;
     /** The most recent target, so a throttled call cannot leave the old state behind. */
     private static boolean lastAccessPointTarget;
@@ -165,24 +156,8 @@ public final class FloatingKeyboardCompat {
                     if (decor != null) requestAccessPointVisibility(decor, true);
                 }
             };
-    /**
-     * Transparent view covering the window that reports the first touch of every gesture. The key
-     * rows consume their own touches, so a listener on the keyboard frame never fires.
-     */
-    private static View idleProbe;
-    /** The area the current idle probe's listener was bound to. */
-    private static View idleProbeArea;
-    private static boolean idleScheduled;
     private static final android.os.Handler idleHandler =
             new android.os.Handler(android.os.Looper.getMainLooper());
-    private static final Runnable fadeOut = new Runnable() {
-        @Override
-        public void run() {
-            idleScheduled = false;
-            if (dragging || scaling || editing || idleArea == null) return;
-            animateIdleAlpha(IDLE_ALPHA, IDLE_FADE_OUT_MS);
-        }
-    };
     /** Bottom padding {@code keyboard_area} had before the gutter was applied; -1 until read. */
     private static int baseBottomPadding = -1;
     /** The card the cached bottom padding belongs to. */
@@ -235,11 +210,6 @@ public final class FloatingKeyboardCompat {
             cardEnabledKnown = true;
         }
         return cardEnabled;
-    }
-
-    /** Kept separate from {@link #isEnabled}: switching the card off must not forget this choice. */
-    static boolean idleFadeEnabled(Context context) {
-        return preferences(context).getBoolean(KEY_IDLE_FADE, false);
     }
 
     public static void setEnabled(Context context, boolean enabled) {
@@ -415,16 +385,6 @@ public final class FloatingKeyboardCompat {
                     + " screen=" + screenWidth + "x" + screenHeight);
         }
         scheduleHandle(decor, area, factor);
-        // The fade switch can be flipped while the keyboard is away, and nothing would then
-        // reschedule the idle timer. Check on every insets pass so the card comes back to full
-        // opacity as soon as the switch is off, whether it was faded out or mid-fade.
-        if (!idleFadeEnabled(service)) {
-            idleScheduled = false;
-            idleHandler.removeCallbacks(fadeOut);
-            // Restore directly, not with an animation: this runs on every insets pass, and
-            // restarting the animator each frame would never let it reach full opacity.
-            restoreOpaque();
-        }
     }
 
     /**
@@ -461,11 +421,8 @@ public final class FloatingKeyboardCompat {
         editing = false;
         dragging = false;
         scaling = false;
-        armingEdit = false;
-        idleHandler.removeCallbacks(enterEditRunnable);
         removeEditOverlay();
         removeHandle();
-        removeIdleProbe();
         restoreInputElevation();
         removeCardShadow();
     }
@@ -485,11 +442,8 @@ public final class FloatingKeyboardCompat {
         dragging = false;
         scaling = false;
         editing = false;
-        armingEdit = false;
-        idleHandler.removeCallbacks(enterEditRunnable);
         removeHandle();
         removeEditOverlay();
-        removeIdleProbe();
         // Put the docked keyboard's own shadow back, and drop the floating one with its pre-draw
         // listener; otherwise the docked keyboard keeps the flat look and an extra per-frame pass.
         restoreInputElevation();
@@ -620,132 +574,6 @@ public final class FloatingKeyboardCompat {
                 setAccessPointVisibility(group.getChildAt(i), labels, hidden);
             }
         }
-    }
-
-    private static void scheduleIdleFade(final View area) {
-        idleArea = area;
-        if (!idleFadeEnabled(area.getContext())) {
-            // Turning the switch off must bring the card back even after the fade has finished:
-            // by then idleScheduled is already false, so gating on it would leave the card dim.
-            idleScheduled = false;
-            idleHandler.removeCallbacks(fadeOut);
-            restoreOpaque();
-            return;
-        }
-        if (idleScheduled) return;
-        idleScheduled = true;
-        idleHandler.postDelayed(fadeOut, IDLE_FADE_DELAY_MS);
-    }
-
-    /** Restarts the countdown on user input. Layout passes only arm it once, never re-arm it. */
-    private static void rearmIdleFade(final View area) {
-        if (!idleFadeEnabled(area.getContext())) {
-            // The switch is off: restore through the probe's own area, which is still valid even
-            // when the cached idleArea points at a view that has since been replaced.
-            idleScheduled = false;
-            idleHandler.removeCallbacks(fadeOut);
-            setOpaque(area);
-            setOpaque(handle);
-            return;
-        }
-        idleArea = area;
-        idleScheduled = true;
-        idleHandler.removeCallbacks(fadeOut);
-        idleHandler.postDelayed(fadeOut, IDLE_FADE_DELAY_MS);
-    }
-
-    private static void wakeIdle() {
-        idleScheduled = false;
-        idleHandler.removeCallbacks(fadeOut);
-        animateIdleAlpha(1f, IDLE_WAKE_MS);
-    }
-
-    /**
-     * Cross-fades the card and the handle together. {@code animate()} cancels whatever was running
-     * on that view, so a touch that lands mid-fade reverses it from wherever it got to.
-     */
-    private static void animateIdleAlpha(float target, long duration) {
-        fadeAlpha(idleArea, target, duration);
-        fadeAlpha(handle, target, duration);
-    }
-
-    /** Cancels any fade animation and puts the card back to full opacity at once. */
-    private static void restoreOpaque() {
-        setOpaque(idleArea);
-        setOpaque(handle);
-    }
-
-    private static void setOpaque(View view) {
-        if (view == null) return;
-        view.animate().cancel();
-        if (view.getAlpha() != 1f) view.setAlpha(1f);
-    }
-
-    private static void fadeAlpha(View view, float target, long duration) {
-        if (view == null) return;
-        if (view.getAlpha() == target) {
-            view.animate().cancel();
-            return;
-        }
-        view.animate().alpha(target).setDuration(duration).start();
-    }
-
-    /**
-     * Watches the whole window for touches without taking any of them: returning {@code false}
-     * makes the frame continue down the tree to the key that was actually hit.
-     */
-    private static void attachIdleProbe(ViewGroup host, final View area) {
-        // Rebind when the card was replaced under the same host, otherwise the probe keeps
-        // reporting touches for a view that is no longer on screen.
-        if (idleProbe != null && idleProbe.getParent() == host && idleProbeArea == area) return;
-        if (idleProbe != null && idleProbe.getParent() instanceof ViewGroup) {
-            ((ViewGroup) idleProbe.getParent()).removeView(idleProbe);
-        }
-        View probe = new View(host.getContext());
-        probe.setLayoutParams(new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        probe.setOnTouchListener(new View.OnTouchListener() {
-            @Override
-            public boolean onTouch(View view, MotionEvent event) {
-                switch (event.getActionMasked()) {
-                    case MotionEvent.ACTION_DOWN:
-                        wakeIdle();
-                        // A non-clickable view never receives the UP of this gesture, so the
-                        // countdown is restarted here instead of on release.
-                        rearmIdleFade(area);
-                        break;
-                    case MotionEvent.ACTION_UP:
-                    case MotionEvent.ACTION_CANCEL:
-                        scheduleIdleFade(area);
-                        break;
-                    default:
-                        break;
-                }
-                // Never consume: the keyboard below must receive the same stream.
-                return false;
-            }
-        });
-        host.addView(probe);
-        idleProbe = probe;
-        idleProbeArea = area;
-    }
-
-    private static void removeIdleProbe() {
-        wakeIdle();
-        if (idleArea != null) {
-            idleArea.animate().cancel();
-            idleArea.setAlpha(1f);
-        }
-        if (handle != null) {
-            handle.animate().cancel();
-            handle.setAlpha(1f);
-        }
-        if (idleProbe != null && idleProbe.getParent() instanceof ViewGroup) {
-            ((ViewGroup) idleProbe.getParent()).removeView(idleProbe);
-        }
-        idleProbe = null;
-        idleProbeArea = null;
-        idleArea = null;
     }
 
     /**
@@ -1279,8 +1107,7 @@ public final class FloatingKeyboardCompat {
                 handle.setElevation(handleHeight);
             }
         }
-        attachIdleProbe(host, area);
-        scheduleIdleFade(area);
+        currentCard = area;
         updateHandleBounds(host, area, handleHeight);
         // The function keys can be unsized on the first pass, in which case the grey stays and the
         // sample is retried on the next layout instead of caching a miss.
@@ -1739,16 +1566,6 @@ public final class FloatingKeyboardCompat {
         handleColorSource = null;
     }
 
-    private static final Runnable enterEditRunnable = new Runnable() {
-        @Override
-        public void run() {
-            armingEdit = false;
-            View area = idleArea;
-            if (area == null) return;
-            enterEditMode(area.getRootView(), area);
-        }
-    };
-
     private static void enterEditMode(View decor, View area) {
         if (editing || area == null) return;
         ViewGroup host = handleHost(decor, area);
@@ -1756,9 +1573,7 @@ public final class FloatingKeyboardCompat {
         editing = true;
         dragging = false;
         scaling = false;
-        armingEdit = false;
         dispatchEditMode(true);
-        idleHandler.removeCallbacks(fadeOut);
         // The handle only drags; in edit mode the whole card drags, so it is not needed.
         removeHandle();
         removeEditOverlay();
@@ -1796,7 +1611,7 @@ public final class FloatingKeyboardCompat {
 
             @Override
             public void onDone() {
-                View current = idleArea;
+                View current = currentCard;
                 if (current == null) return;
                 exitEditMode(current.getRootView(), current);
             }
@@ -2170,8 +1985,6 @@ public final class FloatingKeyboardCompat {
      * on a card that is already gone, or keep {@code applyPosition} disabled for the next card.
      */
     private static void cancelGestures() {
-        idleHandler.removeCallbacks(enterEditRunnable);
-        armingEdit = false;
         if (handle != null) cancelLongPress(handle);
         pendingDrag = false;
         if (dragging && handle != null && handle.getParent() instanceof View) {
@@ -2196,7 +2009,7 @@ public final class FloatingKeyboardCompat {
 
     private static void leaveEditMode(boolean persistGeometry) {
         if (!editing) return;
-        View area = idleArea;
+        View area = currentCard;
         View decor = area != null ? area.getRootView()
                 : editOverlay != null ? editOverlay.getRootView() : null;
         if (area == null && decor != null) area = findKeyboardArea(decor);
@@ -2234,12 +2047,11 @@ public final class FloatingKeyboardCompat {
         removeEditOverlay();
         applyPosition(decor, area, factor);
         ensureHandle(decor, area, factor);
-        scheduleIdleFade(area);
         decor.requestLayout();
     }
 
     private static void resetFromEdit() {
-        View area = idleArea;
+        View area = currentCard;
         if (area == null) return;
         View decor = area.getRootView();
         Context context = area.getContext();
@@ -2307,7 +2119,7 @@ public final class FloatingKeyboardCompat {
 
     /** Dragging in edit mode: any press that misses a corner or a disc moves the card. */
     private static void handleEditDrag(float screenX, float screenY, boolean finished) {
-        View area = idleArea;
+        View area = currentCard;
         if (area == null) return;
         View decor = area.getRootView();
         float factor = appliedScale > 0f ? appliedScale : 1f;
@@ -2347,7 +2159,7 @@ public final class FloatingKeyboardCompat {
     /** Resizing in edit mode: same maths as the handle version, anchored at the opposite corner. */
     private static void handleEditScale(
             int corner, float screenX, float screenY, boolean finished) {
-        View area = idleArea;
+        View area = currentCard;
         if (area == null) return;
         View decor = area.getRootView();
 
@@ -2524,7 +2336,6 @@ public final class FloatingKeyboardCompat {
                 pendingDrag = false;
                 if (!beginDrag(view, decor, area)) return;
                 view.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS);
-                wakeIdle();
             }
         };
         view.postDelayed(pendingLongPress, DRAG_LONG_PRESS_MS);
@@ -2542,41 +2353,30 @@ public final class FloatingKeyboardCompat {
                 if (range == null) return false;
                 downRawX = event.getRawX();
                 downRawY = event.getRawY();
-                wakeIdle();
-                long now = android.os.SystemClock.uptimeMillis();
-                if (now - lastHandleUp <= DOUBLE_TAP_MS) {
-                    // Second tap: holding it opens edit mode. Dragging is not armed this time.
-                    armingEdit = true;
-                    idleHandler.postDelayed(enterEditRunnable, EDIT_HOLD_MS);
+                if (DRAG_ON_PRESS) {
+                    // Armed, not dragging: the card only moves once the finger actually travels.
+                    pendingDrag = true;
                 } else {
-                    armingEdit = false;
                     armLongPress(view, decor, area);
                 }
                 return true;
             }
             case MotionEvent.ACTION_MOVE: {
-                if (armingEdit) {
+                if (!dragging && pendingDrag) {
                     float dx = event.getRawX() - downRawX;
                     float dy = event.getRawY() - downRawY;
                     int slop = touchSlop(view);
-                    if (dx * dx + dy * dy > (float) slop * slop) {
-                        // Moving during the hold means this was not a double-tap-hold: drop the
-                        // editor, but leave the drag to a fresh long press. Turning it into a drag
-                        // here would take the hold-to-edit gesture away.
-                        armingEdit = false;
-                        idleHandler.removeCallbacks(enterEditRunnable);
+                    if (dx * dx + dy * dy <= (float) slop * slop) return true;
+                    if (!DRAG_ON_PRESS) {
+                        // The finger moved before the long press fired, so this is not a drag.
+                        cancelLongPress(view);
+                        return true;
                     }
-                    return true;
+                    pendingDrag = false;
+                    View ready = findKeyboardArea(decor);
+                    if (ready == null || !beginDrag(view, decor, ready)) return true;
                 }
-                if (!dragging) {
-                    if (pendingDrag) {
-                        float dx = event.getRawX() - downRawX;
-                        float dy = event.getRawY() - downRawY;
-                        int slop = touchSlop(view);
-                        if (dx * dx + dy * dy > (float) slop * slop) cancelLongPress(view);
-                    }
-                    return true;
-                }
+                if (!dragging) return true;
                 View area = findKeyboardArea(decor);
                 float factor = appliedScale > 0f ? appliedScale : scale(view.getContext());
                 float[] range = area == null ? null : freeRange(decor, area, factor);
@@ -2594,41 +2394,22 @@ public final class FloatingKeyboardCompat {
                 return true;
             }
             // A cancelled gesture is not a release: the system took the stream away, so the card
-            // must not dock, and a cancelled touch must not count as the first tap of a
-            // double-tap either, or the next press would wrongly open the editor.
+            // must stay where the finger left it instead of applying the docking rule.
             case MotionEvent.ACTION_CANCEL: {
-                boolean wasArmed = armingEdit;
                 boolean wasDragging = dragging;
-                armingEdit = false;
                 dragging = false;
                 pendingDrag = false;
-                idleHandler.removeCallbacks(enterEditRunnable);
                 cancelLongPress(view);
-                // The card stays exactly where the finger left it, without the docking rule.
                 if (wasDragging) persistPosition(view, decor);
-                if (wasArmed || wasDragging) {
-                    View current = findKeyboardArea(decor);
-                    if (current != null) scheduleIdleFade(current);
-                }
                 return true;
             }
             case MotionEvent.ACTION_UP: {
-                if (armingEdit) {
-                    armingEdit = false;
-                    idleHandler.removeCallbacks(enterEditRunnable);
-                    return true;
-                }
                 cancelLongPress(view);
-                if (!dragging) {
-                    // A plain click, not the end of a drag, is the only thing that arms the
-                    // double-tap: timing a drag would make the next press open the editor.
-                    lastHandleUp = android.os.SystemClock.uptimeMillis();
-                    return true;
-                }
+                pendingDrag = false;
+                // A tap on the handle does nothing; only a drag that actually moved gets settled.
+                if (!dragging) return true;
                 dragging = false;
                 settle(view, decor);
-                View settledArea = findKeyboardArea(decor);
-                if (settledArea != null) scheduleIdleFade(settledArea);
                 return true;
             }
             default:

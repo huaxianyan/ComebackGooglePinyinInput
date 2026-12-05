@@ -133,17 +133,6 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.keyboardAppearanceSe
         )
     }
     item {
-        // The stored value outlives the switch above: turning the card off keeps what was
-        // chosen here, it just stops applying until the card comes back.
-        SettingsSwitchRow(
-            title = stringResource(R.string.modern_settings_idle_fade_title),
-            supporting = stringResource(R.string.modern_settings_idle_fade_summary),
-            checked = snapshot.idleFadeEnabled,
-            enabled = snapshot.floatingKeyboardEnabled,
-            onCheckedChange = actions.onIdleFadeChange,
-        )
-    }
-    item {
         // The ratio is measured in portrait and reused here. Portrait keeps the stock width either
         // way, so this only changes what landscape looks like.
         SettingsSwitchRow(

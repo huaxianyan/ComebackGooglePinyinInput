@@ -94,7 +94,6 @@ data class SettingsActions(
     val onVibrationEnabledChange: (Boolean) -> Unit,
     val onOneHandedModeChange: (Int) -> Unit,
     val onFloatingKeyboardEnabledChange: (Boolean) -> Unit,
-    val onIdleFadeChange: (Boolean) -> Unit,
     val onFollowsPortraitInLandscapeChange: (Boolean) -> Unit,
     val onFloatingKeyboardReset: () -> Unit,
     val onPinyinSchemeChange: (Int) -> Unit,

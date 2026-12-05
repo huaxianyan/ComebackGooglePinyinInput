@@ -58,9 +58,6 @@ class SettingsController(
     fun resetFloatingGeometry(): SettingsSnapshot =
         repository.resetFloatingGeometry()
 
-    fun setIdleFadeEnabled(enabled: Boolean): SettingsSnapshot =
-        repository.setIdleFadeEnabled(enabled)
-
     fun setFollowsPortraitInLandscape(enabled: Boolean): SettingsSnapshot =
         repository.setFollowsPortraitInLandscape(enabled)
 

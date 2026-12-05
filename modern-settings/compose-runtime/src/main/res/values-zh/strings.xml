@@ -176,10 +176,8 @@
     <string name="modern_settings_one_handed_mode_title">单手模式</string>
     <string name="modern_settings_floating_keyboard_title">悬浮键盘</string>
     <string name="modern_settings_floating_keyboard_summary">缩成卡片浮在内容上，不与单手模式并用</string>
-    <string name="modern_settings_idle_fade_title">待机时自动透明</string>
     <string name="modern_settings_floating_keyboard_reset_title">恢复默认大小与位置</string>
     <string name="modern_settings_floating_keyboard_reset_summary">把悬浮键盘的大小和位置恢复成默认值</string>
-    <string name="modern_settings_idle_fade_summary">闲置几秒后淡到半透明，仅悬浮键盘生效</string>
     <string name="modern_settings_follows_portrait_title">横屏跟随竖屏</string>
     <string name="modern_settings_follows_portrait_summary">横屏时按竖屏卡片的宽高比显示；需先在竖屏下打开过一次悬浮键盘</string>
     <string name="modern_settings_quick_bar_title">快捷工具栏</string>

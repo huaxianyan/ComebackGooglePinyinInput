@@ -534,9 +534,6 @@ class ModernSettingsActivity : ComponentActivity() {
                                     updated
                                 }
                             },
-                            onIdleFadeChange = { enabled ->
-                                snapshot = controller.setIdleFadeEnabled(enabled)
-                            },
                             onFollowsPortraitInLandscapeChange = { enabled ->
                                 snapshot = controller.setFollowsPortraitInLandscape(enabled)
                             },

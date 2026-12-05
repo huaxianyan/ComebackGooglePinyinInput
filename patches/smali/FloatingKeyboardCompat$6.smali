@@ -3,12 +3,12 @@
 .source "FloatingKeyboardCompat.java"
 
 # interfaces
-.implements Landroid/view/ViewTreeObserver$OnGlobalLayoutListener;
+.implements Lcom/google/android/inputmethod/pinyin/FloatingKeyboardEditView$Listener;
 
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->watchSeparators(Landroid/view/View;)V
+    value = Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->enterEditMode(Landroid/view/View;Landroid/view/View;)V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -17,22 +17,11 @@
 .end annotation
 
 
-# instance fields
-.field final synthetic val$decor:Landroid/view/View;
-
-
 # direct methods
-.method constructor <init>(Landroid/view/View;)V
+.method constructor <init>()V
     .locals 0
-    .annotation system Ldalvik/annotation/Signature;
-        value = {
-            "()V"
-        }
-    .end annotation
 
-    .line 1342
-    iput-object p1, p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$6;->val$decor:Landroid/view/View;
-
+    .line 1596
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
@@ -40,14 +29,57 @@
 
 
 # virtual methods
-.method public onGlobalLayout()V
-    .locals 1
+.method public onDone()V
+    .locals 2
 
-    .line 1345
-    iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$6;->val$decor:Landroid/view/View;
+    .line 1614
+    invoke-static {}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->access$1200()Landroid/view/View;
 
-    invoke-static {v0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->access$1600(Landroid/view/View;)V
+    move-result-object v0
 
-    .line 1346
+    .line 1615
+    if-nez v0, :cond_0
+
+    return-void
+
+    .line 1616
+    :cond_0
+    invoke-virtual {v0}, Landroid/view/View;->getRootView()Landroid/view/View;
+
+    move-result-object v1
+
+    invoke-static {v1, v0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->access$1300(Landroid/view/View;Landroid/view/View;)V
+
+    .line 1617
+    return-void
+.end method
+
+.method public onDrag(FFZ)V
+    .locals 0
+
+    .line 1599
+    invoke-static {p1, p2, p3}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->access$900(FFZ)V
+
+    .line 1600
+    return-void
+.end method
+
+.method public onReset()V
+    .locals 0
+
+    .line 1609
+    invoke-static {}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->access$1100()V
+
+    .line 1610
+    return-void
+.end method
+
+.method public onScale(IFFZ)V
+    .locals 0
+
+    .line 1604
+    invoke-static {p1, p2, p3, p4}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->access$1000(IFFZ)V
+
+    .line 1605
     return-void
 .end method
