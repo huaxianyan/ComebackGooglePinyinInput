@@ -116,6 +116,11 @@ public final class FloatingKeyboardCompat {
     private static FloatingKeyboardHandle handle;
     /** Area whose function layer was last sampled for the handle colour. */
     private static View handleColorSource;
+    private static View inkSource;
+    private static int editEntryInk;
+    private static int inkWidth;
+    private static int inkHeight;
+    private static int inkColor;
     private static FloatingKeyboardEditView editOverlay;
     /** True while the card is in edit mode: keys frozen, whole card draggable. */
     private static boolean editing;
@@ -134,7 +139,7 @@ public final class FloatingKeyboardCompat {
     /** Card currently mounted, or null while it is docked full width. */
     private static View currentCard;
     /** Header button that opens edit mode; present only while the card floats. */
-    private static View editEntry;
+    private static android.widget.ImageButton editEntry;
     /** Resource ids for the entry, resolved once; -1 until looked up. */
     private static int editEntryIconId = -1;
     private static int headerVoiceId = -1;
@@ -1326,90 +1331,96 @@ public final class FloatingKeyboardCompat {
     }
 
     private static int functionLayerColor(View area) {
-        // The function keys do not live under the keyboard view, and the keys themselves carry no
-        // background of their own: their colour is whatever the function row paints underneath.
-        // The colour is therefore read from the card's rendered pixels at the key's position.
-        int[] ids = {0x7f0f0002, 0x7f0f0005, 0x7f0f004f, 0x7f0f0169,
-                0x7f0f02b7, 0x7f0f0276, 0x7f0f022f};
-        View root = area.getRootView();
-        for (int id : ids) {
-            View key = root == null ? null : root.findViewById(id);
-            if (key == null || !key.isShown()) continue;
-            // An empty row is the usual state of the access points bar; the next candidate still
-            // describes the same layer.
-            if (key.getWidth() <= 0 || key.getHeight() <= 0) continue;
-            int color = functionRowInk(area, key);
-            if (color != 0) return color;
-        }
-        return 0;
+        // The header keys are the closest reference: the handle sits in the same layer as the
+        // simplified/traditional toggle and reads best with exactly its ink.
+        int header = headerInk(area);
+        if (header != 0) return header;
+        return headerInk(area);
     }
 
     /**
-     * Ink colour of the function row: the colour of the labels and arrows the hide-keyboard and
-     * simplified/traditional keys are drawn with.
+     * Ink colour of the header keys: the colour their glyphs are painted with on this card.
      *
-     * <p>Their fill is a band behind the whole row and sits too close to the card to read as a
-     * separate object, so the handle takes the ink instead. The row is drawn on the keyboard canvas
-     * rather than by views of its own, so the colour is read back from the card's rendered pixels:
-     * the band's dominant colour is its fill, and the sample furthest from it is the ink.
+     * <p>The keys carry no background of their own, so a rendered copy of one reads as a
+     * transparent glyph over nothing. The colour is taken from the card's own pixels inside the
+     * key's rectangle instead, which is what the handle and the edit entry have to match. The
+     * sample is cached per card, since it only changes with the theme.
      */
-    private static int functionRowInk(View area, View band) {
+    private static int headerInk(View area) {
+        if (area == null) return 0;
+        // A miss means the card or the keys were not laid out yet, so it is not cached: the sample
+        // is retried once the card has its size. Repeating it at the same size would only redraw
+        // the card for nothing.
+        if (area == inkSource) {
+            if (inkColor != 0) return inkColor;
+            if (area.getWidth() == inkWidth && area.getHeight() == inkHeight) return 0;
+        }
+        int color = sampleHeaderInk(area);
+        inkSource = area;
+        inkWidth = area.getWidth();
+        inkHeight = area.getHeight();
+        inkColor = color;
+        return color;
+    }
+
+    private static int sampleHeaderInk(View area) {
         int width = area.getWidth();
         int height = area.getHeight();
         float scale = area.getScaleX();
-        if (width <= 0 || height <= 0 || scale <= 0f) return 0;
+        View root = area.getRootView();
+        if (width <= 0 || height <= 0 || scale <= 0f || root == null) return 0;
+        resolveHeaderIds(area.getContext());
         try {
             int[] areaLocation = new int[2];
-            int[] bandLocation = new int[2];
             area.getLocationOnScreen(areaLocation);
-            band.getLocationOnScreen(bandLocation);
-            // Window coordinates are scaled, the bitmap is not.
-            int left = Math.round((bandLocation[0] - areaLocation[0]) / scale);
-            int top = Math.round((bandLocation[1] - areaLocation[1]) / scale);
-            int bandWidth = band.getWidth();
-            int bandHeight = band.getHeight();
+            for (int id : new int[] {headerToggleId, headerVoiceId}) {
+                View key = id == 0 ? null : root.findViewById(id);
+                if (key == null || !key.isShown()) continue;
+                if (key.getWidth() <= 0 || key.getHeight() <= 0) continue;
+                int[] keyLocation = new int[2];
+                key.getLocationOnScreen(keyLocation);
+                // Window coordinates are scaled, the bitmap is not.
+                int left = Math.round((keyLocation[0] - areaLocation[0]) / scale);
+                int top = Math.round((keyLocation[1] - areaLocation[1]) / scale);
+                int keyWidth = key.getWidth();
+                int keyHeight = key.getHeight();
 
-            android.graphics.Bitmap bitmap = android.graphics.Bitmap.createBitmap(
-                    width, height, android.graphics.Bitmap.Config.ARGB_8888);
-            area.draw(new android.graphics.Canvas(bitmap));
-            int[] samples = new int[64];
-            int count = 0;
-            for (int row = 1; row <= 4 && count < samples.length; row++) {
-                int y = top + bandHeight * row / 5;
-                if (y < 0 || y >= height) continue;
-                for (int column = 1; column <= 16 && count < samples.length; column++) {
-                    int x = left + bandWidth * column / 17;
-                    if (x < 0 || x >= width) continue;
-                    samples[count++] = bitmap.getPixel(x, y);
+                android.graphics.Bitmap bitmap = android.graphics.Bitmap.createBitmap(
+                        width, height, android.graphics.Bitmap.Config.ARGB_8888);
+                area.draw(new android.graphics.Canvas(bitmap));
+                java.util.HashMap<Integer, Integer> samples = new java.util.HashMap<>();
+                for (int y = Math.max(top, 0); y < Math.min(top + keyHeight, height); y += 1) {
+                    for (int x = Math.max(left, 0); x < Math.min(left + keyWidth, width); x += 1) {
+                        int pixel = bitmap.getPixel(x, y);
+                        if (android.graphics.Color.alpha(pixel) < 255) continue;
+                        Integer seen = samples.get(pixel);
+                        samples.put(pixel, seen == null ? 1 : seen + 1);
+                    }
                 }
-            }
-            bitmap.recycle();
-            if (count == 0) return 0;
+                bitmap.recycle();
+                if (samples.isEmpty()) continue;
 
-            int fill = 0;
-            int fillCount = 0;
-            for (int i = 0; i < count; i++) {
-                int matches = 0;
-                for (int j = 0; j < count; j++) {
-                    if (samples[j] == samples[i]) matches++;
+                int fill = 0;
+                int fillCount = 0;
+                for (java.util.Map.Entry<Integer, Integer> entry : samples.entrySet()) {
+                    if (entry.getValue() > fillCount) {
+                        fillCount = entry.getValue();
+                        fill = entry.getKey();
+                    }
                 }
-                if (matches > fillCount) {
-                    fillCount = matches;
-                    fill = samples[i];
+                int ink = 0;
+                int inkDistance = 0;
+                for (java.util.Map.Entry<Integer, Integer> entry : samples.entrySet()) {
+                    int distance = distanceSquared(entry.getKey(), fill);
+                    if (distance > inkDistance) {
+                        inkDistance = distance;
+                        ink = entry.getKey();
+                    }
                 }
+                // Nothing on the key stands out, so there is no ink to borrow.
+                if (inkDistance >= 900) return ink;
             }
-
-            int ink = 0;
-            int inkDistance = 0;
-            for (int i = 0; i < count; i++) {
-                int distance = distanceSquared(samples[i], fill);
-                if (distance > inkDistance) {
-                    inkDistance = distance;
-                    ink = samples[i];
-                }
-            }
-            // Nothing on the row stands out, so there is no ink to borrow.
-            return inkDistance < 1600 ? 0 : ink;
+            return 0;
         } catch (Throwable ignored) {
             return 0;
         }
@@ -1573,6 +1584,10 @@ public final class FloatingKeyboardCompat {
         handle = null;
         // A fresh handle has to sample the theme again.
         handleColorSource = null;
+        inkSource = null;
+        inkColor = 0;
+        inkWidth = 0;
+        inkHeight = 0;
     }
 
     /**
@@ -1590,11 +1605,7 @@ public final class FloatingKeyboardCompat {
         Context context = area.getContext();
         android.content.res.Resources resources = context.getResources();
         String pkg = context.getPackageName();
-        if (headerVoiceId == -1) {
-            headerVoiceId = resources.getIdentifier("key_pos_header_voice", "id", pkg);
-            headerToggleId = resources.getIdentifier("key_pos_header_sc_tc_toggle", "id", pkg);
-            editEntryIconId = resources.getIdentifier("ic_floating_edit", "drawable", pkg);
-        }
+        resolveHeaderIds(context);
         View voice = headerVoiceId == 0 ? null : decor.findViewById(headerVoiceId);
         if (voice == null || !(voice.getParent() instanceof ViewGroup)) {
             removeEditEntry();
@@ -1602,6 +1613,7 @@ public final class FloatingKeyboardCompat {
         }
         final ViewGroup group = (ViewGroup) voice.getParent();
         if (editEntry != null && editEntry.getParent() == group) {
+            applyEditEntryInk(context);
             // The first pass can land before the header is measured, so widen the button once the
             // neighbour reports its real width.
             if (voice.getWidth() > 0 && editEntry.getWidth() != voice.getWidth()) {
@@ -1618,13 +1630,18 @@ public final class FloatingKeyboardCompat {
         android.widget.ImageButton entry = new android.widget.ImageButton(context);
         if (editEntryIconId != 0) entry.setImageResource(editEntryIconId);
         entry.setScaleType(android.widget.ImageView.ScaleType.CENTER);
-        entry.setBackgroundResource(android.R.drawable.list_selector_background);
-        entry.setContentDescription("文本编辑");
-        int tint = themeColor(context, android.R.attr.textColorPrimary);
-        if (tint != 0) {
-            android.graphics.drawable.Drawable icon = entry.getDrawable();
-            if (icon != null) icon.setTint(tint);
+        // The neighbour's background already carries the header's own pressed and focused states,
+        // so borrowing it keeps the press feedback identical instead of approximating it.
+        android.graphics.drawable.Drawable neighbourBackground = voice.getBackground();
+        android.graphics.drawable.Drawable.ConstantState backgroundState =
+                neighbourBackground == null ? null : neighbourBackground.getConstantState();
+        if (backgroundState != null) {
+            entry.setBackground(backgroundState.newDrawable(context.getResources()));
         }
+        // The borrowed drawable carries the key's own insets, which shrink the icon below the
+        // size the neighbouring glyphs are drawn at.
+        entry.setPadding(0, 0, 0, 0);
+        entry.setContentDescription("文本编辑");
         int width = voice.getWidth() > 0 ? voice.getWidth()
                 : Math.round(48 * context.getResources().getDisplayMetrics().density);
         group.addView(entry, editEntryIndex(group),
@@ -1638,6 +1655,33 @@ public final class FloatingKeyboardCompat {
             }
         });
         editEntry = entry;
+        editEntryInk = 0;
+        applyEditEntryInk(context);
+    }
+
+    /**
+     * Paints the entry with the header's own ink.
+     *
+     * <p>The colour is only available once the card has been laid out, which is after the entry is
+     * first created, so every pass retries until the sample succeeds.
+     */
+    private static void applyEditEntryInk(Context context) {
+        if (editEntry == null) return;
+        int ink = headerInk(currentCard);
+        if (ink == 0 || ink == editEntryInk) return;
+        android.graphics.drawable.Drawable icon = editEntry.getDrawable();
+        if (icon == null) return;
+        icon.setTint(ink);
+        editEntryInk = ink;
+    }
+
+    private static void resolveHeaderIds(Context context) {
+        if (headerVoiceId != -1) return;
+        String pkg = context.getPackageName();
+        android.content.res.Resources resources = context.getResources();
+        headerVoiceId = resources.getIdentifier("key_pos_header_voice", "id", pkg);
+        headerToggleId = resources.getIdentifier("key_pos_header_sc_tc_toggle", "id", pkg);
+        editEntryIconId = resources.getIdentifier("ic_floating_edit", "drawable", pkg);
     }
 
     /** Index of the simplified/traditional toggle, or 0 when this header has none. */
@@ -1650,21 +1694,12 @@ public final class FloatingKeyboardCompat {
     }
 
     private static void removeEditEntry() {
-        View entry = editEntry;
+        android.widget.ImageButton entry = editEntry;
         editEntry = null;
+        editEntryInk = 0;
         if (entry != null && entry.getParent() instanceof ViewGroup) {
             ((ViewGroup) entry.getParent()).removeView(entry);
         }
-    }
-
-    private static int themeColor(Context context, int attr) {
-        android.util.TypedValue value = new android.util.TypedValue();
-        if (!context.getTheme().resolveAttribute(attr, value, true)) return 0;
-        if (value.type >= android.util.TypedValue.TYPE_FIRST_COLOR_INT
-                && value.type <= android.util.TypedValue.TYPE_LAST_COLOR_INT) {
-            return value.data;
-        }
-        return value.resourceId == 0 ? 0 : context.getResources().getColor(value.resourceId);
     }
 
     private static void enterEditMode(View decor, View area) {
@@ -1977,7 +2012,6 @@ public final class FloatingKeyboardCompat {
         // never arrive in that case, so register on the next loop turn regardless.
         inputView.post(register);
     }
-
 
     public static void attachSnapshotCover(View inputView) {
         detachSnapshotCover();
