@@ -31,7 +31,7 @@
 | `EDIT_HOLD_MS` | 300 | 第二下按住多久进编辑模式 |
 | `armingEdit` | 标志位 | 双击命中后置位，配合定时器触发 `enterEditRunnable` |
 
-手势在 `handleTouch` 里判定：第一次抬起记 `lastHandleUp`，第二次按下若在 320ms 内则置 `armingEdit`，再按住 300ms 触发 `enterEditMode`。拖动走 `pendingLongPress`，380ms 后开始。
+手势在 `handleTouch` 里判定：第一次抬起记 `lastHandleUp`，第二次按下若在 320 ms 内则置 `armingEdit`，再按住 300 ms 触发 `enterEditMode`。拖动走 `pendingLongPress`，380 ms 后开始。
 
 ### 编辑模式叠层
 
@@ -46,7 +46,7 @@
 | `IDLE_ALPHA` | 0.5 |
 | `IDLE_FADE_OUT_MS` / `IDLE_WAKE_MS` | 320 / 120 |
 
-也就是说这个功能默认就是关的，开着的时候闲置 5 秒淡到 50%，触摸恢复到 120ms。
+也就是说这个功能默认就是关的，开着的时候闲置 5 秒淡到 50%，触摸恢复到 120 ms。
 
 ### Header 结构
 
@@ -59,16 +59,16 @@
 
 ## 四、实现方案
 
-### A. 手柄只做移动
+### A. 手柄只做移动，且按下即可拖
 
 改动集中在 `FloatingKeyboardCompat`：
 
 1. 删掉 `armingEdit`、`DOUBLE_TAP_MS`、`EDIT_HOLD_MS`、`enterEditRunnable`、`lastHandleUp`，以及 `handleTouch` 里的双击判定分支。
-2. `pendingLongPress` 保留（380ms 后开始拖动），这是防误触所需，与编辑无关。
-3. 单击手柄落到 `UP` 时不产生任何行为，与其他 header 图标的点击语义隔离。
-4. `cancelGestures()` 里对应的清理项一起删。
+2. 拖动改成**按下即拖**：`DOWN` 之后超过 4 dp 的移动就进入拖动，不再等 `DRAG_LONG_PRESS_MS`（380 ms）。滑动容差用来区分「点一下手柄」和「拖动卡片」，前者不做任何事。
+3. **长按加震动那条路保留在代码里**，只是默认不启用。现有实现在 `pendingLongPress` 里已经包含「到达 380 ms、触发 `HapticFeedbackConstants.LONG_PRESS`、再 `beginDrag`」完整链路，本次只把它的入口关掉，用一个内部常量选择走哪条路径（`PRESS_DRAG_MODE`：立即拖动／长按震动后拖动）。后续收到误触反馈时改常量即可接回，不需要重写。
+4. `cancelGestures()` 保留两套路径的清理，防止切换后遗留定时器。
 
-风险：去掉双击后，误触拖动只会移动卡片，不会再把用户带进编辑模式，行为更可预测；代价是原来「按住即拖」的 380ms 等待仍在，如果用户觉得移动仍麻烦，下一步可以改成按下即拖（需要加 4dp 的 slop 判断），这一条留到实测后再定。
+风险：按下即拖会让误触产生位置变化。缓解手段是吸附与「恢复默认大小与位置」，以及第 3 条的开关留在代码里。
 
 ### B. 编辑入口放进 Header
 
@@ -76,12 +76,12 @@
 
 1. 新增 `FloatingEditEntryView extends View`（`patches/java/.../pinyin/`），自绘图标，点击回调 `FloatingKeyboardCompat.enterEditMode(...)`。
 2. 挂载时机：header 重建时（`onStartInputView` 与主题切换后）执行一次幂等挂载：
-   - 在 header 容器里找 `key_pos_header_sc_tc_toggle`；
-   - 找到就 `parent.addView(entry, parent.indexOfChild(toggle))`，即插在简繁左边；
-   - 找不到（非中文键盘）就相当于最右，`parent.addView(entry)` 追加到同一组末尾。
+   - 在 header 容器里找 `key_pos_header_sc_tc_toggle`
+   - 找到就 `parent.addView(entry, parent.indexOfChild(toggle))`，即插在简繁左边
+   - 找不到（非中文键盘）就相当于最右，`parent.addView(entry)` 追加到同一组末尾
 3. 移除时机：关闭悬浮、卡片树被替换、退出编辑模式后按需保留（入口本身常驻，只有悬浮关闭时移除）。
 4. 幂等：以 `entry.getParent() == null` 判断，重复调用直接返回。
-5. 尺寸：高度对齐 header 现有图标（`HeaderTab.PrimeIcon`），宽度按图标视觉重心给同样的内边距，点击区域至少 48dp。
+5. 尺寸：高度对齐 header 现有图标（`HeaderTab.PrimeIcon`），宽度按图标视觉重心给同样的内边距，点击区域至少 48 dp。
 6. 无障碍：`contentDescription` 设为「文本编辑」。
 
 **不推荐的路线：**改 `keyboard_prime_header_inner*.xml` 加 `SoftKeyView` 再加 keymapping 条目。代价是新资源要在 `public.xml` 登记、两个 header 变体与所有语言的 keymapping 都要跟，而且任何一次原生 header 结构变化都要重新对齐。
@@ -95,11 +95,15 @@
 
 交付要求：
 
-- 24dp 的单一 vector drawable，笔画 2dp，随主题 tint，不写死颜色。
+- 24 dp 的单一 vector drawable，笔画 2 dp，随主题 tint，不写死颜色。
 - 新增图标要在 `public.xml` 显式登记，保持原始资源 ID 分配方式。
 - 深浅主题各验一次，卡片缩放到最小与最大各验一次。
 
 ### D. 闲置淡出
+
+**当初为什么做。** 这是悬浮键盘最早方案的一部分，不是后来追加的。2026-11-23 的调研文档 `docs/research/floating-keyboard-design.md` 在阶段 3「缩放、淡化与停靠」里写的是「闲置 5 秒淡化到 50%，触摸恢复」，动机那一行写的是「长时间不动会淡化到约 50% 不透明度，避免挡住内容」。同一份文档把用户能感知的核心总结成两点：能变窄变小，能挪开不挡内容。
+
+实现晚一天：2026-11-24 `2e90fe93` 作为「待机时自动透明」开关上线，默认开；2026-11-26 `b490185d` 把默认值改成关。所以它解决的问题和现在反馈的是同一个，只是机制只在「停手」时才生效，而输入过程中手一直在动，等于永远不触发。
 
 用户判断这个功能在输入场景里没用。三个选项：
 
@@ -130,14 +134,17 @@
 6. 主题切换后入口仍在，且颜色随主题。
 7. 关闭悬浮键盘后入口消失，重新开启后回来。
 
-## 六、待确认
+## 六、已定事项
 
-1. **闲置淡出去留**：删除、改触发条件，还是保留。
-2. **非中文键盘是否也要入口**：英文键盘下编辑光标与选区同样有意义，但需要确认卡片在这套键盘上的行为一致。
-3. **移动是否进一步简化**：按下即拖还是维持 380ms 长按。这条建议实测后再定。
-4. **入口是否要给开关**：默认常显，还是允许在设置里关掉。
+1. **非中文键盘同样要有入口**：没有简繁开关时，入口占简繁的位置，整体仍右对齐，简繁本身始终最靠右。
+2. **手柄默认按下即拖**：长按等震动再拖动作为可选项保留在代码里，本版不启用，等误触反馈出现再接回。
+3. **入口常显**：悬浮键盘开着就显示，不给额外开关。
 
-## 七、提交切分
+## 七、待确认
+
+1. **闲置淡出去留**：删除、改触发条件，还是保留。出处与动机见第四节 D。
+
+## 八、提交切分
 
 1. `fix(floating): 手柄只保留拖动，移除双击进入编辑模式`
 2. `feat(floating): Header 增加编辑入口，仅悬浮时显示`
