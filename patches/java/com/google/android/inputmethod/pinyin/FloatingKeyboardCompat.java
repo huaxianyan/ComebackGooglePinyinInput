@@ -125,7 +125,6 @@ public final class FloatingKeyboardCompat {
     private static FloatingKeyboardEditView editOverlay;
     /** True while the card is in edit mode: keys frozen, whole card draggable. */
     private static boolean editing;
-    /** Time of the last lift inside the drag handle, used for the double tap. */
     /** True while a corner square is held; the placement belongs to the finger until release. */
     private static boolean scaling;
     private static float scaleStartFactor;
@@ -437,7 +436,7 @@ public final class FloatingKeyboardCompat {
     }
 
     /**
-     * Takes down everything floating-only: edit overlay, handle, idle probe.
+     * Takes down everything floating-only: edit overlay and handle.
      *
      * <p>Edit mode belongs to the floating card, so switching floating off ends it. The insets
      * path already goes through {@link #resetScale}, but a layout pass that gives up early
@@ -1348,8 +1347,6 @@ public final class FloatingKeyboardCompat {
     private static int functionLayerColor(View area) {
         // The header keys are the closest reference: the handle sits in the same layer as the
         // simplified/traditional toggle and reads best with exactly its ink.
-        int header = headerInk(area);
-        if (header != 0) return header;
         return headerInk(area);
     }
 
@@ -2456,15 +2453,10 @@ public final class FloatingKeyboardCompat {
     }
 
     /**
-     * Arms the long press. Moving further than the touch slop first cancels it, so a flick over the
-     * handle does not drag the keyboard by accident.
-     */
-    /**
      * Starts a drag from the current down point.
      *
-     * <p>Both entry points use it: the long-press timer, and a double-tap-hold that turned out to
-     * be a drag. Anchoring on where the finger already is keeps the card from jumping by however
-     * long the press took to be recognised.
+     * <p>Anchoring on where the finger already is keeps the card from jumping by however long the
+     * press took to be recognised.
      */
     private static boolean beginDrag(View view, View decor, View area) {
         float factor = appliedScale > 0f ? appliedScale : scale(view.getContext());
@@ -2478,6 +2470,10 @@ public final class FloatingKeyboardCompat {
         return true;
     }
 
+    /**
+     * Arms the long press. Moving further than the touch slop first cancels it, so a flick over the
+     * handle does not drag the keyboard by accident.
+     */
     private static void armLongPress(final View view, final View decor, final View area) {
         cancelLongPress(view);
         pendingDrag = true;

@@ -126,8 +126,8 @@ def main() -> int:
             target.write_text(text.strip() + chr(10), encoding="utf-8")
             stub_sources.append(str(target))
         subprocess.run(
-            [str(javac), "-source", "7", "-target", "7", "-bootclasspath",
-             str(android_jar), "-d", str(stub_classes), *stub_sources],
+            [str(javac), "-encoding", "UTF-8", "-source", "7", "-target", "7",
+             "-bootclasspath", str(android_jar), "-d", str(stub_classes), *stub_sources],
             check=True, env=env,
         )
         contract = root / "native-contracts.jar"
@@ -136,8 +136,8 @@ def main() -> int:
             check=True, env=env,
         )
         subprocess.run(
-            [str(javac), "-source", "7", "-target", "7", "-bootclasspath",
-             str(android_jar), "-classpath", str(contract),
+            [str(javac), "-encoding", "UTF-8", "-source", "7", "-target", "7",
+             "-bootclasspath", str(android_jar), "-classpath", str(contract),
              "-d", str(classes), *[str(source) for source in SOURCES]],
             check=True, env=env,
         )
