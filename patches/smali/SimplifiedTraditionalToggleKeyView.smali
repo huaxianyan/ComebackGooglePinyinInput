@@ -10,6 +10,8 @@
 # static fields
 .field private static final ACCESS_POINTS_OVERLAY_ID:Ljava/lang/String; = "access_points_overlay_view"
 
+.field private static final EDIT_ENTRY_TAG:Ljava/lang/String; = "floating_edit_entry"
+
 .field private static final LEFT_SLOT_IDS:[Ljava/lang/String;
 
 .field public static final PREFERENCE_KEY:Ljava/lang/String; = "show_simplified_traditional_header_toggle"
@@ -92,7 +94,7 @@
 .method public static applyNativeHeaderLabel(Landroid/widget/TextView;I)V
     .locals 1
 
-    .line 49
+    .line 52
     int-to-float p1, p1
 
     const/high16 v0, 0x437f0000    # 255.0f
@@ -101,14 +103,14 @@
 
     invoke-virtual {p0, p1}, Landroid/widget/TextView;->setAlpha(F)V
 
-    .line 50
+    .line 53
     return-void
 .end method
 
 .method private applyVisibility()V
     .locals 1
 
-    .line 106
+    .line 110
     iget-boolean v0, p0, Lcom/google/android/inputmethod/pinyin/SimplifiedTraditionalToggleKeyView;->preferenceHidden:Z
 
     if-nez v0, :cond_1
@@ -131,14 +133,17 @@
     :goto_1
     invoke-virtual {p0, v0}, Lcom/google/android/inputmethod/pinyin/SimplifiedTraditionalToggleKeyView;->setVisibility(I)V
 
-    .line 107
+    .line 111
+    invoke-direct {p0}, Lcom/google/android/inputmethod/pinyin/SimplifiedTraditionalToggleKeyView;->syncEditEntry()V
+
+    .line 112
     return-void
 .end method
 
 .method private static descendantRect(Landroid/view/ViewGroup;Landroid/view/View;)Landroid/graphics/Rect;
     .locals 4
 
-    .line 139
+    .line 165
     new-instance v0, Landroid/graphics/Rect;
 
     invoke-virtual {p1}, Landroid/view/View;->getWidth()I
@@ -153,17 +158,17 @@
 
     invoke-direct {v0, v3, v3, v1, v2}, Landroid/graphics/Rect;-><init>(IIII)V
 
-    .line 140
+    .line 166
     invoke-virtual {p0, p1, v0}, Landroid/view/ViewGroup;->offsetDescendantRectToMyCoords(Landroid/view/View;Landroid/graphics/Rect;)V
 
-    .line 141
+    .line 167
     return-object v0
 .end method
 
 .method private findExplicitSlot(Landroid/view/ViewGroup;Ljava/lang/String;)Landroid/view/View;
     .locals 3
 
-    .line 134
+    .line 160
     invoke-virtual {p0}, Lcom/google/android/inputmethod/pinyin/SimplifiedTraditionalToggleKeyView;->getResources()Landroid/content/res/Resources;
 
     move-result-object v0
@@ -182,7 +187,7 @@
 
     move-result p2
 
-    .line 135
+    .line 161
     if-nez p2, :cond_0
 
     const/4 p1, 0x0
@@ -201,7 +206,7 @@
 .method private hasAvailableHeaderSpace()Z
     .locals 9
 
-    .line 110
+    .line 136
     iget v0, p0, Lcom/google/android/inputmethod/pinyin/SimplifiedTraditionalToggleKeyView;->shortcutWidth:I
 
     const/4 v1, 0x0
@@ -210,7 +215,7 @@
 
     return v1
 
-    .line 111
+    .line 137
     :cond_0
     invoke-virtual {p0}, Lcom/google/android/inputmethod/pinyin/SimplifiedTraditionalToggleKeyView;->getParent()Landroid/view/ViewParent;
 
@@ -222,7 +227,7 @@
 
     return v1
 
-    .line 112
+    .line 138
     :cond_1
     invoke-virtual {p0}, Lcom/google/android/inputmethod/pinyin/SimplifiedTraditionalToggleKeyView;->getParent()Landroid/view/ViewParent;
 
@@ -230,7 +235,7 @@
 
     check-cast v0, Landroid/view/ViewGroup;
 
-    .line 113
+    .line 139
     invoke-virtual {v0}, Landroid/view/ViewGroup;->getParent()Landroid/view/ViewParent;
 
     move-result-object v2
@@ -241,7 +246,7 @@
 
     return v1
 
-    .line 114
+    .line 140
     :cond_2
     invoke-virtual {v0}, Landroid/view/ViewGroup;->getParent()Landroid/view/ViewParent;
 
@@ -249,17 +254,17 @@
 
     check-cast v2, Landroid/view/ViewGroup;
 
-    .line 115
+    .line 141
     const-string v3, "access_points_overlay_view"
 
     invoke-direct {p0, v2, v3}, Lcom/google/android/inputmethod/pinyin/SimplifiedTraditionalToggleKeyView;->findExplicitSlot(Landroid/view/ViewGroup;Ljava/lang/String;)Landroid/view/View;
 
     move-result-object v3
 
-    .line 116
+    .line 142
     if-eqz v3, :cond_9
 
-    .line 117
+    .line 143
     invoke-virtual {v3}, Landroid/view/View;->getVisibility()I
 
     move-result v3
@@ -268,7 +273,7 @@
 
     goto :goto_2
 
-    .line 118
+    .line 144
     :cond_3
     const-string v3, "key_pos_header_voice"
 
@@ -276,7 +281,7 @@
 
     move-result-object v3
 
-    .line 119
+    .line 145
     if-eqz v3, :cond_8
 
     invoke-virtual {v3}, Landroid/view/View;->getParent()Landroid/view/ViewParent;
@@ -285,7 +290,7 @@
 
     if-ne v4, v0, :cond_8
 
-    .line 120
+    .line 146
     invoke-virtual {v3}, Landroid/view/View;->getVisibility()I
 
     move-result v0
@@ -294,16 +299,16 @@
 
     goto :goto_1
 
-    .line 122
+    .line 148
     :cond_4
     invoke-static {v2, v3}, Lcom/google/android/inputmethod/pinyin/SimplifiedTraditionalToggleKeyView;->descendantRect(Landroid/view/ViewGroup;Landroid/view/View;)Landroid/graphics/Rect;
 
     move-result-object v0
 
-    .line 123
+    .line 149
     nop
 
-    .line 124
+    .line 150
     sget-object v3, Lcom/google/android/inputmethod/pinyin/SimplifiedTraditionalToggleKeyView;->LEFT_SLOT_IDS:[Ljava/lang/String;
 
     array-length v4, v3
@@ -317,12 +322,12 @@
 
     aget-object v7, v3, v5
 
-    .line 125
+    .line 151
     invoke-direct {p0, v2, v7}, Lcom/google/android/inputmethod/pinyin/SimplifiedTraditionalToggleKeyView;->findExplicitSlot(Landroid/view/ViewGroup;Ljava/lang/String;)Landroid/view/View;
 
     move-result-object v7
 
-    .line 126
+    .line 152
     if-eqz v7, :cond_5
 
     invoke-virtual {v7}, Landroid/view/View;->getVisibility()I
@@ -331,7 +336,7 @@
 
     if-nez v8, :cond_5
 
-    .line 127
+    .line 153
     invoke-static {v2, v7}, Lcom/google/android/inputmethod/pinyin/SimplifiedTraditionalToggleKeyView;->descendantRect(Landroid/view/ViewGroup;Landroid/view/View;)Landroid/graphics/Rect;
 
     move-result-object v7
@@ -342,13 +347,13 @@
 
     move-result v6
 
-    .line 124
+    .line 150
     :cond_5
     add-int/lit8 v5, v5, 0x1
 
     goto :goto_0
 
-    .line 130
+    .line 156
     :cond_6
     iget v0, v0, Landroid/graphics/Rect;->left:I
 
@@ -363,28 +368,130 @@
     :cond_7
     return v1
 
-    .line 120
+    .line 146
     :cond_8
     :goto_1
     return v1
 
-    .line 117
+    .line 143
     :cond_9
     :goto_2
     return v1
 .end method
 
+.method private syncEditEntry()V
+    .locals 6
+
+    .line 122
+    invoke-virtual {p0}, Lcom/google/android/inputmethod/pinyin/SimplifiedTraditionalToggleKeyView;->getParent()Landroid/view/ViewParent;
+
+    move-result-object v0
+
+    instance-of v0, v0, Landroid/view/ViewGroup;
+
+    if-nez v0, :cond_0
+
+    return-void
+
+    .line 123
+    :cond_0
+    iget-boolean v0, p0, Lcom/google/android/inputmethod/pinyin/SimplifiedTraditionalToggleKeyView;->preferenceHidden:Z
+
+    const/4 v1, 0x0
+
+    if-nez v0, :cond_1
+
+    iget-boolean v0, p0, Lcom/google/android/inputmethod/pinyin/SimplifiedTraditionalToggleKeyView;->geometryHidden:Z
+
+    if-eqz v0, :cond_1
+
+    const/16 v0, 0x8
+
+    goto :goto_0
+
+    :cond_1
+    const/4 v0, 0x0
+
+    .line 124
+    :goto_0
+    invoke-virtual {p0}, Lcom/google/android/inputmethod/pinyin/SimplifiedTraditionalToggleKeyView;->getParent()Landroid/view/ViewParent;
+
+    move-result-object v2
+
+    check-cast v2, Landroid/view/ViewGroup;
+
+    .line 125
+    nop
+
+    :goto_1
+    invoke-virtual {v2}, Landroid/view/ViewGroup;->getChildCount()I
+
+    move-result v3
+
+    if-ge v1, v3, :cond_5
+
+    .line 126
+    invoke-virtual {v2, v1}, Landroid/view/ViewGroup;->getChildAt(I)Landroid/view/View;
+
+    move-result-object v3
+
+    .line 127
+    const-string v4, "floating_edit_entry"
+
+    invoke-virtual {v3}, Landroid/view/View;->getTag()Ljava/lang/Object;
+
+    move-result-object v5
+
+    invoke-virtual {v4, v5}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v4
+
+    if-nez v4, :cond_2
+
+    .line 125
+    add-int/lit8 v1, v1, 0x1
+
+    goto :goto_1
+
+    .line 128
+    :cond_2
+    invoke-virtual {v3}, Landroid/view/View;->getVisibility()I
+
+    move-result v1
+
+    if-ne v1, v0, :cond_3
+
+    return-void
+
+    .line 129
+    :cond_3
+    invoke-virtual {v3, v0}, Landroid/view/View;->setVisibility(I)V
+
+    .line 130
+    if-nez v0, :cond_4
+
+    invoke-virtual {v2}, Landroid/view/ViewGroup;->requestLayout()V
+
+    .line 131
+    :cond_4
+    return-void
+
+    .line 133
+    :cond_5
+    return-void
+.end method
+
 .method private updatePreferenceVisibility()V
     .locals 3
 
-    .line 100
+    .line 104
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/SimplifiedTraditionalToggleKeyView;->preferences:Landroid/content/SharedPreferences;
 
     if-eqz v0, :cond_0
 
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/SimplifiedTraditionalToggleKeyView;->preferences:Landroid/content/SharedPreferences;
 
-    .line 101
+    .line 105
     const-string v1, "show_simplified_traditional_header_toggle"
 
     const/4 v2, 0x1
@@ -403,10 +510,10 @@
     :goto_0
     iput-boolean v2, p0, Lcom/google/android/inputmethod/pinyin/SimplifiedTraditionalToggleKeyView;->preferenceHidden:Z
 
-    .line 102
+    .line 106
     invoke-direct {p0}, Lcom/google/android/inputmethod/pinyin/SimplifiedTraditionalToggleKeyView;->applyVisibility()V
 
-    .line 103
+    .line 107
     return-void
 .end method
 
@@ -415,10 +522,10 @@
 .method protected onAttachedToWindow()V
     .locals 1
 
-    .line 54
+    .line 57
     invoke-super {p0}, Lcom/google/android/apps/inputmethod/libs/framework/keyboard/SoftKeyView;->onAttachedToWindow()V
 
-    .line 55
+    .line 58
     invoke-virtual {p0}, Lcom/google/android/inputmethod/pinyin/SimplifiedTraditionalToggleKeyView;->getContext()Landroid/content/Context;
 
     move-result-object v0
@@ -429,34 +536,34 @@
 
     iput-object v0, p0, Lcom/google/android/inputmethod/pinyin/SimplifiedTraditionalToggleKeyView;->preferences:Landroid/content/SharedPreferences;
 
-    .line 56
+    .line 59
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/SimplifiedTraditionalToggleKeyView;->preferences:Landroid/content/SharedPreferences;
 
     invoke-interface {v0, p0}, Landroid/content/SharedPreferences;->registerOnSharedPreferenceChangeListener(Landroid/content/SharedPreferences$OnSharedPreferenceChangeListener;)V
 
-    .line 57
+    .line 60
     invoke-virtual {p0}, Lcom/google/android/inputmethod/pinyin/SimplifiedTraditionalToggleKeyView;->getViewTreeObserver()Landroid/view/ViewTreeObserver;
 
     move-result-object v0
 
     invoke-virtual {v0, p0}, Landroid/view/ViewTreeObserver;->addOnPreDrawListener(Landroid/view/ViewTreeObserver$OnPreDrawListener;)V
 
-    .line 58
+    .line 61
     invoke-direct {p0}, Lcom/google/android/inputmethod/pinyin/SimplifiedTraditionalToggleKeyView;->updatePreferenceVisibility()V
 
-    .line 59
+    .line 62
     return-void
 .end method
 
 .method protected onDetachedFromWindow()V
     .locals 2
 
-    .line 63
+    .line 66
     invoke-virtual {p0}, Lcom/google/android/inputmethod/pinyin/SimplifiedTraditionalToggleKeyView;->getViewTreeObserver()Landroid/view/ViewTreeObserver;
 
     move-result-object v0
 
-    .line 64
+    .line 67
     invoke-virtual {v0}, Landroid/view/ViewTreeObserver;->isAlive()Z
 
     move-result v1
@@ -465,34 +572,37 @@
 
     invoke-virtual {v0, p0}, Landroid/view/ViewTreeObserver;->removeOnPreDrawListener(Landroid/view/ViewTreeObserver$OnPreDrawListener;)V
 
-    .line 65
+    .line 68
     :cond_0
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/SimplifiedTraditionalToggleKeyView;->preferences:Landroid/content/SharedPreferences;
 
     if-eqz v0, :cond_1
 
-    .line 66
+    .line 69
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/SimplifiedTraditionalToggleKeyView;->preferences:Landroid/content/SharedPreferences;
 
     invoke-interface {v0, p0}, Landroid/content/SharedPreferences;->unregisterOnSharedPreferenceChangeListener(Landroid/content/SharedPreferences$OnSharedPreferenceChangeListener;)V
 
-    .line 67
+    .line 70
     const/4 v0, 0x0
 
     iput-object v0, p0, Lcom/google/android/inputmethod/pinyin/SimplifiedTraditionalToggleKeyView;->preferences:Landroid/content/SharedPreferences;
 
-    .line 69
+    .line 72
     :cond_1
     invoke-super {p0}, Lcom/google/android/apps/inputmethod/libs/framework/keyboard/SoftKeyView;->onDetachedFromWindow()V
 
-    .line 70
+    .line 73
     return-void
 .end method
 
 .method public onPreDraw()Z
     .locals 3
 
-    .line 79
+    .line 82
+    invoke-direct {p0}, Lcom/google/android/inputmethod/pinyin/SimplifiedTraditionalToggleKeyView;->syncEditEntry()V
+
+    .line 83
     iget-boolean v0, p0, Lcom/google/android/inputmethod/pinyin/SimplifiedTraditionalToggleKeyView;->preferenceHidden:Z
 
     const/4 v1, 0x1
@@ -501,18 +611,18 @@
 
     return v1
 
-    .line 80
+    .line 84
     :cond_0
     invoke-virtual {p0}, Lcom/google/android/inputmethod/pinyin/SimplifiedTraditionalToggleKeyView;->getMeasuredWidth()I
 
     move-result v0
 
-    .line 81
+    .line 85
     if-lez v0, :cond_1
 
     iput v0, p0, Lcom/google/android/inputmethod/pinyin/SimplifiedTraditionalToggleKeyView;->shortcutWidth:I
 
-    .line 85
+    .line 89
     :cond_1
     iget v0, p0, Lcom/google/android/inputmethod/pinyin/SimplifiedTraditionalToggleKeyView;->shortcutWidth:I
 
@@ -520,13 +630,13 @@
 
     return v1
 
-    .line 86
+    .line 90
     :cond_2
     invoke-direct {p0}, Lcom/google/android/inputmethod/pinyin/SimplifiedTraditionalToggleKeyView;->hasAvailableHeaderSpace()Z
 
     move-result v0
 
-    .line 87
+    .line 91
     xor-int/2addr v0, v1
 
     iget-boolean v2, p0, Lcom/google/android/inputmethod/pinyin/SimplifiedTraditionalToggleKeyView;->geometryHidden:Z
@@ -535,17 +645,17 @@
 
     return v1
 
-    .line 88
+    .line 92
     :cond_3
     iput-boolean v0, p0, Lcom/google/android/inputmethod/pinyin/SimplifiedTraditionalToggleKeyView;->geometryHidden:Z
 
-    .line 89
+    .line 93
     invoke-direct {p0}, Lcom/google/android/inputmethod/pinyin/SimplifiedTraditionalToggleKeyView;->applyVisibility()V
 
-    .line 90
+    .line 94
     invoke-virtual {p0}, Lcom/google/android/inputmethod/pinyin/SimplifiedTraditionalToggleKeyView;->requestLayout()V
 
-    .line 91
+    .line 95
     const/4 v0, 0x0
 
     return v0
@@ -554,7 +664,7 @@
 .method public onSharedPreferenceChanged(Landroid/content/SharedPreferences;Ljava/lang/String;)V
     .locals 0
 
-    .line 74
+    .line 77
     const-string p1, "show_simplified_traditional_header_toggle"
 
     invoke-virtual {p1, p2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -565,7 +675,7 @@
 
     invoke-direct {p0}, Lcom/google/android/inputmethod/pinyin/SimplifiedTraditionalToggleKeyView;->updatePreferenceVisibility()V
 
-    .line 75
+    .line 78
     :cond_0
     return-void
 .end method
@@ -573,7 +683,7 @@
 .method public setVisibility(I)V
     .locals 1
 
-    .line 96
+    .line 100
     iget-boolean v0, p0, Lcom/google/android/inputmethod/pinyin/SimplifiedTraditionalToggleKeyView;->preferenceHidden:Z
 
     if-nez v0, :cond_0
@@ -588,6 +698,6 @@
     :cond_1
     invoke-super {p0, p1}, Lcom/google/android/apps/inputmethod/libs/framework/keyboard/SoftKeyView;->setVisibility(I)V
 
-    .line 97
+    .line 101
     return-void
 .end method

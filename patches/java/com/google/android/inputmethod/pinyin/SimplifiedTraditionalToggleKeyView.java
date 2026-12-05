@@ -45,6 +45,9 @@ public final class SimplifiedTraditionalToggleKeyView extends SoftKeyView
     }
 
     /** Same metadata opacity as the native Header icon, after native color binding. */
+    /** Tag of the floating edit entry inserted into this key's slot group at runtime. */
+    private static final String EDIT_ENTRY_TAG = "floating_edit_entry";
+
     public static void applyNativeHeaderLabel(android.widget.TextView label, int iconAlpha) {
         label.setAlpha(iconAlpha / 255.0f);
     }
@@ -76,6 +79,7 @@ public final class SimplifiedTraditionalToggleKeyView extends SoftKeyView
 
     @Override
     public boolean onPreDraw() {
+        syncEditEntry();
         if (preferenceHidden) return true;
         int measuredWidth = getMeasuredWidth();
         if (measuredWidth > 0) shortcutWidth = measuredWidth;
@@ -104,6 +108,28 @@ public final class SimplifiedTraditionalToggleKeyView extends SoftKeyView
 
     private void applyVisibility() {
         setVisibility(preferenceHidden || geometryHidden ? View.GONE : View.VISIBLE);
+        syncEditEntry();
+    }
+
+    /**
+     * Hides the floating edit entry together with this key.
+     *
+     * <p>The entry shares the right-aligned slot group and has no space rule of its own, so it
+     * follows this key's geometry. The tag is the whole contract: the two classes are compiled by
+     * separate generators and cannot reference each other.
+     */
+    private void syncEditEntry() {
+        if (!(getParent() instanceof ViewGroup)) return;
+        int visibility = !preferenceHidden && geometryHidden ? View.GONE : View.VISIBLE;
+        ViewGroup slots = (ViewGroup) getParent();
+        for (int index = 0; index < slots.getChildCount(); index += 1) {
+            View child = slots.getChildAt(index);
+            if (!EDIT_ENTRY_TAG.equals(child.getTag())) continue;
+            if (child.getVisibility() == visibility) return;
+            child.setVisibility(visibility);
+            if (visibility == View.VISIBLE) slots.requestLayout();
+            return;
+        }
     }
 
     private boolean hasAvailableHeaderSpace() {

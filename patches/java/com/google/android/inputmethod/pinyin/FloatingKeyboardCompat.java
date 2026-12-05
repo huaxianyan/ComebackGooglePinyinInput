@@ -1642,6 +1642,9 @@ public final class FloatingKeyboardCompat {
         // size the neighbouring glyphs are drawn at.
         entry.setPadding(0, 0, 0, 0);
         entry.setContentDescription("文本编辑");
+        // The simplified/traditional key owns the header's space rule; this tag is the contract
+        // that lets it hide the entry along with itself.
+        entry.setTag("floating_edit_entry");
         int width = voice.getWidth() > 0 ? voice.getWidth()
                 : Math.round(48 * context.getResources().getDisplayMetrics().density);
         group.addView(entry, editEntryIndex(group),

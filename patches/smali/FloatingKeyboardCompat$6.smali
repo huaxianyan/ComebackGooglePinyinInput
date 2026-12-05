@@ -30,7 +30,7 @@
         }
     .end annotation
 
-    .line 1650
+    .line 1653
     iput-object p1, p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$6;->val$card:Landroid/view/View;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -43,7 +43,7 @@
 .method public onClick(Landroid/view/View;)V
     .locals 1
 
-    .line 1653
+    .line 1656
     iget-object p1, p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$6;->val$card:Landroid/view/View;
 
     invoke-virtual {p1}, Landroid/view/View;->getParent()Landroid/view/ViewParent;
@@ -67,7 +67,7 @@
     :cond_0
     iget-object p1, p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$6;->val$card:Landroid/view/View;
 
-    .line 1654
+    .line 1657
     :goto_0
     invoke-virtual {p1}, Landroid/view/View;->getRootView()Landroid/view/View;
 
@@ -77,6 +77,6 @@
 
     invoke-static {p1, v0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->access$900(Landroid/view/View;Landroid/view/View;)V
 
-    .line 1655
+    .line 1658
     return-void
 .end method
