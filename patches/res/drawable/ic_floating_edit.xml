@@ -1,24 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Floating edit mode: the floating card's keyboard and drag bar, sized by a double arrow. -->
+<!-- Floating edit mode: a dotted selection frame whose two opposite corners are solid grips. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:pathData="M5.4,3H18.6Q20.8,3 20.8,5.2V10.6Q20.8,12.8 18.6,12.8H5.4Q3.2,12.8 3.2,10.6V5.2Q3.2,3 5.4,3Z"
+        android:pathData="M4.2,14.8V19.8H9.4M19.8,9.2V4.2H14.6"
         android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="1.7"
+        android:strokeWidth="2.4"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
     <path
-        android:pathData="M6.6,7.9H9.2M6.6,7.9L8.7,5.8M6.6,7.9L8.7,10M6.6,7.9H17.4M17.4,7.9H14.8M17.4,7.9L15.3,5.8M17.4,7.9L15.3,10"
-        android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="1.9"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round" />
-    <path
-        android:pathData="M5.95,16.4H18.05"
+        android:pathData="M6,4.2H6M8.3,4.2H8.3M10.6,4.2H10.6M12.9,4.2H12.9M4.2,6H4.2M4.2,8.3H4.2M4.2,10.6H4.2M4.2,12.9H4.2M11.4,19.8H11.4M13.7,19.8H13.7M16,19.8H16M19.8,11.4H19.8M19.8,13.7H19.8M19.8,16H19.8"
         android:strokeColor="#FFFFFFFF"
         android:strokeWidth="1.9"
         android:strokeLineCap="round" />
