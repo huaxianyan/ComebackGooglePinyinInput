@@ -30,22 +30,22 @@ VECTOR = """<?xml version="1.0" encoding="utf-8"?>
         android:strokeWidth="1.7"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
-        android:pathData="M5.4,3.6H18.6Q20.8,3.6 20.8,5.8V11.2Q20.8,13.4 18.6,13.4H5.4Q3.2,13.4 3.2,11.2V5.8Q3.2,3.6 5.4,3.6Z" />
+        android:pathData="M5.4,5.15H18.6Q20.8,5.15 20.8,7.35V12.75Q20.8,14.95 18.6,14.95H5.4Q3.2,14.95 3.2,12.75V7.35Q3.2,5.15 5.4,5.15Z" />
     <path
         android:strokeColor="#FFFFFFFF"
         android:strokeWidth="1.6"
         android:strokeLineCap="round"
-        android:pathData="M5.8,6.5H5.8M8.3,6.5H8.3M10.8,6.5H10.8M13.3,6.5H13.3M15.8,6.5H15.8M18.2,6.5H18.2" />
+        android:pathData="M5.8,8.05H5.8M8.3,8.05H8.3M10.8,8.05H10.8M13.3,8.05H13.3M15.8,8.05H15.8M18.2,8.05H18.2" />
     <path
         android:strokeColor="#FFFFFFFF"
         android:strokeWidth="1.7"
         android:strokeLineCap="round"
-        android:pathData="M6.6,10.4H17.4" />
+        android:pathData="M6.6,11.95H17.4" />
     <path
         android:strokeColor="#FFFFFFFF"
         android:strokeWidth="1.9"
         android:strokeLineCap="round"
-        android:pathData="M5.95,17.2H18.05" />
+        android:pathData="M5.95,18.75H18.05" />
 </vector>
 """
 
