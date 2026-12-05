@@ -1,23 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Text editing: a caret between two selection brackets. -->
+<!-- Floating edit mode: the floating card's keyboard and drag bar, sized by a double arrow. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:pathData="M11.1,5h1.8v14h-1.8z"
-        android:fillColor="#FFFFFFFF" />
-    <path
-        android:pathData="M6.2,6.2H5.1a1.1,1.1 0,0 0,-1.1 1.1v9.4a1.1,1.1 0,0 0,1.1 1.1h1.1"
+        android:pathData="M5.4,3H18.6Q20.8,3 20.8,5.2V10.6Q20.8,12.8 18.6,12.8H5.4Q3.2,12.8 3.2,10.6V5.2Q3.2,3 5.4,3Z"
         android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="1.6"
+        android:strokeWidth="1.7"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
     <path
-        android:pathData="M17.8,6.2h1.1a1.1,1.1 0,0 1,1.1 1.1v9.4a1.1,1.1 0,0 1,-1.1 1.1h-1.1"
+        android:pathData="M6.6,7.9H9.2M6.6,7.9L8.7,5.8M6.6,7.9L8.7,10M6.6,7.9H17.4M17.4,7.9H14.8M17.4,7.9L15.3,5.8M17.4,7.9L15.3,10"
         android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="1.6"
+        android:strokeWidth="1.9"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
+    <path
+        android:pathData="M5.95,16.4H18.05"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.9"
+        android:strokeLineCap="round" />
 </vector>
