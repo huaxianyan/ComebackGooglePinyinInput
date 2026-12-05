@@ -133,6 +133,12 @@ public final class FloatingKeyboardCompat {
     private static float scaleStartDistance;
     /** Card currently mounted, or null while it is docked full width. */
     private static View currentCard;
+    /** Header button that opens edit mode; present only while the card floats. */
+    private static View editEntry;
+    /** Resource ids for the entry, resolved once; -1 until looked up. */
+    private static int editEntryIconId = -1;
+    private static int headerVoiceId = -1;
+    private static int headerToggleId = -1;
     private static long lastAccessPointPost;
     /** The most recent target, so a throttled call cannot leave the old state behind. */
     private static boolean lastAccessPointTarget;
@@ -385,6 +391,7 @@ public final class FloatingKeyboardCompat {
                     + " screen=" + screenWidth + "x" + screenHeight);
         }
         scheduleHandle(decor, area, factor);
+        updateEditEntry(decor, area);
     }
 
     /**
@@ -421,6 +428,7 @@ public final class FloatingKeyboardCompat {
         editing = false;
         dragging = false;
         scaling = false;
+        removeEditEntry();
         removeEditOverlay();
         removeHandle();
         restoreInputElevation();
@@ -442,6 +450,7 @@ public final class FloatingKeyboardCompat {
         dragging = false;
         scaling = false;
         editing = false;
+        removeEditEntry();
         removeHandle();
         removeEditOverlay();
         // Put the docked keyboard's own shadow back, and drop the floating one with its pre-draw
@@ -1564,6 +1573,92 @@ public final class FloatingKeyboardCompat {
         handle = null;
         // A fresh handle has to sample the theme again.
         handleColorSource = null;
+    }
+
+    /**
+     * Puts the edit entry in the header's right-hand group, immediately left of the
+     * simplified/traditional toggle. Non-Chinese headers have no toggle there, so the entry takes
+     * its place: index 0 of the same group, still right-aligned.
+     */
+    private static void updateEditEntry(View decor, View area) {
+        Context context = area.getContext();
+        android.content.res.Resources resources = context.getResources();
+        String pkg = context.getPackageName();
+        if (headerVoiceId == -1) {
+            headerVoiceId = resources.getIdentifier("key_pos_header_voice", "id", pkg);
+            headerToggleId = resources.getIdentifier("key_pos_header_sc_tc_toggle", "id", pkg);
+            editEntryIconId = resources.getIdentifier("ic_floating_edit", "drawable", pkg);
+        }
+        View voice = headerVoiceId == 0 ? null : decor.findViewById(headerVoiceId);
+        if (voice == null || !(voice.getParent() instanceof ViewGroup)) {
+            removeEditEntry();
+            return;
+        }
+        final ViewGroup group = (ViewGroup) voice.getParent();
+        if (editEntry != null && editEntry.getParent() == group) {
+            // The first pass can land before the header is measured, so widen the button once the
+            // neighbour reports its real width.
+            if (voice.getWidth() > 0 && editEntry.getWidth() != voice.getWidth()) {
+                ViewGroup.LayoutParams params = editEntry.getLayoutParams();
+                if (params != null && params.width != voice.getWidth()) {
+                    params.width = voice.getWidth();
+                    editEntry.setLayoutParams(params);
+                }
+            }
+            return;
+        }
+        removeEditEntry();
+        final View card = area;
+        android.widget.ImageButton entry = new android.widget.ImageButton(context);
+        if (editEntryIconId != 0) entry.setImageResource(editEntryIconId);
+        entry.setScaleType(android.widget.ImageView.ScaleType.CENTER);
+        entry.setBackgroundResource(android.R.drawable.list_selector_background);
+        entry.setContentDescription("文本编辑");
+        int tint = themeColor(context, android.R.attr.textColorPrimary);
+        if (tint != 0) {
+            android.graphics.drawable.Drawable icon = entry.getDrawable();
+            if (icon != null) icon.setTint(tint);
+        }
+        int width = voice.getWidth() > 0 ? voice.getWidth()
+                : Math.round(48 * context.getResources().getDisplayMetrics().density);
+        group.addView(entry, editEntryIndex(group),
+                new android.widget.LinearLayout.LayoutParams(width,
+                        android.widget.LinearLayout.LayoutParams.MATCH_PARENT));
+        entry.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                View target = card.getParent() instanceof View ? (View) card.getParent() : card;
+                enterEditMode(target.getRootView(), card);
+            }
+        });
+        editEntry = entry;
+    }
+
+    /** Index of the simplified/traditional toggle, or 0 when this header has none. */
+    private static int editEntryIndex(ViewGroup group) {
+        if (headerToggleId == 0) return 0;
+        for (int i = 0; i < group.getChildCount(); i++) {
+            if (group.getChildAt(i).getId() == headerToggleId) return i;
+        }
+        return 0;
+    }
+
+    private static void removeEditEntry() {
+        View entry = editEntry;
+        editEntry = null;
+        if (entry != null && entry.getParent() instanceof ViewGroup) {
+            ((ViewGroup) entry.getParent()).removeView(entry);
+        }
+    }
+
+    private static int themeColor(Context context, int attr) {
+        android.util.TypedValue value = new android.util.TypedValue();
+        if (!context.getTheme().resolveAttribute(attr, value, true)) return 0;
+        if (value.type >= android.util.TypedValue.TYPE_FIRST_COLOR_INT
+                && value.type <= android.util.TypedValue.TYPE_LAST_COLOR_INT) {
+            return value.data;
+        }
+        return value.resourceId == 0 ? 0 : context.getResources().getColor(value.resourceId);
     }
 
     private static void enterEditMode(View decor, View area) {
