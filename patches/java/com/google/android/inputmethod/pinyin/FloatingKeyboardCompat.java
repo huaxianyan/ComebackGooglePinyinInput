@@ -1678,16 +1678,38 @@ public final class FloatingKeyboardCompat {
      * Paints the entry with the header's own ink.
      *
      * <p>The colour is only available once the card has been laid out, which is after the entry is
-     * first created, so every pass retries until the sample succeeds.
+     * first created, so every pass retries until the sample succeeds. A header with neither of the
+     * sampled keys (an English header with voice input turned off) gives no reading at all, so the
+     * card's own surface decides between black and white instead of leaving the icon invisible on a
+     * light theme.
      */
     private static void applyEditEntryInk(Context context) {
         if (editEntry == null) return;
-        int ink = headerInk(currentCard);
-        if (ink == 0 || ink == editEntryInk) return;
+        View card = currentCard;
+        if (card == null) return;
+        int ink = headerInk(card);
+        if (ink == 0) {
+            if (card.getWidth() <= 8 || card.getHeight() <= 8) return;
+            ink = contrastInk(functionLayerFill(card));
+            if (ink == 0) return;
+        }
+        if (ink == editEntryInk) return;
         android.graphics.drawable.Drawable icon = editEntry.getDrawable();
         if (icon == null) return;
         icon.setTint(ink);
         editEntryInk = ink;
+    }
+
+    /**
+     * Black or white, whichever reads on the given surface colour. Zero means there is no surface
+     * to judge, in which case the caller leaves the icon alone.
+     */
+    private static int contrastInk(int surface) {
+        if (android.graphics.Color.alpha(surface) < 255) return 0;
+        double luminance = (0.299 * android.graphics.Color.red(surface)
+                + 0.587 * android.graphics.Color.green(surface)
+                + 0.114 * android.graphics.Color.blue(surface)) / 255.0;
+        return luminance > 0.55 ? android.graphics.Color.BLACK : android.graphics.Color.WHITE;
     }
 
     private static void resolveHeaderIds(Context context) {
