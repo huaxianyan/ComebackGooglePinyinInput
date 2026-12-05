@@ -1581,6 +1581,12 @@ public final class FloatingKeyboardCompat {
      * its place: index 0 of the same group, still right-aligned.
      */
     private static void updateEditEntry(View decor, View area) {
+        // The card is gone on the teardown passes that still compute insets, and the entry belongs
+        // to the card.
+        if (area == null) {
+            removeEditEntry();
+            return;
+        }
         Context context = area.getContext();
         android.content.res.Resources resources = context.getResources();
         String pkg = context.getPackageName();
