@@ -67,7 +67,7 @@ jobs:
       STORE_PASSWORD: ${{ secrets.ANDROID_SIGNING_STORE_PASSWORD }}
       KEY_PASSWORD: ${{ secrets.ANDROID_SIGNING_KEY_PASSWORD }}
       KEY_ALIAS: ${{ vars.ANDROID_SIGNING_KEY_ALIAS }}
-      EXPECTED_CERT_SHA256: ${{ vars.ANDROID_SIGNING_CERT_SHA256 }}
+      EXPECTED_CERT_SHA256: ${{ vars.ANDROID_SIGNING_CERT_SHA256 || secrets.ANDROID_SIGNING_CERT_SHA256 }}
       APPLICATION_ID: ${{ inputs.application_id || vars.ANDROID_APPLICATION_ID || 'com.google.android.inputmethod.pinyin.compat' }}
       ARTIFACT_LABEL: ${{ inputs.artifact_name || github.sha }}
       AUDIT_LABEL: ${{ inputs.audit_label || 'Settings Audit' }}

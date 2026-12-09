@@ -160,7 +160,7 @@ zipalign -c -P 16 4
 | Variable | 用途 |
 | --- | --- |
 | `ANDROID_SIGNING_KEY_ALIAS` | 正式 key alias |
-| `ANDROID_SIGNING_CERT_SHA256` | 预期正式证书 SHA-256 |
+| `ANDROID_SIGNING_CERT_SHA256` | 预期正式证书 SHA-256；可设为 Variable 或 Secret |
 | `ANDROID_APPLICATION_ID` | 正式 application ID |
 
 正式单证书构建使用上表三项 Secrets 和签名 Variables；将它们设置为新 keystore、新密码、新别名和对应证书指纹即可，不需要旧签名材料或 lineage。若要发布迁移签名版本，`SIGNING_MODE=migration` 仍会另外读取 `signing/signing-materials.json` 定义的新签名 Secrets 并要求公开 lineage。
