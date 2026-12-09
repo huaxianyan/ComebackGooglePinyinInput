@@ -94,6 +94,12 @@ jobs:
         id: identity
         shell: pwsh
         run: |
+          if ([string]::IsNullOrWhiteSpace($env:APPLICATION_ID)) {
+            throw "Missing GitHub Actions variable ANDROID_APPLICATION_ID. Set it to the formal package ID com.google.android.inputmethod.pinyin.compat, or run workflow_dispatch with an isolated application_id."
+          }
+          if ($env:APPLICATION_ID -notmatch '^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)+$') {
+            throw "Invalid Android application ID: $env:APPLICATION_ID"
+          }
           $properties = @{}
           Get-Content version.properties | ForEach-Object {
             $line = $_.Trim()
