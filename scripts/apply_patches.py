@@ -18,6 +18,88 @@ from rewrite_elf_16kb import rewrite_native_libraries
 
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def patch_iphone_nine_key_layout(decoded: Path) -> None:
+    """Match the screenshot's Chinese T9 rows while preserving native actions."""
+    layout = decoded / "res/layout/keyboard_9key_input_area.xml"
+    text = layout.read_text(encoding="utf-8")
+    # The 1 key position becomes the comma key; the separate left rail carries
+    # 123, punctuation and Latin switching as in the reference image.
+    text = text.replace(
+        'android:id="@id/t9_input_area" android:weightSum="3.0" android:layout_weight="@integer/keyboard_9key_middle_column_weight_sum"',
+        'android:id="@id/t9_input_area" android:weightSum="3.0" android:layout_weight="600.0"', 1)
+    text = text.replace('android:weightSum="@integer/keyboard_9key_middle_column_weight_sum"',
+                        'android:weightSum="600.0"')
+    text = text.replace('android:layout_weight="234.0"',
+                        'android:layout_weight="200.0"')
+    text = text.replace('<FrameLayout style="@style/T9KeyboardLeftPanel">',
+                        '<FrameLayout android:layout_weight="200.0" style="@style/T9KeyboardLeftPanel">', 1)
+    text = text.replace('<FrameLayout style="@style/T9KeyboardRightPanel">',
+                        '<FrameLayout android:layout_weight="200.0" style="@style/T9KeyboardRightPanel">', 1)
+    left_start = text.index('    <FrameLayout android:layout_weight="200.0" style="@style/T9KeyboardLeftPanel">')
+    mid_start = text.index('    <LinearLayout android:id="@id/t9_input_area"', left_start)
+    right_start = text.index('    <FrameLayout android:layout_weight="200.0" style="@style/T9KeyboardRightPanel">', mid_start)
+    right_end = text.index('    </FrameLayout>', right_start) + len('    </FrameLayout>')
+    left = '''    <FrameLayout android:layout_weight="200.0" style="@style/T9KeyboardLeftPanel">
+        <ImageView style="@style/KeyboardSeparator.OnRight" />
+        <LinearLayout style="@style/Linear.Vertical">
+            <com.google.android.apps.inputmethod.libs.framework.keyboard.SoftKeyView android:id="@id/iphone_9key_left_123" android:layout_weight="1.0" style="@style/SoftKey.SmallInset.Dark.InColumn" />
+            <com.google.android.apps.inputmethod.libs.framework.keyboard.SoftKeyView android:id="@id/iphone_9key_left_symbol" android:layout_weight="1.0" style="@style/SoftKey.SmallInset.Dark.InColumn" />
+            <com.google.android.apps.inputmethod.libs.framework.keyboard.SoftKeyView android:id="@id/iphone_9key_left_english" android:layout_weight="1.0" style="@style/SoftKey.SmallInset.Dark.InColumn" />
+        </LinearLayout>
+    </FrameLayout>
+'''
+    middle = text[mid_start:right_start]
+    right = '''    <FrameLayout android:layout_weight="200.0" style="@style/T9KeyboardRightPanel">
+        <ImageView style="@style/KeyboardSeparator.OnLeft" />
+        <LinearLayout android:weightSum="4.0" style="@style/Linear.Vertical">
+            <com.google.android.apps.inputmethod.libs.framework.keyboard.SoftKeyView android:id="@id/key_pos_del" android:layout_weight="1.0" style="@style/SoftKey.SmallInset.Dark.InColumn" />
+            <com.google.android.apps.inputmethod.libs.framework.keyboard.SoftKeyView android:id="@id/key_pos_move_cursor" android:layout_weight="1.0" style="@style/SoftKey.SmallInset.Dark.InColumn" />
+            <com.google.android.apps.inputmethod.libs.framework.keyboard.SoftKeyView android:id="@id/key_pos_shift" android:layout_weight="2.0" style="@style/SoftKey.Bottom.ImeAction.InColumn" />
+        </LinearLayout>
+    </FrameLayout>'''
+    layout.write_text(text[:left_start] + left + middle + right + text[right_end:], encoding="utf-8", newline="\n")
+
+    # Three new left rail slots need fixed IDs because the framework dispatches
+    # softkey actions by view ID. Keep them after the original public ID range.
+    ids = decoded / "res/values/ids.xml"
+    replace_once(ids, '</resources>', '''    <item type="id" name="iphone_9key_left_123" />
+    <item type="id" name="iphone_9key_left_symbol" />
+    <item type="id" name="iphone_9key_left_english" />
+</resources>''')
+    public = decoded / "res/values/public.xml"
+    replace_once(public, '</resources>', '''    <public type="id" name="iphone_9key_left_123" id="0x7f0f06eb" />
+    <public type="id" name="iphone_9key_left_symbol" id="0x7f0f06ec" />
+    <public type="id" name="iphone_9key_left_english" id="0x7f0f06ed" />
+</resources>''')
+
+    keymap = decoded / "res/xml/keymapping_body_zh_cn_pinyin_9key_left_panel.xml"
+    text = keymap.read_text(encoding="utf-8")
+    text = text.replace('</framework>', '''    <key_mapping>
+        <mapping view_id="@id/iphone_9key_left_123" key_id="@id/softkey_switch_to_non_prime_keyboard" />
+        <mapping view_id="@id/iphone_9key_left_symbol" key_id="@id/softkey_bottom_comma_zh_popup_settings" />
+        <mapping view_id="@id/iphone_9key_left_english" key_id="@id/softkey_switch_to_en" />
+    </key_mapping>
+</framework>''')
+    keymap.write_text(text, encoding="utf-8", newline="\n")
+
+    keymap = decoded / "res/xml/keymapping_body_zh_cn_pinyin_9key_right_panel.xml"
+    text = keymap.read_text(encoding="utf-8")
+    text = text.replace('view_id="@id/key_pos_move_cursor" key_id="@id/softkey_move_cursor"',
+                        'view_id="@id/key_pos_move_cursor" key_id="@id/softkey_ci"')
+    text = text.replace('view_id="@id/key_pos_shift" key_id="@id/softkey_9key_zh_shift"',
+                        'view_id="@id/key_pos_shift" key_id="@id/softkey_enter"')
+    text = text.replace('view_id="@id/key_pos_shift" key_id="@id/softkey_9key_zh_shift_locked"',
+                        'view_id="@id/key_pos_shift" key_id="@id/softkey_enter"')
+    keymap.write_text(text, encoding="utf-8", newline="\n")
+
+    keymap = decoded / "res/xml/keymapping_9key_zh.xml"
+    text = keymap.read_text(encoding="utf-8")
+    text = text.replace('<key_mapping state="SHUANGPIN_MS_ZIGUANG">',
+                        '<key_mapping>\n        <mapping view_id="@id/key_pos_9key_1" key_id="@id/softkey_bottom_comma_zh" />\n    </key_mapping>\n    <key_mapping state="SHUANGPIN_MS_ZIGUANG">')
+    keymap.write_text(text, encoding="utf-8", newline="\n")
+
 # Classes produced by generate_floating_keyboard_smali.py; anonymous ones get their own file.
 COMPAT_CLASS_PREFIXES = (
     "FloatingKeyboardCompat",
@@ -122,6 +204,7 @@ def apply(
 
     # Preserve RELRO while re-layouting the exact legacy native payload for 16 KiB.
     rewrite_native_libraries(decoded / "lib/arm64-v8a")
+    patch_iphone_nine_key_layout(decoded)
     patch_dynamic_key_binding(decoded)
     patch_header_styles(decoded)
     replace_once(
