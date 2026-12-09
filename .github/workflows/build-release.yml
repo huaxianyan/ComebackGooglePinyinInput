@@ -521,7 +521,7 @@ jobs:
           }
 
       - name: Prepare versioned release body
-        if: env:SIGNING_MODE != 'audit'
+        if: ${{ env.SIGNING_MODE != 'audit' }}
         shell: pwsh
         env:
           APK_SHA256: ${{ steps.artifact.outputs.sha256 }}
