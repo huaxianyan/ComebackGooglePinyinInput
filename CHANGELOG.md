@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.1.14] - 2026-12-10
+
+### Changed
+
+- 正式包名改为 com.fxxkmkd.comebackgooglepinyininput，可与旧版同时安装，设置与数据独立保存
+- 保留 iPhone 风格九键布局和当前新签名证书
+
 ## [2.1.13] - 2026-12-09
 
 ### Added

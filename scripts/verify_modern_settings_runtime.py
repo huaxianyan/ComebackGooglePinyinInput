@@ -1342,7 +1342,7 @@ def main() -> int:
     require(
         host_builder,
         (
-            'formal_application_id = "com.google.android.inputmethod.pinyin.compat"',
+            'formal_application_id = "com.fxxkmkd.comebackgooglepinyininput"',
             'if args.debuggable and args.application_id == formal_application_id:',
             'raise RuntimeError("Debug mode is forbidden for the formal application ID")',
             'if args.launcher_label and args.application_id == formal_application_id:',

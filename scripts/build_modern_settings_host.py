@@ -123,7 +123,7 @@ def main() -> int:
     )
     args = parser.parse_args()
 
-    formal_application_id = "com.google.android.inputmethod.pinyin.compat"
+    formal_application_id = "com.fxxkmkd.comebackgooglepinyininput"
     if args.research and args.application_id == formal_application_id:
         raise SystemExit("Research probes are not allowed in the formal application ID")
     if args.debuggable and args.application_id == formal_application_id:

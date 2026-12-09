@@ -38,7 +38,7 @@ LEGACY_LAUNCHER_ACTIVITY = (
     "com.google.android.apps.inputmethod.libs.framework.core.LauncherActivity"
 )
 IME_SERVICE = "com.google.android.inputmethod.pinyin.PinyinIME"
-FORMAL_APPLICATION_ID = "com.google.android.inputmethod.pinyin.compat"
+FORMAL_APPLICATION_ID = "com.fxxkmkd.comebackgooglepinyininput"
 
 # The theme the Compose hosts are declared with, defined below in both a day and
 # a night variant. See the generated XML for why it exists.
@@ -131,6 +131,16 @@ def main() -> int:
         intent = ET.SubElement(queries, "intent")
         action = ET.SubElement(intent, "action")
         action.set(A + "name", "android.view.InputMethod")
+
+    if args.package_name == FORMAL_APPLICATION_ID:
+        product_label = "Google 拼音九键"
+        application.set(A + "label", product_label)
+        for node in application.findall("activity"):
+            if node.get(A + "name") in (LEGACY_LAUNCHER_ACTIVITY, FIRST_RUN_ACTIVITY):
+                node.set(A + "label", product_label)
+        for node in application.findall("service"):
+            if node.get(A + "name") == IME_SERVICE:
+                node.set(A + "label", product_label)
 
     application.set(T + "remove", "android:appComponentFactory")
 
