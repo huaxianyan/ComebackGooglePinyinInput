@@ -38,7 +38,7 @@ LEGACY_LAUNCHER_ACTIVITY = (
     "com.google.android.apps.inputmethod.libs.framework.core.LauncherActivity"
 )
 IME_SERVICE = "com.google.android.inputmethod.pinyin.PinyinIME"
-FORMAL_APPLICATION_ID = "com.google.android.inputmethod.pinyin.compat"
+FORMAL_APPLICATION_ID = "com.fxxkmkd.comebackgooglepinyininput"
 
 # The theme the Compose hosts are declared with, defined below in both a day and
 # a night variant. See the generated XML for why it exists.

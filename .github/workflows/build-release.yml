@@ -53,7 +53,7 @@ env:
   APKTOOL_SHA256: "66cf4524a4a45a7f56567d08b2c9b6ec237bcdd78cee69fd4a59c8a0243aeafa"
   ORIGINAL_APK: original/google-pinyin-input-4.5.2.193126728-arm64-v8a.apk
   ORIGINAL_APK_SHA256: "980fd0f4695f683648e6f7ab9a15a24732e8957b5b14b25d49af931176574bd7"
-  FORMAL_APPLICATION_ID: com.google.android.inputmethod.pinyin.compat
+  FORMAL_APPLICATION_ID: com.fxxkmkd.comebackgooglepinyininput
 
 jobs:
   build:
@@ -68,7 +68,7 @@ jobs:
       KEY_PASSWORD: ${{ secrets.ANDROID_SIGNING_KEY_PASSWORD }}
       KEY_ALIAS: ${{ vars.ANDROID_SIGNING_KEY_ALIAS }}
       EXPECTED_CERT_SHA256: ${{ vars.ANDROID_SIGNING_CERT_SHA256 || secrets.ANDROID_SIGNING_CERT_SHA256 }}
-      APPLICATION_ID: ${{ inputs.application_id || vars.ANDROID_APPLICATION_ID || 'com.google.android.inputmethod.pinyin.compat' }}
+      APPLICATION_ID: ${{ inputs.application_id || vars.ANDROID_APPLICATION_ID || 'com.fxxkmkd.comebackgooglepinyininput' }}
       ARTIFACT_LABEL: ${{ inputs.artifact_name || github.sha }}
       AUDIT_LABEL: ${{ inputs.audit_label || 'Settings Audit' }}
       DEBUGGABLE: ${{ inputs.debuggable || 'false' }}
@@ -95,7 +95,7 @@ jobs:
         shell: pwsh
         run: |
           if ([string]::IsNullOrWhiteSpace($env:APPLICATION_ID)) {
-            throw "Missing GitHub Actions variable ANDROID_APPLICATION_ID. Set it to the formal package ID com.google.android.inputmethod.pinyin.compat, or run workflow_dispatch with an isolated application_id."
+            throw "Missing GitHub Actions variable ANDROID_APPLICATION_ID. Set it to the formal package ID com.fxxkmkd.comebackgooglepinyininput, or run workflow_dispatch with an isolated application_id."
           }
           if ($env:APPLICATION_ID -notmatch '^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)+$') {
             throw "Invalid Android application ID: $env:APPLICATION_ID"
@@ -533,7 +533,7 @@ jobs:
           APK_SHA256: ${{ steps.artifact.outputs.sha256 }}
         run: |
           $signingLines = "- 签名证书：``$env:EXPECTED_CERT_SHA256``"
-          $upgradeNote = "- 安装说明：此版本使用独立新签名，安装前需卸载旧版；旧版本地数据可能随卸载清除，请先备份。"
+          $upgradeNote = "- 安装说明：此版本使用独立包名和新签名，可与旧版同时安装；设置与词库数据独立保存。"
           if ($env:SIGNING_MODE -eq "migration") {
             $lastLegacySdk = [int]$env:ROTATION_MIN_SDK - 1
             $signingLines = "- 签名证书（SDK 23～$lastLegacySdk）：``$env:EXPECTED_CERT_SHA256``" + "`n" +

@@ -107,7 +107,7 @@ COMPAT_CLASS_PREFIXES = (
     "AccessPointsOrder",
     "FloatingAccessPointHandler",
 )
-FORMAL_APPLICATION_ID = "com.google.android.inputmethod.pinyin.compat"
+FORMAL_APPLICATION_ID = "com.fxxkmkd.comebackgooglepinyininput"
 
 
 _RECYCLE = """    invoke-virtual {v1}, Landroid/content/res/TypedArray;->recycle()V
