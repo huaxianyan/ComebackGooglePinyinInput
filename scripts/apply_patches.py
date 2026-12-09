@@ -21,45 +21,66 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def patch_iphone_nine_key_layout(decoded: Path) -> None:
-    """Match the screenshot's Chinese T9 rows while preserving native actions."""
+    """Reflow Chinese T9 into the five-column layout from the iPhone references."""
     layout = decoded / "res/layout/keyboard_9key_input_area.xml"
-    text = layout.read_text(encoding="utf-8")
-    # The 1 key position becomes the comma key; the separate left rail carries
-    # 123, punctuation and Latin switching as in the reference image.
-    text = text.replace(
-        'android:id="@id/t9_input_area" android:weightSum="3.0" android:layout_weight="@integer/keyboard_9key_middle_column_weight_sum"',
-        'android:id="@id/t9_input_area" android:weightSum="3.0" android:layout_weight="600.0"', 1)
-    text = text.replace('android:weightSum="@integer/keyboard_9key_middle_column_weight_sum"',
-                        'android:weightSum="600.0"')
-    text = text.replace('android:layout_weight="234.0"',
-                        'android:layout_weight="200.0"')
-    text = text.replace('<FrameLayout style="@style/T9KeyboardLeftPanel">',
-                        '<FrameLayout android:layout_weight="200.0" style="@style/T9KeyboardLeftPanel">', 1)
-    text = text.replace('<FrameLayout style="@style/T9KeyboardRightPanel">',
-                        '<FrameLayout android:layout_weight="200.0" style="@style/T9KeyboardRightPanel">', 1)
-    left_start = text.index('    <FrameLayout android:layout_weight="200.0" style="@style/T9KeyboardLeftPanel">')
-    mid_start = text.index('    <LinearLayout android:id="@id/t9_input_area"', left_start)
-    right_start = text.index('    <FrameLayout android:layout_weight="200.0" style="@style/T9KeyboardRightPanel">', mid_start)
-    right_end = text.index('    </FrameLayout>', right_start) + len('    </FrameLayout>')
-    left = '''    <FrameLayout android:layout_weight="200.0" style="@style/T9KeyboardLeftPanel">
-        <ImageView style="@style/KeyboardSeparator.OnRight" />
-        <LinearLayout style="@style/Linear.Vertical">
-            <com.google.android.apps.inputmethod.libs.framework.keyboard.SoftKeyView android:id="@id/iphone_9key_left_123" android:layout_weight="1.0" style="@style/SoftKey.SmallInset.Dark.InColumn" />
-            <com.google.android.apps.inputmethod.libs.framework.keyboard.SoftKeyView android:id="@id/iphone_9key_left_symbol" android:layout_weight="1.0" style="@style/SoftKey.SmallInset.Dark.InColumn" />
-            <com.google.android.apps.inputmethod.libs.framework.keyboard.SoftKeyView android:id="@id/iphone_9key_left_english" android:layout_weight="1.0" style="@style/SoftKey.SmallInset.Dark.InColumn" />
-        </LinearLayout>
-    </FrameLayout>
+    grid = '''<?xml version="1.0" encoding="utf-8"?>
+<GridLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@id/t9_input_area"
+    android:layout_width="match_parent"
+    android:layout_height="0dp"
+    android:layout_weight="750.0"
+    android:alignmentMode="alignBounds"
+    android:columnCount="5"
+    android:rowCount="4"
+    android:useDefaultMargins="false"
+    style="@style/InputArea.9Key">
+    <com.google.android.apps.inputmethod.libs.framework.keyboard.SoftKeyView android:id="@id/iphone_9key_left_123" android:layout_width="0dp" android:layout_height="0dp" android:layout_row="0" android:layout_column="0" android:layout_rowWeight="1.0" android:layout_columnWeight="1.0" android:layout_gravity="fill" style="@style/SoftKey.SmallInset.Dark.InColumn" />
+    <com.google.android.apps.inputmethod.libs.framework.keyboard.SoftKeyView android:id="@id/key_pos_9key_1" android:layout_width="0dp" android:layout_height="0dp" android:layout_row="0" android:layout_column="1" android:layout_rowWeight="1.0" android:layout_columnWeight="1.0" android:layout_gravity="fill" style="@style/SoftKey.SmallInset" />
+    <com.google.android.apps.inputmethod.libs.framework.keyboard.SoftKeyView android:id="@id/key_pos_9key_2" android:layout_width="0dp" android:layout_height="0dp" android:layout_row="0" android:layout_column="2" android:layout_rowWeight="1.0" android:layout_columnWeight="1.0" android:layout_gravity="fill" style="@style/SoftKey.SmallInset" />
+    <com.google.android.apps.inputmethod.libs.framework.keyboard.SoftKeyView android:id="@id/key_pos_9key_3" android:layout_width="0dp" android:layout_height="0dp" android:layout_row="0" android:layout_column="3" android:layout_rowWeight="1.0" android:layout_columnWeight="1.0" android:layout_gravity="fill" style="@style/SoftKey.SmallInset" />
+    <com.google.android.apps.inputmethod.libs.framework.keyboard.SoftKeyView android:id="@id/key_pos_del" android:layout_width="0dp" android:layout_height="0dp" android:layout_row="0" android:layout_column="4" android:layout_rowWeight="1.0" android:layout_columnWeight="1.0" android:layout_gravity="fill" style="@style/SoftKey.SmallInset.Dark.InColumn" />
+
+    <com.google.android.apps.inputmethod.libs.framework.keyboard.SoftKeyView android:id="@id/iphone_9key_left_symbol" android:layout_width="0dp" android:layout_height="0dp" android:layout_row="1" android:layout_column="0" android:layout_rowWeight="1.0" android:layout_columnWeight="1.0" android:layout_gravity="fill" style="@style/SoftKey.SmallInset.Dark.InColumn" />
+    <com.google.android.apps.inputmethod.libs.framework.keyboard.SoftKeyView android:id="@id/key_pos_9key_4" android:layout_width="0dp" android:layout_height="0dp" android:layout_row="1" android:layout_column="1" android:layout_rowWeight="1.0" android:layout_columnWeight="1.0" android:layout_gravity="fill" style="@style/SoftKey.SmallInset" />
+    <com.google.android.apps.inputmethod.libs.framework.keyboard.SoftKeyView android:id="@id/key_pos_9key_5" android:layout_width="0dp" android:layout_height="0dp" android:layout_row="1" android:layout_column="2" android:layout_rowWeight="1.0" android:layout_columnWeight="1.0" android:layout_gravity="fill" style="@style/SoftKey.SmallInset" />
+    <com.google.android.apps.inputmethod.libs.framework.keyboard.SoftKeyView android:id="@id/key_pos_9key_6" android:layout_width="0dp" android:layout_height="0dp" android:layout_row="1" android:layout_column="3" android:layout_rowWeight="1.0" android:layout_columnWeight="1.0" android:layout_gravity="fill" style="@style/SoftKey.SmallInset" />
+    <com.google.android.apps.inputmethod.libs.framework.keyboard.SoftKeyView android:id="@id/key_pos_move_cursor" android:layout_width="0dp" android:layout_height="0dp" android:layout_row="1" android:layout_column="4" android:layout_rowWeight="1.0" android:layout_columnWeight="1.0" android:layout_gravity="fill" style="@style/SoftKey.SmallInset.Dark.InColumn" />
+
+    <com.google.android.apps.inputmethod.libs.framework.keyboard.SoftKeyView android:id="@id/iphone_9key_left_english" android:layout_width="0dp" android:layout_height="0dp" android:layout_row="2" android:layout_column="0" android:layout_rowWeight="1.0" android:layout_columnWeight="1.0" android:layout_gravity="fill" style="@style/SoftKey.SmallInset.Dark.InColumn" />
+    <com.google.android.apps.inputmethod.libs.framework.keyboard.SoftKeyView android:id="@id/key_pos_9key_7" android:layout_width="0dp" android:layout_height="0dp" android:layout_row="2" android:layout_column="1" android:layout_rowWeight="1.0" android:layout_columnWeight="1.0" android:layout_gravity="fill" style="@style/SoftKey.SmallInset" />
+    <com.google.android.apps.inputmethod.libs.framework.keyboard.SoftKeyView android:id="@id/key_pos_9key_8" android:layout_width="0dp" android:layout_height="0dp" android:layout_row="2" android:layout_column="2" android:layout_rowWeight="1.0" android:layout_columnWeight="1.0" android:layout_gravity="fill" style="@style/SoftKey.SmallInset" />
+    <com.google.android.apps.inputmethod.libs.framework.keyboard.SoftKeyView android:id="@id/key_pos_9key_9" android:layout_width="0dp" android:layout_height="0dp" android:layout_row="2" android:layout_column="3" android:layout_rowWeight="1.0" android:layout_columnWeight="1.0" android:layout_gravity="fill" style="@style/SoftKey.SmallInset" />
+    <com.google.android.apps.inputmethod.libs.framework.keyboard.SoftKeyView android:id="@id/key_pos_shift" android:layout_width="0dp" android:layout_height="0dp" android:layout_row="2" android:layout_column="4" android:layout_rowSpan="2" android:layout_rowWeight="2.0" android:layout_columnWeight="1.0" android:layout_gravity="fill" style="@style/SoftKey.Bottom.ImeAction.InColumn" />
+
+    <com.google.android.apps.inputmethod.libs.framework.keyboard.SoftKeyView android:id="@id/key_pos_bottom_symbol_1" android:layout_width="0dp" android:layout_height="0dp" android:layout_row="3" android:layout_column="0" android:layout_rowWeight="1.0" android:layout_columnWeight="1.0" android:layout_gravity="fill" style="@style/SoftKey.Bottom.Dark" />
+    <com.google.android.apps.inputmethod.libs.framework.keyboard.SoftKeyView android:id="@id/key_pos_switch_to_next_language" android:layout_width="0dp" android:layout_height="0dp" android:layout_row="3" android:layout_column="1" android:layout_rowWeight="1.0" android:layout_columnWeight="1.0" android:layout_gravity="fill" style="@style/SoftKey.Bottom" />
+    <com.google.android.apps.inputmethod.libs.framework.keyboard.SoftKeyView android:id="@id/key_pos_space" android:layout_width="0dp" android:layout_height="0dp" android:layout_row="3" android:layout_column="2" android:layout_columnSpan="2" android:layout_rowWeight="1.0" android:layout_columnWeight="2.0" android:layout_gravity="fill" style="@style/SoftKey.Bottom.Space" />
+</GridLayout>
 '''
-    middle = text[mid_start:right_start]
-    right = '''    <FrameLayout android:layout_weight="200.0" style="@style/T9KeyboardRightPanel">
-        <ImageView style="@style/KeyboardSeparator.OnLeft" />
-        <LinearLayout android:weightSum="4.0" style="@style/Linear.Vertical">
-            <com.google.android.apps.inputmethod.libs.framework.keyboard.SoftKeyView android:id="@id/key_pos_del" android:layout_weight="1.0" style="@style/SoftKey.SmallInset.Dark.InColumn" />
-            <com.google.android.apps.inputmethod.libs.framework.keyboard.SoftKeyView android:id="@id/key_pos_move_cursor" android:layout_weight="1.0" style="@style/SoftKey.SmallInset.Dark.InColumn" />
-            <com.google.android.apps.inputmethod.libs.framework.keyboard.SoftKeyView android:id="@id/key_pos_shift" android:layout_weight="2.0" style="@style/SoftKey.Bottom.ImeAction.InColumn" />
-        </LinearLayout>
-    </FrameLayout>'''
-    layout.write_text(text[:left_start] + left + middle + right + text[right_end:], encoding="utf-8", newline="\n")
+    weighted_grid_rows = []
+    for line in grid.splitlines():
+        if "<com.google.android.apps.inputmethod.libs.framework.keyboard.SoftKeyView" in line:
+            row = int(line.split('android:layout_row="', 1)[1].split('"', 1)[0])
+            column = int(line.split('android:layout_column="', 1)[1].split('"', 1)[0])
+            for attribute, should_keep in (
+                ("rowWeight", column == 0),
+                ("columnWeight", row == 0),
+            ):
+                marker = f' android:layout_{attribute}="'
+                if not should_keep and marker in line:
+                    start = line.index(marker)
+                    end = line.index('"', start + len(marker)) + 1
+                    line = line[:start] + line[end:]
+        weighted_grid_rows.append(line)
+    grid = "\n".join(weighted_grid_rows) + "\n"
+    layout.write_text(grid, encoding="utf-8", newline="\n")
+
+    body_inner = decoded / "res/layout/keyboard_9key_body_inner.xml"
+    replace_once(
+        body_inner,
+        '  <include layout="@layout/keyboard_prime_bottom" />\n',
+        "",
+    )
 
     # Three new left rail slots need fixed IDs because the framework dispatches
     # softkey actions by view ID. Keep them after the original public ID range.
