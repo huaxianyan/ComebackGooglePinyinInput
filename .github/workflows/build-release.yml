@@ -137,11 +137,11 @@ jobs:
             }
           }
           if ($env:OPERATION -eq "build_migration" -and
-              ($env:APPLICATION_ID -ne $env:FORMAL_APPLICATION_ID -or $env:DEBUGGABLE -eq "true")) {
-            throw "Migration acceptance requires the formal application ID and a non-debug build"
+              ($env:APPLICATION_ID -ne $env:FORMAL_APPLICATION_ID -or $env:DEBUGGABLE -eq "true" -or $properties.SIGNING_MODE -ne "migration")) {
+            throw "Migration acceptance requires migration signing mode, the formal application ID and a non-debug build"
           }
-          if ($properties.SIGNING_MODE -ne "migration" -and -not $isIsolatedBuild) {
-            throw "This release requires the migration signing policy in version.properties"
+          if ($properties.SIGNING_MODE -notin @("single", "migration") -and -not $isIsolatedBuild) {
+            throw "SIGNING_MODE must be 'single' or 'migration'"
           }
           # Isolated audit builds retain their existing legacy signer. Formal builds follow the version policy.
           $signingMode = if ($env:APPLICATION_ID -eq $env:FORMAL_APPLICATION_ID) { $properties.SIGNING_MODE } else { "audit" }
@@ -519,7 +519,7 @@ jobs:
           - target SDK: ``$env:EXPECTED_TARGET_SDK``
           - Debuggable: ``$env:DEBUGGABLE``
           - Signing operation: ``$env:OPERATION``
-          - Legacy signing certificate: ``$env:EXPECTED_CERT_SHA256``
+          - Signing certificate: ``$env:EXPECTED_CERT_SHA256``
           "@
           if ($env:SIGNING_MODE -eq "migration") {
             Add-Content $env:GITHUB_STEP_SUMMARY "- Rotated signing certificate: $env:EXPECTED_ROTATED_CERT_SHA256"
@@ -533,16 +533,19 @@ jobs:
           APK_SHA256: ${{ steps.artifact.outputs.sha256 }}
         run: |
           $signingLines = "- 签名证书：``$env:EXPECTED_CERT_SHA256``"
+          $upgradeNote = "- 安装说明：此版本使用独立新签名，安装前需卸载旧版；旧版本地数据可能随卸载清除，请先备份。"
           if ($env:SIGNING_MODE -eq "migration") {
             $lastLegacySdk = [int]$env:ROTATION_MIN_SDK - 1
             $signingLines = "- 签名证书（SDK 23～$lastLegacySdk）：``$env:EXPECTED_CERT_SHA256``" + "`n" +
               "- 签名证书（SDK $env:ROTATION_MIN_SDK 起）：``$env:EXPECTED_ROTATED_CERT_SHA256``"
+            $upgradeNote = "- 安装说明：使用分系统签名迁移策略，可直接覆盖升级。"
           }
           $notes = @"
           ## 构建信息
 
           - APK SHA-256：``$env:APK_SHA256``
           $signingLines
+          $upgradeNote
           - 源码提交：``$env:GITHUB_SHA``
           "@
           $releaseNotesSource = "docs/releases/v$env:EXPECTED_VERSION_NAME.md"

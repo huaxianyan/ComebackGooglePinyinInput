@@ -163,9 +163,9 @@ zipalign -c -P 16 4
 | `ANDROID_SIGNING_CERT_SHA256` | 预期正式证书 SHA-256 |
 | `ANDROID_APPLICATION_ID` | 正式 application ID |
 
-上表三项 Secrets 和签名 Variables 保持旧签名身份。独立新签名 Secrets 由 `signing/signing-materials.json` 的 `newSecrets` 定义，上传流程见 [签名迁移说明](settings-transfer-signing-migration.md#通过-ci-生成-lineage)。旧凭据不得被新材料覆盖。
+正式单证书构建使用上表三项 Secrets 和签名 Variables；将它们设置为新 keystore、新密码、新别名和对应证书指纹即可，不需要旧签名材料或 lineage。若要发布迁移签名版本，`SIGNING_MODE=migration` 仍会另外读取 `signing/signing-materials.json` 定义的新签名 Secrets 并要求公开 lineage。
 
-当前正式版本在 `version.properties` 声明 `SIGNING_MODE=migration`。正式包的普通分支构建和 Tag 构建都使用两套材料及公开 lineage，SDK 23～32 验证旧证书，33 起验证新证书。隔离审计 ID 保留原有旧签名流程，`build_migration` 仅额外限定正式包和非 Debug，并排除发布。
+`version.properties` 支持 `SIGNING_MODE=single` 与 `SIGNING_MODE=migration`。单证书模式在全部 SDK 范围验证同一新证书；迁移模式使用两套材料及公开 lineage，SDK 23～32 验证旧证书，33 起验证新证书。用单证书替换已发布应用的签名后，Android 不允许直接覆盖安装；用户需要先卸载旧版。隔离审计 ID 使用每次构建生成的临时签名，`build_migration` 只用于迁移模式，并排除发布。
 
 工作流在构建前读取 keystore 的公开证书并核对 SHA-256。配置缺失、密码错误、alias 错误、证书不一致、包名错误、Debug 正式包或版本不匹配都会停止发布。两套私钥只在 CI 临时文件中使用，job 收尾清理。
 
@@ -194,7 +194,8 @@ gh workflow run build-release.yml `
 VERSION_NAME=<x.y.z>
 VERSION_CODE=<monotonic integer>
 TARGET_SDK=37
-SIGNING_MODE=migration
+SIGNING_MODE=single
+# 或 SIGNING_MODE=migration
 ```
 
 版本号后缀可用于测试包，例如 `2.1.7-pre` 对应标签 `v2.1.7-pre`。Release 标题就是标签本身，不另设功能描述字段。
