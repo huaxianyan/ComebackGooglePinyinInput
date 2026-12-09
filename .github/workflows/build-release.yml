@@ -110,11 +110,15 @@ jobs:
           if ($properties.VERSION_NAME -notmatch '^\d+\.\d+\.\d+([-.][0-9A-Za-z.-]+)?$') {
             throw "Invalid VERSION_NAME: $($properties.VERSION_NAME)"
           }
+          $isIsolatedBuild = $env:GITHUB_EVENT_NAME -eq "workflow_dispatch" -and
+            -not [string]::IsNullOrWhiteSpace("${{ inputs.application_id }}") -and
+            "${{ inputs.application_id }}" -ne $env:FORMAL_APPLICATION_ID
           $versionCode = 0L
-          if (-not [long]::TryParse($properties.VERSION_CODE, [ref]$versionCode) -or $versionCode -le 4520385) {
-            throw "VERSION_CODE must be numeric and greater than the v2.0.0 code 4520385"
+          if (-not [long]::TryParse($properties.VERSION_CODE, [ref]$versionCode) -or
+              ($versionCode -le 4520385 -and -not $isIsolatedBuild)) {
+            throw "VERSION_CODE must be numeric and greater than the v2.0.0 code 4520385, except for isolated audit builds"
           }
-          if ($env:GITHUB_REF -like 'refs/tags/*') {
+          if ($env:GITHUB_REF -like 'refs/tags/*' -and -not $isIsolatedBuild) {
             $expectedTag = "v$($properties.VERSION_NAME)"
             if ($env:GITHUB_REF_NAME -ne $expectedTag) {
               throw "Tag $env:GITHUB_REF_NAME does not match version.properties ($expectedTag)"
@@ -130,11 +134,11 @@ jobs:
               ($env:APPLICATION_ID -ne $env:FORMAL_APPLICATION_ID -or $env:DEBUGGABLE -eq "true")) {
             throw "Migration acceptance requires the formal application ID and a non-debug build"
           }
-          if ($properties.SIGNING_MODE -ne "migration") {
+          if ($properties.SIGNING_MODE -ne "migration" -and -not $isIsolatedBuild) {
             throw "This release requires the migration signing policy in version.properties"
           }
           # Isolated audit builds retain their existing legacy signer. Formal builds follow the version policy.
-          $signingMode = if ($env:APPLICATION_ID -eq $env:FORMAL_APPLICATION_ID) { $properties.SIGNING_MODE } else { "legacy" }
+          $signingMode = if ($env:APPLICATION_ID -eq $env:FORMAL_APPLICATION_ID) { $properties.SIGNING_MODE } else { "audit" }
           "SIGNING_MODE=$signingMode" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
           "signing_mode=$signingMode" | Out-File $env:GITHUB_OUTPUT -Encoding utf8 -Append
           $config = Get-Content signing/signing-materials.json -Raw | ConvertFrom-Json
@@ -148,31 +152,40 @@ jobs:
           )) {
             "$($item[0])=$($item[1])" | Out-File $env:GITHUB_OUTPUT -Encoding utf8 -Append
           }
-          "EXPECTED_VERSION_NAME=$($properties.VERSION_NAME)" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
-          "EXPECTED_VERSION_CODE=$($properties.VERSION_CODE)" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          if ($isIsolatedBuild) {
+            "artifact_label=iphone-nine-key-test" | Out-File $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          } else {
+            "artifact_label=$env:ARTIFACT_LABEL" | Out-File $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          }
+          $buildVersionName = if ($isIsolatedBuild) { "$($properties.VERSION_NAME)-audit" } else { $properties.VERSION_NAME }
+          $buildVersionCode = if ($isIsolatedBuild) { [string]($versionCode + 1) } else { $properties.VERSION_CODE }
+          "EXPECTED_VERSION_NAME=$buildVersionName" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          "EXPECTED_VERSION_CODE=$buildVersionCode" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
           "EXPECTED_TARGET_SDK=$($properties.TARGET_SDK)" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
-          "RELEASE_APK_NAME=ComebackGooglePinyinInput-arm64-v8a-$($properties.VERSION_NAME).apk" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          $apkVersion = if ($isIsolatedBuild) { "$($properties.VERSION_NAME)-audit" } else { $properties.VERSION_NAME }
+          "RELEASE_APK_NAME=ComebackGooglePinyinInput-arm64-v8a-$apkVersion.apk" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
 
       - name: Validate repository configuration
         shell: pwsh
         run: |
-          $required = @{
-            ANDROID_SIGNING_KEYSTORE_BASE64 = $env:KEYSTORE_BASE64
-            ANDROID_SIGNING_STORE_PASSWORD = $env:STORE_PASSWORD
-            ANDROID_SIGNING_KEY_PASSWORD = $env:KEY_PASSWORD
-            ANDROID_SIGNING_KEY_ALIAS = $env:KEY_ALIAS
-            ANDROID_SIGNING_CERT_SHA256 = $env:EXPECTED_CERT_SHA256
-            ANDROID_APPLICATION_ID = $env:APPLICATION_ID
-          }
-          $missing = @($required.Keys | Where-Object { [string]::IsNullOrWhiteSpace($required[$_]) })
-          if ($missing.Count -ne 0) {
-            throw "Missing GitHub Actions secrets/variables: $($missing -join ', ')"
+          if ($env:APPLICATION_ID -eq $env:FORMAL_APPLICATION_ID) {
+            $required = @{
+              ANDROID_SIGNING_KEYSTORE_BASE64 = $env:KEYSTORE_BASE64
+              ANDROID_SIGNING_STORE_PASSWORD = $env:STORE_PASSWORD
+              ANDROID_SIGNING_KEY_PASSWORD = $env:KEY_PASSWORD
+              ANDROID_SIGNING_KEY_ALIAS = $env:KEY_ALIAS
+              ANDROID_SIGNING_CERT_SHA256 = $env:EXPECTED_CERT_SHA256
+              ANDROID_APPLICATION_ID = $env:APPLICATION_ID
+            }
+            $missing = @($required.Keys | Where-Object { [string]::IsNullOrWhiteSpace($required[$_]) })
+            if ($missing.Count -ne 0) {
+              throw "Missing GitHub Actions secrets/variables: $($missing -join ', ')"
+            }
+          } elseif ([string]::IsNullOrWhiteSpace($env:AUDIT_LABEL)) {
+            throw "An isolated audit build requires an unambiguous launcher and IME label"
           }
           if ($env:DEBUGGABLE -eq "true" -and $env:APPLICATION_ID -eq $env:FORMAL_APPLICATION_ID) {
             throw "Debug mode is forbidden for the formal application ID"
-          }
-          if ($env:APPLICATION_ID -ne $env:FORMAL_APPLICATION_ID -and [string]::IsNullOrWhiteSpace($env:AUDIT_LABEL)) {
-            throw "An isolated audit build requires an unambiguous launcher and IME label"
           }
 
       - name: Verify deterministic APK payload assembly
@@ -252,6 +265,25 @@ jobs:
           MODERN_SETTINGS_ROTATED_KS_PASS: ${{ steps.identity.outputs.signing_mode == 'migration' && secrets[steps.identity.outputs.store_password_secret] || '' }}
         run: |
           New-Item -ItemType Directory -Force work/signing | Out-Null
+          if ($env:APPLICATION_ID -ne $env:FORMAL_APPLICATION_ID) {
+            $auditAlias = "codex-audit"
+            $auditPassword = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+            & keytool -genkeypair -storetype PKCS12 -keystore work/signing/release.p12 `
+              -alias $auditAlias -keyalg RSA -keysize 2048 -validity 3650 `
+              -storepass $auditPassword -keypass $auditPassword -dname "CN=Isolated keyboard audit"
+            if ($LASTEXITCODE -ne 0) { throw "Unable to create temporary audit signer" }
+            $keytoolOutput = & keytool -list -v -storetype PKCS12 `
+              -keystore work/signing/release.p12 -storepass $auditPassword -alias $auditAlias 2>&1 | Out-String
+            if ($LASTEXITCODE -ne 0) { throw "Unable to verify temporary audit signer" }
+            $match = [regex]::Match($keytoolOutput, "SHA256:\s*([0-9A-Fa-f:]+)")
+            if (-not $match.Success) { throw "Unable to read temporary audit certificate fingerprint" }
+            $auditFingerprint = $match.Groups[1].Value.Replace(":", "").ToUpperInvariant()
+            "KEY_ALIAS=$auditAlias" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+            "MODERN_SETTINGS_KS_PASS=$auditPassword" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+            "MODERN_SETTINGS_KEY_PASS=$auditPassword" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+            "EXPECTED_CERT_SHA256=$auditFingerprint" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+            return
+          }
           try { $bytes = [Convert]::FromBase64String($env:KEYSTORE_BASE64) }
           catch { throw "ANDROID_SIGNING_KEYSTORE_BASE64 is not valid base64" }
           [IO.File]::WriteAllBytes("work/signing/release.p12", $bytes)
@@ -370,6 +402,7 @@ jobs:
             @("scripts/verify_universal_keyboard_header.py", "work/final-decoded"),
             @("scripts/verify_simplified_traditional_header_toggle.py", "work/final-decoded"),
             @("scripts/verify_english_t9_multitap.py", "work/final-decoded"),
+            @("scripts/verify_iphone_nine_key_layout.py", "work/final-decoded"),
             @("scripts/verify_paired_punctuation.py", "work/final-decoded"),
             @("scripts/verify_rime_legacy_settings.py", "work/final-decoded"),
             @("scripts/verify_candidate_frame_rate.py", "work/final-decoded"),
@@ -423,14 +456,20 @@ jobs:
           }
           $hasDebuggable = $manifest -match 'android:debuggable="true"'
           if ($hasDebuggable -ne ($env:DEBUGGABLE -eq "true")) { throw "Debuggable mismatch" }
-          $identity = @("scripts/verify_apk_signing_identity.py", "dist/$env:RELEASE_APK_NAME",
-            "--sdk", $env:ANDROID_SDK_ROOT, "--jdk", $env:JAVA_HOME,
-            "--target-sdk", $env:EXPECTED_TARGET_SDK, "--expected-legacy-sha256", $env:EXPECTED_CERT_SHA256)
-          if ($env:SIGNING_MODE -eq "migration") {
-            $identity += @("--expected-rotated-sha256", $env:EXPECTED_ROTATED_CERT_SHA256)
+          if ($env:APPLICATION_ID -eq $env:FORMAL_APPLICATION_ID) {
+            $identity = @("scripts/verify_apk_signing_identity.py", "dist/$env:RELEASE_APK_NAME",
+              "--sdk", $env:ANDROID_SDK_ROOT, "--jdk", $env:JAVA_HOME,
+              "--target-sdk", $env:EXPECTED_TARGET_SDK, "--expected-legacy-sha256", $env:EXPECTED_CERT_SHA256)
+            if ($env:SIGNING_MODE -eq "migration") {
+              $identity += @("--expected-rotated-sha256", $env:EXPECTED_ROTATED_CERT_SHA256)
+            }
+            python @identity
+            if ($LASTEXITCODE -ne 0) { throw "SDK-specific signing identity verification failed" }
+          } else {
+            $apksigner = Join-Path $env:ANDROID_SDK_ROOT "build-tools/$env:BUILD_TOOLS_VERSION/apksigner.bat"
+            & $apksigner verify --verbose "dist/$env:RELEASE_APK_NAME"
+            if ($LASTEXITCODE -ne 0) { throw "Temporary audit APK signature verification failed" }
           }
-          python @identity
-          if ($LASTEXITCODE -ne 0) { throw "SDK-specific signing identity verification failed" }
 
       - name: Verify deterministic APK signing
         shell: pwsh
@@ -482,6 +521,7 @@ jobs:
           }
 
       - name: Prepare versioned release body
+        if: env:SIGNING_MODE != 'audit'
         shell: pwsh
         env:
           APK_SHA256: ${{ steps.artifact.outputs.sha256 }}
@@ -509,7 +549,7 @@ jobs:
       - name: Upload workflow artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ComebackGooglePinyinInput-${{ env.ARTIFACT_LABEL }}
+          name: ComebackGooglePinyinInput-${{ steps.identity.outputs.artifact_label }}
           path: |
             dist/*.apk
             dist/*.apk.sha256
