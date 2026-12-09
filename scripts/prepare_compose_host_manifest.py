@@ -132,6 +132,16 @@ def main() -> int:
         action = ET.SubElement(intent, "action")
         action.set(A + "name", "android.view.InputMethod")
 
+    if args.package_name == FORMAL_APPLICATION_ID:
+        product_label = "Google 拼音九键"
+        application.set(A + "label", product_label)
+        for node in application.findall("activity"):
+            if node.get(A + "name") in (LEGACY_LAUNCHER_ACTIVITY, FIRST_RUN_ACTIVITY):
+                node.set(A + "label", product_label)
+        for node in application.findall("service"):
+            if node.get(A + "name") == IME_SERVICE:
+                node.set(A + "label", product_label)
+
     application.set(T + "remove", "android:appComponentFactory")
 
     if args.launcher_label:
