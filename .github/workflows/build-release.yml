@@ -408,6 +408,7 @@ jobs:
             @("scripts/verify_universal_keyboard_header.py", "work/final-decoded"),
             @("scripts/verify_simplified_traditional_header_toggle.py", "work/final-decoded"),
             @("scripts/verify_english_t9_multitap.py", "work/final-decoded"),
+            @("scripts/test_iphone_nine_key_layout.py"),
             @("scripts/verify_iphone_nine_key_layout.py", "work/final-decoded"),
             @("scripts/verify_paired_punctuation.py", "work/final-decoded"),
             @("scripts/verify_rime_legacy_settings.py", "work/final-decoded"),

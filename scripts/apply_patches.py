@@ -35,7 +35,7 @@ def patch_iphone_nine_key_layout(decoded: Path) -> None:
     android:useDefaultMargins="false"
     style="@style/InputArea.9Key">
     <com.google.android.apps.inputmethod.libs.framework.keyboard.SoftKeyView android:id="@id/iphone_9key_left_123" android:layout_width="0dp" android:layout_height="0dp" android:layout_row="0" android:layout_column="0" android:layout_rowWeight="1.0" android:layout_columnWeight="1.0" android:layout_gravity="fill" style="@style/SoftKey.SmallInset.Dark.InColumn" />
-    <com.google.android.apps.inputmethod.libs.framework.keyboard.SoftKeyView android:id="@id/key_pos_9key_1" android:layout_width="0dp" android:layout_height="0dp" android:layout_row="0" android:layout_column="1" android:layout_rowWeight="1.0" android:layout_columnWeight="1.0" android:layout_gravity="fill" style="@style/SoftKey.SmallInset" />
+    <com.google.android.apps.inputmethod.libs.framework.keyboard.SoftKeyView android:id="@id/iphone_9key_punctuation" android:layout_width="0dp" android:layout_height="0dp" android:layout_row="0" android:layout_column="1" android:layout_rowWeight="1.0" android:layout_columnWeight="1.0" android:layout_gravity="fill" style="@style/SoftKey.SmallInset" />
     <com.google.android.apps.inputmethod.libs.framework.keyboard.SoftKeyView android:id="@id/key_pos_9key_2" android:layout_width="0dp" android:layout_height="0dp" android:layout_row="0" android:layout_column="2" android:layout_rowWeight="1.0" android:layout_columnWeight="1.0" android:layout_gravity="fill" style="@style/SoftKey.SmallInset" />
     <com.google.android.apps.inputmethod.libs.framework.keyboard.SoftKeyView android:id="@id/key_pos_9key_3" android:layout_width="0dp" android:layout_height="0dp" android:layout_row="0" android:layout_column="3" android:layout_rowWeight="1.0" android:layout_columnWeight="1.0" android:layout_gravity="fill" style="@style/SoftKey.SmallInset" />
     <com.google.android.apps.inputmethod.libs.framework.keyboard.SoftKeyView android:id="@id/key_pos_del" android:layout_width="0dp" android:layout_height="0dp" android:layout_row="0" android:layout_column="4" android:layout_rowWeight="1.0" android:layout_columnWeight="1.0" android:layout_gravity="fill" style="@style/SoftKey.SmallInset.Dark.InColumn" />
@@ -53,9 +53,8 @@ def patch_iphone_nine_key_layout(decoded: Path) -> None:
     <com.google.android.apps.inputmethod.libs.framework.keyboard.SoftKeyView android:id="@id/key_pos_shift" android:layout_width="0dp" android:layout_height="0dp" android:layout_row="2" android:layout_column="4" android:layout_rowSpan="2" android:layout_rowWeight="2.0" android:layout_columnWeight="1.0" android:layout_gravity="fill" style="@style/SoftKey.Bottom.ImeAction.InColumn" />
 
     <com.google.android.apps.inputmethod.libs.framework.keyboard.SoftKeyView android:id="@id/key_pos_bottom_symbol_1" android:layout_width="0dp" android:layout_height="0dp" android:layout_row="3" android:layout_column="0" android:layout_rowWeight="1.0" android:layout_columnWeight="1.0" android:layout_gravity="fill" style="@style/SoftKey.Bottom.Dark" />
-    <com.google.android.apps.inputmethod.libs.framework.keyboard.SoftKeyView android:id="@id/iphone_9key_punctuation" android:layout_width="0dp" android:layout_height="0dp" android:layout_row="3" android:layout_column="1" android:layout_rowWeight="1.0" android:layout_columnWeight="1.0" android:layout_gravity="fill" style="@style/SoftKey.Bottom" />
-    <com.google.android.apps.inputmethod.libs.framework.keyboard.SoftKeyView android:id="@id/key_pos_digit_0" android:layout_width="0dp" android:layout_height="0dp" android:layout_row="3" android:layout_column="2" android:layout_rowWeight="1.0" android:layout_columnWeight="1.0" android:layout_gravity="fill" style="@style/SoftKey.Bottom" />
-    <com.google.android.apps.inputmethod.libs.framework.keyboard.SoftKeyView android:id="@id/key_pos_space" android:layout_width="0dp" android:layout_height="0dp" android:layout_row="3" android:layout_column="3" android:layout_rowWeight="1.0" android:layout_columnWeight="1.0" android:layout_gravity="fill" style="@style/SoftKey.Bottom.Space" />
+    <com.google.android.apps.inputmethod.libs.framework.keyboard.SoftKeyView android:id="@id/iphone_9key_select_pinyin" android:layout_width="0dp" android:layout_height="0dp" android:layout_row="3" android:layout_column="1" android:layout_rowWeight="1.0" android:layout_columnWeight="1.0" android:layout_gravity="fill" style="@style/SoftKey.Bottom" />
+    <com.google.android.apps.inputmethod.libs.framework.keyboard.SoftKeyView android:id="@id/key_pos_space" android:layout_width="0dp" android:layout_height="0dp" android:layout_row="3" android:layout_column="2" android:layout_columnSpan="2" android:layout_rowWeight="1.0" android:layout_columnWeight="1.0" android:layout_gravity="fill" style="@style/SoftKey.Bottom.Space" />
 </GridLayout>
 '''
     weighted_grid_rows = []
@@ -89,50 +88,61 @@ def patch_iphone_nine_key_layout(decoded: Path) -> None:
     <item type="id" name="iphone_9key_left_symbol" />
     <item type="id" name="iphone_9key_left_english" />
     <item type="id" name="iphone_9key_punctuation" />
+    <item type="id" name="iphone_9key_select_pinyin" />
     <item type="id" name="softkey_iphone_9key_left_number" />
     <item type="id" name="softkey_iphone_9key_left_symbols" />
     <item type="id" name="softkey_iphone_9key_left_english" />
     <item type="id" name="softkey_iphone_9key_zero" />
+    <item type="id" name="softkey_iphone_9key_select_pinyin" />
+    <item type="id" name="softkey_iphone_9key_punctuation" />
 </resources>''')
     public = decoded / "res/values/public.xml"
     replace_once(public, '</resources>', '''    <public type="id" name="iphone_9key_left_123" id="0x7f0f06eb" />
     <public type="id" name="iphone_9key_left_symbol" id="0x7f0f06ec" />
     <public type="id" name="iphone_9key_left_english" id="0x7f0f06ed" />
     <public type="id" name="iphone_9key_punctuation" id="0x7f0f06ee" />
+    <public type="id" name="iphone_9key_select_pinyin" id="0x7f0f06f5" />
     <public type="id" name="softkey_iphone_9key_left_number" id="0x7f0f06ef" />
     <public type="id" name="softkey_iphone_9key_left_symbols" id="0x7f0f06f0" />
     <public type="id" name="softkey_iphone_9key_left_english" id="0x7f0f06f1" />
     <public type="id" name="softkey_iphone_9key_zero" id="0x7f0f06f2" />
+    <public type="id" name="softkey_iphone_9key_select_pinyin" id="0x7f0f06f3" />
+    <public type="id" name="softkey_iphone_9key_punctuation" id="0x7f0f06f4" />
 </resources>''')
 
     # Keep these labels local to the iPhone layout so other keyboards are unchanged.
     function_keys = decoded / "res/xml/softkeys_function.xml"
-    replace_once(function_keys, "</softkeys>", '''    <softkey id="@id/softkey_iphone_9key_left_number" layout="@layout/softkey_function_key_label" multi_touch="true" content_description="@string/symbol_keyboard_key_content_desc">
-      <action type="PRESS" keycode="SWITCH_TO_NON_PRIME_KEYBOARD" data="symbol" />
+    replace_once(function_keys, "</softkeys>", '''    <softkey id="@id/softkey_iphone_9key_left_number" layout="@layout/softkey_function_key_label" multi_touch="true" content_description="@string/digit_keyboard_key_content_desc">
+      <action type="PRESS" keycode="SWITCH_KEYBOARD" data="digit" />
       <label location="@id/label" value="123" />
     </softkey>
     <softkey id="@id/softkey_iphone_9key_left_symbols" layout="@layout/softkey_function_key_label" multi_touch="true" content_description="@string/symbol_keyboard_key_content_desc">
-      <action type="PRESS" keycode="SWITCH_KEYBOARD" data="symbol" />
-      <label location="@id/label" value="!@#" />
+      <action type="PRESS" keycode="SWITCH_TO_NON_PRIME_KEYBOARD" data="symbol" />
+      <label location="@id/label" value="#@¥" />
     </softkey>
     <softkey id="@id/softkey_iphone_9key_left_english" layout="@layout/softkey_function_key_label" multi_touch="true" content_description="@string/english_keyboard_key_content_desc">
       <action type="PRESS" keycode="SWITCH_TO_NEXT_LANGUAGE" />
       <label location="@id/label" value="ABC" />
     </softkey>
-</softkeys>''')
-    common_keys = decoded / "res/xml/softkeys_function_zh_common.xml"
-    replace_once(common_keys, "</softkeys>", '''    <softkey id="@id/softkey_iphone_9key_zero" layout="@layout/softkey_function_key_label" content_description="0">
-      <action type="PRESS" keycode="KEYCODE_0" data="0" intention="COMMIT" />
-      <label location="@id/label" value="0" />
+    <softkey id="@id/softkey_iphone_9key_select_pinyin" layout="@layout/softkey_function_key_label" multi_touch="true" content_description="选择拼音">
+      <action type="PRESS" keycode="SWITCH_KEYBOARD" data="prime" />
+      <label location="@id/label" value="选拼音" />
+    </softkey>
+    <softkey id="@id/softkey_iphone_9key_punctuation" layout="@layout/softkey_label_9key_1" popup_timing="ON_GESTURE" content_description="@string/ninekey_1_key_content_desc">
+      <action type="PRESS" keycode="SHOW_PUNCTUATION_CANDIDATES" intention="DECODE" />
+      <action type="LONG_PRESS" data="1" keycode="KEYCODE_1" intention="COMMIT" popup_label="1" popup_layout="@layout/popup_square_bubble" />
+      <label location="@id/label" value=",.?!" />
+      <label location="@id/label_sup" value="1" />
     </softkey>
 </softkeys>''')
-
     keymap = decoded / "res/xml/keymapping_body_zh_cn_pinyin_9key_left_panel.xml"
     text = keymap.read_text(encoding="utf-8")
     text = text.replace('</framework>', '''    <key_mapping>
         <mapping view_id="@id/iphone_9key_left_123" key_id="@id/softkey_iphone_9key_left_number" />
+        <mapping view_id="@id/iphone_9key_punctuation" key_id="@id/softkey_iphone_9key_punctuation" />
         <mapping view_id="@id/iphone_9key_left_symbol" key_id="@id/softkey_iphone_9key_left_symbols" />
         <mapping view_id="@id/iphone_9key_left_english" key_id="@id/softkey_iphone_9key_left_english" />
+        <mapping view_id="@id/iphone_9key_select_pinyin" key_id="@id/softkey_iphone_9key_select_pinyin" />
     </key_mapping>
 </framework>''')
     keymap.write_text(text, encoding="utf-8", newline="\n")
@@ -142,13 +152,6 @@ def patch_iphone_nine_key_layout(decoded: Path) -> None:
     del_mapping = '<mapping view_id="@id/key_pos_del" key_id="@id/softkey_del"'
     if text.count(del_mapping) != 1:
         raise RuntimeError(f"Expected exactly one default delete mapping in {keymap}")
-    mapping_end = text.find(">", text.index(del_mapping))
-    line_end = text.find("\n", mapping_end)
-    if mapping_end < 0 or line_end < 0:
-        raise RuntimeError(f"Could not locate the end of the default delete mapping in {keymap}")
-    text = text[:line_end + 1] + '''        <mapping view_id="@id/key_pos_digit_0" key_id="@id/softkey_iphone_9key_zero" />
-        <mapping view_id="@id/iphone_9key_punctuation" key_id="@id/softkey_bottom_sentence_zh_popup_punctuation" />
-''' + text[line_end + 1:]
     text = text.replace('view_id="@id/key_pos_move_cursor" key_id="@id/softkey_move_cursor"',
                         'view_id="@id/key_pos_move_cursor" key_id="@id/softkey_switch_to_emoticon"')
     text = text.replace('view_id="@id/key_pos_move_cursor" key_id="@id/softkey_space_key"',
@@ -161,7 +164,7 @@ def patch_iphone_nine_key_layout(decoded: Path) -> None:
                         'view_id="@id/key_pos_shift" key_id="@id/softkey_enter"')
     keymap.write_text(text, encoding="utf-8", newline="\n")
 
-    # Give emoji its own key; put common punctuation and zero in adjacent cells.
+    # Give emoji its own key; punctuation and space keys occupy their own cells.
     keymap = decoded / "res/xml/keymapping_bottom_zh_cn_9key_symbol.xml"
     replace_once(
         keymap,
