@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 """Exercise the iPhone 9-key patch and verifier on a clean resource fixture."""
-
 from __future__ import annotations
 
 from pathlib import Path
@@ -35,7 +34,21 @@ def main() -> int:
         write(decoded / "res/values/public.xml", "<resources>\n</resources>\n")
         write(
             decoded / "res/xml/softkeys_function.xml",
-            "<framework>\n  <softkeys>\n  </softkeys>\n</framework>\n",
+            """<framework>
+  <softkeys>
+    <softkey id="@id/softkey_switch_to_next_language">
+      <action type="PRESS" keycode="SWITCH_TO_NEXT_LANGUAGE" data="globe" />
+      <icon location="@id/icon" value="@attr/IconGlobeEnabled" />
+    </softkey>
+    <softkey id="@id/softkey_switch_to_emoji">
+      <action type="PRESS" keycode="SWITCH_KEYBOARD" data="@string/action_key_popup_emoji_data" />
+    </softkey>
+    <softkey id="@id/softkey_switch_to_emoticon">
+      <action type="PRESS" keycode="SWITCH_KEYBOARD" data="@string/action_key_popup_emoticon_data" />
+    </softkey>
+  </softkeys>
+</framework>
+""",
         )
         write(
             decoded / "res/xml/keymapping_body_zh_cn_pinyin_9key_left_panel.xml",
@@ -81,19 +94,31 @@ def main() -> int:
             decoded / "res/xml/keymapping_bottom_zh_cn_9key_symbol.xml",
             '<framework>\n'
             '  <key_mapping>\n'
-            '    <mapping view_id="@id/key_pos_bottom_symbol_1" '
-            'key_id="@id/softkey_bottom_comma_zh_popup_settings" />\n'
+            '    <mapping view_id="@id/key_pos_bottom_symbol_1" key_id="@id/softkey_bottom_comma_zh_popup_settings" />\n'
+            '    <mapping view_id="@id/key_pos_bottom_symbol_2" key_id="@id/softkey_bottom_sentence_zh_popup_punctuation" />\n'
             '  </key_mapping>\n'
             '  <key_mapping state="SHIFT">\n'
-            '    <mapping view_id="@id/key_pos_bottom_symbol_1" '
-            'key_id="@id/softkey_bottom_comma_popup_settings" />\n'
+            '    <mapping view_id="@id/key_pos_bottom_symbol_1" key_id="@id/softkey_bottom_comma_popup_settings" />\n'
+            '    <mapping view_id="@id/key_pos_bottom_symbol_2" key_id="@id/softkey_bottom_sentence_popup_punctuation" />\n'
             '  </key_mapping>\n'
             '</framework>\n',
         )
         write(
             decoded / "res/xml/keymapping_zh_cn_pinyin_9key_space.xml",
-            '<framework><key_mapping><mapping view_id="@id/key_pos_space" '
-            'key_id="@id/softkey_9key_space_pinyin_zh" /></key_mapping></framework>\n',
+            '<framework>\n'
+            '  <key_mapping><mapping view_id="@id/key_pos_space" key_id="@id/softkey_9key_space_pinyin_zh" /></key_mapping>\n'
+            '  <key_mapping state="SHIFT_LOCK"><mapping view_id="@id/key_pos_space" key_id="@id/softkey_9key_space_zh_shifted" /></key_mapping>\n'
+            '  <key_mapping state="CANDIDATE_HIGHLIGHTED+SHIFT_LOCK"><mapping view_id="@id/key_pos_space" key_id="@id/softkey_9key_space_zh_shifted" /></key_mapping>\n'
+            '</framework>\n',
+        )
+        write(
+            decoded / "res/xml/softkeys_function_space_zh.xml",
+            '<framework><softkeys><softkey id="@id/softkey_9key_space_pinyin_zh">'
+            '<action type="PRESS" keycode="SPACE" data=" " />'
+            '<action type="LONG_PRESS" keycode="KEYCODE_0" data="0" intention="COMMIT" />'
+            '<label location="@id/label" value="@string/label_space_pinyin" />'
+            '<label location="@id/label_sup" value="0" />'
+            '</softkey></softkeys></framework>\n',
         )
 
         patch_iphone_nine_key_layout(decoded)
