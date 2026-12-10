@@ -21,14 +21,14 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def patch_iphone_nine_key_layout(decoded: Path) -> None:
-    """Reflow Chinese T9 into the five-column layout from the iPhone references."""
+    """Build the iPhone-style five-band keyboard with four full key rows."""
     layout = decoded / "res/layout/keyboard_9key_input_area.xml"
     grid = '''<?xml version="1.0" encoding="utf-8"?>
 <GridLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@id/t9_input_area"
     android:layout_width="match_parent"
     android:layout_height="0dp"
-    android:layout_weight="750.0"
+    android:layout_weight="1000.0"
     android:alignmentMode="alignBounds"
     android:columnCount="5"
     android:rowCount="4"
@@ -99,7 +99,7 @@ def patch_iphone_nine_key_layout(decoded: Path) -> None:
     text = keymap.read_text(encoding="utf-8")
     text = text.replace('</framework>', '''    <key_mapping>
         <mapping view_id="@id/iphone_9key_left_123" key_id="@id/softkey_switch_to_non_prime_keyboard" />
-        <mapping view_id="@id/iphone_9key_left_symbol" key_id="@id/softkey_bottom_comma_zh_popup_settings" />
+        <mapping view_id="@id/iphone_9key_left_symbol" key_id="@id/softkey_switch_to_symbols" />
         <mapping view_id="@id/iphone_9key_left_english" key_id="@id/softkey_switch_to_en" />
     </key_mapping>
 </framework>''')
