@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import math
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
@@ -36,14 +37,23 @@ def require(condition: bool, message: str) -> None:
         raise RuntimeError(message)
 
 
+def require_float(node: ET.Element, name: str, expected: float, message: str) -> None:
+    raw = node.get(ANDROID + name)
+    try:
+        actual = float(raw.removesuffix("dip").removesuffix("dp"))
+    except (AttributeError, ValueError):
+        raise RuntimeError(f"{message}: got {raw!r}") from None
+    require(math.isclose(actual, expected, rel_tol=0.0, abs_tol=1e-6), message)
+
+
 def verify(decoded: Path) -> None:
     layout = ET.parse(decoded / "res/layout/keyboard_9key_input_area.xml").getroot()
     require(layout.tag == "GridLayout", "Chinese 9-key must use the aligned grid")
     require(layout.get(ANDROID + "columnCount") == "5", "Chinese 9-key must have five columns")
     require(layout.get(ANDROID + "rowCount") == "4", "Chinese 9-key must have four key rows below the header")
-    require(layout.get(ANDROID + "layout_weight") == "1000.0",
-            "The grid must fill the keyboard body instead of leaving an empty bottom band")
-    require(layout.get(ANDROID + "layout_height") == "0dp", "Grid must share its parent's weighted height")
+    require_float(layout, "layout_weight", 1000.0,
+                  "The grid must fill the keyboard body instead of leaving an empty bottom band")
+    require_float(layout, "layout_height", 0.0, "Grid must share its parent's weighted height")
 
     views = {
         node.get(ANDROID + "id"): node
@@ -55,16 +65,15 @@ def verify(decoded: Path) -> None:
         node = views[view_id]
         require(node.get(ANDROID + "layout_row") == str(row), f"Wrong row for {view_id}")
         require(node.get(ANDROID + "layout_column") == str(column), f"Wrong column for {view_id}")
-        require(node.get(ANDROID + "layout_gravity") == "fill", f"Key must fill its aligned cell: {view_id}")
+        gravity = node.get(ANDROID + "layout_gravity")
+        require(gravity in ("fill", "0x00000077", "119"), f"Key must fill its aligned cell: {view_id}")
         if column == 0:
-            require(node.get(ANDROID + "layout_rowWeight") == "1.0",
-                    f"Each row needs one height weight: {view_id}")
+            require_float(node, "layout_rowWeight", 1.0, f"Each row needs one height weight: {view_id}")
         else:
             require(ANDROID + "layout_rowWeight" not in node.attrib,
                     f"Row weight must be declared once: {view_id}")
         if row == 0:
-            require(node.get(ANDROID + "layout_columnWeight") == "1.0",
-                    f"Each column needs one width weight: {view_id}")
+            require_float(node, "layout_columnWeight", 1.0, f"Each column needs one width weight: {view_id}")
         else:
             require(ANDROID + "layout_columnWeight" not in node.attrib,
                     f"Column weight must be declared once: {view_id}")
