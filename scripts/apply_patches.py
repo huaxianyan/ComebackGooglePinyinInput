@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def patch_iphone_nine_key_layout(decoded: Path) -> None:
-    """Build the iPhone-style five-band keyboard with four full key rows."""
+    """Build the aligned iPhone-style 9-key layout and its dedicated controls."""
     layout = decoded / "res/layout/keyboard_9key_input_area.xml"
     grid = '''<?xml version="1.0" encoding="utf-8"?>
 <GridLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -53,8 +53,9 @@ def patch_iphone_nine_key_layout(decoded: Path) -> None:
     <com.google.android.apps.inputmethod.libs.framework.keyboard.SoftKeyView android:id="@id/key_pos_shift" android:layout_width="0dp" android:layout_height="0dp" android:layout_row="2" android:layout_column="4" android:layout_rowSpan="2" android:layout_rowWeight="2.0" android:layout_columnWeight="1.0" android:layout_gravity="fill" style="@style/SoftKey.Bottom.ImeAction.InColumn" />
 
     <com.google.android.apps.inputmethod.libs.framework.keyboard.SoftKeyView android:id="@id/key_pos_bottom_symbol_1" android:layout_width="0dp" android:layout_height="0dp" android:layout_row="3" android:layout_column="0" android:layout_rowWeight="1.0" android:layout_columnWeight="1.0" android:layout_gravity="fill" style="@style/SoftKey.Bottom.Dark" />
-    <com.google.android.apps.inputmethod.libs.framework.keyboard.SoftKeyView android:id="@id/key_pos_switch_to_next_language" android:layout_width="0dp" android:layout_height="0dp" android:layout_row="3" android:layout_column="1" android:layout_rowWeight="1.0" android:layout_columnWeight="1.0" android:layout_gravity="fill" style="@style/SoftKey.Bottom" />
-    <com.google.android.apps.inputmethod.libs.framework.keyboard.SoftKeyView android:id="@id/key_pos_space" android:layout_width="0dp" android:layout_height="0dp" android:layout_row="3" android:layout_column="2" android:layout_columnSpan="2" android:layout_rowWeight="1.0" android:layout_columnWeight="2.0" android:layout_gravity="fill" style="@style/SoftKey.Bottom.Space" />
+    <com.google.android.apps.inputmethod.libs.framework.keyboard.SoftKeyView android:id="@id/iphone_9key_punctuation" android:layout_width="0dp" android:layout_height="0dp" android:layout_row="3" android:layout_column="1" android:layout_rowWeight="1.0" android:layout_columnWeight="1.0" android:layout_gravity="fill" style="@style/SoftKey.Bottom" />
+    <com.google.android.apps.inputmethod.libs.framework.keyboard.SoftKeyView android:id="@id/key_pos_digit_0" android:layout_width="0dp" android:layout_height="0dp" android:layout_row="3" android:layout_column="2" android:layout_rowWeight="1.0" android:layout_columnWeight="1.0" android:layout_gravity="fill" style="@style/SoftKey.Bottom" />
+    <com.google.android.apps.inputmethod.libs.framework.keyboard.SoftKeyView android:id="@id/key_pos_space" android:layout_width="0dp" android:layout_height="0dp" android:layout_row="3" android:layout_column="3" android:layout_rowWeight="1.0" android:layout_columnWeight="1.0" android:layout_gravity="fill" style="@style/SoftKey.Bottom.Space" />
 </GridLayout>
 '''
     weighted_grid_rows = []
@@ -82,44 +83,96 @@ def patch_iphone_nine_key_layout(decoded: Path) -> None:
         "",
     )
 
-    # Three new left rail slots need fixed IDs because the framework dispatches
-    # softkey actions by view ID. Keep them after the original public ID range.
+    # Custom view and softkey IDs stay after the original public ID range.
     ids = decoded / "res/values/ids.xml"
     replace_once(ids, '</resources>', '''    <item type="id" name="iphone_9key_left_123" />
     <item type="id" name="iphone_9key_left_symbol" />
     <item type="id" name="iphone_9key_left_english" />
+    <item type="id" name="iphone_9key_punctuation" />
+    <item type="id" name="softkey_iphone_9key_left_number" />
+    <item type="id" name="softkey_iphone_9key_left_symbols" />
+    <item type="id" name="softkey_iphone_9key_left_english" />
+    <item type="id" name="softkey_iphone_9key_zero" />
 </resources>''')
     public = decoded / "res/values/public.xml"
     replace_once(public, '</resources>', '''    <public type="id" name="iphone_9key_left_123" id="0x7f0f06eb" />
     <public type="id" name="iphone_9key_left_symbol" id="0x7f0f06ec" />
     <public type="id" name="iphone_9key_left_english" id="0x7f0f06ed" />
+    <public type="id" name="iphone_9key_punctuation" id="0x7f0f06ee" />
+    <public type="id" name="softkey_iphone_9key_left_number" id="0x7f0f06ef" />
+    <public type="id" name="softkey_iphone_9key_left_symbols" id="0x7f0f06f0" />
+    <public type="id" name="softkey_iphone_9key_left_english" id="0x7f0f06f1" />
+    <public type="id" name="softkey_iphone_9key_zero" id="0x7f0f06f2" />
 </resources>''')
+
+    # Keep these labels local to the iPhone layout so other keyboards are unchanged.
+    function_keys = decoded / "res/xml/softkeys_function.xml"
+    replace_once(function_keys, "</softkeys>", '''    <softkey id="@id/softkey_iphone_9key_left_number" layout="@layout/softkey_function_key_label" multi_touch="true" content_description="@string/symbol_keyboard_key_content_desc">
+      <action type="PRESS" keycode="SWITCH_TO_NON_PRIME_KEYBOARD" data="symbol" />
+      <label location="@id/label" value="123" />
+    </softkey>
+    <softkey id="@id/softkey_iphone_9key_left_symbols" layout="@layout/softkey_function_key_label" multi_touch="true" content_description="@string/symbol_keyboard_key_content_desc">
+      <action type="PRESS" keycode="SWITCH_KEYBOARD" data="symbol" />
+      <label location="@id/label" value="!@#" />
+    </softkey>
+    <softkey id="@id/softkey_iphone_9key_left_english" layout="@layout/softkey_function_key_label" multi_touch="true" content_description="@string/english_keyboard_key_content_desc">
+      <action type="PRESS" keycode="SWITCH_TO_NEXT_LANGUAGE" />
+      <label location="@id/label" value="ABC" />
+    </softkey>
+</softkeys>''')
+    common_keys = decoded / "res/xml/softkeys_function_zh_common.xml"
+    replace_once(common_keys, "</softkeys>", '''    <softkey id="@id/softkey_iphone_9key_zero" layout="@layout/softkey_function_key_label" content_description="0">
+      <action type="PRESS" keycode="KEYCODE_0" data="0" intention="COMMIT" />
+      <label location="@id/label" value="0" />
+    </softkey>
+</softkeys>''')
 
     keymap = decoded / "res/xml/keymapping_body_zh_cn_pinyin_9key_left_panel.xml"
     text = keymap.read_text(encoding="utf-8")
     text = text.replace('</framework>', '''    <key_mapping>
-        <mapping view_id="@id/iphone_9key_left_123" key_id="@id/softkey_switch_to_non_prime_keyboard" />
-        <mapping view_id="@id/iphone_9key_left_symbol" key_id="@id/softkey_switch_to_symbols" />
-        <mapping view_id="@id/iphone_9key_left_english" key_id="@id/softkey_switch_to_en" />
+        <mapping view_id="@id/iphone_9key_left_123" key_id="@id/softkey_iphone_9key_left_number" />
+        <mapping view_id="@id/iphone_9key_left_symbol" key_id="@id/softkey_iphone_9key_left_symbols" />
+        <mapping view_id="@id/iphone_9key_left_english" key_id="@id/softkey_iphone_9key_left_english" />
     </key_mapping>
 </framework>''')
     keymap.write_text(text, encoding="utf-8", newline="\n")
 
     keymap = decoded / "res/xml/keymapping_body_zh_cn_pinyin_9key_right_panel.xml"
     text = keymap.read_text(encoding="utf-8")
+    del_mapping = '<mapping view_id="@id/key_pos_del" key_id="@id/softkey_del"'
+    if text.count(del_mapping) != 1:
+        raise RuntimeError(f"Expected exactly one default delete mapping in {keymap}")
+    mapping_end = text.find(">", text.index(del_mapping))
+    line_end = text.find("\n", mapping_end)
+    if mapping_end < 0 or line_end < 0:
+        raise RuntimeError(f"Could not locate the end of the default delete mapping in {keymap}")
+    text = text[:line_end + 1] + '''        <mapping view_id="@id/key_pos_digit_0" key_id="@id/softkey_iphone_9key_zero" />
+        <mapping view_id="@id/iphone_9key_punctuation" key_id="@id/softkey_bottom_sentence_zh_popup_punctuation" />
+''' + text[line_end + 1:]
     text = text.replace('view_id="@id/key_pos_move_cursor" key_id="@id/softkey_move_cursor"',
-                        'view_id="@id/key_pos_move_cursor" key_id="@id/softkey_ci"')
+                        'view_id="@id/key_pos_move_cursor" key_id="@id/softkey_switch_to_emoticon"')
+    text = text.replace('view_id="@id/key_pos_move_cursor" key_id="@id/softkey_space_key"',
+                        'view_id="@id/key_pos_move_cursor" key_id="@id/softkey_switch_to_emoticon"')
+    text = text.replace('view_id="@id/key_pos_move_cursor" key_id="@id/softkey_clear_all"',
+                        'view_id="@id/key_pos_move_cursor" key_id="@id/softkey_switch_to_emoticon"')
     text = text.replace('view_id="@id/key_pos_shift" key_id="@id/softkey_9key_zh_shift"',
                         'view_id="@id/key_pos_shift" key_id="@id/softkey_enter"')
     text = text.replace('view_id="@id/key_pos_shift" key_id="@id/softkey_9key_zh_shift_locked"',
                         'view_id="@id/key_pos_shift" key_id="@id/softkey_enter"')
     keymap.write_text(text, encoding="utf-8", newline="\n")
 
-    keymap = decoded / "res/xml/keymapping_9key_zh.xml"
-    text = keymap.read_text(encoding="utf-8")
-    text = text.replace('<key_mapping state="SHUANGPIN_MS_ZIGUANG">',
-                        '<key_mapping>\n        <mapping view_id="@id/key_pos_9key_1" key_id="@id/softkey_bottom_comma_zh" />\n    </key_mapping>\n    <key_mapping state="SHUANGPIN_MS_ZIGUANG">')
-    keymap.write_text(text, encoding="utf-8", newline="\n")
+    # Give emoji its own key; put common punctuation and zero in adjacent cells.
+    keymap = decoded / "res/xml/keymapping_bottom_zh_cn_9key_symbol.xml"
+    replace_once(
+        keymap,
+        'view_id="@id/key_pos_bottom_symbol_1" key_id="@id/softkey_bottom_comma_zh_popup_settings"',
+        'view_id="@id/key_pos_bottom_symbol_1" key_id="@id/softkey_switch_to_emoji"',
+    )
+    replace_once(
+        keymap,
+        'view_id="@id/key_pos_bottom_symbol_1" key_id="@id/softkey_bottom_comma_popup_settings"',
+        'view_id="@id/key_pos_bottom_symbol_1" key_id="@id/softkey_switch_to_emoji"',
+    )
 
 # Classes produced by generate_floating_keyboard_smali.py; anonymous ones get their own file.
 COMPAT_CLASS_PREFIXES = (
