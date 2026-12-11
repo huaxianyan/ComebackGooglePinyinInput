@@ -510,7 +510,7 @@ public final class GoogleNativeDictionaryBridge {
                 || source.value == null) {
             return null;
         }
-        if (source.tokens.length == 0 && !restoreMode) return null;
+        if (source.tokens.length == 0) return null;
         String phrase;
         try {
             phrase = normalizePhrase(source.value);
@@ -525,22 +525,20 @@ public final class GoogleNativeDictionaryBridge {
         // weights and parsing is all-or-nothing.
         if (source.count <= 0) return null;
         StringBuilder code = new StringBuilder();
-        int languageId = PINYIN_LANGUAGE_ID;
+        int emittedLanguage = PINYIN_LANGUAGE_ID;
         for (int index = 0; index < source.tokens.length; index++) {
-            if (source.languageIds[index] != PINYIN_LANGUAGE_ID) {
-                if (!restoreMode) return null;
-                if (source.languageIds[index] != languageId) {
-                    languageId = source.languageIds[index];
-                    if (code.length() > 0) code.append(' ');
-                    code.append('\\').append(languageId);
-                }
+            int languageId = source.languageIds[index];
+            if (languageId != PINYIN_LANGUAGE_ID && !restoreMode) return null;
+            if (languageId != emittedLanguage) {
+                emittedLanguage = languageId;
+                if (code.length() > 0) code.append(' ');
+                code.append('\\').append(emittedLanguage);
             }
             String token;
             try {
                 token = normalizeToken(source.tokens[index]);
             } catch (IllegalArgumentException unsupported) {
-                if (!restoreMode) return null;
-                token = source.tokens[index];
+                return null;
             }
             if (code.length() > 0) code.append(' ');
             code.append(token);
@@ -590,43 +588,67 @@ public final class GoogleNativeDictionaryBridge {
                 MutableDictionaryAccessorInterface.Entry.NO_EXPANSION);
     }
 
+    /**
+     * Canonical spelling of a code: lowercase tokens separated by single spaces.
+     *
+     * <p>A {@code \<language id>} token sets the language of the tokens after it, which is how the
+     * engine stores words that are not pinyin. Markers are re-emitted only where the language
+     * actually changes, and markers with no token behind them are dropped, so a code read back from
+     * the dictionary spells the same way as the code that produced it.
+     */
     private static String normalizeCode(String value, boolean restoreMode) {
         if (value == null) throw new IllegalArgumentException("Google pinyin is required");
         String trimmed = value.trim().toLowerCase(Locale.US);
-        if (trimmed.length() == 0) {
-            if (restoreMode) return "";
-            throw new IllegalArgumentException("Google pinyin is empty");
-        }
+        if (trimmed.length() == 0) throw new IllegalArgumentException("Google pinyin is empty");
         StringBuilder normalized = new StringBuilder(trimmed.length());
+        int languageId = PINYIN_LANGUAGE_ID;
+        int emittedLanguage = PINYIN_LANGUAGE_ID;
+        boolean wroteToken = false;
         for (String token : trimmed.split("\\s+")) {
             if (token.length() == 0) continue;
             if (token.charAt(0) == '\\') {
-                // The engine writes "\<language id>" ahead of tokens that are not pinyin, which is
-                // how English words end up in a user dictionary.
                 if (!restoreMode) {
                     throw new IllegalArgumentException("Google pinyin is not supported");
                 }
-                for (int index = 1; index < token.length(); index++) {
-                    if (!Character.isDigit(token.charAt(index))) {
-                        throw new IllegalArgumentException("Google pinyin is not supported");
-                    }
-                }
-                if (token.length() == 1) {
+                languageId = languageIdOf(token);
+                continue;
+            }
+            for (int index = 0; index < token.length(); index++) {
+                char character = token.charAt(index);
+                if (character < 'a' || character > 'z') {
                     throw new IllegalArgumentException("Google pinyin is not supported");
                 }
-            } else {
-                for (int index = 0; index < token.length(); index++) {
-                    char character = token.charAt(index);
-                    boolean pinyin = character >= 'a' && character <= 'z';
-                    if (!pinyin && !(restoreMode && Character.isDigit(character))) {
-                        throw new IllegalArgumentException("Google pinyin is not supported");
-                    }
-                }
+            }
+            if (languageId != emittedLanguage) {
+                emittedLanguage = languageId;
+                if (normalized.length() > 0) normalized.append(' ');
+                normalized.append('\\').append(emittedLanguage);
             }
             if (normalized.length() > 0) normalized.append(' ');
             normalized.append(token);
+            wroteToken = true;
         }
+        if (!wroteToken) throw new IllegalArgumentException("Google pinyin is empty");
         return normalized.toString();
+    }
+
+    private static int languageIdOf(String marker) {
+        if (marker.length() < 2) {
+            throw new IllegalArgumentException("Google pinyin is not supported");
+        }
+        for (int index = 1; index < marker.length(); index++) {
+            char character = marker.charAt(index);
+            if (character < '0' || character > '9') {
+                throw new IllegalArgumentException("Google pinyin is not supported");
+            }
+        }
+        try {
+            int languageId = Integer.parseInt(marker.substring(1));
+            if (languageId < 0) throw new IllegalArgumentException("Google pinyin is not supported");
+            return languageId;
+        } catch (NumberFormatException overflow) {
+            throw new IllegalArgumentException("Google pinyin is not supported");
+        }
     }
 
     private static String normalizeToken(String token) {

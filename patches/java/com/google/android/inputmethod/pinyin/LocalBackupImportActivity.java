@@ -98,10 +98,16 @@ public final class LocalBackupImportActivity extends Activity
                     message = imported.importedCount > 0
                             ? "已导入 " + imported.importedCount + " 条词条"
                             : "备份里没有可导入的词条";
-                    DictionarySafetyGuard.request(app);
                 } catch (Throwable failure) {
+                    // The exception text is English and may be null; the log keeps it for diagnosis
+                    // and the user only needs to know the import did not finish.
                     android.util.Log.e("PinyinImport", "backup import failed", failure);
-                    message = "导入未完成：" + failure.getMessage();
+                    message = "导入未完成，请检查备份文件后重试";
+                }
+                try {
+                    DictionarySafetyGuard.request(app);
+                } catch (Throwable ignored) {
+                    // A snapshot failure must not turn a finished import into a failure message.
                 }
                 final String text = message;
                 new android.os.Handler(android.os.Looper.getMainLooper()).post(new Runnable() {

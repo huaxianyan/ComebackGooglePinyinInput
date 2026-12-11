@@ -111,8 +111,8 @@ jobs:
             throw "Invalid VERSION_NAME: $($properties.VERSION_NAME)"
           }
           $versionCode = 0L
-          if (-not [long]::TryParse($properties.VERSION_CODE, [ref]$versionCode) -or $versionCode -le 4520385) {
-            throw "VERSION_CODE must be numeric and greater than the v2.0.0 code 4520385"
+          if (-not [long]::TryParse($properties.VERSION_CODE, [ref]$versionCode) -or $versionCode -le 4520430) {
+            throw "VERSION_CODE must be numeric and greater than the previous release code 4520430"
           }
           if ($env:GITHUB_REF -like 'refs/tags/*') {
             $expectedTag = "v$($properties.VERSION_NAME)"
@@ -231,6 +231,23 @@ jobs:
             --apktool work/tools/apktool.jar
           git diff --exit-code -- patches/smali/rimesync
           if ($LASTEXITCODE -ne 0) { throw "Generated Rime synchronization Smali is stale" }
+
+      - name: Verify reproducible dictionary Smali
+        shell: pwsh
+        run: |
+          python scripts/generate_dictsafety_smali.py `
+            --android-jar "$env:ANDROID_SDK_ROOT\platforms\android-36\android.jar" `
+            --jdk "$env:JAVA_HOME" `
+            --build-tools "$env:ANDROID_SDK_ROOT\build-tools\36.0.0" `
+            --apktool work/tools/apktool.jar
+          git diff --exit-code -- patches/smali/dictsafety
+          if ($LASTEXITCODE -ne 0) { throw "Generated dictionary Smali is stale" }
+
+      - name: Verify comment language
+        shell: pwsh
+        run: |
+          python scripts/verify_comment_language.py
+          if ($LASTEXITCODE -ne 0) { throw "Comments must be English" }
 
       - name: Verify reproducible theme-slot Smali
         shell: pwsh

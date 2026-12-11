@@ -600,6 +600,43 @@ public final class RimeUserDbSnapshotTest {
         GoogleNativeDictionaryBridge.planBackupImport(backup);
     require(plan.changes.size() == 3, "distinct entries survive planning");
     require(plan.skippedCount == 2, "a duplicate spelling and a bad row are counted");
+    java.util.Map<String, Integer> counts = new java.util.HashMap<String, Integer>();
+    for (GoogleNativeDictionaryBridge.Change change : plan.changes) {
+      counts.put(change.phrase, Integer.valueOf(change.count));
+    }
+    require(counts.get("妈妈").intValue() == 100, "the restored weight is the backup's weight");
+    require(counts.get("你好").intValue() == 102, "the second weight survives planning");
+    require(counts.get("\ud842\udfb7").intValue() == 50,
+        "a supplementary-plane single character keeps its weight");
+
+    // \N is a language marker, not data: the engine uses it for words that are not pinyin.
+    // A code has to read back the way it was written, otherwise verification fails after the
+    // batch is already on disk.
+    byte[] english = utf16Backup("# backup\n"
+        + "bilibili\t1\t\\0 b i l i b i l i\n"
+        + "IQ\t7\t\\0 i q\n"
+        + "嗯\t9\t\\0 a \\0 b\n"
+        + "啊\t8\t\\16 a\n"
+        + "哦\t6\t\\00 a\n"
+        + "吧\t5\ta b \\0\n"
+        + "呀\t4\t\\0\n");
+    GoogleNativeDictionaryBridge.ImportPlan englishPlan =
+        GoogleNativeDictionaryBridge.planBackupImport(english);
+    java.util.Map<String, String> codes = new java.util.HashMap<String, String>();
+    for (GoogleNativeDictionaryBridge.Change change : englishPlan.changes) {
+      codes.put(change.phrase, change.code);
+    }
+    require("\\0 b i l i b i l i".equals(codes.get("bilibili")),
+        "a non-pinyin code keeps its language marker");
+    require("\\0 i q".equals(codes.get("IQ")),
+        "every token of a non-pinyin code carries the marker");
+    require("\\0 a b".equals(codes.get("嗯")),
+        "a repeated marker is folded instead of spelling the code two ways");
+    require("a".equals(codes.get("啊")), "an explicit pinyin marker is redundant and dropped");
+    require("\\0 a".equals(codes.get("哦")), "leading zeros in a marker are folded");
+    require("a b".equals(codes.get("吧")), "a marker with no token behind it is dropped");
+    require(!codes.containsKey("呀"), "a code with no token at all is not plannable");
+    require(englishPlan.skippedCount == 1, "only the empty code is skipped");
   }
 }
 '''

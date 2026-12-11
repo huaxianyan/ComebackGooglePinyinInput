@@ -199,3 +199,47 @@ issue #15 报「导入用户词典备份」弹「导入未完成：single-charac
 - `application_id` 不是正式包名时，`versionName` 追加 `-pt-<8 位提交号>`，例如 `2.1.12-pt-b2473411`
 - APK 文件名沿用 `EXPECTED_VERSION_NAME`，artifact 名追加同样的后缀
 - 发布说明仍然按 `BASE_VERSION_NAME` 找 `docs/releases/v<基础版本>.md`，否则测试构建会找不到文件
+
+## 第六轮：四路 reviewer 与阻塞项修复
+
+四路 reviewer（语义与状态机 / 字符与快照往返 / 测试有效性 / 对外可见与发布风险）并行跑完，确认成立的阻塞项：
+
+1. **`\N` 标记往返不互逆**。`canonicalEntry` 只在语言不等于 16 时输出标记，且永不把语言写回 16，
+   于是 `\0 a \16 b`、`\16 a`、`\0 a \0 b`、`\00 a`、`a b \0`、裸 `\0` 这些码写库后读回得到不同的键，
+   `verifyPersisted` 在**已经落盘之后**抛异常，用户看到「导入未完成」而数据其实进去了
+2. **`Integer.parseInt` 没有范围校验**：`\4294967296` 能通过规划，写入时抛 `NumberFormatException`，整批中止
+3. **恢复模式放行 Unicode 数字**（`Character.isDigit`），阿拉伯数字、全角数字能进标记，键又对不上
+4. **失败提示拼接英文异常原文**，`InvocationTargetException.getMessage()` 还是 null
+5. **`DictionarySafetyGuard.request` 在 try 内**，它抛异常会把成功的导入报成失败
+6. **`patches/smali/dictsafety` 没有 CI 一致性门禁**：`verify_generated_sources.py` 只比 mtime，
+   CI 全新 checkout 恒通过。本轮改的正是 `DictionaryBackupText`，漏重跑就会发一个仍丢单字的包
+7. **`verify_comment_language.py` 不在 CI**，且 fixture 里有两行中文注释
+
+改法：
+
+- `normalizeCode` 与 `canonicalEntry` 共用一条规范：标记只在语言切换处出现（包括切回 16），
+  没有 token 跟随的标记丢弃，`\00` 折成 `\0`，非字母 token 一律拒绝；`languageIdOf` 做 ASCII 数字与范围校验
+- 0-token 记录在两侧都视为不可见（引擎的 `getAllEntries()` 本来也不返回它们）
+- 失败提示固定为「导入未完成，请检查备份文件后重试」，原文进日志
+- `DictionarySafetyGuard.request` 移出 try，单独 catch
+- CI 增加 `generate_dictsafety_smali.py` + `git diff --exit-code -- patches/smali/dictsafety` 与 `verify_comment_language.py`
+- fixture 的中文注释翻成英文
+
+真机复验（`work/marker-probe.txt`，8 行含全部畸形码）：
+
+```
+已导入 7 条词条
+```
+
+导出回读：`\0 a \0 b` → `\0 a b`、`\16 a` → `a`、`\00 a` → `\0 a`、`a b \0` → `a b`，
+只有标记的 `\0` 行被跳过，7 条全部入库，没有整批失败。
+
+顺带核实：那 3 条空码条目（`ji`/`mao`/`you`）来自**英文用户词库**，导出会把中英两份合并，
+不是我们的导入写进去的。中文这份的解析层一直把空码行当不可导入，第五轮「空码能恢复」的说法据此撤回。
+
+### 未处理
+
+- reviewer 提的「写盘前检查词库是否已塌陷」（文件长度与可读条目数不相称时拒绝导入）没做，
+  属于独立改进，另开一轮
+- `applyKeepingExisting`、`importBackup` 在主机测试里仍无调用点，恢复路径只有真机验证。
+  已补 `planBackupImport` 的码归一化断言，写入语义仍缺自动覆盖
