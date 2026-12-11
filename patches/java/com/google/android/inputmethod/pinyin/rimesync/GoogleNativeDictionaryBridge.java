@@ -62,15 +62,17 @@ public final class GoogleNativeDictionaryBridge {
             AbstractHmmEngineFactory engineFactory, byte[] backup) throws IOException {
         requireArguments(context, engineFactory);
         ImportPlan plan = planBackupImport(backup);
-        if (plan.changes.isEmpty()) return new ImportResult(0, plan.skippedCount);
+        if (plan.changes.isEmpty()) {
+            return new ImportResult(0, 0, plan.skippedCount);
+        }
         materializeDictionaryIfMissing(context, engineFactory);
         Result result = applyKeepingExisting(context, engineFactory, plan.changes);
         // persisted stays false when every entry was already present: nothing had to be written.
         if (!result.persisted && result.addedCount > 0) {
             throw nativeFailure(FAILURE_PERSIST, "Imported entries were not persisted");
         }
-        return new ImportResult(result.addedCount, plan.skippedCount
-                + result.existingCount + result.weightAdjustedCount);
+        return new ImportResult(result.addedCount, result.existingCount,
+                plan.skippedCount + result.weightAdjustedCount);
     }
 
     /**
@@ -722,11 +724,13 @@ public final class GoogleNativeDictionaryBridge {
 
     public static final class ImportResult {
         public final int addedCount;
-        public final int skippedCount;
+        public final int existingCount;
+        public final int unsupportedCount;
 
-        ImportResult(int addedCount, int skippedCount) {
+        ImportResult(int addedCount, int existingCount, int unsupportedCount) {
             this.addedCount = addedCount;
-            this.skippedCount = skippedCount;
+            this.existingCount = existingCount;
+            this.unsupportedCount = unsupportedCount;
         }
     }
 

@@ -17,22 +17,27 @@
 # instance fields
 .field public final addedCount:I
 
-.field public final skippedCount:I
+.field public final existingCount:I
+
+.field public final unsupportedCount:I
 
 
 # direct methods
-.method constructor <init>(II)V
+.method constructor <init>(III)V
     .locals 0
 
-    .line 727
+    .line 730
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    .line 728
+    .line 731
     iput p1, p0, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$ImportResult;->addedCount:I
 
-    .line 729
-    iput p2, p0, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$ImportResult;->skippedCount:I
+    .line 732
+    iput p2, p0, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$ImportResult;->existingCount:I
 
-    .line 730
+    .line 733
+    iput p3, p0, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$ImportResult;->unsupportedCount:I
+
+    .line 734
     return-void
 .end method
