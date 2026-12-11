@@ -71,8 +71,8 @@ public final class GoogleNativeDictionaryBridge {
         if (!result.persisted && result.addedCount > 0) {
             throw nativeFailure(FAILURE_PERSIST, "Imported entries were not persisted");
         }
-        return new ImportResult(result.addedCount + result.existingCount
-                + result.weightAdjustedCount, plan.skippedCount);
+        return new ImportResult(result.addedCount + result.existingCount,
+                plan.skippedCount);
     }
 
     /**
