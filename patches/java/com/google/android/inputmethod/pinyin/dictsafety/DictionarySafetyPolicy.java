@@ -25,6 +25,25 @@ public final class DictionarySafetyPolicy {
     }
 
     /** True when the engine reads less than half of what this installation has seen before. */
+    /**
+     * True when a file that still holds its words is far larger than the readable count explains.
+     *
+     * <p>Answers are three-valued: {@code null} when there is no baseline to compare against,
+     * because a missing baseline says nothing about the file.
+     */
+    public static Boolean wordsLikelyStillOnDisk(long recordedBytes, long currentBytes,
+            int currentCount, int knownCount) {
+        if (recordedBytes <= 0L || currentBytes <= 0L) return null;
+        if (currentCount <= 0) {
+            // An empty read over a file that still has bytes is the case worth guarding: treating
+            // it as a real deletion would turn one failed read into permanent loss.
+            return Boolean.TRUE;
+        }
+        if (knownCount <= 0) return null;
+        long expected = recordedBytes * currentCount / knownCount;
+        return Boolean.valueOf(currentBytes > expected * 2L);
+    }
+
     public static boolean isCollapsed(int currentCount, int knownCount) {
         if (currentCount < 0) return false;
         if (knownCount <= 0) return false;

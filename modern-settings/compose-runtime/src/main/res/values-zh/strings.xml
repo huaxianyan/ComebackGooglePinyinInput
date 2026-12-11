@@ -84,6 +84,7 @@
     <string name="modern_settings_dictionary_import_confirm_title">导入用户词典备份？</string>
     <string name="modern_settings_dictionary_import_confirm_message">将「%1$s」合并到当前用户词典？</string>
     <string name="modern_settings_dictionary_import_action">导入</string>
+    <string name="modern_settings_dictionary_import_failed">导入失败，文件可能无效或无法读取。</string>
     <string name="modern_settings_dictionary_shortcuts_section">自定义短语</string>
     <string name="modern_settings_dictionary_enable_shortcuts">启用自定义短语</string>
     <string name="modern_settings_dictionary_edit_shortcuts">编辑自定义短语</string>

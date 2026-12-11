@@ -58,7 +58,7 @@ issue #15 报「导入用户词典备份」弹「导入未完成：single-charac
 `prepare` 遇到 ADD 且词典里已存在同名键时抛 `FAILURE_STALE`，提示「导入未完成：Google synchronization preview is stale」。
 备份本质是要导回自己的词典，几乎必然重合，所以这条几乎一定触发。
 
-改法：新增 `GoogleNativeDictionaryBridge.applyKeepingExisting`，沿用 `applyInternal` 的容错分支，已有条目计入 `Result.existingCount` 而不是中止。严格路径（Rime 同步）不动。
+改法：新增 `GoogleNativeDictionaryBridge.applyRestore`，沿用 `applyInternal` 的容错分支，已有条目计入 `Result.existingCount` 而不是中止。严格路径（Rime 同步）不动。
 
 ### 问题二：权重被引擎改写导致整批中止
 
@@ -241,7 +241,7 @@ issue #15 报「导入用户词典备份」弹「导入未完成：single-charac
 
 - reviewer 提的「写盘前检查词库是否已塌陷」（文件长度与可读条目数不相称时拒绝导入）没做，
   属于独立改进，另开一轮
-- `applyKeepingExisting`、`importBackup` 在主机测试里仍无调用点，恢复路径只有真机验证。
+- `applyRestore`、`importBackup` 在主机测试里仍无调用点，恢复路径只有真机验证。
   已补 `planBackupImport` 的码归一化断言，写入语义仍缺自动覆盖
 
 ## 第七轮：按语言分流到两个词库
@@ -258,7 +258,7 @@ issue #15 报「导入用户词典备份」弹「导入未完成：single-charac
 改法：
 
 - `importBackup` 增加英文工厂参数，按码里有没有语言标记分成两批，各自
-  `materializeDictionaryIfMissing` + `applyKeepingExisting`，条数相加
+  `materializeDictionaryIfMissing` + `applyRestore`，条数相加
 - `materializeDictionaryIfMissing` 改为接受文件名，英文走 `user_dict_3_3_english`
 - `LocalBackupImportActivity` 取 `agb` 工厂传进去，取不到只记日志，这些行计入跳过而不是塞回中文词库
 
@@ -318,8 +318,37 @@ issue #15 报「导入用户词典备份」弹「导入未完成：single-charac
    `LocalBackupImportActivity` 在两个词库上各查一次，命中就提示「词库文件异常，请先在词典状态页检查后再导入」，
    不进入写入。放在调用方而不是桥接层，桥接层就不用依赖 dictsafety 包。
 4. **恢复路径的主机测试**。`test_rime_sync_protocol.py` 的假引擎加了 `weightDelta`，
-   新用例走 `applyKeepingExisting`：断言 3 条全部落盘、单字写入、非拼音码的每个 token 语言 id 都是 0、
+   新用例走 `applyRestore`：断言 3 条全部落盘、单字写入、非拼音码的每个 token 语言 id 都是 0、
    权重被改写时记 `weightAdjustedCount` 而不抛异常、第二次导入同份备份 `persisted == false` 且
    `existingCount == 3`（已有条目仍算导入成功）。
 
 真机复验：同份备份重复导入提示「已导入 6131 条词条」，说明塌陷检查没有误拦。
+
+## 第十轮：四路 review 的阻塞项
+
+四路 reviewer（分流与兜底 / 测试与门禁 / 对外可见 / 回归风险）并行跑完，成立的阻塞项与改法：
+
+1. **非中文 kind 的基线从来没建立过**。`capture` 在 `kind != CHINESE` 处直接返回，把
+   `KEY_KNOWN_FILE_SIZE` 的写入也一起跳过了，于是 `looksCollapsed(ENGLISH_USER)` 恒为 false，
+   英文词库的塌陷检查是死代码。改成先写文件大小基线，再决定要不要存条目快照
+2. **`ENGLISH` 的条目数与文件基线来自两份不同的东西**。它用 `agb`（对应 `user_dict_3_3_english`）
+   读条目，却用 `personal/Personal.en.dict` 的字节比。给枚举加 `entryCounts` 字段，
+   `ENGLISH` 只做文件级监控，省掉没有意义的比值
+3. **混合语言行整行进英文词库**。`iPhone手机` 这种 `\0 … \16 …` 的码原先按「含反斜杠」分流，
+   拼音段从此读不到。改成「每个 token 都是非拼音」才进英文词库，混合行留在拼音词库
+4. **状态页被英文可读性顶掉中文告警**。`!zhReadable || !enReadable` 会让英文词库读不出时整页停在
+   「检查未完成」，中文词条减半这条唯一的丢失告警就永远出不来。改成只有中文不可读才进错误态，
+   英文不可读时英文词条显示「暂时无法统计」而不是 0 条
+5. **清库把英文兜底也清了**。`forget` 遍历全部 kind，清中文词库时连带删掉英文两份的字节副本与基线。
+   改成只清 CHINESE
+6. **CI 门禁没盖住本轮改动最大的两份生成物**。`generate_rime_sync_smali.py` 会往 `patches/smali` 根目录
+   写 `DictionaryHealthStatusCompat*.smali`，`generate_dictionary_patch_smali.py` 在 CI 里根本没跑过。
+   两条 diff 门禁扩到实际路径，新增一步跑 dictionary-patch 生成器，并先 `git add -A -- patches/smali`
+   以覆盖新增的未跟踪文件
+
+补的测试：
+
+- `test_rime_sync_protocol.py`：`importBackup` 的分流三条（拼音行留中文库、非拼音行去英文库、
+  没有英文工厂时计入跳过且不污染中文库、混合行留中文库），`FakeContext` 补了 `getFileStreamPath`
+- `test_dictionary_safety.py`：把塌陷判据的算术抽到 `DictionarySafetyPolicy.wordsLikelyStillOnDisk`，
+  断言五种情形（无基线、空读但文件未变、文件远大于条目数、文件与条目同步变小、计数减半但文件同步）

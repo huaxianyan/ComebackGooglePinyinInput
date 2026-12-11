@@ -243,6 +243,12 @@ public final class DictionarySafetyGuard {
             record(store, "引擎尚未就绪，本次跳过");
             return;
         }
+        if (!kind.entryCounts) {
+            // The factory does not list this file's entries, so only the bytes can be watched.
+            capture(context, store, kind, factory, -1, 0);
+            store.rotate(true);
+            return;
+        }
         int readable = readableCount(context, factory);
         if (readable < 0) {
             record(store, "暂时读不出条目数，本次跳过");
@@ -376,7 +382,8 @@ public final class DictionarySafetyGuard {
         if (context == null) return;
         Context app = context.getApplicationContext();
         if (app == null) app = context;
-        for (DictionarySafetyKind kind : DictionarySafetyKind.values()) {
+        // The clear action only empties the pinyin dictionary; the English copies stay usable.
+        for (DictionarySafetyKind kind : new DictionarySafetyKind[] {DictionarySafetyKind.CHINESE}) {
             DictionarySafetyStore store = new DictionarySafetyStore(app, kind);
             new DictionaryFileSnapshot(app, kind).forget();
             store.preferences().edit()
@@ -397,28 +404,22 @@ public final class DictionarySafetyGuard {
      */
     private static Boolean entriesCouldStillBeOnDisk(Context context, DictionarySafetyKind kind,
             SharedPreferences preferences, int readable, int known) {
-        long recordedSize = preferences.getLong(DictionarySafetyStore.KEY_KNOWN_FILE_SIZE, 0L);
-        long currentSize = DictionarySafetyStore.mainDictionarySize(context, kind);
-        if (recordedSize <= 0L || currentSize <= 0L) return null;
-        if (readable <= 0) {
-            // The engine returning nothing while the file is still on disk at full size is the
-            // case most worth guarding. Calling it a real deletion gives up the recovery and lets
-            // one empty read become permanent loss.
-            return currentSize > 0L ? Boolean.TRUE : Boolean.FALSE;
-        }
-        long expected = recordedSize * readable / known;
-        return Boolean.valueOf(currentSize > expected * 2L);
+        return DictionarySafetyPolicy.wordsLikelyStillOnDisk(
+                preferences.getLong(DictionarySafetyStore.KEY_KNOWN_FILE_SIZE, 0L),
+                DictionarySafetyStore.mainDictionarySize(context, kind), readable, known);
     }
 
     /** Writes a snapshot of a dictionary that currently reads as healthy. */
     private static void capture(Context context, DictionarySafetyStore store,
             DictionarySafetyKind kind, Object factory,
             int readable, int known) {
-        if (kind != DictionarySafetyKind.CHINESE) {
-            // Only the Chinese engine lists its entries through the pinyin bridge; the English
-            // files are protected as bytes instead of entry snapshots.
-            return;
-        }
+        // Every kind records its file size, which is what looksCollapsed needs before anything
+        // can be compared; only the Chinese dictionary also stores an entry snapshot.
+        store.preferences().edit()
+                .putLong(DictionarySafetyStore.KEY_KNOWN_FILE_SIZE,
+                        DictionarySafetyStore.mainDictionarySize(context, kind))
+                .apply();
+        if (kind != DictionarySafetyKind.CHINESE) return;
         if (!DictionarySafetyPolicy.acceptsSnapshot(readable, known)) return;
         List<DictionarySafetySnapshot.Entry> entries = entries(store, context, factory);
         if (entries == null || entries.isEmpty()) {
@@ -427,10 +428,6 @@ public final class DictionarySafetyGuard {
         }
         DictionarySafetySnapshot snapshot = DictionarySafetySnapshot.of(readable, entries);
         List<DictionarySafetyStore.StoredSnapshot> stored = store.snapshots();
-        store.preferences().edit()
-                .putLong(DictionarySafetyStore.KEY_KNOWN_FILE_SIZE,
-                        DictionarySafetyStore.mainDictionarySize(context, kind))
-                .apply();
         if (!stored.isEmpty() && DictionarySafetyStore.fingerprint(stored.get(0).snapshot)
                 == DictionarySafetyStore.fingerprint(snapshot)) {
             return;

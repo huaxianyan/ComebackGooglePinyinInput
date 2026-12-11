@@ -68,11 +68,12 @@ public final class GoogleNativeDictionaryBridge {
     /**
      * Imports a backup into the dictionary each row belongs to.
      *
-     * <p>The engine keeps pinyin words in {@code user_dict_3_3} and every other word in
+     * <p>The engine keeps pinyin words in {@code user_dict_3_3} and words that are not pinyin in
      * {@code user_dict_3_3_english}, and each dictionary is only read by its own input path. A row
-     * whose code carries a language marker is written to the English dictionary; without one the
-     * row is counted as skipped, because writing it into the pinyin dictionary would put a word
-     * where nothing reads it.
+     * whose every token carries a non-pinyin language marker goes to the English dictionary; a row
+     * that mixes both kinds keeps to the pinyin one, which is the only dictionary that can hold
+     * both. Without an English factory the non-pinyin rows are counted as skipped, because writing
+     * them into the pinyin dictionary would put words where nothing reads them.
      */
     public static ImportResult importBackup(Context context,
             AbstractHmmEngineFactory engineFactory, AbstractHmmEngineFactory englishEngineFactory,
@@ -85,7 +86,7 @@ public final class GoogleNativeDictionaryBridge {
         List<Change> pinyin = new ArrayList<Change>();
         List<Change> others = new ArrayList<Change>();
         for (Change change : plan.changes) {
-            if (change.code.indexOf('\\') >= 0) others.add(change); else pinyin.add(change);
+            if (isNonPinyin(change.code)) others.add(change); else pinyin.add(change);
         }
         int skipped = plan.skippedCount;
         int restored = 0;
@@ -100,6 +101,26 @@ public final class GoogleNativeDictionaryBridge {
             }
         }
         return new ImportResult(restored, skipped);
+    }
+
+    /** True when every token of a canonical code is marked as something other than pinyin. */
+    private static boolean isNonPinyin(String code) {
+        int languageId = PINYIN_LANGUAGE_ID;
+        boolean sawToken = false;
+        for (String token : code.split(" ")) {
+            if (token.isEmpty()) continue;
+            if (token.charAt(0) == '\\') {
+                try {
+                    languageId = Integer.parseInt(token.substring(1));
+                } catch (NumberFormatException unreadable) {
+                    return false;
+                }
+                continue;
+            }
+            sawToken = true;
+            if (languageId == PINYIN_LANGUAGE_ID) return false;
+        }
+        return sawToken;
     }
 
     private static int writeBatch(Context context, AbstractHmmEngineFactory engineFactory,

@@ -62,6 +62,16 @@ public final class RimeUserDbSnapshotTest {
     if (!condition) throw new AssertionError(message);
   }
 
+  private static java.util.Set<String> valuesOf(FakeFactory factory) {
+    java.util.Set<String> values = new java.util.HashSet<String>();
+    for (Entry entry : factory.dictionary.durable) values.add(entry.value);
+    return values;
+  }
+
+  private static java.util.Set<String> setOf(String... values) {
+    return new java.util.HashSet<String>(java.util.Arrays.asList(values));
+  }
+
   private static byte[] utf16Backup(String text) throws Exception {
     java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
     out.write(new byte[] {(byte) 0xFF, (byte) 0xFE});
@@ -77,7 +87,17 @@ public final class RimeUserDbSnapshotTest {
         tokens, languageIds, phrase, count, false, true, 0);
   }
 
-  private static final class FakeContext extends Context {}
+  private static final class FakeContext extends Context {
+    private final java.io.File dir;
+
+    FakeContext() throws java.io.IOException {
+      dir = java.nio.file.Files.createTempDirectory("dict-fixture").toFile();
+    }
+
+    @Override public java.io.File getFileStreamPath(String name) {
+      return new java.io.File(dir, name);
+    }
+  }
 
   private static final class FakeFactory extends AbstractHmmEngineFactory {
     final FakeDictionary dictionary;
@@ -686,6 +706,37 @@ public final class RimeUserDbSnapshotTest {
         "importing the same backup twice writes nothing the second time");
     require(restoredAgain.restoredCount == 3,
         "entries that already exist still count as imported");
+
+    // The engine reads pinyin words from one dictionary and everything else from another, so a
+    // restore has to write each row where its own input path will find it.
+    byte[] splitBackup = utf16Backup("# backup\n"
+        + "妈妈\t100\tma ma\n"
+        + "bilibili\t3\t\\0 b i l i b i l i\n"
+        + "嗯\t9\t\\0 a \\0 b\n");
+    FakeFactory chineseDictionary = new FakeFactory(new java.util.ArrayList<Entry>(), 0);
+    FakeFactory englishDictionary = new FakeFactory(new java.util.ArrayList<Entry>(), 0);
+    GoogleNativeDictionaryBridge.ImportResult split = GoogleNativeDictionaryBridge.importBackup(
+        new FakeContext(), chineseDictionary, englishDictionary, splitBackup);
+    require(split.importedCount == 3, "every split row is reported as imported");
+    require(valuesOf(chineseDictionary).equals(setOf("妈妈")),
+        "a pinyin row stays in the pinyin dictionary");
+    require(valuesOf(englishDictionary).equals(setOf("bilibili", "嗯")),
+        "a row whose every token is marked non-pinyin goes to the English dictionary");
+    FakeFactory chineseOnly = new FakeFactory(new java.util.ArrayList<Entry>(), 0);
+    GoogleNativeDictionaryBridge.ImportResult noEnglish =
+        GoogleNativeDictionaryBridge.importBackup(new FakeContext(), chineseOnly, splitBackup);
+    require(noEnglish.importedCount == 1 && noEnglish.unsupportedCount == 2,
+        "without an English dictionary the non-pinyin rows are skipped and counted");
+    require(valuesOf(chineseOnly).equals(setOf("妈妈")),
+        "a skipped non-pinyin row is not written into the pinyin dictionary");
+    byte[] mixedBackup = utf16Backup("# backup\niPhone手机\t4\t\\0 i p h o n e \\16 shou ji\n");
+    FakeFactory mixedChinese = new FakeFactory(new java.util.ArrayList<Entry>(), 0);
+    FakeFactory mixedEnglish = new FakeFactory(new java.util.ArrayList<Entry>(), 0);
+    GoogleNativeDictionaryBridge.importBackup(
+        new FakeContext(), mixedChinese, mixedEnglish, mixedBackup);
+    require(valuesOf(mixedChinese).equals(setOf("iPhone手机")),
+        "a row that mixes pinyin and non-pinyin tokens keeps to the pinyin dictionary");
+    require(valuesOf(mixedEnglish).isEmpty(), "a mixed row does not go to the English dictionary");
   }
 }
 '''

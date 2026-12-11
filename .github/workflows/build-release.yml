@@ -229,7 +229,8 @@ jobs:
             --jdk "$env:JAVA_HOME" `
             --build-tools "$env:ANDROID_SDK_ROOT\build-tools\36.0.0" `
             --apktool work/tools/apktool.jar
-          git diff --exit-code -- patches/smali/rimesync
+          git add -A -- patches/smali
+          git diff --cached --exit-code -- patches/smali/rimesync patches/smali/DictionaryHealthStatusCompat.smali
           if ($LASTEXITCODE -ne 0) { throw "Generated Rime synchronization Smali is stale" }
 
       - name: Verify reproducible dictionary Smali
@@ -240,8 +241,21 @@ jobs:
             --jdk "$env:JAVA_HOME" `
             --build-tools "$env:ANDROID_SDK_ROOT\build-tools\36.0.0" `
             --apktool work/tools/apktool.jar
-          git diff --exit-code -- patches/smali/dictsafety
+          git add -A -- patches/smali
+          git diff --cached --exit-code -- patches/smali/dictsafety
           if ($LASTEXITCODE -ne 0) { throw "Generated dictionary Smali is stale" }
+
+      - name: Verify reproducible dictionary patch Smali
+        shell: pwsh
+        run: |
+          python scripts/generate_dictionary_patch_smali.py `
+            --android-jar "$env:ANDROID_SDK_ROOT\platforms\android-36\android.jar" `
+            --jdk "$env:JAVA_HOME" `
+            --build-tools "$env:ANDROID_SDK_ROOT\build-tools\36.0.0" `
+            --apktool work/tools/apktool.jar
+          git add -A -- patches/smali
+          git diff --cached --exit-code -- patches/smali/LocalBackupImportActivity.smali
+          if ($LASTEXITCODE -ne 0) { throw "Generated dictionary patch Smali is stale" }
 
       - name: Verify comment language
         shell: pwsh

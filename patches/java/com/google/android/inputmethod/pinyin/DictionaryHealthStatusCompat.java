@@ -99,14 +99,16 @@ public final class DictionaryHealthStatusCompat {
                 boolean zhReadable = nativeReadable(context, "bdt");
                 boolean enReadable = nativeReadable(context, "agb");
                 int entries = entryCount(context, "bdt");
-                int englishEntries = en.main ? entryCount(context, "agb") : 0;
+                // A missing English dictionary is an empty one; a file the engine cannot list is
+                // unknown, not zero.
+                int englishEntries = en.main ? entryCount(context, "agb") : (enReadable ? -1 : 0);
                 SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
                 int previousEntries = prefs.getInt(LAST_CHINESE_ENTRIES, 0);
                 boolean shrunk = entries >= 0 && previousEntries > 0 && entries * 2 < previousEntries;
                 int status = HEALTH_OK;
                 String summary = "中文词库可读取，英文词库可读取";
                 String repairNote = DictionarySafetyGuard.lastRepairNote(context);
-                if (!zhReadable || !enReadable) {
+                if (!zhReadable) {
                     status = HEALTH_ERROR;
                     summary = "词库检查未完成，请稍后重试";
                 } else if (!repairNote.isEmpty()) {

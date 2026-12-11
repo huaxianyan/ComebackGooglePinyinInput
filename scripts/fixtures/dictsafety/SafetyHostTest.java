@@ -40,7 +40,20 @@ public final class SafetyHostTest {
         require(parsed.entries.get(0).count == 139, "weight survives");
 
         require(DictionarySafetySnapshot.parse("") == null, "empty text rejected");
-        require(DictionarySafetySnapshot.parse("GPISAFETY\t1\n5\n") == null, "missing entries rejected");
+        // A file that kept its bytes while the readable count fell is the shape that has to block a
+    // whole-file rewrite, so the answer must not collapse to false when a baseline exists.
+    require(DictionarySafetyPolicy.wordsLikelyStillOnDisk(0L, 1000L, 0, 0) == null,
+        "without a baseline the file size says nothing");
+    require(Boolean.TRUE.equals(DictionarySafetyPolicy.wordsLikelyStillOnDisk(1000L, 1000L, 0, 600)),
+        "an empty read over an unchanged file means the words are still there");
+    require(Boolean.TRUE.equals(DictionarySafetyPolicy.wordsLikelyStillOnDisk(1000L, 3000L, 100, 600)),
+        "a file three times larger than the readable count explains is still holding words");
+    require(Boolean.FALSE.equals(DictionarySafetyPolicy.wordsLikelyStillOnDisk(1000L, 1000L, 600, 600)),
+        "a shrinking file with a matching count is a real deletion");
+    require(Boolean.FALSE.equals(DictionarySafetyPolicy.wordsLikelyStillOnDisk(1000L, 1000L, 300, 600)),
+        "a file that shrank with the count is a real deletion");
+
+    require(DictionarySafetySnapshot.parse("GPISAFETY\t1\n5\n") == null, "missing entries rejected");
         require(DictionarySafetySnapshot.parse("GPISAFETY\t2\n5\n") == null, "unknown version rejected");
         require(DictionarySafetySnapshot.parse("GPISAFETY\t1\n2\n以撒\tyi sa\t1\n") == null,
                 "truncated snapshot rejected instead of half applied");
