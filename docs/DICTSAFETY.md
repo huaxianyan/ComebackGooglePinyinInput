@@ -33,6 +33,7 @@
 - 引擎确实会读 `files/user_dict_3_3`，入口是 `AbstractHmmEngineFactory.enrollMutableDictionary`：先 `prepareForLoad`，再把 fd 和长度交给 `DataManager.enrollMutableDictionary`，失败才回落空词典。不要再写「引擎不加载」。
 - 导入走自己的路径（`DictionaryBackupText` 解析 + `GoogleNativeDictionaryBridge.importBackup`）。理由不是「原生坏了」：2026-11-12 用探针实测，原生 `user_dict_import` 任务与 `DictionaryImporter` 都完整保留权重（40 条 `count=190`、`getAllEntries=40`，persist 后重载一致）。历史上那次数十条权重归零是我们自己的 `prepare()` 重建 `Change` 时丢了 `count`，被误判成原生缺陷。保留自有路径的真实理由是整批原子发布（失败不落盘）：原生任务中途失败会留下部分词条，而 2026-11 那次 611 KB 半成品文件就是原生逐条写入留下的。验证方式用「立即备份」导出核对，不要只看状态页。
 - 导入按行容错：解析层丢弃的数据行与写不进去的行各自计数，记进 `ImportResult` 并写入 `PinyinImport` 日志；界面上只报成功条数（2026-12-11 用户要求，避免「跳过 M 条」被读成导入出错）。不再因为一条词条中止整批。判据是码点数而不是 UTF-16 长度，增补平面单字（`𠮷`）算单字。归一化后重复的行在 `planBackupImport` 里按 `Change.key` 去重，不能留给 `prepare`——那里遇到重复会抛 `duplicate Google change` 让整批失败。
+- 导入按语言分流：拼音词进 `user_dict_3_3`，带语言标记的词进 `user_dict_3_3_english`。英文字典由 `agb` 工厂持有，不是 `bdt`，写错词库的词条引擎读不到。状态页读不到英文词库，英文条数只能看文件大小。
 - 备份文本列顺序是引擎自己的「词、权重、拼音」，UTF-16LE、BOM、`#` 开头注释行。改解析或写盘两边都要对齐这个顺序。
 - 状态页「中文词条」是导出条目数（`GoogleNativeDictionaryBridge` 用 `getAllEntries().length`），不是 `getDictionaryCount()` 的权重之和。诊断原生计数时别把两者混在一起。
 - `DictionaryAutoBackupCompat`、`DictionaryAutoBackupSettingsCompat`、`LocalBackupImportActivity` 由 `scripts/generate_dictionary_patch_smali.py` 生成，健康页由 `generate_rime_sync_smali.py` 生成。2026-11-11 修过生成器只写外层类、不输出内部类的缺陷；改这几个类后要确认内部类 Smali 也跟着更新，旧内部类文件会被自动删除。

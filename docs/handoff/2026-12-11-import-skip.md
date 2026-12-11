@@ -243,3 +243,31 @@ issue #15 报「导入用户词典备份」弹「导入未完成：single-charac
   属于独立改进，另开一轮
 - `applyKeepingExisting`、`importBackup` 在主机测试里仍无调用点，恢复路径只有真机验证。
   已补 `planBackupImport` 的码归一化断言，写入语义仍缺自动覆盖
+
+## 第七轮：按语言分流到两个词库
+
+第六轮之后用户问「中文归中文、英文归英文吗」，答案是此前做不到：`importBackup` 只打开
+`MutableDictionaryType.USER_DICTIONARY`，英文词靠 `\0` 标记写进**中文词库**，
+而原生是分开写的。
+
+依据：`agb` 才是英文词库的工厂，它的 `getMutableDictionaryFileNames()` 返回 `d` 数组
+（`contacts_dict_3_3_english`、`user_dict_3_3_english`、`shortcuts_dict_3_3_english`）；
+`bdt` 返回不带 `_english` 的那组。两者都继承 `AbstractHmmEngineFactory`，同一套
+`enrollMutableDictionary` 就能写。
+
+改法：
+
+- `importBackup` 增加英文工厂参数，按码里有没有语言标记分成两批，各自
+  `materializeDictionaryIfMissing` + `applyKeepingExisting`，条数相加
+- `materializeDictionaryIfMissing` 改为接受文件名，英文走 `user_dict_3_3_english`
+- `LocalBackupImportActivity` 取 `agb` 工厂传进去，取不到只记日志，这些行计入跳过而不是塞回中文词库
+
+真机验证（清空两份词库后导入）：
+
+| 探针 | 结果 |
+| --- | --- |
+| `work/marker-probe.txt` 8 行 | 中文词库 3 条（`妈妈`、`啊`、`吧`），英文词库 4 条（`bilibili`、`IQ`、`嗯`、`哦`），提示「已导入 7 条词条」，导出 7 行无重复 |
+| 用户 6588 行备份 | 中文词库 6125 条（1.56 MB），英文词库 6 条（5 KB），提示「已导入 6131 条词条」，导出 6131 行，其中 6 行带 `\0` 标记，216 组同词不同码是多音字，没有同词同码的重复 |
+
+已知限制：状态页的「英文文件」一栏显示「尚无可读取的文件」，因为健康检查读不到英文词库
+（`DictionaryHealthStatusCompat` 里记过这点）。英文条数目前只能看文件大小，不能看状态页。

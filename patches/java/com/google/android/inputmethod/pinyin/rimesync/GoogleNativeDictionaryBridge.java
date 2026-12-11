@@ -28,6 +28,7 @@ public final class GoogleNativeDictionaryBridge {
 
     /** The user dictionary file the engine loads and saves. */
     private static final String USER_DICTIONARY_FILE = "user_dict_3_3";
+    private static final String ENGLISH_DICTIONARY_FILE = "user_dict_3_3_english";
     public static final int FAILURE_REBUILD = 8;
     public static final int FAILURE_EXPORT = 9;
     public static final int FAILURE_DATA = 10;
@@ -60,18 +61,55 @@ public final class GoogleNativeDictionaryBridge {
      */
     public static ImportResult importBackup(Context context,
             AbstractHmmEngineFactory engineFactory, byte[] backup) throws IOException {
+        return importBackup(context, engineFactory, null, backup);
+    }
+
+    /**
+     * Imports a backup into the dictionary each row belongs to.
+     *
+     * <p>The engine keeps pinyin words in {@code user_dict_3_3} and every other word in
+     * {@code user_dict_3_3_english}, and each dictionary is only read by its own input path. A row
+     * whose code carries a language marker is written to the English dictionary; without one the
+     * row is counted as skipped, because writing it into the pinyin dictionary would put a word
+     * where nothing reads it.
+     */
+    public static ImportResult importBackup(Context context,
+            AbstractHmmEngineFactory engineFactory, AbstractHmmEngineFactory englishEngineFactory,
+            byte[] backup) throws IOException {
         requireArguments(context, engineFactory);
         ImportPlan plan = planBackupImport(backup);
         if (plan.changes.isEmpty()) {
             return new ImportResult(0, plan.skippedCount);
         }
-        materializeDictionaryIfMissing(context, engineFactory);
-        Result result = applyKeepingExisting(context, engineFactory, plan.changes);
+        List<Change> pinyin = new ArrayList<Change>();
+        List<Change> others = new ArrayList<Change>();
+        for (Change change : plan.changes) {
+            if (change.code.indexOf('\\') >= 0) others.add(change); else pinyin.add(change);
+        }
+        int skipped = plan.skippedCount;
+        int restored = 0;
+        if (!pinyin.isEmpty()) {
+            restored += writeBatch(context, engineFactory, USER_DICTIONARY_FILE, pinyin);
+        }
+        if (!others.isEmpty()) {
+            if (englishEngineFactory == null) {
+                skipped += others.size();
+            } else {
+                restored += writeBatch(context, englishEngineFactory, ENGLISH_DICTIONARY_FILE, others);
+            }
+        }
+        return new ImportResult(restored, skipped);
+    }
+
+    private static int writeBatch(Context context, AbstractHmmEngineFactory engineFactory,
+            String dictionaryFile, List<Change> changes) throws IOException {
+        materializeDictionaryIfMissing(context, engineFactory, dictionaryFile);
+        Result result = applyKeepingExisting(context, engineFactory, changes);
         // persisted stays false when every entry was already present: nothing had to be written.
         if (!result.persisted && result.addedCount > 0) {
             throw nativeFailure(FAILURE_PERSIST, "Imported entries were not persisted");
         }
-        return new ImportResult(result.restoredCount, plan.skippedCount);
+        return result.restoredCount;
     }
 
     /**
@@ -107,8 +145,8 @@ public final class GoogleNativeDictionaryBridge {
      * creates one.
      */
     private static void materializeDictionaryIfMissing(Context context,
-            AbstractHmmEngineFactory engineFactory) throws IOException {
-        if (context.getFileStreamPath(USER_DICTIONARY_FILE).length() > 0L) return;
+            AbstractHmmEngineFactory engineFactory, String dictionaryFile) throws IOException {
+        if (context.getFileStreamPath(dictionaryFile).length() > 0L) return;
         synchronized (SaveDictionaryTask.sSaveLock) {
             DictionaryAccessor accessor = open(context, engineFactory);
             try {

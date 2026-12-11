@@ -91,8 +91,17 @@ public final class LocalBackupImportActivity extends Activity
                     byte[] backup = readAll(app, uri);
                     Object factory = Class.forName("bdt")
                             .getMethod("a", Context.class).invoke(null, app);
+                    Object englishFactory = null;
+                    try {
+                        // agb owns user_dict_3_3_english.
+                        englishFactory = Class.forName("agb")
+                                .getMethod("a", Context.class).invoke(null, app);
+                    } catch (Throwable absent) {
+                        android.util.Log.w("PinyinImport", "no English dictionary factory", absent);
+                    }
                     GoogleNativeDictionaryBridge.ImportResult imported = GoogleNativeDictionaryBridge.importBackup(app,
-                            (AbstractHmmEngineFactory) factory, backup);
+                            (AbstractHmmEngineFactory) factory,
+                            (AbstractHmmEngineFactory) englishFactory, backup);
                     android.util.Log.i("PinyinImport", "imported " + imported.importedCount
                             + " entries, " + imported.unsupportedCount + " rows not restorable");
                     message = imported.importedCount > 0
