@@ -51,9 +51,10 @@ public final class GoogleNativeDictionaryBridge {
     /**
      * Imports an exported backup, keeping every entry's own weight.
      *
-     * <p>The native import task drops the weight column and inserts the words with weight zero,
-     * which the engine then treats as deleted: present in the file, invisible to candidates,
-     * exports and counts. This path builds the entries here so the weights survive.
+     * <p>This path builds the entries here instead of handing the file to the native import task,
+     * so a batch is published only after every entry is accepted and a rejected row leaves no
+     * partial result behind. The native task keeps weights too; do not repeat the earlier claim
+     * that it does not, that was a misdiagnosis of our own lost counts.
      *
      * @return the number of entries written and the number of rows the build had to drop
      */

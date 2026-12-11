@@ -53,18 +53,18 @@
         }
     .end annotation
 
-    .line 778
+    .line 779
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    .line 779
+    .line 780
     iput-object p1, p0, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PreparedChanges;->deletes:Ljava/util/List;
 
-    .line 780
+    .line 781
     iput-object p2, p0, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PreparedChanges;->adds:Ljava/util/List;
 
-    .line 781
+    .line 782
     iput p3, p0, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PreparedChanges;->existingAdds:I
 
-    .line 782
+    .line 783
     return-void
 .end method
