@@ -90,3 +90,11 @@ issue #15 报「导入用户词典备份」弹「导入未完成：single-charac
 
 - 提示里的「跳过」把权重被改写也算进去，措辞不精确，等有更细的需求再拆
 - 截断拼音码为什么让引擎减一没有定论，只记录了现象与命中集合
+
+### 收尾时被门禁拦下的一处
+
+为了让「全部条目已存在」也走成功路径，我一开始把 `applyInternal` 空计划分支的 `persisted` 从 false 改成了 true。
+`scripts/test_rime_sync_protocol.py` 立刻红了：`native recovery must accept already-applied operations without rewriting the dictionary`。
+那个字段对 `recover` 的语义是「没有重写词典」，改它等于撒谎。已改回 false，改由导入侧判断「persisted 为 false 且 addedCount 为 0 时算无事可做」。
+
+同一份备份再导一次的结果：`备份里 6588 条词条均无法导入`，不报错。

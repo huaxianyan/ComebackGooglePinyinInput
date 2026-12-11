@@ -64,7 +64,8 @@ public final class GoogleNativeDictionaryBridge {
         if (plan.changes.isEmpty()) return new ImportResult(0, plan.skippedCount);
         materializeDictionaryIfMissing(context, engineFactory);
         Result result = applyKeepingExisting(context, engineFactory, plan.changes);
-        if (!result.persisted) {
+        // persisted stays false when every entry was already present: nothing had to be written.
+        if (!result.persisted && result.addedCount > 0) {
             throw nativeFailure(FAILURE_PERSIST, "Imported entries were not persisted");
         }
         return new ImportResult(result.addedCount, plan.skippedCount
@@ -223,7 +224,7 @@ public final class GoogleNativeDictionaryBridge {
                             prepared.existingAdds);
                 }
                 if (prepared.deletes.isEmpty() && prepared.adds.isEmpty()) {
-                    return new Result(before.totalEntryCount, 0, 0, true,
+                    return new Result(before.totalEntryCount, 0, 0, false,
                             prepared.existingAdds, 0);
                 }
                 int projectedCount = before.totalEntryCount
