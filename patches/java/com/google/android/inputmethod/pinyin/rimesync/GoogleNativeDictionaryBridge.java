@@ -63,11 +63,12 @@ public final class GoogleNativeDictionaryBridge {
         ImportPlan plan = planBackupImport(backup);
         if (plan.changes.isEmpty()) return new ImportResult(0, plan.skippedCount);
         materializeDictionaryIfMissing(context, engineFactory);
-        Result result = apply(context, engineFactory, plan.changes);
+        Result result = applyKeepingExisting(context, engineFactory, plan.changes);
         if (!result.persisted) {
             throw nativeFailure(FAILURE_PERSIST, "Imported entries were not persisted");
         }
-        return new ImportResult(result.addedCount, plan.skippedCount);
+        return new ImportResult(result.addedCount, plan.skippedCount
+                + result.existingCount + result.weightAdjustedCount);
     }
 
     /**
@@ -159,6 +160,19 @@ public final class GoogleNativeDictionaryBridge {
                 Collections.<String>emptySet());
     }
 
+    /**
+     * Applies changes while leaving entries the dictionary already holds untouched.
+     *
+     * <p>A backup is usually imported into a dictionary that still has words typed since, so an
+     * existing entry is a skip, not a stale preview. The kept entries are reported as
+     * {@link Result#existingCount}.
+     */
+    public static Result applyKeepingExisting(Context context,
+            AbstractHmmEngineFactory engineFactory, List<Change> changes) throws IOException {
+        return applyInternal(context, engineFactory, changes, true,
+                Collections.<String>emptySet(), true);
+    }
+
     /** Applies the supported subset after the caller verifies one exact rejected set. */
     public static Result recoverKeepingRejected(Context context,
             AbstractHmmEngineFactory engineFactory, List<Change> changes,
@@ -171,6 +185,14 @@ public final class GoogleNativeDictionaryBridge {
     private static Result applyInternal(Context context,
             AbstractHmmEngineFactory engineFactory, List<Change> changes,
             boolean tolerateAppliedChanges, Set<String> skippedAdditionKeys) throws IOException {
+        return applyInternal(context, engineFactory, changes, tolerateAppliedChanges,
+                skippedAdditionKeys, false);
+    }
+
+    private static Result applyInternal(Context context,
+            AbstractHmmEngineFactory engineFactory, List<Change> changes,
+            boolean tolerateAppliedChanges, Set<String> skippedAdditionKeys,
+            boolean tolerateWeightDrift) throws IOException {
         requireArguments(context, engineFactory);
         if (changes == null) throw new IllegalArgumentException("Google changes are required");
         synchronized (SaveDictionaryTask.sSaveLock) {
@@ -197,10 +219,12 @@ public final class GoogleNativeDictionaryBridge {
                         throw nativeFailure(FAILURE_STALE,
                                 "rejected Google entries changed before continuation");
                     }
-                    prepared = new PreparedChanges(prepared.deletes, supportedAdds);
+                    prepared = new PreparedChanges(prepared.deletes, supportedAdds,
+                            prepared.existingAdds);
                 }
                 if (prepared.deletes.isEmpty() && prepared.adds.isEmpty()) {
-                    return new Result(before.totalEntryCount, 0, 0, false);
+                    return new Result(before.totalEntryCount, 0, 0, true,
+                            prepared.existingAdds, 0);
                 }
                 int projectedCount = before.totalEntryCount
                         - prepared.deletes.size() + prepared.adds.size();
@@ -232,9 +256,11 @@ public final class GoogleNativeDictionaryBridge {
                 engineFactory.refreshMutableDictionaryData(
                         AbstractHmmEngineFactory.MutableDictionaryType.USER_DICTIONARY);
                 Snapshot persisted = readComplete(context, engineFactory);
-                verifyPersisted(before, persisted, prepared);
+                int weightDrift = verifyPersisted(
+                        before, persisted, prepared, tolerateWeightDrift);
                 return new Result(projectedCount, prepared.adds.size(),
-                        prepared.deletes.size(), true);
+                        prepared.deletes.size(), true, prepared.existingAdds,
+                        weightDrift);
             } finally {
                 // Closing an unpersisted duplicate discards its native in-memory mutations.
                 if (accessor != null) accessor.close();
@@ -281,11 +307,12 @@ public final class GoogleNativeDictionaryBridge {
         rebuildWithoutDeletedEntries(accessor, before, Collections.<GoogleEntry>emptyList());
     }
 
-    private static void verifyPersisted(Snapshot before, Snapshot persisted,
-            PreparedChanges changes) throws IOException {
+    private static int verifyPersisted(Snapshot before, Snapshot persisted,
+            PreparedChanges changes, boolean tolerateWeightDrift) throws IOException {
         Set<String> expectedKeys = new HashSet<String>(before.entries.keySet());
         for (GoogleEntry deletion : changes.deletes) expectedKeys.remove(deletion.key);
         for (Change addition : changes.adds) expectedKeys.add(addition.key);
+        int drift = 0;
         int expectedNativeCount = before.allEntries.size()
                 - changes.deletes.size() + changes.adds.size();
         Set<String> missingKeys = new HashSet<String>(expectedKeys);
@@ -304,15 +331,22 @@ public final class GoogleNativeDictionaryBridge {
             if (!expectedKeys.contains(kept.key)) continue;
             GoogleEntry after = persisted.entries.get(kept.key);
             if (after != null && after.count != kept.count) {
-                throw new WeightVerificationException(kept.key, kept.count, after.count);
+                if (!tolerateWeightDrift) {
+                    throw new WeightVerificationException(kept.key, kept.count, after.count);
+                }
+                drift++;
             }
         }
         for (Change addition : changes.adds) {
             GoogleEntry after = persisted.entries.get(addition.key);
             if (after != null && after.count != addition.count) {
-                throw new WeightVerificationException(addition.key, addition.count, after.count);
+                if (!tolerateWeightDrift) {
+                    throw new WeightVerificationException(addition.key, addition.count, after.count);
+                }
+                drift++;
             }
         }
+        return drift;
     }
 
     /** A surviving entry's weight changed during persistence. */
@@ -404,6 +438,7 @@ public final class GoogleNativeDictionaryBridge {
         }
         List<GoogleEntry> deletes = new ArrayList<GoogleEntry>();
         List<Change> adds = new ArrayList<Change>();
+        int existingAdds = 0;
         for (Change change : unique.values()) {
             GoogleEntry existing = before.entries.get(change.key);
             if (change.action == RimeSyncPlanner.GoogleAction.DELETE) {
@@ -421,12 +456,13 @@ public final class GoogleNativeDictionaryBridge {
                         throw nativeFailure(FAILURE_STALE,
                                 "Google synchronization preview is stale");
                     }
+                    existingAdds++;
                 } else {
                     adds.add(change);
                 }
             }
         }
-        return new PreparedChanges(deletes, adds);
+        return new PreparedChanges(deletes, adds, existingAdds);
     }
 
     private static GoogleEntry canonicalEntry(
@@ -697,12 +733,26 @@ public final class GoogleNativeDictionaryBridge {
         public final int addedCount;
         public final int deletedCount;
         public final boolean persisted;
+        public final int existingCount;
+        public final int weightAdjustedCount;
 
         Result(int totalEntryCount, int addedCount, int deletedCount, boolean persisted) {
+            this(totalEntryCount, addedCount, deletedCount, persisted, 0, 0);
+        }
+
+        Result(int totalEntryCount, int addedCount, int deletedCount, boolean persisted,
+                int existingCount) {
+            this(totalEntryCount, addedCount, deletedCount, persisted, existingCount, 0);
+        }
+
+        Result(int totalEntryCount, int addedCount, int deletedCount, boolean persisted,
+                int existingCount, int weightAdjustedCount) {
             this.totalEntryCount = totalEntryCount;
             this.addedCount = addedCount;
             this.deletedCount = deletedCount;
             this.persisted = persisted;
+            this.existingCount = existingCount;
+            this.weightAdjustedCount = weightAdjustedCount;
         }
     }
 
@@ -722,10 +772,12 @@ public final class GoogleNativeDictionaryBridge {
     private static final class PreparedChanges {
         final List<GoogleEntry> deletes;
         final List<Change> adds;
+        final int existingAdds;
 
-        PreparedChanges(List<GoogleEntry> deletes, List<Change> adds) {
+        PreparedChanges(List<GoogleEntry> deletes, List<Change> adds, int existingAdds) {
             this.deletes = deletes;
             this.adds = adds;
+            this.existingAdds = existingAdds;
         }
     }
 }

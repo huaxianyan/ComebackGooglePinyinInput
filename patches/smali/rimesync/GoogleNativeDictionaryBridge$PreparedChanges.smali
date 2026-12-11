@@ -35,9 +35,11 @@
     .end annotation
 .end field
 
+.field final existingAdds:I
+
 
 # direct methods
-.method constructor <init>(Ljava/util/List;Ljava/util/List;)V
+.method constructor <init>(Ljava/util/List;Ljava/util/List;I)V
     .locals 0
     .annotation system Ldalvik/annotation/Signature;
         value = {
@@ -47,19 +49,22 @@
             ">;",
             "Ljava/util/List<",
             "Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Change;",
-            ">;)V"
+            ">;I)V"
         }
     .end annotation
 
-    .line 726
+    .line 777
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    .line 727
+    .line 778
     iput-object p1, p0, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PreparedChanges;->deletes:Ljava/util/List;
 
-    .line 728
+    .line 779
     iput-object p2, p0, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PreparedChanges;->adds:Ljava/util/List;
 
-    .line 729
+    .line 780
+    iput p3, p0, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PreparedChanges;->existingAdds:I
+
+    .line 781
     return-void
 .end method

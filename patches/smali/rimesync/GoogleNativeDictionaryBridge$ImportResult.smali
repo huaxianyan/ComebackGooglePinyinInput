@@ -24,15 +24,15 @@
 .method constructor <init>(II)V
     .locals 0
 
-    .line 689
+    .line 725
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    .line 690
+    .line 726
     iput p1, p0, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$ImportResult;->addedCount:I
 
-    .line 691
+    .line 727
     iput p2, p0, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$ImportResult;->skippedCount:I
 
-    .line 692
+    .line 728
     return-void
 .end method
