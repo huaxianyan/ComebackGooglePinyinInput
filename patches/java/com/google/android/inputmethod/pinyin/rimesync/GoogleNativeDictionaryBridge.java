@@ -63,7 +63,7 @@ public final class GoogleNativeDictionaryBridge {
         requireArguments(context, engineFactory);
         ImportPlan plan = planBackupImport(backup);
         if (plan.changes.isEmpty()) {
-            return new ImportResult(0, 0, plan.skippedCount);
+            return new ImportResult(0, plan.skippedCount);
         }
         materializeDictionaryIfMissing(context, engineFactory);
         Result result = applyKeepingExisting(context, engineFactory, plan.changes);
@@ -71,8 +71,8 @@ public final class GoogleNativeDictionaryBridge {
         if (!result.persisted && result.addedCount > 0) {
             throw nativeFailure(FAILURE_PERSIST, "Imported entries were not persisted");
         }
-        return new ImportResult(result.addedCount, result.existingCount,
-                plan.skippedCount + result.weightAdjustedCount);
+        return new ImportResult(result.addedCount + result.existingCount
+                + result.weightAdjustedCount, plan.skippedCount);
     }
 
     /**
@@ -89,8 +89,7 @@ public final class GoogleNativeDictionaryBridge {
         for (DictionaryBackupText.Entry entry : parsed.entries) {
             Change change;
             try {
-                change = new Change(entry.code, entry.phrase,
-                        RimeSyncPlanner.GoogleAction.ADD, entry.count);
+                change = Change.restored(entry.code, entry.phrase, entry.count);
             } catch (IllegalArgumentException unsupported) {
                 skipped++;
                 continue;
@@ -196,7 +195,7 @@ public final class GoogleNativeDictionaryBridge {
     private static Result applyInternal(Context context,
             AbstractHmmEngineFactory engineFactory, List<Change> changes,
             boolean tolerateAppliedChanges, Set<String> skippedAdditionKeys,
-            boolean tolerateWeightDrift) throws IOException {
+            boolean restoreMode) throws IOException {
         requireArguments(context, engineFactory);
         if (changes == null) throw new IllegalArgumentException("Google changes are required");
         synchronized (SaveDictionaryTask.sSaveLock) {
@@ -206,7 +205,7 @@ public final class GoogleNativeDictionaryBridge {
                     throw nativeFailure(FAILURE_DUPLICATE,
                             "Google user dictionary could not be duplicated");
                 }
-                Snapshot before = snapshot(accessor, true, false);
+                Snapshot before = snapshot(accessor, true, false, restoreMode);
                 PreparedChanges prepared = prepare(
                         before, changes, tolerateAppliedChanges);
                 if (!skippedAdditionKeys.isEmpty()) {
@@ -259,9 +258,10 @@ public final class GoogleNativeDictionaryBridge {
                 // on the main thread, but verification never waits for that thread under the lock.
                 engineFactory.refreshMutableDictionaryData(
                         AbstractHmmEngineFactory.MutableDictionaryType.USER_DICTIONARY);
-                Snapshot persisted = readComplete(context, engineFactory);
+                Snapshot persisted = readComplete(context, engineFactory,
+                        restoreMode);
                 int weightDrift = verifyPersisted(
-                        before, persisted, prepared, tolerateWeightDrift);
+                        before, persisted, prepared, restoreMode);
                 return new Result(projectedCount, prepared.adds.size(),
                         prepared.deletes.size(), true, prepared.existingAdds,
                         weightDrift);
@@ -312,7 +312,7 @@ public final class GoogleNativeDictionaryBridge {
     }
 
     private static int verifyPersisted(Snapshot before, Snapshot persisted,
-            PreparedChanges changes, boolean tolerateWeightDrift) throws IOException {
+            PreparedChanges changes, boolean restoreMode) throws IOException {
         Set<String> expectedKeys = new HashSet<String>(before.entries.keySet());
         for (GoogleEntry deletion : changes.deletes) expectedKeys.remove(deletion.key);
         for (Change addition : changes.adds) expectedKeys.add(addition.key);
@@ -335,7 +335,7 @@ public final class GoogleNativeDictionaryBridge {
             if (!expectedKeys.contains(kept.key)) continue;
             GoogleEntry after = persisted.entries.get(kept.key);
             if (after != null && after.count != kept.count) {
-                if (!tolerateWeightDrift) {
+                if (!restoreMode) {
                     throw new WeightVerificationException(kept.key, kept.count, after.count);
                 }
                 drift++;
@@ -344,7 +344,7 @@ public final class GoogleNativeDictionaryBridge {
         for (Change addition : changes.adds) {
             GoogleEntry after = persisted.entries.get(addition.key);
             if (after != null && after.count != addition.count) {
-                if (!tolerateWeightDrift) {
+                if (!restoreMode) {
                     throw new WeightVerificationException(addition.key, addition.count, after.count);
                 }
                 drift++;
@@ -386,6 +386,12 @@ public final class GoogleNativeDictionaryBridge {
 
     private static Snapshot readComplete(Context context,
             AbstractHmmEngineFactory engineFactory) throws IOException {
+        return readComplete(context, engineFactory, false);
+    }
+
+    private static Snapshot readComplete(Context context,
+            AbstractHmmEngineFactory engineFactory, boolean keepSingleCharacters)
+            throws IOException {
         synchronized (SaveDictionaryTask.sSaveLock) {
             DictionaryAccessor accessor = open(context, engineFactory);
             try {
@@ -393,7 +399,7 @@ public final class GoogleNativeDictionaryBridge {
                     throw nativeFailure(FAILURE_DUPLICATE,
                             "Google user dictionary could not be duplicated");
                 }
-                return snapshot(accessor, true, false);
+                return snapshot(accessor, true, false, keepSingleCharacters);
             } finally {
                 accessor.close();
             }
@@ -402,6 +408,17 @@ public final class GoogleNativeDictionaryBridge {
 
     private static Snapshot snapshot(DictionaryAccessor accessor, boolean retainSources,
             boolean presenceOnly) throws IOException {
+        return snapshot(accessor, retainSources, presenceOnly, false);
+    }
+
+    /**
+     * Builds a snapshot view, optionally keeping single-character entries.
+     *
+     * <p>The synchronization view drops them because the Rime protocol cannot express one
+     * character, which would make an unrelated restore look like lost data.
+     */
+    private static Snapshot snapshot(DictionaryAccessor accessor, boolean retainSources,
+            boolean presenceOnly, boolean keepSingleCharacters) throws IOException {
         MutableDictionaryAccessorInterface.Entry[] nativeEntries = accessor.getAllEntries();
         if (nativeEntries == null) {
             throw nativeFailure(FAILURE_EXPORT,
@@ -411,7 +428,7 @@ public final class GoogleNativeDictionaryBridge {
         int exportedEntryCount = nativeEntries.length;
         for (int index = 0; index < nativeEntries.length; index++) {
             MutableDictionaryAccessorInterface.Entry source = nativeEntries[index];
-            GoogleEntry entry = canonicalEntry(source, retainSources);
+            GoogleEntry entry = canonicalEntry(source, retainSources, keepSingleCharacters);
             if (!retainSources) nativeEntries[index] = null;
             if (entry == null) continue;
             GoogleEntry previous = entries.put(entry.key, presenceOnly ? PRESENT : entry);
@@ -434,8 +451,8 @@ public final class GoogleNativeDictionaryBridge {
         Map<String, Change> unique = new LinkedHashMap<String, Change>();
         for (Change change : changes) {
             if (change == null) throw new IllegalArgumentException("Google change is null");
-            Change normalized =
-                    new Change(change.code, change.phrase, change.action, change.count);
+            Change normalized = new Change(change.code, change.phrase, change.action,
+                    change.count, change.keepSingleCharacters);
             if (unique.put(normalized.key, normalized) != null) {
                 throw new IllegalArgumentException("duplicate Google change");
             }
@@ -471,12 +488,18 @@ public final class GoogleNativeDictionaryBridge {
 
     private static GoogleEntry canonicalEntry(
             MutableDictionaryAccessorInterface.Entry source) throws IOException {
-        return canonicalEntry(source, true);
+        return canonicalEntry(source, true, false);
     }
 
     private static GoogleEntry canonicalEntry(
             MutableDictionaryAccessorInterface.Entry source, boolean retainSource)
             throws IOException {
+        return canonicalEntry(source, retainSource, false);
+    }
+
+    private static GoogleEntry canonicalEntry(
+            MutableDictionaryAccessorInterface.Entry source, boolean retainSource,
+            boolean keepSingleCharacters) throws IOException {
         if (source == null || source.tokens == null || source.tokens.length == 0
                 || source.languageIds == null
                 || source.languageIds.length != source.tokens.length
@@ -489,7 +512,8 @@ public final class GoogleNativeDictionaryBridge {
         } catch (IllegalArgumentException unsupported) {
             return null;
         }
-        if (phrase.codePointCount(0, phrase.length()) < 2) return null;
+        if (!keepSingleCharacters
+                && phrase.codePointCount(0, phrase.length()) < 2) return null;
         // A weight of zero is a tombstone: the engine keeps the record only to remember that the
         // word was deleted, and the backup text format already skips those rows. Carrying one into
         // a snapshot makes the whole file unparseable, because restore refuses non-positive
@@ -683,6 +707,7 @@ public final class GoogleNativeDictionaryBridge {
         public final String phrase;
         public final RimeSyncPlanner.GoogleAction action;
         public final int count;
+        final boolean keepSingleCharacters;
 
         public Change(String code, String phrase, RimeSyncPlanner.GoogleAction action) {
             this(code, phrase, action, NEW_ENTRY_COUNT);
@@ -690,6 +715,11 @@ public final class GoogleNativeDictionaryBridge {
 
         public Change(String code, String phrase, RimeSyncPlanner.GoogleAction action,
                 int count) {
+            this(code, phrase, action, count, false);
+        }
+
+        private Change(String code, String phrase, RimeSyncPlanner.GoogleAction action,
+                int count, boolean keepSingleCharacters) {
             if (action == null || action == RimeSyncPlanner.GoogleAction.NONE) {
                 throw new IllegalArgumentException("Google mutation action is required");
             }
@@ -698,17 +728,30 @@ public final class GoogleNativeDictionaryBridge {
             }
             this.code = normalizeCode(code);
             this.phrase = normalizePhrase(phrase);
-            if (this.phrase.codePointCount(0, this.phrase.length()) < 2) {
+            if (!keepSingleCharacters
+                    && this.phrase.codePointCount(0, this.phrase.length()) < 2) {
                 throw new IllegalArgumentException("single-character Google entries are excluded");
             }
             this.key = this.code + '\t' + this.phrase;
             this.action = action;
             this.count = count;
+            this.keepSingleCharacters = keepSingleCharacters;
         }
 
         /** An addition that carries the weight the entry had in the snapshot it came from. */
         public static Change addition(String code, String phrase, int count) {
             return new Change(code, phrase, RimeSyncPlanner.GoogleAction.ADD, count);
+        }
+
+        /**
+         * An addition restored from a backup.
+         *
+         * <p>Single characters are excluded from synchronization because the Rime protocol cannot
+         * express them, which is a limit of that protocol and not of the dictionary. A restore has
+         * to bring them back.
+         */
+        static Change restored(String code, String phrase, int count) {
+            return new Change(code, phrase, RimeSyncPlanner.GoogleAction.ADD, count, true);
         }
     }
 
@@ -722,14 +765,19 @@ public final class GoogleNativeDictionaryBridge {
         }
     }
 
+    /**
+     * What a restore ended with.
+     *
+     * <p>{@code importedCount} counts the entries the backup asked for and the dictionary now
+     * holds, whether this run wrote them or they were already there: the word is present either
+     * way. {@code unsupportedCount} counts rows this build cannot write at all.
+     */
     public static final class ImportResult {
-        public final int addedCount;
-        public final int existingCount;
+        public final int importedCount;
         public final int unsupportedCount;
 
-        ImportResult(int addedCount, int existingCount, int unsupportedCount) {
-            this.addedCount = addedCount;
-            this.existingCount = existingCount;
+        ImportResult(int importedCount, int unsupportedCount) {
+            this.importedCount = importedCount;
             this.unsupportedCount = unsupportedCount;
         }
     }

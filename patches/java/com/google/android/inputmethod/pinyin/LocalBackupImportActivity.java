@@ -94,13 +94,8 @@ public final class LocalBackupImportActivity extends Activity
                     GoogleNativeDictionaryBridge.ImportResult imported = GoogleNativeDictionaryBridge.importBackup(app,
                             (AbstractHmmEngineFactory) factory, backup);
                     StringBuilder summary = new StringBuilder();
-                    if (imported.addedCount > 0) {
-                        summary.append("已导入 ").append(imported.addedCount).append(" 条词条");
-                    }
-                    if (imported.existingCount > 0) {
-                        if (summary.length() > 0) summary.append("，");
-                        else summary.append("备份里 ");
-                        summary.append(imported.existingCount).append(" 条已存在");
+                    if (imported.importedCount > 0) {
+                        summary.append("已导入 ").append(imported.importedCount).append(" 条词条");
                     }
                     if (imported.unsupportedCount > 0) {
                         if (summary.length() > 0) summary.append("，");

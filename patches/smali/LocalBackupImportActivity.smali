@@ -198,7 +198,7 @@
         }
     .end annotation
 
-    .line 130
+    .line 125
     invoke-virtual {p0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
 
     move-result-object p0
@@ -207,21 +207,21 @@
 
     move-result-object p0
 
-    .line 131
+    .line 126
     if-eqz p0, :cond_1
 
-    .line 133
+    .line 128
     :try_start_0
     new-instance p1, Ljava/io/ByteArrayOutputStream;
 
     invoke-direct {p1}, Ljava/io/ByteArrayOutputStream;-><init>()V
 
-    .line 134
+    .line 129
     const/16 v0, 0x2000
 
     new-array v0, v0, [B
 
-    .line 136
+    .line 131
     :goto_0
     invoke-virtual {p0, v0}, Ljava/io/InputStream;->read([B)I
 
@@ -237,7 +237,7 @@
 
     goto :goto_0
 
-    .line 137
+    .line 132
     :cond_0
     invoke-virtual {p1}, Ljava/io/ByteArrayOutputStream;->toByteArray()[B
 
@@ -245,22 +245,22 @@
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
-    .line 139
+    .line 134
     invoke-virtual {p0}, Ljava/io/InputStream;->close()V
 
-    .line 137
+    .line 132
     return-object p1
 
-    .line 139
+    .line 134
     :catchall_0
     move-exception p1
 
     invoke-virtual {p0}, Ljava/io/InputStream;->close()V
 
-    .line 140
+    .line 135
     throw p1
 
-    .line 131
+    .line 126
     :cond_1
     new-instance p0, Ljava/io/IOException;
 
@@ -326,10 +326,10 @@
 
     invoke-direct {v0, v1}, Ljava/lang/Thread;-><init>(Ljava/lang/Runnable;)V
 
-    .line 125
+    .line 120
     invoke-virtual {v0}, Ljava/lang/Thread;->start()V
 
-    .line 126
+    .line 121
     const/4 p0, 0x1
 
     return p0

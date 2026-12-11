@@ -16,7 +16,7 @@
 .method private constructor <init>()V
     .locals 0
 
-    .line 20
+    .line 19
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
@@ -33,7 +33,7 @@
         }
     .end annotation
 
-    .line 48
+    .line 47
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionaryBackupText;->parseWithCounts([B)Lcom/google/android/inputmethod/pinyin/dictsafety/DictionaryBackupText$Parsed;
 
     move-result-object p0
@@ -44,17 +44,17 @@
 .end method
 
 .method public static parseWithCounts([B)Lcom/google/android/inputmethod/pinyin/dictsafety/DictionaryBackupText$Parsed;
-    .locals 12
+    .locals 11
 
-    .line 53
+    .line 52
     new-instance v0, Ljava/util/ArrayList;
 
     invoke-direct {v0}, Ljava/util/ArrayList;-><init>()V
 
-    .line 54
+    .line 53
     nop
 
-    .line 55
+    .line 54
     const/4 v1, 0x0
 
     if-eqz p0, :cond_a
@@ -65,7 +65,7 @@
 
     goto/16 :goto_3
 
-    .line 58
+    .line 57
     :cond_0
     :try_start_0
     new-instance v2, Ljava/lang/String;
@@ -76,10 +76,10 @@
     :try_end_0
     .catch Ljava/io/UnsupportedEncodingException; {:try_start_0 .. :try_end_0} :catch_1
 
-    .line 61
+    .line 60
     nop
 
-    .line 62
+    .line 61
     const-string p0, "\ufeff"
 
     invoke-virtual {v2, p0}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
@@ -94,18 +94,18 @@
 
     move-result-object v2
 
-    .line 63
+    .line 62
     :cond_1
     new-instance p0, Ljava/util/HashSet;
 
     invoke-direct {p0}, Ljava/util/HashSet;-><init>()V
 
-    .line 64
+    .line 63
     const/4 v4, 0x0
 
     const/4 v5, 0x0
 
-    .line 65
+    .line 64
     :goto_0
     invoke-virtual {v2}, Ljava/lang/String;->length()I
 
@@ -113,21 +113,21 @@
 
     if-ge v4, v6, :cond_9
 
-    .line 66
+    .line 65
     const/16 v6, 0xa
 
     invoke-virtual {v2, v6, v4}, Ljava/lang/String;->indexOf(II)I
 
     move-result v6
 
-    .line 67
+    .line 66
     if-gez v6, :cond_2
 
     invoke-virtual {v2}, Ljava/lang/String;->length()I
 
     move-result v6
 
-    .line 68
+    .line 67
     :cond_2
     invoke-virtual {v2, v4, v6}, Ljava/lang/String;->substring(II)Ljava/lang/String;
 
@@ -141,10 +141,10 @@
 
     move-result-object v4
 
-    .line 69
+    .line 68
     add-int/2addr v6, v3
 
-    .line 70
+    .line 69
     invoke-virtual {v4}, Ljava/lang/String;->isEmpty()Z
 
     move-result v7
@@ -161,7 +161,7 @@
 
     goto/16 :goto_2
 
-    .line 71
+    .line 70
     :cond_3
     const-string v7, "\t"
 
@@ -169,22 +169,22 @@
 
     move-result-object v4
 
-    .line 72
+    .line 71
     array-length v8, v4
 
     const/4 v9, 0x3
 
     if-ge v8, v9, :cond_4
 
-    .line 73
+    .line 72
     add-int/lit8 v5, v5, 0x1
 
-    .line 74
+    .line 73
     move v4, v6
 
     goto :goto_0
 
-    .line 76
+    .line 75
     :cond_4
     aget-object v8, v4, v1
 
@@ -192,16 +192,16 @@
 
     move-result-object v8
 
-    .line 77
+    .line 76
     const/4 v9, 0x2
 
-    aget-object v10, v4, v9
+    aget-object v9, v4, v9
 
-    invoke-virtual {v10}, Ljava/lang/String;->trim()Ljava/lang/String;
+    invoke-virtual {v9}, Ljava/lang/String;->trim()Ljava/lang/String;
 
-    move-result-object v10
+    move-result-object v9
 
-    .line 80
+    .line 79
     :try_start_1
     aget-object v4, v4, v3
 
@@ -215,45 +215,41 @@
     :try_end_1
     .catch Ljava/lang/NumberFormatException; {:try_start_1 .. :try_end_1} :catch_0
 
-    .line 84
+    .line 83
     nop
 
-    .line 85
-    invoke-virtual {v8}, Ljava/lang/String;->length()I
+    .line 84
+    invoke-virtual {v8}, Ljava/lang/String;->isEmpty()Z
 
-    move-result v11
+    move-result v10
 
-    invoke-virtual {v8, v1, v11}, Ljava/lang/String;->codePointCount(II)I
+    if-nez v10, :cond_7
 
-    move-result v11
+    invoke-virtual {v9}, Ljava/lang/String;->isEmpty()Z
 
-    if-lt v11, v9, :cond_7
+    move-result v10
 
-    invoke-virtual {v10}, Ljava/lang/String;->isEmpty()Z
-
-    move-result v9
-
-    if-nez v9, :cond_7
+    if-nez v10, :cond_7
 
     if-gtz v4, :cond_5
 
     goto :goto_1
 
-    .line 89
+    .line 88
     :cond_5
-    new-instance v9, Ljava/lang/StringBuilder;
+    new-instance v10, Ljava/lang/StringBuilder;
 
-    invoke-direct {v9}, Ljava/lang/StringBuilder;-><init>()V
+    invoke-direct {v10}, Ljava/lang/StringBuilder;-><init>()V
 
-    invoke-virtual {v9, v8}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v10, v8}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    move-result-object v9
+    move-result-object v10
 
-    invoke-virtual {v9, v7}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v10, v7}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     move-result-object v7
 
-    invoke-virtual {v7, v10}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v7, v9}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     move-result-object v7
 
@@ -267,55 +263,55 @@
 
     if-nez v7, :cond_6
 
-    .line 90
+    .line 89
     add-int/lit8 v5, v5, 0x1
 
-    .line 91
+    .line 90
     move v4, v6
 
     goto/16 :goto_0
 
-    .line 93
+    .line 92
     :cond_6
     new-instance v7, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionaryBackupText$Entry;
 
-    invoke-direct {v7, v8, v10, v4}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionaryBackupText$Entry;-><init>(Ljava/lang/String;Ljava/lang/String;I)V
+    invoke-direct {v7, v8, v9, v4}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionaryBackupText$Entry;-><init>(Ljava/lang/String;Ljava/lang/String;I)V
 
     invoke-interface {v0, v7}, Ljava/util/List;->add(Ljava/lang/Object;)Z
 
-    .line 94
+    .line 93
     goto :goto_2
 
-    .line 86
+    .line 85
     :cond_7
     :goto_1
     add-int/lit8 v5, v5, 0x1
 
-    .line 87
+    .line 86
     move v4, v6
 
     goto/16 :goto_0
 
-    .line 81
+    .line 80
     :catch_0
     move-exception v4
 
-    .line 82
+    .line 81
     add-int/lit8 v5, v5, 0x1
 
-    .line 83
+    .line 82
     move v4, v6
 
     goto/16 :goto_0
 
-    .line 65
+    .line 64
     :cond_8
     :goto_2
     move v4, v6
 
     goto/16 :goto_0
 
-    .line 95
+    .line 94
     :cond_9
     new-instance p0, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionaryBackupText$Parsed;
 
@@ -323,18 +319,18 @@
 
     return-object p0
 
-    .line 59
+    .line 58
     :catch_1
     move-exception p0
 
-    .line 60
+    .line 59
     new-instance p0, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionaryBackupText$Parsed;
 
     invoke-direct {p0, v0, v1}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionaryBackupText$Parsed;-><init>(Ljava/util/List;I)V
 
     return-object p0
 
-    .line 55
+    .line 54
     :cond_a
     :goto_3
     new-instance p0, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionaryBackupText$Parsed;

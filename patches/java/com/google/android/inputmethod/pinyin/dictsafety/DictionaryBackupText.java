@@ -11,9 +11,8 @@ import java.util.Set;
  *
  * <p>The backup is UTF-16LE with a byte order mark and a leading {@code #} comment, then one entry
  * per line: phrase, weight, pinyin code, separated by tabs. The order is the engine's own, which is
- * why it is read here in exactly that order. The weight column is the whole reason this parser
- * exists: the native import ignores it and writes every word with weight zero, which the engine
- * then treats as deleted.
+ * why it is read here in exactly that order. Single characters are kept: the engine can hold them,
+ * and only the synchronization protocol cannot express them.
  */
 public final class DictionaryBackupText {
 
@@ -82,7 +81,7 @@ public final class DictionaryBackupText {
                 skipped++;
                 continue;
             }
-            if (phrase.codePointCount(0, phrase.length()) < 2 || code.isEmpty() || count <= 0) {
+            if (phrase.isEmpty() || code.isEmpty() || count <= 0) {
                 skipped++;
                 continue;
             }

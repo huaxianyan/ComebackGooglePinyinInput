@@ -598,8 +598,8 @@ public final class RimeUserDbSnapshotTest {
         + "坏行\n");
     GoogleNativeDictionaryBridge.ImportPlan plan =
         GoogleNativeDictionaryBridge.planBackupImport(backup);
-    require(plan.changes.size() == 2, "distinct entries survive planning");
-    require(plan.skippedCount == 3, "a duplicate spelling, a single character and a bad row count");
+    require(plan.changes.size() == 3, "distinct entries survive planning");
+    require(plan.skippedCount == 2, "a duplicate spelling and a bad row are counted");
   }
 }
 '''

@@ -32,7 +32,7 @@
 .method constructor <init>(IIIZ)V
     .locals 7
 
-    .line 746
+    .line 794
     const/4 v5, 0x0
 
     const/4 v6, 0x0
@@ -49,14 +49,14 @@
 
     invoke-direct/range {v0 .. v6}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Result;-><init>(IIIZII)V
 
-    .line 747
+    .line 795
     return-void
 .end method
 
 .method constructor <init>(IIIZI)V
     .locals 7
 
-    .line 751
+    .line 799
     const/4 v6, 0x0
 
     move-object v0, p0
@@ -73,34 +73,34 @@
 
     invoke-direct/range {v0 .. v6}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Result;-><init>(IIIZII)V
 
-    .line 752
+    .line 800
     return-void
 .end method
 
 .method constructor <init>(IIIZII)V
     .locals 0
 
-    .line 755
+    .line 803
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    .line 756
+    .line 804
     iput p1, p0, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Result;->totalEntryCount:I
 
-    .line 757
+    .line 805
     iput p2, p0, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Result;->addedCount:I
 
-    .line 758
+    .line 806
     iput p3, p0, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Result;->deletedCount:I
 
-    .line 759
+    .line 807
     iput-boolean p4, p0, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Result;->persisted:Z
 
-    .line 760
+    .line 808
     iput p5, p0, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Result;->existingCount:I
 
-    .line 761
+    .line 809
     iput p6, p0, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Result;->weightAdjustedCount:I
 
-    .line 762
+    .line 810
     return-void
 .end method
