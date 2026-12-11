@@ -25,7 +25,7 @@
 .method constructor <init>(Lcom/google/android/inputmethod/pinyin/LocalBackupImportActivity;)V
     .locals 0
 
-    .line 65
+    .line 66
     iput-object p1, p0, Lcom/google/android/inputmethod/pinyin/LocalBackupImportActivity$3;->this$0:Lcom/google/android/inputmethod/pinyin/LocalBackupImportActivity;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -38,7 +38,7 @@
 .method public onCancel(Landroid/content/DialogInterface;)V
     .locals 0
 
-    .line 66
+    .line 67
     iget-object p1, p0, Lcom/google/android/inputmethod/pinyin/LocalBackupImportActivity$3;->this$0:Lcom/google/android/inputmethod/pinyin/LocalBackupImportActivity;
 
     invoke-virtual {p1}, Lcom/google/android/inputmethod/pinyin/LocalBackupImportActivity;->finish()V

@@ -7,8 +7,11 @@ package com.google.android.inputmethod.pinyin.dictsafety;
 public enum DictionarySafetyKind {
 
     CHINESE("bdt", "user_dict_3_3", "dictionary-safety", "dictionary_safety"),
-    // English keeps its learned words in the personal dictionary, not in the user dictionary the
-    // Chinese engine uses; user_dict_3_3_english is never created by the app.
+    // The English user dictionary holds the words that are not pinyin, including the ones a backup
+    // import writes there. agb owns it, and its container matches the Chinese file.
+    ENGLISH_USER("agb", "user_dict_3_3_english", "dictionary-safety-en-user", "dictionary_safety_en_user"),
+    // Words the engine learns while typing English live in the personal dictionary instead, in a
+    // container of its own.
     ENGLISH("agb", "personal/Personal.en.dict", "dictionary-safety-en", "dictionary_safety_en");
 
     /** Engine factory class that owns this dictionary. */

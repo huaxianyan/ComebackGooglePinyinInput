@@ -12,6 +12,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import com.google.android.apps.inputmethod.libs.hmm.AbstractHmmEngineFactory;
 import com.google.android.inputmethod.pinyin.dictsafety.DictionarySafetyGuard;
+import com.google.android.inputmethod.pinyin.dictsafety.DictionarySafetyKind;
 import com.google.android.inputmethod.pinyin.rimesync.GoogleNativeDictionaryBridge;
 
 /** On-demand metadata/readability inspection. Never exports or modifies dictionary entries. */
@@ -143,9 +144,15 @@ public final class DictionaryHealthStatusCompat {
                 if (!repairNote.isEmpty()) {
                     details.append("\n自动恢复：").append(repairNote);
                 }
-                String saveSizes = DictionarySafetyGuard.recentSaveSizes(context);
-                if (!saveSizes.isEmpty()) {
-                    details.append("\n最近几次保存时的大小：").append(saveSizes);
+                String chineseSizes = DictionarySafetyGuard.recentSaveSizes(
+                        context, DictionarySafetyKind.CHINESE);
+                String englishSizes = DictionarySafetyGuard.recentSaveSizes(
+                        context, DictionarySafetyKind.ENGLISH_USER);
+                if (!chineseSizes.isEmpty() || !englishSizes.isEmpty()) {
+                    details.append("\n最近几次保存时的大小：中文 ")
+                            .append(chineseSizes.isEmpty() ? "无样本" : chineseSizes)
+                            .append("，英文 ")
+                            .append(englishSizes.isEmpty() ? "无样本" : englishSizes);
                 }
                 long modified = Math.max(zh.modified, en.modified);
                 if (modified > 0L) {

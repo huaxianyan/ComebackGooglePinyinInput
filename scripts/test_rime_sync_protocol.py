@@ -108,6 +108,7 @@ public final class RimeUserDbSnapshotTest {
     int insertAttempts;
     boolean dropLastOnPersist;
     boolean persisted;
+    int weightDelta;
 
     FakeDictionary(List<Entry> entries, int reportedCount) {
       durable = new ArrayList<Entry>(entries);
@@ -150,6 +151,15 @@ public final class RimeUserDbSnapshotTest {
 
     @Override public boolean persist(String path) {
       durable = new ArrayList<Entry>(staged);
+      if (weightDelta != 0) {
+        List<Entry> rewritten = new ArrayList<Entry>(durable.size());
+        for (Entry entry : durable) {
+          rewritten.add(new Entry(entry.tokens, entry.languageIds, entry.value,
+              entry.count + weightDelta, entry.isModified, entry.isNormalizedToken,
+              entry.tokenExpansionType));
+        }
+        durable = rewritten;
+      }
       if (dropLastOnPersist && !durable.isEmpty()) {
         durable.remove(durable.size() - 1);
       }
@@ -637,6 +647,45 @@ public final class RimeUserDbSnapshotTest {
     require("a b".equals(codes.get("吧")), "a marker with no token behind it is dropped");
     require(!codes.containsKey("呀"), "a code with no token at all is not plannable");
     require(englishPlan.skippedCount == 1, "only the empty code is skipped");
+
+    // Restoring a backup is the only writer that handles single characters, a code with a language
+    // marker and a weight the engine rewrites, so it needs its own coverage: the sync entry points
+    // above never reach applyKeepingExisting.
+    byte[] restoreBackup = utf16Backup("# backup\n"
+        + "妈妈\t100\tma ma\n"
+        + "我\t9\two\n"
+        + "bilibili\t3\t\\0 b i l i b i l i\n");
+    GoogleNativeDictionaryBridge.ImportPlan restorePlan =
+        GoogleNativeDictionaryBridge.planBackupImport(restoreBackup);
+    require(restorePlan.changes.size() == 3, "the restore plans every row");
+    FakeFactory restoreFactory = new FakeFactory(new java.util.ArrayList<Entry>(), 0);
+    restoreFactory.dictionary.weightDelta = -1;
+    GoogleNativeDictionaryBridge.Result restored =
+        GoogleNativeDictionaryBridge.applyKeepingExisting(
+            new FakeContext(), restoreFactory, restorePlan.changes);
+    require(restored.persisted, "the restore publishes its batch");
+    require(restored.restoredCount == 3, "every planned entry is counted as restored");
+    require(restored.weightAdjustedCount == 3,
+        "a rewritten weight is recorded instead of failing the batch");
+    java.util.Set<String> restoredValues = new java.util.HashSet<String>();
+    for (Entry entry : restoreFactory.dictionary.durable) {
+      restoredValues.add(entry.value);
+      if (!"bilibili".equals(entry.value)) continue;
+      for (int languageId : entry.languageIds) {
+        require(languageId == 0, "a non-pinyin code keeps language id zero on every token");
+      }
+      require(entry.languageIds.length == 8, "every token of the code reaches the dictionary");
+    }
+    require(restoredValues.contains("妈妈") && restoredValues.contains("bilibili"),
+        "pinyin and non-pinyin rows both reach the dictionary");
+    require(restoredValues.contains("我"), "a single character is written, not dropped");
+    GoogleNativeDictionaryBridge.Result restoredAgain =
+        GoogleNativeDictionaryBridge.applyKeepingExisting(
+            new FakeContext(), restoreFactory, restorePlan.changes);
+    require(!restoredAgain.persisted && restoredAgain.existingCount == 3,
+        "importing the same backup twice writes nothing the second time");
+    require(restoredAgain.restoredCount == 3,
+        "entries that already exist still count as imported");
   }
 }
 '''

@@ -134,11 +134,11 @@ public final class DictionarySafetyGuard {
      * The last few sizes the Chinese dictionary had at save boundaries, oldest first, as a single
      * line the status page can show. Empty when nothing has been recorded yet.
      */
-    public static String recentSaveSizes(Context context) {
+    public static String recentSaveSizes(Context context, DictionarySafetyKind kind) {
         if (context == null) return "";
         Context app = context.getApplicationContext();
         if (app == null) app = context;
-        String journal = new DictionarySafetyStore(app, DictionarySafetyKind.CHINESE)
+        String journal = new DictionarySafetyStore(app, kind)
                 .preferences().getString(DictionarySafetyStore.KEY_SAVE_JOURNAL, "");
         if (journal.isEmpty()) return "";
         String[] parts = journal.split(";");
@@ -349,6 +349,28 @@ public final class DictionarySafetyGuard {
         return false;
     }
 
+    /**
+     * True when the engine's view of the dictionary collapsed while the file still holds the words.
+     *
+     * <p>Every writer goes through that view: it is what prepare reads and what persist writes back.
+     * A caller about to replace the file therefore has to know that writing would drop everything
+     * the view cannot see, which is a loss the file copies can only fix afterwards.
+     */
+    public static boolean looksCollapsed(Context context, DictionarySafetyKind kind) {
+        if (context == null) return false;
+        Context app = context.getApplicationContext();
+        if (app == null) app = context;
+        Object factory = engineFactory(app, kind);
+        if (factory == null) return false;
+        int readable = readableCount(app, factory);
+        if (readable < 0) return false;
+        SharedPreferences preferences = new DictionarySafetyStore(app, kind).preferences();
+        int known = preferences.getInt(DictionarySafetyStore.KEY_KNOWN_COUNT, 0);
+        if (!DictionarySafetyPolicy.isCollapsed(readable, known)) return false;
+        return Boolean.TRUE.equals(
+                entriesCouldStillBeOnDisk(app, kind, preferences, readable, known));
+    }
+
     /** Drops the file baseline and copies, used when the user deliberately clears the dictionary. */
     public static void forget(Context context) {
         if (context == null) return;
@@ -392,10 +414,9 @@ public final class DictionarySafetyGuard {
     private static void capture(Context context, DictionarySafetyStore store,
             DictionarySafetyKind kind, Object factory,
             int readable, int known) {
-        if (kind == DictionarySafetyKind.ENGLISH) {
-            // English entries live in the personal dictionary, which the accessor used for entry
-            // lists does not expose, so this snapshot would always come back empty and leave the
-            // same note on every check. The file copy is the protection English can have.
+        if (kind != DictionarySafetyKind.CHINESE) {
+            // Only the Chinese engine lists its entries through the pinyin bridge; the English
+            // files are protected as bytes instead of entry snapshots.
             return;
         }
         if (!DictionarySafetyPolicy.acceptsSnapshot(readable, known)) return;

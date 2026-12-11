@@ -12,6 +12,7 @@ import android.widget.Toast;
 import com.google.android.apps.inputmethod.libs.hmm.AbstractHmmEngineFactory;
 import com.google.android.inputmethod.pinyin.rimesync.GoogleNativeDictionaryBridge;
 import com.google.android.inputmethod.pinyin.dictsafety.DictionarySafetyGuard;
+import com.google.android.inputmethod.pinyin.dictsafety.DictionarySafetyKind;
 
 import java.util.List;
 
@@ -88,6 +89,13 @@ public final class LocalBackupImportActivity extends Activity
             @Override public void run() {
                 String message;
                 try {
+                    // Import publishes a batch by rewriting the whole file out of the engine's view,
+                    // so a dictionary the engine cannot read in full would lose the rest.
+                    if (DictionarySafetyGuard.looksCollapsed(app, DictionarySafetyKind.CHINESE)
+                            || DictionarySafetyGuard.looksCollapsed(
+                                    app, DictionarySafetyKind.ENGLISH_USER)) {
+                        throw new IllegalStateException("dictionary is not fully readable");
+                    }
                     byte[] backup = readAll(app, uri);
                     Object factory = Class.forName("bdt")
                             .getMethod("a", Context.class).invoke(null, app);
@@ -107,6 +115,10 @@ public final class LocalBackupImportActivity extends Activity
                     message = imported.importedCount > 0
                             ? "已导入 " + imported.importedCount + " 条词条"
                             : "备份里没有可导入的词条";
+                } catch (IllegalStateException unsafeDictionary) {
+                    android.util.Log.w("PinyinImport", "dictionary is not fully readable",
+                            unsafeDictionary);
+                    message = "词库文件异常，请先在词典状态页检查后再导入";
                 } catch (Throwable failure) {
                     // The exception text is English and may be null; the log keeps it for diagnosis
                     // and the user only needs to know the import did not finish.

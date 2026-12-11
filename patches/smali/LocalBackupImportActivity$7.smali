@@ -25,7 +25,7 @@
 .method constructor <init>(Lcom/google/android/inputmethod/pinyin/LocalBackupImportActivity;)V
     .locals 0
 
-    .line 77
+    .line 78
     iput-object p1, p0, Lcom/google/android/inputmethod/pinyin/LocalBackupImportActivity$7;->this$0:Lcom/google/android/inputmethod/pinyin/LocalBackupImportActivity;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -38,7 +38,7 @@
 .method public onClick(Landroid/content/DialogInterface;I)V
     .locals 0
 
-    .line 78
+    .line 79
     iget-object p1, p0, Lcom/google/android/inputmethod/pinyin/LocalBackupImportActivity$7;->this$0:Lcom/google/android/inputmethod/pinyin/LocalBackupImportActivity;
 
     invoke-virtual {p1}, Lcom/google/android/inputmethod/pinyin/LocalBackupImportActivity;->finish()V

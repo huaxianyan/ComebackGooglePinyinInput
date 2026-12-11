@@ -36,7 +36,7 @@
 .method static constructor <clinit>()V
     .locals 2
 
-    .line 28
+    .line 29
     new-instance v0, Landroid/os/Handler;
 
     invoke-static {}, Landroid/os/Looper;->getMainLooper()Landroid/os/Looper;
@@ -47,7 +47,7 @@
 
     sput-object v0, Lcom/google/android/inputmethod/pinyin/DictionaryHealthStatusCompat;->MAIN:Landroid/os/Handler;
 
-    .line 29
+    .line 30
     invoke-static {}, Ljava/util/concurrent/Executors;->newSingleThreadExecutor()Ljava/util/concurrent/ExecutorService;
 
     move-result-object v0
@@ -60,7 +60,7 @@
 .method private constructor <init>()V
     .locals 0
 
-    .line 32
+    .line 33
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
@@ -69,7 +69,7 @@
 .method static synthetic access$000(Landroid/content/Context;)Lcom/google/android/inputmethod/pinyin/DictionaryHealthStatusCompat$Snapshot;
     .locals 0
 
-    .line 18
+    .line 19
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/DictionaryHealthStatusCompat;->inspect(Landroid/content/Context;)Lcom/google/android/inputmethod/pinyin/DictionaryHealthStatusCompat$Snapshot;
 
     move-result-object p0
@@ -80,7 +80,7 @@
 .method static synthetic access$100()Landroid/os/Handler;
     .locals 1
 
-    .line 18
+    .line 19
     sget-object v0, Lcom/google/android/inputmethod/pinyin/DictionaryHealthStatusCompat;->MAIN:Landroid/os/Handler;
 
     return-object v0
@@ -89,7 +89,7 @@
 .method private static describeBackup(Lcom/google/android/inputmethod/pinyin/DictionaryHealthStatusCompat$FileStats;)Ljava/lang/String;
     .locals 2
 
-    .line 229
+    .line 236
     iget-boolean v0, p0, Lcom/google/android/inputmethod/pinyin/DictionaryHealthStatusCompat$FileStats;->backup:Z
 
     if-eqz v0, :cond_0
@@ -112,7 +112,7 @@
 .method private static describeMain(Lcom/google/android/inputmethod/pinyin/DictionaryHealthStatusCompat$FileStats;)Ljava/lang/String;
     .locals 2
 
-    .line 226
+    .line 233
     iget-boolean v0, p0, Lcom/google/android/inputmethod/pinyin/DictionaryHealthStatusCompat$FileStats;->main:Z
 
     if-eqz v0, :cond_0
@@ -135,7 +135,7 @@
 .method private static entryCount(Landroid/content/Context;Ljava/lang/String;)I
     .locals 6
 
-    .line 171
+    .line 178
     const/4 v0, -0x1
 
     :try_start_0
@@ -155,7 +155,7 @@
 
     aput-object v4, v3, v5
 
-    .line 172
+    .line 179
     invoke-virtual {p1, v1, v3}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
 
     move-result-object p1
@@ -170,14 +170,14 @@
 
     move-result-object p1
 
-    .line 173
+    .line 180
     instance-of v1, p1, Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory;
 
     if-nez v1, :cond_0
 
     return v0
 
-    .line 174
+    .line 181
     :cond_0
     check-cast p1, Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory;
 
@@ -191,18 +191,18 @@
 
     return p0
 
-    .line 176
+    .line 183
     :catchall_0
     move-exception p0
 
-    .line 177
+    .line 184
     return v0
 .end method
 
 .method private static files(Landroid/content/Context;Ljava/lang/String;)Lcom/google/android/inputmethod/pinyin/DictionaryHealthStatusCompat$FileStats;
     .locals 1
 
-    .line 214
+    .line 221
     new-instance v0, Ljava/io/File;
 
     invoke-virtual {p0}, Landroid/content/Context;->getFilesDir()Ljava/io/File;
@@ -221,12 +221,12 @@
 .method private static files(Ljava/io/File;)Lcom/google/android/inputmethod/pinyin/DictionaryHealthStatusCompat$FileStats;
     .locals 16
 
-    .line 218
+    .line 225
     invoke-virtual/range {p0 .. p0}, Ljava/io/File;->getPath()Ljava/lang/String;
 
     move-result-object v0
 
-    .line 219
+    .line 226
     new-instance v1, Ljava/io/File;
 
     new-instance v2, Ljava/lang/StringBuilder;
@@ -249,7 +249,7 @@
 
     invoke-direct {v1, v2}, Ljava/io/File;-><init>(Ljava/lang/String;)V
 
-    .line 220
+    .line 227
     new-instance v3, Lcom/google/android/inputmethod/pinyin/DictionaryHealthStatusCompat$FileStats;
 
     invoke-virtual/range {p0 .. p0}, Ljava/io/File;->exists()Z
@@ -293,7 +293,7 @@
     :cond_1
     move-wide v9, v7
 
-    .line 221
+    .line 228
     :goto_1
     invoke-virtual/range {p0 .. p0}, Ljava/io/File;->exists()Z
 
@@ -310,7 +310,7 @@
     :cond_2
     move-wide v11, v7
 
-    .line 222
+    .line 229
     :goto_2
     invoke-virtual {v1}, Ljava/io/File;->exists()Z
 
@@ -363,7 +363,7 @@
 
     invoke-direct {v1, v5}, Ljava/io/File;-><init>(Ljava/lang/String;)V
 
-    .line 223
+    .line 230
     invoke-virtual {v1}, Ljava/io/File;->exists()Z
 
     move-result v1
@@ -408,25 +408,25 @@
 
     invoke-direct/range {v3 .. v13}, Lcom/google/android/inputmethod/pinyin/DictionaryHealthStatusCompat$FileStats;-><init>(ZJJZJZZ)V
 
-    .line 220
+    .line 227
     return-object v3
 .end method
 
 .method public static forgetHistory(Landroid/content/Context;)V
     .locals 2
 
-    .line 60
+    .line 61
     if-nez p0, :cond_0
 
     return-void
 
-    .line 61
+    .line 62
     :cond_0
     invoke-virtual {p0}, Landroid/content/Context;->getApplicationContext()Landroid/content/Context;
 
     move-result-object v0
 
-    .line 62
+    .line 63
     if-nez v0, :cond_1
 
     goto :goto_0
@@ -434,7 +434,7 @@
     :cond_1
     move-object p0, v0
 
-    .line 64
+    .line 65
     :goto_0
     :try_start_0
     const-string v0, "dictionary_health_preferences"
@@ -445,31 +445,31 @@
 
     move-result-object p0
 
-    .line 65
+    .line 66
     invoke-interface {p0}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
 
     move-result-object p0
 
     const-string v0, "last_chinese_entries"
 
-    .line 66
+    .line 67
     invoke-interface {p0, v0}, Landroid/content/SharedPreferences$Editor;->remove(Ljava/lang/String;)Landroid/content/SharedPreferences$Editor;
 
     move-result-object p0
 
-    .line 67
+    .line 68
     invoke-interface {p0}, Landroid/content/SharedPreferences$Editor;->apply()V
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
-    .line 70
+    .line 71
     goto :goto_1
 
-    .line 68
+    .line 69
     :catchall_0
     move-exception p0
 
-    .line 71
+    .line 72
     :goto_1
     return-void
 .end method
@@ -477,7 +477,7 @@
 .method private static formatBytes(J)Ljava/lang/String;
     .locals 6
 
-    .line 232
+    .line 239
     const-wide/16 v0, 0x400
 
     cmp-long v2, p0, v0
@@ -504,7 +504,7 @@
 
     return-object p0
 
-    .line 233
+    .line 240
     :cond_0
     const-wide/32 v0, 0x100000
 
@@ -542,7 +542,7 @@
 
     return-object p0
 
-    .line 234
+    .line 241
     :cond_1
     sget-object v0, Ljava/util/Locale;->US:Ljava/util/Locale;
 
@@ -574,12 +574,12 @@
 .method private static inspect(Landroid/content/Context;)Lcom/google/android/inputmethod/pinyin/DictionaryHealthStatusCompat$Snapshot;
     .locals 17
 
-    .line 89
+    .line 90
     move-object/from16 v0, p0
 
     invoke-static {v0}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyGuard;->request(Landroid/content/Context;)V
 
-    .line 91
+    .line 92
     const/4 v1, 0x2
 
     :try_start_0
@@ -591,7 +591,7 @@
 
     const-string v3, "sSaveLock"
 
-    .line 93
+    .line 94
     invoke-virtual {v2, v3}, Ljava/lang/Class;->getField(Ljava/lang/String;)Ljava/lang/reflect/Field;
 
     move-result-object v2
@@ -602,15 +602,15 @@
 
     move-result-object v2
 
-    .line 94
-    if-eqz v2, :cond_17
-
     .line 95
+    if-eqz v2, :cond_1a
+
+    .line 96
     monitor-enter v2
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_1
 
-    .line 96
+    .line 97
     :try_start_1
     const-string v3, "user_dict_3_3"
 
@@ -618,35 +618,35 @@
 
     move-result-object v3
 
-    .line 97
+    .line 98
     const-string v4, "user_dict_3_3_english"
 
     invoke-static {v0, v4}, Lcom/google/android/inputmethod/pinyin/DictionaryHealthStatusCompat;->files(Landroid/content/Context;Ljava/lang/String;)Lcom/google/android/inputmethod/pinyin/DictionaryHealthStatusCompat$FileStats;
 
     move-result-object v4
 
-    .line 98
+    .line 99
     const-string v5, "bdt"
 
     invoke-static {v0, v5}, Lcom/google/android/inputmethod/pinyin/DictionaryHealthStatusCompat;->nativeReadable(Landroid/content/Context;Ljava/lang/String;)Z
 
     move-result v5
 
-    .line 99
+    .line 100
     const-string v6, "agb"
 
     invoke-static {v0, v6}, Lcom/google/android/inputmethod/pinyin/DictionaryHealthStatusCompat;->nativeReadable(Landroid/content/Context;Ljava/lang/String;)Z
 
     move-result v6
 
-    .line 100
+    .line 101
     const-string v7, "bdt"
 
     invoke-static {v0, v7}, Lcom/google/android/inputmethod/pinyin/DictionaryHealthStatusCompat;->entryCount(Landroid/content/Context;Ljava/lang/String;)I
 
     move-result v7
 
-    .line 101
+    .line 102
     iget-boolean v8, v4, Lcom/google/android/inputmethod/pinyin/DictionaryHealthStatusCompat$FileStats;->main:Z
 
     const/4 v9, 0x0
@@ -664,7 +664,7 @@
     :cond_0
     const/4 v8, 0x0
 
-    .line 102
+    .line 103
     :goto_0
     const-string v10, "dictionary_health_preferences"
 
@@ -672,14 +672,14 @@
 
     move-result-object v10
 
-    .line 103
+    .line 104
     const-string v11, "last_chinese_entries"
 
     invoke-interface {v10, v11, v9}, Landroid/content/SharedPreferences;->getInt(Ljava/lang/String;I)I
 
     move-result v11
 
-    .line 104
+    .line 105
     if-ltz v7, :cond_1
 
     if-lez v11, :cond_1
@@ -695,26 +695,26 @@
     :cond_1
     const/4 v13, 0x0
 
-    .line 105
+    .line 106
     :goto_1
     nop
 
-    .line 106
+    .line 107
     const-string v14, "\u4e2d\u6587\u8bcd\u5e93\u53ef\u8bfb\u53d6\uff0c\u82f1\u6587\u8bcd\u5e93\u53ef\u8bfb\u53d6"
 
-    .line 107
+    .line 108
     invoke-static {v0}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyGuard;->lastRepairNote(Landroid/content/Context;)Ljava/lang/String;
 
     move-result-object v15
 
-    .line 108
+    .line 109
     if-eqz v5, :cond_9
 
     if-nez v6, :cond_2
 
     goto :goto_4
 
-    .line 111
+    .line 112
     :cond_2
     invoke-virtual {v15}, Ljava/lang/String;->isEmpty()Z
 
@@ -722,24 +722,24 @@
 
     if-nez v16, :cond_3
 
-    .line 114
+    .line 115
     nop
 
-    .line 115
+    .line 116
     const-string v14, "\u8bcd\u5e93\u6587\u4ef6\u5df2\u81ea\u52a8\u6062\u590d\uff0c\u91cd\u542f\u8f93\u5165\u6cd5\u540e\u751f\u6548"
 
     const/4 v13, 0x1
 
     goto :goto_5
 
-    .line 116
+    .line 117
     :cond_3
     if-eqz v13, :cond_4
 
-    .line 117
+    .line 118
     nop
 
-    .line 118
+    .line 119
     new-instance v13, Ljava/lang/StringBuilder;
 
     invoke-direct {v13}, Ljava/lang/StringBuilder;-><init>()V
@@ -778,7 +778,7 @@
 
     goto :goto_5
 
-    .line 120
+    .line 121
     :cond_4
     iget-boolean v13, v3, Lcom/google/android/inputmethod/pinyin/DictionaryHealthStatusCompat$FileStats;->unreadable:Z
 
@@ -790,7 +790,7 @@
 
     goto :goto_3
 
-    .line 123
+    .line 124
     :cond_5
     iget-boolean v13, v3, Lcom/google/android/inputmethod/pinyin/DictionaryHealthStatusCompat$FileStats;->temporary:Z
 
@@ -807,47 +807,47 @@
 
     goto :goto_5
 
-    .line 124
+    .line 125
     :cond_7
     :goto_2
     nop
 
-    .line 125
+    .line 126
     const-string v14, "\u8bcd\u5e93\u53ef\u8bfb\u53d6\uff0c\u53d1\u73b0\u4e0a\u6b21\u4fdd\u5b58\u7684\u4e34\u65f6\u6587\u4ef6\uff0c\u8bf7\u7a0d\u540e\u91cd\u65b0\u68c0\u67e5"
 
     const/4 v13, 0x1
 
     goto :goto_5
 
-    .line 121
+    .line 122
     :cond_8
     :goto_3
     nop
 
-    .line 122
+    .line 123
     const-string v14, "\u8bcd\u5e93\u53ef\u8bfb\u53d6\uff0c\u4fdd\u7559\u4e86\u6b64\u524d\u7684\u5f02\u5e38\u6587\u4ef6\uff0c\u5efa\u8bae\u5148\u5907\u4efd\u5f53\u524d\u8bcd\u5e93"
 
     const/4 v13, 0x1
 
     goto :goto_5
 
-    .line 109
+    .line 110
     :cond_9
     :goto_4
     nop
 
-    .line 110
+    .line 111
     const-string v14, "\u8bcd\u5e93\u68c0\u67e5\u672a\u5b8c\u6210\uff0c\u8bf7\u7a0d\u540e\u91cd\u8bd5"
 
     const/4 v13, 0x2
 
-    .line 127
+    .line 128
     :goto_5
     new-instance v9, Ljava/lang/StringBuilder;
 
     invoke-direct {v9}, Ljava/lang/StringBuilder;-><init>()V
 
-    .line 128
+    .line 129
     const-string v12, "\u4e2d\u6587\u8bcd\u5e93\uff1a"
 
     invoke-virtual {v9, v12}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
@@ -870,7 +870,7 @@
 
     const-string v12, "\n\u82f1\u6587\u8bcd\u5e93\uff1a"
 
-    .line 129
+    .line 130
     invoke-virtual {v5, v12}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     move-result-object v5
@@ -887,14 +887,14 @@
     :goto_7
     invoke-virtual {v5, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    .line 130
+    .line 131
     const-string v5, "\n\u4e2d\u6587\u8bcd\u6761\uff1a"
 
     invoke-virtual {v9, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     move-result-object v5
 
-    .line 131
+    .line 132
     if-ltz v7, :cond_c
 
     new-instance v6, Ljava/lang/StringBuilder;
@@ -925,7 +925,7 @@
 
     move-result-object v5
 
-    .line 132
+    .line 133
     if-lez v11, :cond_d
 
     new-instance v6, Ljava/lang/StringBuilder;
@@ -960,14 +960,14 @@
     :goto_9
     invoke-virtual {v5, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    .line 133
+    .line 134
     const-string v5, "\n\u82f1\u6587\u8bcd\u6761\uff1a"
 
     invoke-virtual {v9, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     move-result-object v5
 
-    .line 134
+    .line 135
     if-ltz v8, :cond_e
 
     new-instance v6, Ljava/lang/StringBuilder;
@@ -996,7 +996,7 @@
     :goto_a
     invoke-virtual {v5, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    .line 135
+    .line 136
     const-string v5, "\n\u4e2d\u6587\u6587\u4ef6\uff1a"
 
     invoke-virtual {v9, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
@@ -1013,7 +1013,7 @@
 
     const-string v6, "\n\u82f1\u6587\u6587\u4ef6\uff1a"
 
-    .line 136
+    .line 137
     invoke-virtual {v5, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     move-result-object v5
@@ -1024,7 +1024,7 @@
 
     invoke-virtual {v5, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    .line 137
+    .line 138
     const-string v5, "\n\u4e0a\u6b21\u4fdd\u5b58\u526f\u672c\uff1a\u4e2d\u6587 "
 
     invoke-virtual {v9, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
@@ -1041,7 +1041,7 @@
 
     const-string v6, "\uff0c\u82f1\u6587 "
 
-    .line 138
+    .line 139
     invoke-virtual {v5, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     move-result-object v5
@@ -1052,14 +1052,14 @@
 
     invoke-virtual {v5, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    .line 139
+    .line 140
     const-string v5, "\n\u4fdd\u7559\u7684\u5f02\u5e38\u6587\u4ef6\uff1a"
 
     invoke-virtual {v9, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     move-result-object v5
 
-    .line 140
+    .line 141
     iget-boolean v6, v3, Lcom/google/android/inputmethod/pinyin/DictionaryHealthStatusCompat$FileStats;->unreadable:Z
 
     if-eqz v6, :cond_f
@@ -1094,14 +1094,14 @@
 
     invoke-virtual {v5, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    .line 141
+    .line 142
     const-string v5, "\n\u672a\u5b8c\u6210\u4fdd\u5b58\u7684\u6587\u4ef6\uff1a"
 
     invoke-virtual {v9, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     move-result-object v5
 
-    .line 142
+    .line 143
     iget-boolean v6, v3, Lcom/google/android/inputmethod/pinyin/DictionaryHealthStatusCompat$FileStats;->temporary:Z
 
     if-eqz v6, :cond_11
@@ -1136,14 +1136,14 @@
 
     invoke-virtual {v5, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    .line 143
+    .line 144
     invoke-virtual {v15}, Ljava/lang/String;->isEmpty()Z
 
     move-result v5
 
     if-nez v5, :cond_13
 
-    .line 144
+    .line 145
     const-string v5, "\n\u81ea\u52a8\u6062\u590d\uff1a"
 
     invoke-virtual {v9, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
@@ -1152,30 +1152,77 @@
 
     invoke-virtual {v5, v15}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    .line 146
+    .line 147
     :cond_13
-    invoke-static {v0}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyGuard;->recentSaveSizes(Landroid/content/Context;)Ljava/lang/String;
+    sget-object v5, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyKind;->CHINESE:Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyKind;
+
+    invoke-static {v0, v5}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyGuard;->recentSaveSizes(Landroid/content/Context;Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyKind;)Ljava/lang/String;
 
     move-result-object v5
 
-    .line 147
-    invoke-virtual {v5}, Ljava/lang/String;->isEmpty()Z
+    .line 149
+    sget-object v6, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyKind;->ENGLISH_USER:Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyKind;
 
-    move-result v6
-
-    if-nez v6, :cond_14
-
-    .line 148
-    const-string v6, "\n\u6700\u8fd1\u51e0\u6b21\u4fdd\u5b58\u65f6\u7684\u5927\u5c0f\uff1a"
-
-    invoke-virtual {v9, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-static {v0, v6}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyGuard;->recentSaveSizes(Landroid/content/Context;Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyKind;)Ljava/lang/String;
 
     move-result-object v6
 
-    invoke-virtual {v6, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    .line 151
+    invoke-virtual {v5}, Ljava/lang/String;->isEmpty()Z
 
-    .line 150
+    move-result v8
+
+    if-eqz v8, :cond_14
+
+    invoke-virtual {v6}, Ljava/lang/String;->isEmpty()Z
+
+    move-result v8
+
+    if-nez v8, :cond_17
+
+    .line 152
     :cond_14
+    const-string v8, "\n\u6700\u8fd1\u51e0\u6b21\u4fdd\u5b58\u65f6\u7684\u5927\u5c0f\uff1a\u4e2d\u6587 "
+
+    invoke-virtual {v9, v8}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v8
+
+    .line 153
+    invoke-virtual {v5}, Ljava/lang/String;->isEmpty()Z
+
+    move-result v12
+
+    if-eqz v12, :cond_15
+
+    const-string v5, "\u65e0\u6837\u672c"
+
+    :cond_15
+    invoke-virtual {v8, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v5
+
+    const-string v8, "\uff0c\u82f1\u6587 "
+
+    .line 154
+    invoke-virtual {v5, v8}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v5
+
+    .line 155
+    invoke-virtual {v6}, Ljava/lang/String;->isEmpty()Z
+
+    move-result v8
+
+    if-eqz v8, :cond_16
+
+    const-string v6, "\u65e0\u6837\u672c"
+
+    :cond_16
+    invoke-virtual {v5, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    .line 157
+    :cond_17
     iget-wide v5, v3, Lcom/google/android/inputmethod/pinyin/DictionaryHealthStatusCompat$FileStats;->modified:J
 
     iget-wide v3, v4, Lcom/google/android/inputmethod/pinyin/DictionaryHealthStatusCompat$FileStats;->modified:J
@@ -1184,21 +1231,21 @@
 
     move-result-wide v3
 
-    .line 151
+    .line 158
     const-wide/16 v5, 0x0
 
     cmp-long v8, v3, v5
 
-    if-lez v8, :cond_15
+    if-lez v8, :cond_18
 
-    .line 152
+    .line 159
     const-string v5, "\n\u8bcd\u5e93\u6587\u4ef6\u6700\u8fd1\u66f4\u65b0\uff1a"
 
     invoke-virtual {v9, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     move-result-object v5
 
-    .line 153
+    .line 160
     invoke-static {v0}, Landroid/text/format/DateFormat;->getDateFormat(Landroid/content/Context;)Ljava/text/DateFormat;
 
     move-result-object v6
@@ -1221,7 +1268,7 @@
 
     move-result-object v5
 
-    .line 154
+    .line 161
     invoke-static {v0}, Landroid/text/format/DateFormat;->getTimeFormat(Landroid/content/Context;)Ljava/text/DateFormat;
 
     move-result-object v0
@@ -1236,11 +1283,11 @@
 
     invoke-virtual {v5, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    .line 158
-    :cond_15
-    if-le v7, v11, :cond_16
+    .line 165
+    :cond_18
+    if-le v7, v11, :cond_19
 
-    .line 159
+    .line 166
     invoke-interface {v10}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
 
     move-result-object v0
@@ -1253,8 +1300,8 @@
 
     invoke-interface {v0}, Landroid/content/SharedPreferences$Editor;->apply()V
 
-    .line 161
-    :cond_16
+    .line 168
+    :cond_19
     new-instance v0, Lcom/google/android/inputmethod/pinyin/DictionaryHealthStatusCompat$Snapshot;
 
     invoke-virtual {v9}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
@@ -1267,7 +1314,7 @@
 
     return-object v0
 
-    .line 162
+    .line 169
     :catchall_0
     move-exception v0
 
@@ -1278,8 +1325,8 @@
     :try_start_2
     throw v0
 
-    .line 94
-    :cond_17
+    .line 95
+    :cond_1a
     new-instance v0, Ljava/lang/IllegalStateException;
 
     const-string v2, "dictionary lock unavailable"
@@ -1290,11 +1337,11 @@
     :try_end_2
     .catchall {:try_start_2 .. :try_end_2} :catchall_1
 
-    .line 163
+    .line 170
     :catchall_1
     move-exception v0
 
-    .line 164
+    .line 171
     new-instance v0, Lcom/google/android/inputmethod/pinyin/DictionaryHealthStatusCompat$Snapshot;
 
     const-string v2, "\u6682\u65f6\u65e0\u6cd5\u68c0\u67e5\u8bcd\u5e93\uff0c\u8bf7\u7a0d\u540e\u91cd\u8bd5"
@@ -1309,14 +1356,14 @@
 .method public static load(Landroid/content/Context;Lcom/google/android/inputmethod/pinyin/DictionaryHealthStatusCompat$Callback;)V
     .locals 1
 
-    .line 45
+    .line 46
     if-eqz p0, :cond_1
 
     if-nez p1, :cond_0
 
     goto :goto_0
 
-    .line 46
+    .line 47
     :cond_0
     new-instance v0, Lcom/google/android/inputmethod/pinyin/DictionaryHealthStatusCompat$1;
 
@@ -1324,10 +1371,10 @@
 
     invoke-static {p0, v0}, Lcom/google/android/inputmethod/pinyin/DictionaryHealthStatusCompat;->loadSnapshot(Landroid/content/Context;Lcom/google/android/inputmethod/pinyin/DictionaryHealthStatusCompat$SnapshotCallback;)V
 
-    .line 51
+    .line 52
     return-void
 
-    .line 45
+    .line 46
     :cond_1
     :goto_0
     return-void
@@ -1336,20 +1383,20 @@
 .method public static loadSnapshot(Landroid/content/Context;Lcom/google/android/inputmethod/pinyin/DictionaryHealthStatusCompat$SnapshotCallback;)V
     .locals 2
 
-    .line 74
+    .line 75
     if-eqz p0, :cond_1
 
     if-nez p1, :cond_0
 
     goto :goto_0
 
-    .line 75
+    .line 76
     :cond_0
     invoke-virtual {p0}, Landroid/content/Context;->getApplicationContext()Landroid/content/Context;
 
     move-result-object p0
 
-    .line 76
+    .line 77
     sget-object v0, Lcom/google/android/inputmethod/pinyin/DictionaryHealthStatusCompat;->IO:Ljava/util/concurrent/ExecutorService;
 
     new-instance v1, Lcom/google/android/inputmethod/pinyin/DictionaryHealthStatusCompat$2;
@@ -1358,10 +1405,10 @@
 
     invoke-interface {v0, v1}, Ljava/util/concurrent/ExecutorService;->execute(Ljava/lang/Runnable;)V
 
-    .line 84
+    .line 85
     return-void
 
-    .line 74
+    .line 75
     :cond_1
     :goto_0
     return-void
@@ -1370,12 +1417,12 @@
 .method private static nativeReadable(Landroid/content/Context;Ljava/lang/String;)Z
     .locals 9
 
-    .line 182
+    .line 189
     const-string v0, "close"
 
     const-string v1, "com.google.android.apps.inputmethod.libs.hmm.MutableDictionaryAccessorInterface"
 
-    .line 184
+    .line 191
     const/4 v2, 0x0
 
     const/4 v3, 0x0
@@ -1385,7 +1432,7 @@
 
     move-result-object p1
 
-    .line 185
+    .line 192
     const-string v4, "a"
 
     const/4 v5, 0x1
@@ -1408,14 +1455,14 @@
 
     move-result-object p0
 
-    .line 186
+    .line 193
     const-string p1, "com.google.android.apps.inputmethod.libs.hmm.AbstractHmmEngineFactory$MutableDictionaryType"
 
     invoke-static {p1}, Ljava/lang/Class;->forName(Ljava/lang/String;)Ljava/lang/Class;
 
     move-result-object p1
 
-    .line 189
+    .line 196
     const-class v4, Ljava/lang/Enum;
 
     invoke-virtual {p1, v4}, Ljava/lang/Class;->asSubclass(Ljava/lang/Class;)Ljava/lang/Class;
@@ -1428,14 +1475,14 @@
 
     move-result-object v4
 
-    .line 191
+    .line 198
     const-string v6, "com.google.android.apps.inputmethod.libs.hmm.AbstractHmmEngineFactory"
 
     invoke-static {v6}, Ljava/lang/Class;->forName(Ljava/lang/String;)Ljava/lang/Class;
 
     move-result-object v6
 
-    .line 193
+    .line 200
     const-string v7, "createMutableDictionaryAccessor"
 
     new-array v8, v5, [Ljava/lang/Class;
@@ -1446,7 +1493,7 @@
 
     move-result-object p1
 
-    .line 194
+    .line 201
     new-array v6, v5, [Ljava/lang/Object;
 
     aput-object v4, v6, v2
@@ -1457,13 +1504,13 @@
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_2
 
-    .line 195
+    .line 202
     if-nez v3, :cond_1
 
-    .line 204
+    .line 211
     if-eqz v3, :cond_0
 
-    .line 206
+    .line 213
     :try_start_1
     invoke-static {v1}, Ljava/lang/Class;->forName(Ljava/lang/String;)Ljava/lang/Class;
 
@@ -1471,7 +1518,7 @@
 
     new-array p1, v2, [Ljava/lang/Class;
 
-    .line 207
+    .line 214
     invoke-virtual {p0, v0, p1}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
 
     move-result-object p0
@@ -1484,25 +1531,25 @@
 
     goto :goto_0
 
-    .line 208
+    .line 215
     :catchall_0
     move-exception p0
 
     :goto_0
     nop
 
-    .line 195
+    .line 202
     :cond_0
     return v2
 
-    .line 196
+    .line 203
     :cond_1
     :try_start_2
     invoke-static {v1}, Ljava/lang/Class;->forName(Ljava/lang/String;)Ljava/lang/Class;
 
     move-result-object p0
 
-    .line 199
+    .line 206
     const-string p1, "getDictionaryCount"
 
     new-array v4, v2, [Ljava/lang/Class;
@@ -1517,7 +1564,7 @@
 
     move-result-object p0
 
-    .line 200
+    .line 207
     instance-of p1, p0, Ljava/lang/Integer;
 
     if-eqz p1, :cond_2
@@ -1537,11 +1584,11 @@
     :cond_2
     const/4 v5, 0x0
 
-    .line 204
+    .line 211
     :goto_1
     if-eqz v3, :cond_3
 
-    .line 206
+    .line 213
     :try_start_3
     invoke-static {v1}, Ljava/lang/Class;->forName(Ljava/lang/String;)Ljava/lang/Class;
 
@@ -1549,7 +1596,7 @@
 
     new-array p1, v2, [Ljava/lang/Class;
 
-    .line 207
+    .line 214
     invoke-virtual {p0, v0, p1}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
 
     move-result-object p0
@@ -1562,28 +1609,28 @@
 
     goto :goto_2
 
-    .line 208
+    .line 215
     :catchall_1
     move-exception p0
 
     :goto_2
     nop
 
-    .line 200
+    .line 207
     :cond_3
     return v5
 
-    .line 201
+    .line 208
     :catchall_2
     move-exception p0
 
-    .line 202
+    .line 209
     nop
 
-    .line 204
+    .line 211
     if-eqz v3, :cond_4
 
-    .line 206
+    .line 213
     :try_start_4
     invoke-static {v1}, Ljava/lang/Class;->forName(Ljava/lang/String;)Ljava/lang/Class;
 
@@ -1591,7 +1638,7 @@
 
     new-array p1, v2, [Ljava/lang/Class;
 
-    .line 207
+    .line 214
     invoke-virtual {p0, v0, p1}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
 
     move-result-object p0
@@ -1604,14 +1651,14 @@
 
     goto :goto_3
 
-    .line 208
+    .line 215
     :catchall_3
     move-exception p0
 
     :goto_3
     nop
 
-    .line 202
+    .line 209
     :cond_4
     return v2
 .end method

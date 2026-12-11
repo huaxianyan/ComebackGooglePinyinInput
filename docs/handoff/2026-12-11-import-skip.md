@@ -302,3 +302,24 @@ issue #15 报「导入用户词典备份」弹「导入未完成：single-charac
   `_bak` 保护
 - 「最近几次保存时的大小」现在中英两边的样本混在一条里（`5 KB、5 KB、1526 KB、1526 KB`），
   没标注是哪一份
+
+## 第九轮：兜底覆盖英文词库、保存样本分行、写盘前塌陷检查、恢复路径测试
+
+用户要求四件事一起做。
+
+1. **兜底覆盖英文用户词库**。`DictionarySafetyKind` 增加 `ENGLISH_USER`（`agb` + `user_dict_3_3_english`），
+   与 `ENGLISH`（`personal/Personal.en.dict`）并列，两个都只做字节快照。`capture` 的跳过条件从
+   「是不是 ENGLISH」改成「不是 CHINESE」，避免再加一种语言时又漏一处。
+   设备上已出现 `files/dictionary-safety-en-user/file-5016-*.gz`，正好是英文词库的字节数。
+2. **保存样本各排各的**。`recentSaveSizes` 增加 kind 参数，状态页改成
+   「最近几次保存时的大小：中文 5 KB、1526 KB、1526 KB，英文 5 KB」。此前只读中文那一份。
+3. **写盘前塌陷检查**。新增 `DictionarySafetyGuard.looksCollapsed(context, kind)`：
+   可读条目数跌破一半、且文件字节数远大于条目数能解释的规模时返回 true。
+   `LocalBackupImportActivity` 在两个词库上各查一次，命中就提示「词库文件异常，请先在词典状态页检查后再导入」，
+   不进入写入。放在调用方而不是桥接层，桥接层就不用依赖 dictsafety 包。
+4. **恢复路径的主机测试**。`test_rime_sync_protocol.py` 的假引擎加了 `weightDelta`，
+   新用例走 `applyKeepingExisting`：断言 3 条全部落盘、单字写入、非拼音码的每个 token 语言 id 都是 0、
+   权重被改写时记 `weightAdjustedCount` 而不抛异常、第二次导入同份备份 `persisted == false` 且
+   `existingCount == 3`（已有条目仍算导入成功）。
+
+真机复验：同份备份重复导入提示「已导入 6131 条词条」，说明塌陷检查没有误拦。

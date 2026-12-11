@@ -16,7 +16,8 @@
   `files/user_dict_3_3_english`。后者由 `agb` 工厂持有，格式与中文那份一致，
   导入写进去的英文词就在这个文件里（2026-12-11 实测：导入 6 条后 4.9 KB，状态页读出 6 条）。
 - `files/personal/Personal.en.dict` 是另一回事，那是引擎记录英文学习行为时自己生成的，
-  与用户词库不同容器。安全兜底目前只看这一份字节，`user_dict_3_3_english` 还没进兜底范围。
+  与用户词库不同容器。两份英文文件各自是一个兜底类型：`ENGLISH_USER` 盯 `user_dict_3_3_english`，
+  `ENGLISH` 盯 `personal/Personal.en.dict`，都只做字节快照，不做条目快照。
 - 英文条目计数走 `agb` 加 `GoogleNativeDictionaryBridge.readPresence`，状态页据此显示「英文词条」。
   早期记的「`agb` 计数恒为 0」只在上面的文件不存在时成立，不要照旧结论推断英文。
 - 状态页展开详情显示「最近几次保存时的大小」（只列有文件的样本），塌陷后能看到下跌。
