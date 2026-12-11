@@ -170,7 +170,9 @@ public final class RimeUserDbSnapshotTest {
     }
 
     @Override public boolean persist(String path) {
-      durable = new ArrayList<Entry>(staged);
+      // A dictionary that was never prepared still has to be writable: creating one on a
+      // fresh install persists the empty view the accessor loaded.
+      durable = new ArrayList<Entry>(staged == null ? loaded : staged);
       if (weightDelta != 0) {
         List<Entry> rewritten = new ArrayList<Entry>(durable.size());
         for (Entry entry : durable) {
