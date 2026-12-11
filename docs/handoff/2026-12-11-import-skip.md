@@ -188,3 +188,14 @@ issue #15 报「导入用户词典备份」弹「导入未完成：single-charac
 ### 6131 与导出 6134 的差
 
 清空词典后导入，库里实际落了 6134 行（导出的文件里能看到 `bilibili`、`IQ`、`ji` 这些），但引擎的 `getAllEntries()` 不返回空码的 3 条，所以计数是 6131。这三条在文件里存在，引擎却读不出来，也进不了候选。计数按引擎认得的口径报，不按文件行数报。
+
+## 测试包的身份
+
+三版测试包的 `versionName` 都是 `2.1.12`、`versionCode` 都是 `4520430`、APK 文件名也一样，用户在手机上无法分辨装的是哪一版，
+反馈「和上一版一模一样」时无法排除装错包。
+
+`build-release.yml` 改动（只影响隔离构建）：
+
+- `application_id` 不是正式包名时，`versionName` 追加 `-pt-<8 位提交号>`，例如 `2.1.12-pt-b2473411`
+- APK 文件名沿用 `EXPECTED_VERSION_NAME`，artifact 名追加同样的后缀
+- 发布说明仍然按 `BASE_VERSION_NAME` 找 `docs/releases/v<基础版本>.md`，否则测试构建会找不到文件

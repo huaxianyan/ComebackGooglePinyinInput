@@ -137,6 +137,17 @@ jobs:
           $signingMode = if ($env:APPLICATION_ID -eq $env:FORMAL_APPLICATION_ID) { $properties.SIGNING_MODE } else { "legacy" }
           "SIGNING_MODE=$signingMode" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
           "signing_mode=$signingMode" | Out-File $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          # Isolated audit builds carry their commit and run number so two downloads never look
+          # alike: the test package keeps the shipped version code, which makes a plain
+          # "2.1.12" impossible to tell apart on a phone.
+          $effectiveVersionName = $properties.VERSION_NAME
+          $artifactSuffix = ""
+          if ($env:APPLICATION_ID -ne $env:FORMAL_APPLICATION_ID) {
+            $shortSha = $env:GITHUB_SHA.Substring(0, 8)
+            $effectiveVersionName = "$($properties.VERSION_NAME)-pt-$shortSha"
+            $artifactSuffix = "-pt-$shortSha"
+          }
+          "artifact_suffix=$artifactSuffix" | Out-File $env:GITHUB_OUTPUT -Encoding utf8 -Append
           $config = Get-Content signing/signing-materials.json -Raw | ConvertFrom-Json
           $toolsVersion = python -c "import sys; sys.path.insert(0, 'scripts'); from build_modern_settings_host import BUILD_TOOLS_VERSION; print(BUILD_TOOLS_VERSION)"
           if ($LASTEXITCODE -ne 0) { throw "Unable to resolve pinned Build-Tools version" }
@@ -148,10 +159,11 @@ jobs:
           )) {
             "$($item[0])=$($item[1])" | Out-File $env:GITHUB_OUTPUT -Encoding utf8 -Append
           }
-          "EXPECTED_VERSION_NAME=$($properties.VERSION_NAME)" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          "EXPECTED_VERSION_NAME=$effectiveVersionName" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          "BASE_VERSION_NAME=$($properties.VERSION_NAME)" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
           "EXPECTED_VERSION_CODE=$($properties.VERSION_CODE)" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
           "EXPECTED_TARGET_SDK=$($properties.TARGET_SDK)" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
-          "RELEASE_APK_NAME=ComebackGooglePinyinInput-arm64-v8a-$($properties.VERSION_NAME).apk" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          "RELEASE_APK_NAME=ComebackGooglePinyinInput-arm64-v8a-$effectiveVersionName.apk" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
 
       - name: Validate repository configuration
         shell: pwsh
@@ -500,7 +512,7 @@ jobs:
           $signingLines
           - 源码提交：``$env:GITHUB_SHA``
           "@
-          $releaseNotesSource = "docs/releases/v$env:EXPECTED_VERSION_NAME.md"
+          $releaseNotesSource = "docs/releases/v$env:BASE_VERSION_NAME.md"
           if (-not (Test-Path $releaseNotesSource)) { throw "Missing versioned release notes: $releaseNotesSource" }
           Get-Content $releaseNotesSource -Raw | Out-File dist/release-notes.md -Encoding utf8
           Add-Content dist/release-notes.md "`n$notes"
@@ -510,7 +522,7 @@ jobs:
       - name: Upload workflow artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ComebackGooglePinyinInput-${{ env.ARTIFACT_LABEL }}
+          name: ComebackGooglePinyinInput-${{ env.ARTIFACT_LABEL }}${{ steps.identity.outputs.artifact_suffix }}
           path: |
             dist/*.apk
             dist/*.apk.sha256
