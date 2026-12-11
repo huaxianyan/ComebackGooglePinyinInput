@@ -18,7 +18,7 @@ issue #15 报「导入用户词典备份」弹「导入未完成：single-charac
 
 ## 改法
 
-1. `DictionaryBackupText.parseWithCounts` 把过滤口径改成码点数，并返回被丢掉的数据行条数；
+1. `DictionaryBackupText.parseWithCounts` 把过滤口径改成码点数，并返回被丢掉的数据行条数。
    `parse` 保持原签名，内部转调
 2. `GoogleNativeDictionaryBridge.planBackupImport` 按 `Change.key`（归一化后的拼音与词面）去重，
    协议表达不了的行与归一化后重复的行都跳过并计数，不再交给 `prepare`
