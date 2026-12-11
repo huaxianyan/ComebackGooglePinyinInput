@@ -91,11 +91,18 @@ public final class LocalBackupImportActivity extends Activity
                     byte[] backup = readAll(app, uri);
                     Object factory = Class.forName("bdt")
                             .getMethod("a", Context.class).invoke(null, app);
-                    int written = GoogleNativeDictionaryBridge.importBackup(app,
+                    GoogleNativeDictionaryBridge.ImportResult imported = GoogleNativeDictionaryBridge.importBackup(app,
                             (AbstractHmmEngineFactory) factory, backup);
-                    message = written > 0
-                            ? "已导入 " + written + " 条词条"
-                            : "备份里没有可导入的词条";
+                    if (imported.addedCount > 0) {
+                        message = imported.skippedCount > 0
+                                ? "已导入 " + imported.addedCount + " 条词条，跳过 "
+                                        + imported.skippedCount + " 条"
+                                : "已导入 " + imported.addedCount + " 条词条";
+                    } else {
+                        message = imported.skippedCount > 0
+                                ? "备份里 " + imported.skippedCount + " 条词条均无法导入"
+                                : "备份里没有可导入的词条";
+                    }
                     DictionarySafetyGuard.request(app);
                 } catch (Throwable failure) {
                     android.util.Log.e("PinyinImport", "backup import failed", failure);

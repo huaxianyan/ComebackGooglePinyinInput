@@ -389,7 +389,8 @@ jobs:
               "--decoded", "work/final-decoded"),
             @("scripts/test_rime_sync_protocol.py",
               "--sdk", $env:ANDROID_SDK_ROOT, "--jdk", $env:JAVA_HOME,
-              "--decoded", "work/final-decoded")
+              "--decoded", "work/final-decoded"),
+            @("scripts/test_dictionary_safety.py")
           )
           foreach ($gate in $gates) {
             python @gate

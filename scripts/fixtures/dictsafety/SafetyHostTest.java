@@ -65,16 +65,27 @@ public final class SafetyHostTest {
         String backup = "\ufeff" + "# User dictionary for Google Pinyin Input\n"
                 + "妈妈\t100\tma ma\n"
                 + "你好\t102\tni hao\n"
-                + "妈妈\t100\tma ma\n"
+                + "妈妈\t999\tma ma\n"
                 + "我\t9\tx\n"
                 + "坏行没有制表符\n";
-        java.util.List<DictionaryBackupText.Entry> imported =
-                DictionaryBackupText.parse(toUtf16(backup));
+        DictionaryBackupText.Parsed parsedBackup =
+                DictionaryBackupText.parseWithCounts(toUtf16(backup));
+        java.util.List<DictionaryBackupText.Entry> imported = parsedBackup.entries;
         require(imported.size() == 2, "comment, duplicate and malformed lines are skipped");
         require("妈妈".equals(imported.get(0).phrase), "phrase survives");
         require("ma ma".equals(imported.get(0).code), "code survives");
-        require(imported.get(0).count == 100, "weight survives");
+        require(imported.get(0).count == 100, "the first duplicate wins and keeps its weight");
         require(imported.get(1).count == 102, "second weight survives");
+        require(parsedBackup.skippedCount == 3,
+                "a dropped duplicate, a single character and a malformed row are all counted");
+        String supplementary = "\ufeff" + "\ud842\udfb7\t50\tji\n" + "妈妈\t100\tma ma\n";
+        DictionaryBackupText.Parsed parsedSupplementary =
+                DictionaryBackupText.parseWithCounts(toUtf16(supplementary));
+        require(parsedSupplementary.entries.size() == 1,
+                "a single supplementary-plane character counts as single-character");
+        require("妈妈".equals(parsedSupplementary.entries.get(0).phrase),
+                "the two-character row survives");
+        require(parsedSupplementary.skippedCount == 1, "the dropped character is counted");
         System.out.println("Dictionary safety host test passed");
     }
 }

@@ -62,6 +62,13 @@ public final class RimeUserDbSnapshotTest {
     if (!condition) throw new AssertionError(message);
   }
 
+  private static byte[] utf16Backup(String text) throws Exception {
+    java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+    out.write(new byte[] {(byte) 0xFF, (byte) 0xFE});
+    out.write(text.getBytes("UTF-16LE"));
+    return out.toByteArray();
+  }
+
   private static MutableDictionaryAccessorInterface.Entry nativeEntry(
       String[] tokens, String phrase, int count) {
     int[] languageIds = new int[tokens.length];
@@ -579,6 +586,20 @@ public final class RimeUserDbSnapshotTest {
             && RimeSyncSessionPlan.isCollapsed(3, 0)
             && !RimeSyncSessionPlan.isCollapsed(0, 0),
         "a Google read below half of the committed baseline must not be trusted");
+
+    // Backups written by other builds carry rows this one cannot store, and rows that differ only
+    // by code case or inner whitespace. Planning drops and counts both, because handing two
+    // spellings of one entry to prepare aborts the whole import.
+    byte[] backup = utf16Backup("# backup\n"
+        + "妈妈\t100\tma ma\n"
+        + "妈妈\t100\tMA  MA\n"
+        + "\ud842\udfb7\t50\tji\n"
+        + "你好\t102\tni hao\n"
+        + "坏行\n");
+    GoogleNativeDictionaryBridge.ImportPlan plan =
+        GoogleNativeDictionaryBridge.planBackupImport(backup);
+    require(plan.changes.size() == 2, "distinct entries survive planning");
+    require(plan.skippedCount == 3, "a duplicate spelling, a single character and a bad row count");
   }
 }
 '''

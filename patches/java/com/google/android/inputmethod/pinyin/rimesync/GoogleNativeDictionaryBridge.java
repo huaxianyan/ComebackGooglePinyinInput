@@ -55,23 +55,44 @@ public final class GoogleNativeDictionaryBridge {
      * which the engine then treats as deleted: present in the file, invisible to candidates,
      * exports and counts. This path builds the entries here so the weights survive.
      *
-     * @return the number of entries written
+     * @return the number of entries written and the number of rows the build had to drop
      */
-    public static int importBackup(Context context, AbstractHmmEngineFactory engineFactory,
-            byte[] backup) throws IOException {
+    public static ImportResult importBackup(Context context,
+            AbstractHmmEngineFactory engineFactory, byte[] backup) throws IOException {
         requireArguments(context, engineFactory);
-        List<Change> changes = new ArrayList<Change>();
-        for (DictionaryBackupText.Entry entry : DictionaryBackupText.parse(backup)) {
-            changes.add(new Change(entry.code, entry.phrase,
-                    RimeSyncPlanner.GoogleAction.ADD, entry.count));
-        }
-        if (changes.isEmpty()) return 0;
+        ImportPlan plan = planBackupImport(backup);
+        if (plan.changes.isEmpty()) return new ImportResult(0, plan.skippedCount);
         materializeDictionaryIfMissing(context, engineFactory);
-        Result result = apply(context, engineFactory, changes);
+        Result result = apply(context, engineFactory, plan.changes);
         if (!result.persisted) {
             throw nativeFailure(FAILURE_PERSIST, "Imported entries were not persisted");
         }
-        return result.addedCount;
+        return new ImportResult(result.addedCount, plan.skippedCount);
+    }
+
+    /**
+     * Decides which rows of a backup this build can write.
+     *
+     * <p>Rows the sync protocol cannot express, and rows that differ only in code case or inner
+     * whitespace, are dropped and counted rather than passed on: preparing two spellings of one
+     * entry aborts the entire import.
+     */
+    public static ImportPlan planBackupImport(byte[] backup) {
+        DictionaryBackupText.Parsed parsed = DictionaryBackupText.parseWithCounts(backup);
+        Map<String, Change> unique = new LinkedHashMap<String, Change>();
+        int skipped = parsed.skippedCount;
+        for (DictionaryBackupText.Entry entry : parsed.entries) {
+            Change change;
+            try {
+                change = new Change(entry.code, entry.phrase,
+                        RimeSyncPlanner.GoogleAction.ADD, entry.count);
+            } catch (IllegalArgumentException unsupported) {
+                skipped++;
+                continue;
+            }
+            if (unique.put(change.key, change) != null) skipped++;
+        }
+        return new ImportPlan(new ArrayList<Change>(unique.values()), skipped);
     }
 
     /**
@@ -648,6 +669,26 @@ public final class GoogleNativeDictionaryBridge {
         /** An addition that carries the weight the entry had in the snapshot it came from. */
         public static Change addition(String code, String phrase, int count) {
             return new Change(code, phrase, RimeSyncPlanner.GoogleAction.ADD, count);
+        }
+    }
+
+    public static final class ImportPlan {
+        public final List<Change> changes;
+        public final int skippedCount;
+
+        ImportPlan(List<Change> changes, int skippedCount) {
+            this.changes = changes;
+            this.skippedCount = skippedCount;
+        }
+    }
+
+    public static final class ImportResult {
+        public final int addedCount;
+        public final int skippedCount;
+
+        ImportResult(int addedCount, int skippedCount) {
+            this.addedCount = addedCount;
+            this.skippedCount = skippedCount;
         }
     }
 

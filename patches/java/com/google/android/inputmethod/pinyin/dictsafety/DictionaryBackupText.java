@@ -32,15 +32,32 @@ public final class DictionaryBackupText {
         }
     }
 
+    /** Entries a backup describes, plus how many data rows the parser had to drop. */
+    public static final class Parsed {
+        public final List<Entry> entries;
+        public final int skippedCount;
+
+        Parsed(List<Entry> entries, int skippedCount) {
+            this.entries = entries;
+            this.skippedCount = skippedCount;
+        }
+    }
+
     /** Parses the entries a backup describes, skipping anything that cannot be imported. */
     public static List<Entry> parse(byte[] backup) {
+        return parseWithCounts(backup).entries;
+    }
+
+    /** Parses a backup and reports the data rows it dropped, so an import can say so. */
+    public static Parsed parseWithCounts(byte[] backup) {
         List<Entry> entries = new ArrayList<Entry>();
-        if (backup == null || backup.length == 0) return entries;
+        int skipped = 0;
+        if (backup == null || backup.length == 0) return new Parsed(entries, skipped);
         String text;
         try {
             text = new String(backup, "UTF-16LE");
         } catch (UnsupportedEncodingException impossible) {
-            return entries;
+            return new Parsed(entries, skipped);
         }
         if (text.startsWith("\ufeff")) text = text.substring(1);
         Set<String> seen = new HashSet<String>();
@@ -52,19 +69,29 @@ public final class DictionaryBackupText {
             index = end + 1;
             if (line.isEmpty() || line.charAt(0) == '#') continue;
             String[] columns = line.split("\t");
-            if (columns.length < 3) continue;
+            if (columns.length < 3) {
+                skipped++;
+                continue;
+            }
             String phrase = columns[0].trim();
             String code = columns[2].trim();
             int count;
             try {
                 count = Integer.parseInt(columns[1].trim());
             } catch (NumberFormatException unparsable) {
+                skipped++;
                 continue;
             }
-            if (phrase.length() < 2 || code.isEmpty() || count <= 0) continue;
-            if (!seen.add(phrase + "\t" + code)) continue;
+            if (phrase.codePointCount(0, phrase.length()) < 2 || code.isEmpty() || count <= 0) {
+                skipped++;
+                continue;
+            }
+            if (!seen.add(phrase + "\t" + code)) {
+                skipped++;
+                continue;
+            }
             entries.add(new Entry(phrase, code, count));
         }
-        return entries;
+        return new Parsed(entries, skipped);
     }
 }
