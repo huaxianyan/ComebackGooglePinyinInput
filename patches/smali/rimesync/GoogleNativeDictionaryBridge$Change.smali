@@ -21,30 +21,30 @@
 
 .field public final count:I
 
-.field final keepSingleCharacters:Z
-
 .field public final key:Ljava/lang/String;
 
 .field public final phrase:Ljava/lang/String;
+
+.field final restoreMode:Z
 
 
 # direct methods
 .method public constructor <init>(Ljava/lang/String;Ljava/lang/String;Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$GoogleAction;)V
     .locals 1
 
-    .line 713
+    .line 760
     const/4 v0, 0x1
 
     invoke-direct {p0, p1, p2, p3, v0}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Change;-><init>(Ljava/lang/String;Ljava/lang/String;Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$GoogleAction;I)V
 
-    .line 714
+    .line 761
     return-void
 .end method
 
 .method public constructor <init>(Ljava/lang/String;Ljava/lang/String;Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$GoogleAction;I)V
     .locals 6
 
-    .line 718
+    .line 765
     const/4 v5, 0x0
 
     move-object v0, p0
@@ -59,48 +59,48 @@
 
     invoke-direct/range {v0 .. v5}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Change;-><init>(Ljava/lang/String;Ljava/lang/String;Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$GoogleAction;IZ)V
 
-    .line 719
+    .line 766
     return-void
 .end method
 
 .method private constructor <init>(Ljava/lang/String;Ljava/lang/String;Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$GoogleAction;IZ)V
     .locals 1
 
-    .line 722
+    .line 769
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    .line 723
+    .line 770
     if-eqz p3, :cond_3
 
     sget-object v0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$GoogleAction;->NONE:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$GoogleAction;
 
     if-eq p3, v0, :cond_3
 
-    .line 726
+    .line 773
     if-lez p4, :cond_2
 
-    .line 729
-    invoke-static {p1}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->access$300(Ljava/lang/String;)Ljava/lang/String;
+    .line 776
+    invoke-static {p1, p5}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->access$300(Ljava/lang/String;Z)Ljava/lang/String;
 
     move-result-object p1
 
     iput-object p1, p0, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Change;->code:Ljava/lang/String;
 
-    .line 730
+    .line 777
     invoke-static {p2}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->access$400(Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object p1
 
     iput-object p1, p0, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Change;->phrase:Ljava/lang/String;
 
-    .line 731
+    .line 778
     if-nez p5, :cond_1
 
     iget-object p1, p0, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Change;->phrase:Ljava/lang/String;
 
     iget-object p2, p0, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Change;->phrase:Ljava/lang/String;
 
-    .line 732
+    .line 779
     invoke-virtual {p2}, Ljava/lang/String;->length()I
 
     move-result p2
@@ -117,7 +117,7 @@
 
     goto :goto_0
 
-    .line 733
+    .line 780
     :cond_0
     new-instance p1, Ljava/lang/IllegalArgumentException;
 
@@ -127,7 +127,7 @@
 
     throw p1
 
-    .line 735
+    .line 782
     :cond_1
     :goto_0
     new-instance p1, Ljava/lang/StringBuilder;
@@ -158,19 +158,19 @@
 
     iput-object p1, p0, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Change;->key:Ljava/lang/String;
 
-    .line 736
+    .line 783
     iput-object p3, p0, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Change;->action:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$GoogleAction;
 
-    .line 737
+    .line 784
     iput p4, p0, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Change;->count:I
 
-    .line 738
-    iput-boolean p5, p0, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Change;->keepSingleCharacters:Z
+    .line 785
+    iput-boolean p5, p0, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Change;->restoreMode:Z
 
-    .line 739
+    .line 786
     return-void
 
-    .line 727
+    .line 774
     :cond_2
     new-instance p1, Ljava/lang/IllegalArgumentException;
 
@@ -180,7 +180,7 @@
 
     throw p1
 
-    .line 724
+    .line 771
     :cond_3
     new-instance p1, Ljava/lang/IllegalArgumentException;
 
@@ -194,7 +194,7 @@
 .method synthetic constructor <init>(Ljava/lang/String;Ljava/lang/String;Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$GoogleAction;IZLcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$1;)V
     .locals 0
 
-    .line 704
+    .line 751
     invoke-direct/range {p0 .. p5}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Change;-><init>(Ljava/lang/String;Ljava/lang/String;Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$GoogleAction;IZ)V
 
     return-void
@@ -203,7 +203,7 @@
 .method public static addition(Ljava/lang/String;Ljava/lang/String;I)Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Change;
     .locals 2
 
-    .line 743
+    .line 790
     new-instance v0, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Change;
 
     sget-object v1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$GoogleAction;->ADD:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$GoogleAction;
@@ -216,7 +216,7 @@
 .method static restored(Ljava/lang/String;Ljava/lang/String;I)Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Change;
     .locals 6
 
-    .line 754
+    .line 801
     new-instance v0, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Change;
 
     sget-object v3, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$GoogleAction;->ADD:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$GoogleAction;

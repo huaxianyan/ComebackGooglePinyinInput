@@ -93,17 +93,10 @@ public final class LocalBackupImportActivity extends Activity
                             .getMethod("a", Context.class).invoke(null, app);
                     GoogleNativeDictionaryBridge.ImportResult imported = GoogleNativeDictionaryBridge.importBackup(app,
                             (AbstractHmmEngineFactory) factory, backup);
-                    StringBuilder summary = new StringBuilder();
-                    if (imported.importedCount > 0) {
-                        summary.append("已导入 ").append(imported.importedCount).append(" 条词条");
-                    }
-                    if (imported.unsupportedCount > 0) {
-                        if (summary.length() > 0) summary.append("，");
-                        else summary.append("备份里 ");
-                        summary.append(imported.unsupportedCount).append(" 条按规则未导入");
-                    }
-                    message = summary.length() > 0
-                            ? summary.toString()
+                    android.util.Log.i("PinyinImport", "imported " + imported.importedCount
+                            + " entries, " + imported.unsupportedCount + " rows not restorable");
+                    message = imported.importedCount > 0
+                            ? "已导入 " + imported.importedCount + " 条词条"
                             : "备份里没有可导入的词条";
                     DictionarySafetyGuard.request(app);
                 } catch (Throwable failure) {

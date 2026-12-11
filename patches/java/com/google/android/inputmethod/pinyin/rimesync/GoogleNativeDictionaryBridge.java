@@ -71,8 +71,7 @@ public final class GoogleNativeDictionaryBridge {
         if (!result.persisted && result.addedCount > 0) {
             throw nativeFailure(FAILURE_PERSIST, "Imported entries were not persisted");
         }
-        return new ImportResult(result.addedCount + result.existingCount,
-                plan.skippedCount);
+        return new ImportResult(result.restoredCount, plan.skippedCount);
     }
 
     /**
@@ -223,11 +222,12 @@ public final class GoogleNativeDictionaryBridge {
                                 "rejected Google entries changed before continuation");
                     }
                     prepared = new PreparedChanges(prepared.deletes, supportedAdds,
-                            prepared.existingAdds);
+                            prepared.existingAdds, prepared.desiredKeys);
                 }
                 if (prepared.deletes.isEmpty() && prepared.adds.isEmpty()) {
+                    // Nothing to write: every entry the backup asked for is already there.
                     return new Result(before.totalEntryCount, 0, 0, false,
-                            prepared.existingAdds, 0);
+                            prepared.existingAdds, 0, prepared.existingAdds);
                 }
                 int projectedCount = before.totalEntryCount
                         - prepared.deletes.size() + prepared.adds.size();
@@ -241,7 +241,8 @@ public final class GoogleNativeDictionaryBridge {
                 List<String> rejectedKeys = new ArrayList<String>();
                 for (Change addition : prepared.adds) {
                     if (!accessor.insertOrUpdate(
-                            newEntry(addition.code, addition.phrase, addition.count))) {
+                            newEntry(addition.code, addition.phrase, addition.count,
+                                    addition.restoreMode))) {
                         rejectedKeys.add(addition.key);
                     }
                 }
@@ -262,9 +263,13 @@ public final class GoogleNativeDictionaryBridge {
                         restoreMode);
                 int weightDrift = verifyPersisted(
                         before, persisted, prepared, restoreMode);
+                int restored = 0;
+                for (String desired : prepared.desiredKeys) {
+                    if (persisted.entries.containsKey(desired)) restored++;
+                }
                 return new Result(projectedCount, prepared.adds.size(),
                         prepared.deletes.size(), true, prepared.existingAdds,
-                        weightDrift);
+                        weightDrift, restored);
             } finally {
                 // Closing an unpersisted duplicate discards its native in-memory mutations.
                 if (accessor != null) accessor.close();
@@ -390,7 +395,7 @@ public final class GoogleNativeDictionaryBridge {
     }
 
     private static Snapshot readComplete(Context context,
-            AbstractHmmEngineFactory engineFactory, boolean keepSingleCharacters)
+            AbstractHmmEngineFactory engineFactory, boolean restoreMode)
             throws IOException {
         synchronized (SaveDictionaryTask.sSaveLock) {
             DictionaryAccessor accessor = open(context, engineFactory);
@@ -399,7 +404,7 @@ public final class GoogleNativeDictionaryBridge {
                     throw nativeFailure(FAILURE_DUPLICATE,
                             "Google user dictionary could not be duplicated");
                 }
-                return snapshot(accessor, true, false, keepSingleCharacters);
+                return snapshot(accessor, true, false, restoreMode);
             } finally {
                 accessor.close();
             }
@@ -418,7 +423,7 @@ public final class GoogleNativeDictionaryBridge {
      * character, which would make an unrelated restore look like lost data.
      */
     private static Snapshot snapshot(DictionaryAccessor accessor, boolean retainSources,
-            boolean presenceOnly, boolean keepSingleCharacters) throws IOException {
+            boolean presenceOnly, boolean restoreMode) throws IOException {
         MutableDictionaryAccessorInterface.Entry[] nativeEntries = accessor.getAllEntries();
         if (nativeEntries == null) {
             throw nativeFailure(FAILURE_EXPORT,
@@ -428,7 +433,7 @@ public final class GoogleNativeDictionaryBridge {
         int exportedEntryCount = nativeEntries.length;
         for (int index = 0; index < nativeEntries.length; index++) {
             MutableDictionaryAccessorInterface.Entry source = nativeEntries[index];
-            GoogleEntry entry = canonicalEntry(source, retainSources, keepSingleCharacters);
+            GoogleEntry entry = canonicalEntry(source, retainSources, restoreMode);
             if (!retainSources) nativeEntries[index] = null;
             if (entry == null) continue;
             GoogleEntry previous = entries.put(entry.key, presenceOnly ? PRESENT : entry);
@@ -452,7 +457,7 @@ public final class GoogleNativeDictionaryBridge {
         for (Change change : changes) {
             if (change == null) throw new IllegalArgumentException("Google change is null");
             Change normalized = new Change(change.code, change.phrase, change.action,
-                    change.count, change.keepSingleCharacters);
+                    change.count, change.restoreMode);
             if (unique.put(normalized.key, normalized) != null) {
                 throw new IllegalArgumentException("duplicate Google change");
             }
@@ -483,7 +488,7 @@ public final class GoogleNativeDictionaryBridge {
                 }
             }
         }
-        return new PreparedChanges(deletes, adds, existingAdds);
+        return new PreparedChanges(deletes, adds, existingAdds, unique.keySet());
     }
 
     private static GoogleEntry canonicalEntry(
@@ -499,20 +504,20 @@ public final class GoogleNativeDictionaryBridge {
 
     private static GoogleEntry canonicalEntry(
             MutableDictionaryAccessorInterface.Entry source, boolean retainSource,
-            boolean keepSingleCharacters) throws IOException {
-        if (source == null || source.tokens == null || source.tokens.length == 0
-                || source.languageIds == null
+            boolean restoreMode) throws IOException {
+        if (source == null || source.tokens == null || source.languageIds == null
                 || source.languageIds.length != source.tokens.length
                 || source.value == null) {
             return null;
         }
+        if (source.tokens.length == 0 && !restoreMode) return null;
         String phrase;
         try {
             phrase = normalizePhrase(source.value);
         } catch (IllegalArgumentException unsupported) {
             return null;
         }
-        if (!keepSingleCharacters
+        if (!restoreMode
                 && phrase.codePointCount(0, phrase.length()) < 2) return null;
         // A weight of zero is a tombstone: the engine keeps the record only to remember that the
         // word was deleted, and the backup text format already skips those rows. Carrying one into
@@ -520,13 +525,22 @@ public final class GoogleNativeDictionaryBridge {
         // weights and parsing is all-or-nothing.
         if (source.count <= 0) return null;
         StringBuilder code = new StringBuilder();
+        int languageId = PINYIN_LANGUAGE_ID;
         for (int index = 0; index < source.tokens.length; index++) {
-            if (source.languageIds[index] != PINYIN_LANGUAGE_ID) return null;
+            if (source.languageIds[index] != PINYIN_LANGUAGE_ID) {
+                if (!restoreMode) return null;
+                if (source.languageIds[index] != languageId) {
+                    languageId = source.languageIds[index];
+                    if (code.length() > 0) code.append(' ');
+                    code.append('\\').append(languageId);
+                }
+            }
             String token;
             try {
                 token = normalizeToken(source.tokens[index]);
             } catch (IllegalArgumentException unsupported) {
-                return null;
+                if (!restoreMode) return null;
+                token = source.tokens[index];
             }
             if (code.length() > 0) code.append(' ');
             code.append(token);
@@ -543,47 +557,80 @@ public final class GoogleNativeDictionaryBridge {
     /** Keeps a restored entry's own weight instead of resetting it to the new-entry count. */
     private static MutableDictionaryAccessorInterface.Entry newEntry(String code, String phrase,
             int count) {
+        return newEntry(code, phrase, count, false);
+    }
+
+    private static MutableDictionaryAccessorInterface.Entry newEntry(String code, String phrase,
+            int count, boolean restoreMode) {
         if (count <= 0) {
             throw new IllegalArgumentException("Google entry weight must be positive");
         }
-        String normalizedCode = normalizeCode(code);
+        String normalizedCode = normalizeCode(code, restoreMode);
         String normalizedPhrase = normalizePhrase(phrase);
-        String[] tokens = normalizedCode.split(" ");
-        int[] languageIds = new int[tokens.length];
+        List<String> tokenList = new ArrayList<String>();
+        List<Integer> languageList = new ArrayList<Integer>();
+        int languageId = PINYIN_LANGUAGE_ID;
+        if (normalizedCode.length() > 0) {
+            for (String token : normalizedCode.split(" ")) {
+                if (token.charAt(0) == '\\') {
+                    languageId = Integer.parseInt(token.substring(1));
+                    continue;
+                }
+                tokenList.add(token);
+                languageList.add(Integer.valueOf(languageId));
+            }
+        }
+        String[] tokens = tokenList.toArray(new String[tokenList.size()]);
+        int[] languageIds = new int[languageList.size()];
         for (int index = 0; index < languageIds.length; index++) {
-            languageIds[index] = PINYIN_LANGUAGE_ID;
+            languageIds[index] = languageList.get(index).intValue();
         }
         return new MutableDictionaryAccessorInterface.Entry(tokens, languageIds,
                 normalizedPhrase, count, false, true,
                 MutableDictionaryAccessorInterface.Entry.NO_EXPANSION);
     }
 
-    private static String normalizeCode(String value) {
+    private static String normalizeCode(String value, boolean restoreMode) {
         if (value == null) throw new IllegalArgumentException("Google pinyin is required");
         String trimmed = value.trim().toLowerCase(Locale.US);
         if (trimmed.length() == 0) {
+            if (restoreMode) return "";
             throw new IllegalArgumentException("Google pinyin is empty");
         }
         StringBuilder normalized = new StringBuilder(trimmed.length());
-        boolean separator = false;
-        for (int index = 0; index < trimmed.length(); index++) {
-            char character = trimmed.charAt(index);
-            if (Character.isWhitespace(character)) {
-                separator = normalized.length() > 0;
-            } else {
-                if (character < 'a' || character > 'z') {
+        for (String token : trimmed.split("\\s+")) {
+            if (token.length() == 0) continue;
+            if (token.charAt(0) == '\\') {
+                // The engine writes "\<language id>" ahead of tokens that are not pinyin, which is
+                // how English words end up in a user dictionary.
+                if (!restoreMode) {
                     throw new IllegalArgumentException("Google pinyin is not supported");
                 }
-                if (separator) normalized.append(' ');
-                normalized.append(character);
-                separator = false;
+                for (int index = 1; index < token.length(); index++) {
+                    if (!Character.isDigit(token.charAt(index))) {
+                        throw new IllegalArgumentException("Google pinyin is not supported");
+                    }
+                }
+                if (token.length() == 1) {
+                    throw new IllegalArgumentException("Google pinyin is not supported");
+                }
+            } else {
+                for (int index = 0; index < token.length(); index++) {
+                    char character = token.charAt(index);
+                    boolean pinyin = character >= 'a' && character <= 'z';
+                    if (!pinyin && !(restoreMode && Character.isDigit(character))) {
+                        throw new IllegalArgumentException("Google pinyin is not supported");
+                    }
+                }
             }
+            if (normalized.length() > 0) normalized.append(' ');
+            normalized.append(token);
         }
         return normalized.toString();
     }
 
     private static String normalizeToken(String token) {
-        String normalized = normalizeCode(token);
+        String normalized = normalizeCode(token, false);
         if (normalized.indexOf(' ') >= 0) {
             throw new IllegalArgumentException("Google pinyin token contains a separator");
         }
@@ -707,7 +754,7 @@ public final class GoogleNativeDictionaryBridge {
         public final String phrase;
         public final RimeSyncPlanner.GoogleAction action;
         public final int count;
-        final boolean keepSingleCharacters;
+        final boolean restoreMode;
 
         public Change(String code, String phrase, RimeSyncPlanner.GoogleAction action) {
             this(code, phrase, action, NEW_ENTRY_COUNT);
@@ -719,23 +766,23 @@ public final class GoogleNativeDictionaryBridge {
         }
 
         private Change(String code, String phrase, RimeSyncPlanner.GoogleAction action,
-                int count, boolean keepSingleCharacters) {
+                int count, boolean restoreMode) {
             if (action == null || action == RimeSyncPlanner.GoogleAction.NONE) {
                 throw new IllegalArgumentException("Google mutation action is required");
             }
             if (count <= 0) {
                 throw new IllegalArgumentException("Google entry weight must be positive");
             }
-            this.code = normalizeCode(code);
+            this.code = normalizeCode(code, restoreMode);
             this.phrase = normalizePhrase(phrase);
-            if (!keepSingleCharacters
+            if (!restoreMode
                     && this.phrase.codePointCount(0, this.phrase.length()) < 2) {
                 throw new IllegalArgumentException("single-character Google entries are excluded");
             }
             this.key = this.code + '\t' + this.phrase;
             this.action = action;
             this.count = count;
-            this.keepSingleCharacters = keepSingleCharacters;
+            this.restoreMode = restoreMode;
         }
 
         /** An addition that carries the weight the entry had in the snapshot it came from. */
@@ -789,6 +836,7 @@ public final class GoogleNativeDictionaryBridge {
         public final boolean persisted;
         public final int existingCount;
         public final int weightAdjustedCount;
+        public final int restoredCount;
 
         Result(int totalEntryCount, int addedCount, int deletedCount, boolean persisted) {
             this(totalEntryCount, addedCount, deletedCount, persisted, 0, 0);
@@ -801,12 +849,19 @@ public final class GoogleNativeDictionaryBridge {
 
         Result(int totalEntryCount, int addedCount, int deletedCount, boolean persisted,
                 int existingCount, int weightAdjustedCount) {
+            this(totalEntryCount, addedCount, deletedCount, persisted, existingCount,
+                    weightAdjustedCount, 0);
+        }
+
+        Result(int totalEntryCount, int addedCount, int deletedCount, boolean persisted,
+                int existingCount, int weightAdjustedCount, int restoredCount) {
             this.totalEntryCount = totalEntryCount;
             this.addedCount = addedCount;
             this.deletedCount = deletedCount;
             this.persisted = persisted;
             this.existingCount = existingCount;
             this.weightAdjustedCount = weightAdjustedCount;
+            this.restoredCount = restoredCount;
         }
     }
 
@@ -827,11 +882,18 @@ public final class GoogleNativeDictionaryBridge {
         final List<GoogleEntry> deletes;
         final List<Change> adds;
         final int existingAdds;
+        final Set<String> desiredKeys;
 
         PreparedChanges(List<GoogleEntry> deletes, List<Change> adds, int existingAdds) {
+            this(deletes, adds, existingAdds, Collections.<String>emptySet());
+        }
+
+        PreparedChanges(List<GoogleEntry> deletes, List<Change> adds, int existingAdds,
+                Set<String> desiredKeys) {
             this.deletes = deletes;
             this.adds = adds;
             this.existingAdds = existingAdds;
+            this.desiredKeys = desiredKeys;
         }
     }
 }
