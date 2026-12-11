@@ -363,3 +363,19 @@ issue #15 报「导入用户词典备份」弹「导入未完成：single-charac
    日志 `IllegalStateException: dictionary is not fully readable` 落在 `LocalBackupImportActivity` 第 97 行，
    没有写盘。改回 6 后同一次导入恢复正常，`PinyinImport: imported 6131 entries`。
 3. **分流**（第七、九轮）。中文词库 1562560 字节，英文词库 5016 字节，导入日志 6131 条。
+
+## 发布与收尾
+
+`v2.1.13` 已打标签并发布（提交 `2859b961`），产物核验：
+
+| 项 | 值 |
+| --- | --- |
+| 包名 | `com.google.android.inputmethod.pinyin.compat` |
+| versionName / versionCode | `2.1.13` / `4520431` |
+| APK | `ComebackGooglePinyinInput-arm64-v8a-2.1.13.apk`，28387635 字节 |
+| SHA-256 | `e77969648d0abc90386d9eaffb3a950f742f7419d1d0405d16f1610d190a4af2`，与 Release 上的 .sha256 一致 |
+| 签名（SDK 33 起） | `7e258bb0…b2ace0`，与 `signing/certificates/current.pem` 一致 |
+| 签名（SDK 24–32） | `985cbf84…2cde2f`，与 `signing/certificates/previous.pem` 一致 |
+
+分支清理：`feat/floating-aspect-ratio`（`64371c4b`）与 `feat/floating-edit-entry`（`9a518f39`）
+与 master 内容零差异、无未应用提交，本地与远端均已删除，仓库只剩 `master`。
