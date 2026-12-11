@@ -352,3 +352,14 @@ issue #15 报「导入用户词典备份」弹「导入未完成：single-charac
   没有英文工厂时计入跳过且不污染中文库、混合行留中文库），`FakeContext` 补了 `getFileStreamPath`
 - `test_dictionary_safety.py`：把塌陷判据的算术抽到 `DictionarySafetyPolicy.wordsLikelyStillOnDisk`，
   断言五种情形（无基线、空读但文件未变、文件远大于条目数、文件与条目同步变小、计数减半但文件同步）
+
+## 第十轮的真机验证
+
+1. **基线写入**（review 阻塞项第 1 条）。删掉 `shared_prefs/dictionary_safety_en_user.xml` 后导入一次，
+   文件重建且出现 `known_dictionary_file_size = 5016`、`known_entry_count = 6`、
+   `dictionary_file_high_water = 5016`。此前这个键对英文词库永远写不进去。
+2. **拦截路径**（review 建议项与第九轮的塌陷检查）。把 `known_entry_count` 改成 6125 伪造「已塌陷」，
+   再导入同一份备份：提示「词库文件异常，请先在词典状态页检查后再导入」，
+   日志 `IllegalStateException: dictionary is not fully readable` 落在 `LocalBackupImportActivity` 第 97 行，
+   没有写盘。改回 6 后同一次导入恢复正常，`PinyinImport: imported 6131 entries`。
+3. **分流**（第七、九轮）。中文词库 1562560 字节，英文词库 5016 字节，导入日志 6131 条。
