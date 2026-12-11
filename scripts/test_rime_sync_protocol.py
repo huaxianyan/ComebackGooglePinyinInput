@@ -650,7 +650,7 @@ public final class RimeUserDbSnapshotTest {
 
     // Restoring a backup is the only writer that handles single characters, a code with a language
     // marker and a weight the engine rewrites, so it needs its own coverage: the sync entry points
-    // above never reach applyKeepingExisting.
+    // above never reach applyRestore.
     byte[] restoreBackup = utf16Backup("# backup\n"
         + "妈妈\t100\tma ma\n"
         + "我\t9\two\n"
@@ -661,7 +661,7 @@ public final class RimeUserDbSnapshotTest {
     FakeFactory restoreFactory = new FakeFactory(new java.util.ArrayList<Entry>(), 0);
     restoreFactory.dictionary.weightDelta = -1;
     GoogleNativeDictionaryBridge.Result restored =
-        GoogleNativeDictionaryBridge.applyKeepingExisting(
+        GoogleNativeDictionaryBridge.applyRestore(
             new FakeContext(), restoreFactory, restorePlan.changes);
     require(restored.persisted, "the restore publishes its batch");
     require(restored.restoredCount == 3, "every planned entry is counted as restored");
@@ -680,7 +680,7 @@ public final class RimeUserDbSnapshotTest {
         "pinyin and non-pinyin rows both reach the dictionary");
     require(restoredValues.contains("我"), "a single character is written, not dropped");
     GoogleNativeDictionaryBridge.Result restoredAgain =
-        GoogleNativeDictionaryBridge.applyKeepingExisting(
+        GoogleNativeDictionaryBridge.applyRestore(
             new FakeContext(), restoreFactory, restorePlan.changes);
     require(!restoredAgain.persisted && restoredAgain.existingCount == 3,
         "importing the same backup twice writes nothing the second time");

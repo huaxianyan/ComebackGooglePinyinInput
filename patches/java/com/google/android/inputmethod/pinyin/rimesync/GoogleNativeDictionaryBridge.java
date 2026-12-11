@@ -105,7 +105,7 @@ public final class GoogleNativeDictionaryBridge {
     private static int writeBatch(Context context, AbstractHmmEngineFactory engineFactory,
             String dictionaryFile, List<Change> changes) throws IOException {
         materializeDictionaryIfMissing(context, engineFactory, dictionaryFile);
-        Result result = applyKeepingExisting(context, engineFactory, changes);
+        Result result = applyRestore(context, engineFactory, changes);
         // persisted stays false when every entry was already present: nothing had to be written.
         if (!result.persisted && result.addedCount > 0) {
             throw nativeFailure(FAILURE_PERSIST, "Imported entries were not persisted");
@@ -202,13 +202,21 @@ public final class GoogleNativeDictionaryBridge {
     }
 
     /**
-     * Applies changes while leaving entries the dictionary already holds untouched.
+     * Applies a backup restore: the widest acceptance this bridge offers.
      *
-     * <p>A backup is usually imported into a dictionary that still has words typed since, so an
-     * existing entry is a skip, not a stale preview. The kept entries are reported as
-     * {@link Result#existingCount}.
+     * <p>Compared with a synchronization apply, a restore also
+     * <ul>
+     *   <li>keeps single characters and codes that carry a language marker, which synchronized
+     *       entries never use,
+     *   <li>records a weight the engine rewrites instead of failing the batch
+     *       ({@link Result#weightAdjustedCount}),
+     *   <li>leaves entries the dictionary already holds untouched and reports them as
+     *       {@link Result#existingCount}, because the dictionary usually still has words typed
+     *       since the backup was taken,
+     *   <li>treats an operation the dictionary already holds as applied instead of stale.
+     * </ul>
      */
-    public static Result applyKeepingExisting(Context context,
+    public static Result applyRestore(Context context,
             AbstractHmmEngineFactory engineFactory, List<Change> changes) throws IOException {
         return applyInternal(context, engineFactory, changes, true,
                 Collections.<String>emptySet(), true);
@@ -330,7 +338,8 @@ public final class GoogleNativeDictionaryBridge {
             if (!accessor.clearAllEntries()) {
                 throw nativeFailure(FAILURE_REBUILD, "compatibility copy could not be emptied");
             }
-            boolean accepted = accessor.insertOrUpdate(newEntry(addition.code, addition.phrase));
+            boolean accepted = accessor.insertOrUpdate(
+                    newEntry(addition.code, addition.phrase, addition.count, addition.restoreMode));
             MutableDictionaryAccessorInterface.Entry[] empty = accessor.getAllEntries();
             if (accepted || empty == null || empty.length != 0) {
                 throw nativeFailure(FAILURE_INSERT,
@@ -898,21 +907,6 @@ public final class GoogleNativeDictionaryBridge {
         public final int existingCount;
         public final int weightAdjustedCount;
         public final int restoredCount;
-
-        Result(int totalEntryCount, int addedCount, int deletedCount, boolean persisted) {
-            this(totalEntryCount, addedCount, deletedCount, persisted, 0, 0);
-        }
-
-        Result(int totalEntryCount, int addedCount, int deletedCount, boolean persisted,
-                int existingCount) {
-            this(totalEntryCount, addedCount, deletedCount, persisted, existingCount, 0);
-        }
-
-        Result(int totalEntryCount, int addedCount, int deletedCount, boolean persisted,
-                int existingCount, int weightAdjustedCount) {
-            this(totalEntryCount, addedCount, deletedCount, persisted, existingCount,
-                    weightAdjustedCount, 0);
-        }
 
         Result(int totalEntryCount, int addedCount, int deletedCount, boolean persisted,
                 int existingCount, int weightAdjustedCount, int restoredCount) {
