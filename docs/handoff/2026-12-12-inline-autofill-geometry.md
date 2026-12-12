@@ -10,12 +10,12 @@
 `InlineAutofillCompat.createRequest()` 构造的 `InlinePresentationSpec` 高度区间按悬浮卡片的缩放区间算：
 
 - `minCardScale()` = 0.50，`maxCardScale()` = 0.92
-- 表头高度 105px → 区间 `[53, 97]`
+- 表头高度 105 px → 区间 `[53, 97]`
 
 同一处用 `cardScale` 算要 inflate 的高度，而 `FloatingKeyboardCompat.currentCardScale()`
 在悬浮关闭时返回 **1.0**（浮动缩放区间是 0.5–0.92，永远取不到 1.0）：
 
-- inflate 高度 105px > 区间上限 97px
+- inflate 高度 105 px > 区间上限 97 px
 
 框架对越界的 inflate 一律抛 `IllegalArgumentException`，于是每一条建议都被丢弃，
 一条也渲染不出来。真机日志（可调试测试包）：
