@@ -34,7 +34,7 @@
         }
     .end annotation
 
-    .line 2005
+    .line 1991
     iput-object p1, p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$10;->val$register:Ljava/lang/Runnable;
 
     iput-object p2, p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$10;->val$guard:Landroid/view/ViewTreeObserver$OnPreDrawListener;
@@ -51,24 +51,24 @@
 .method public onViewAttachedToWindow(Landroid/view/View;)V
     .locals 0
 
-    .line 2008
+    .line 1994
     iget-object p1, p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$10;->val$register:Ljava/lang/Runnable;
 
     invoke-interface {p1}, Ljava/lang/Runnable;->run()V
 
-    .line 2009
+    .line 1995
     return-void
 .end method
 
 .method public onViewDetachedFromWindow(Landroid/view/View;)V
     .locals 1
 
-    .line 2013
+    .line 1999
     invoke-virtual {p1}, Landroid/view/View;->getViewTreeObserver()Landroid/view/ViewTreeObserver;
 
     move-result-object p1
 
-    .line 2014
+    .line 2000
     invoke-virtual {p1}, Landroid/view/ViewTreeObserver;->isAlive()Z
 
     move-result v0
@@ -79,7 +79,7 @@
 
     invoke-virtual {p1, v0}, Landroid/view/ViewTreeObserver;->removeOnPreDrawListener(Landroid/view/ViewTreeObserver$OnPreDrawListener;)V
 
-    .line 2015
+    .line 2001
     :cond_0
     iget-object p1, p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$10;->val$registered:[Z
 
@@ -87,6 +87,6 @@
 
     aput-boolean v0, p1, v0
 
-    .line 2016
+    .line 2002
     return-void
 .end method

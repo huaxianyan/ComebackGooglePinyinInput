@@ -46,13 +46,10 @@ public final class FloatingKeyboardCompat {
     private static final String KEY_ENABLED = "enabled";
     private static final String KEY_SCALE = "scale";
     private static final String KEY_FOLLOW_PORTRAIT = "follow_portrait_in_landscape";
-    private static final String KEY_PORTRAIT_RATIO = "portrait_ratio";
     // Reserved for a future settings screen. Nothing writes them yet; resolveAspect already
     // gives them priority over the follow-portrait switch.
     private static final String KEY_ASPECT_PORTRAIT = "aspect_portrait";
     private static final String KEY_ASPECT_LANDSCAPE = "aspect_landscape";
-    private static final float MIN_PORTRAIT_RATIO = 0.5f;
-    private static final float MAX_PORTRAIT_RATIO = 3f;
     private static final String KEY_X_FRACTION = "x_fraction_";
     private static final String KEY_Y_FRACTION = "y_fraction_";
 
@@ -611,23 +608,20 @@ public final class FloatingKeyboardCompat {
     private static void applyAspectWidth(View area, View decor) {
         Context context = area.getContext();
         int height = area.getHeight();
-        if (height <= 0) return;
         // Orientation comes from the window geometry, not from a Configuration: the card's context
         // carries a portrait override while the card is on, and the application context inherits it,
         // so every configuration-based check answers portrait and the width never gets limited.
         boolean portrait = decor.getHeight() >= decor.getWidth();
         float ratio = resolveAspect(context, portrait);
-        if (ratio <= 0f) {
-            // Record the portrait shape while it is still untouched. Reading it back after the
-            // width changes would store the narrowed width, and the ratio would shrink on every
-            // pass until the card collapsed.
-            if (portrait) rememberPortraitRatio(context, area);
+        int portraitWidth = portraitWidth(area);
+        if (height <= 0) return;
+        if (portrait || (ratio <= 0f && !followsPortrait(context))) {
             restoreAspectWidth(area);
             return;
         }
         ViewGroup.LayoutParams params = area.getLayoutParams();
         if (params == null) return;
-        int width = Math.round(height * ratio);
+        int width = ratio > 0f ? Math.round(height * ratio) : portraitWidth;
         int available = area.getRootView().getWidth();
         if (available > 0 && width > available) width = available;
         if (params.width == width) return;
@@ -650,33 +644,25 @@ public final class FloatingKeyboardCompat {
         SharedPreferences prefs = preferences(context);
         float custom = prefs.getFloat(portrait ? KEY_ASPECT_PORTRAIT : KEY_ASPECT_LANDSCAPE, 0f);
         if (custom > 0f) return custom;
-        if (portrait) return 0f;
-        if (!prefs.getBoolean(KEY_FOLLOW_PORTRAIT, false)) return 0f;
-        float stored = prefs.getFloat(KEY_PORTRAIT_RATIO, 0f);
-        // A landscape-shaped value means it was recorded before orientation came from the window
-        // geometry; using it would make the landscape card exactly screen-wide. Ignore it and let
-        // the next portrait pass write a correct one.
-        return stored >= MIN_PORTRAIT_RATIO && stored <= MAX_PORTRAIT_RATIO ? stored : 0f;
+        return 0f;
+    }
+
+    private static boolean followsPortrait(Context context) {
+        return preferences(context).getBoolean(KEY_FOLLOW_PORTRAIT, false);
     }
 
     /**
-     * Stores the portrait card's own width-to-height ratio, measured before anything narrows it.
+     * Width of the card in landscape while it follows the portrait shape.
      *
-     * <p>Landscape cannot read portrait's layout, so the value has to be captured while the
-     * keyboard is actually laid out that way. Measuring beats deriving it from dimen resources: the
-     * card height carries several layers of padding on top of {@code keyboard_height}, and adding
-     * them up by hand drifts on devices with a different padding set.
+     * <p>The portrait card is as wide as the screen, so the landscape card keeps that width instead
+     * of deriving it from its own height. The measured ratio this replaces was taken whenever the
+     * portrait layout happened to be up, so a taller layout (a number row for password fields, a
+     * candidate row) overwrote it and every later landscape show came out with a different width.
      */
-    private static void rememberPortraitRatio(Context context, View area) {
-        ViewGroup.LayoutParams params = area.getLayoutParams();
-        if (params != null && params.width != ViewGroup.LayoutParams.MATCH_PARENT) return;
-        int width = area.getWidth();
-        int height = area.getHeight();
-        if (width <= 0 || height <= 0) return;
-        float ratio = width / (float) height;
-        SharedPreferences prefs = preferences(context);
-        if (Math.abs(prefs.getFloat(KEY_PORTRAIT_RATIO, 0f) - ratio) < 0.001f) return;
-        prefs.edit().putFloat(KEY_PORTRAIT_RATIO, ratio).apply();
+    private static int portraitWidth(View area) {
+        DisplayMetrics metrics = area.getResources().getDisplayMetrics();
+        int shorter = Math.min(metrics.widthPixels, metrics.heightPixels);
+        return shorter > 0 ? shorter : metrics.widthPixels;
     }
 
     /**

@@ -21,7 +21,7 @@
 .method constructor <init>()V
     .locals 0
 
-    .line 157
+    .line 154
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
@@ -32,12 +32,12 @@
 .method public onGlobalLayout()V
     .locals 7
 
-    .line 163
+    .line 160
     invoke-static {}, Landroid/os/SystemClock;->uptimeMillis()J
 
     move-result-wide v0
 
-    .line 164
+    .line 161
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->access$000()J
 
     move-result-wide v2
@@ -52,23 +52,23 @@
 
     return-void
 
-    .line 165
+    .line 162
     :cond_0
     invoke-static {v0, v1}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->access$002(J)J
 
-    .line 166
+    .line 163
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->access$100()Landroid/view/View;
 
     move-result-object v0
 
-    .line 167
+    .line 164
     if-eqz v0, :cond_1
 
     const/4 v1, 0x1
 
     invoke-static {v0, v1}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->access$200(Landroid/view/View;Z)V
 
-    .line 168
+    .line 165
     :cond_1
     return-void
 .end method
