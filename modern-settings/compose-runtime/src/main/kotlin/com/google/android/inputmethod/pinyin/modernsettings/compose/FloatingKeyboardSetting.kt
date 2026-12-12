@@ -31,11 +31,11 @@ object FloatingKeyboardSetting {
     }
 
     /**
-     * Whether the landscape card borrows portrait's width-to-height ratio.
+     * Whether the landscape card reuses the portrait card width.
      *
-     * Portrait keeps the stock full-width layout either way; the ratio is measured there and
-     * reused in landscape, where the stock layout would otherwise stretch the keys across a wider
-     * window. Stored apart from [isEnabled] so switching the card off does not forget the choice.
+     * Portrait keeps the stock full-width layout either way; landscape would otherwise stretch the
+     * keys across a wider window. Stored apart from [isEnabled] so switching the card off does not
+     * forget the choice.
      */
     fun followsPortraitInLandscape(context: Context): Boolean =
         preferences(context).getBoolean(FOLLOW_PORTRAIT_KEY, false)

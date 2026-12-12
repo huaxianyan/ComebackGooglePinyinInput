@@ -401,6 +401,7 @@ jobs:
               "--apk", $apk),
             @("scripts/verify_quick_bar_entries.py"),
             @("scripts/verify_floating_exclusion.py"),
+            @("scripts/verify_floating_card_width.py"),
             @("scripts/verify_native_contracts.py", "work/final-decoded"),
             @("scripts/verify_theme_preview_bridge.py", "--decoded", "work/final-decoded"),
             @("scripts/verify_md3.py", "work/final-decoded"),

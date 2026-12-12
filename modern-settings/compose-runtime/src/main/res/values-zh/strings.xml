@@ -180,7 +180,7 @@
     <string name="modern_settings_floating_keyboard_reset_title">恢复默认大小与位置</string>
     <string name="modern_settings_floating_keyboard_reset_summary">把悬浮键盘的大小和位置恢复成默认值</string>
     <string name="modern_settings_follows_portrait_title">横屏跟随竖屏</string>
-    <string name="modern_settings_follows_portrait_summary">横屏时按竖屏卡片的宽高比显示；需先在竖屏下打开过一次悬浮键盘</string>
+    <string name="modern_settings_follows_portrait_summary">横屏时使用竖屏卡片的宽度</string>
     <string name="modern_settings_quick_bar_title">快捷工具栏</string>
     <string name="modern_settings_quick_bar_summary">显示哪些入口，以及先后顺序</string>
     <string name="modern_settings_quick_bar_theme">主题</string>
