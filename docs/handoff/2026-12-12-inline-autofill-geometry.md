@@ -74,3 +74,17 @@ int inflateHeight = Math.max(minHeight, Math.min(maxHeight, Math.round(height * 
 - 密码框在密码库锁定时 Bitwarden 返回空响应（`inline empty response`），无法在该字段验证出条，
   换邮箱字段验证
 - 横屏与横屏悬浮跟随未单独验证，几何按同一函数计算
+
+## 发布
+
+`v2.1.14` 已发布（提交 `8cf5119d`），产物核验：
+
+| 项 | 值 |
+| --- | --- |
+| 包名 | `com.google.android.inputmethod.pinyin.compat` |
+| versionName / versionCode | `2.1.14` / `4520432` |
+| SHA-256 | `2b8b721240821bba7356cf9501930f669bafbe55d1b4281499bfb6bd173e9ddf`，与 Release 上的 .sha256 一致 |
+| 签名（SDK 33 起） | `7e258bb0…b2ace0`，与 `signing/certificates/current.pem` 一致 |
+| 签名（SDK 24–32） | `985cbf84…2cde2f`，与 `signing/certificates/previous.pem` 一致 |
+
+分支 `fix/inline-autofill` 已合并进 master。
