@@ -612,6 +612,7 @@ public final class FloatingKeyboardCompat {
         Context context = area.getContext();
         int height = area.getHeight();
         if (height <= 0) return;
+        int designHeight = designCardHeight(context, area);
         // Orientation comes from the window geometry, not from a Configuration: the card's context
         // carries a portrait override while the card is on, and the application context inherits it,
         // so every configuration-based check answers portrait and the width never gets limited.
@@ -627,11 +628,15 @@ public final class FloatingKeyboardCompat {
         }
         ViewGroup.LayoutParams params = area.getLayoutParams();
         if (params == null) return;
-        int width = Math.round(height * ratio);
+        int width = Math.round(designHeight * ratio);
         int available = area.getRootView().getWidth();
         if (available > 0 && width > available) width = available;
-        if (params.width == width) return;
+        if (params.width == width && params.height == designHeight) return;
         params.width = width;
+        if (params.height != designHeight) {
+            if (heightBeforeNarrow == UNSPECIFIED_HEIGHT) heightBeforeNarrow = params.height;
+            params.height = designHeight;
+        }
         if (params instanceof android.widget.FrameLayout.LayoutParams) {
             android.widget.FrameLayout.LayoutParams frame =
                     (android.widget.FrameLayout.LayoutParams) params;
@@ -657,6 +662,23 @@ public final class FloatingKeyboardCompat {
         // geometry; using it would make the landscape card exactly screen-wide. Ignore it and let
         // the next portrait pass write a correct one.
         return stored >= MIN_PORTRAIT_RATIO && stored <= MAX_PORTRAIT_RATIO ? stored : 0f;
+    }
+
+    /** {@code dimen/keyboard_height}, the key rows without the handle strip. */
+    private static final int KEYBOARD_HEIGHT_RES_ID = 0x7f0d00aa;
+
+    /**
+     * Layout height of the card: the key rows plus the handle strip, the same rule the insets use.
+     *
+     * <p>Reading the window instead made the card change height whenever the system bars or the
+     * rotation state did, which re-distributed the key rows and moved the space key and the header
+     * around. The resource value and the strip are fixed, so the card keeps one height.
+     */
+    private static int designCardHeight(Context context, View area) {
+        int rows = area.getResources().getDimensionPixelSize(KEYBOARD_HEIGHT_RES_ID);
+        int design = rows + Math.round(HANDLE_GUTTER_DP * density(area));
+        int heightLimit = area.getRootView().getHeight();
+        return heightLimit > 0 && design > heightLimit ? heightLimit : design;
     }
 
     /**
@@ -796,11 +818,19 @@ public final class FloatingKeyboardCompat {
 
     private static final int UNSPECIFIED_GRAVITY = Integer.MIN_VALUE;
     private static int gravityBeforeNarrow = UNSPECIFIED_GRAVITY;
+    private static final int UNSPECIFIED_HEIGHT = Integer.MIN_VALUE;
+    private static int heightBeforeNarrow = UNSPECIFIED_HEIGHT;
 
     private static void restoreAspectWidth(View area) {
         ViewGroup.LayoutParams params = area.getLayoutParams();
-        if (params == null || params.width == ViewGroup.LayoutParams.MATCH_PARENT) return;
+        if (params == null) return;
+        if (params.width == ViewGroup.LayoutParams.MATCH_PARENT
+                && heightBeforeNarrow == UNSPECIFIED_HEIGHT) return;
         params.width = ViewGroup.LayoutParams.MATCH_PARENT;
+        if (heightBeforeNarrow != UNSPECIFIED_HEIGHT) {
+            params.height = heightBeforeNarrow;
+            heightBeforeNarrow = UNSPECIFIED_HEIGHT;
+        }
         if (params instanceof android.widget.FrameLayout.LayoutParams
                 && gravityBeforeNarrow != UNSPECIFIED_GRAVITY) {
             ((android.widget.FrameLayout.LayoutParams) params).gravity = gravityBeforeNarrow;
