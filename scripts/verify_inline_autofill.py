@@ -151,11 +151,11 @@ def verify_sources(android_jar: Path, jdk: Path) -> None:
             "LayoutInflater.from(isolated).inflate(",
             "((TextView) label).getCurrentTextColor()",
             "new InlinePresentationSpec.Builder(minSize, maxSize)",
-            # A spec whose range excludes the un-scaled height makes Framework reject every
-            # inflate, so the clamp is part of the protocol contract, not styling.
-            "Math.min(1f, FloatingKeyboardCompat.minCardScale())",
-            "Math.max(1f, FloatingKeyboardCompat.maxCardScale())",
-            "Math.min(maxHeight, Math.round(height * cardScale))",
+            # The chip is laid out at the unscaled header height in every mode: the card transform
+            # is applied to the embedded Surface, so the request cannot fall outside its range.
+            "int minHeight = height;",
+            "int maxHeight = height;",
+            "int inflateHeight = height;",
             ".setStyle(styles)",
             "titleStyleBuilder.setTextColor(textColor)",
             "subtitleStyleBuilder.setTextColor(textColor)",
@@ -177,7 +177,7 @@ def verify_sources(android_jar: Path, jdk: Path) -> None:
             "if (nativeCandidateColor == null)",
             "activeRequestCandidateTextColor = nativeCandidateColor",
             "module.setRemoteViews(",
-            "REMOTE_CLIPPER, activeRequestCandidateTextColor",
+            "views, activeRequestCandidateTextColor",
             "module.clearRemoteViews()",
             "HeaderPlatformOwners.find(context)",
             "if (pendingViews == null)",
@@ -230,23 +230,25 @@ def verify_sources(android_jar: Path, jdk: Path) -> None:
             "ATTR_ICON_LEFT = 0x7f01008a",
             "ATTR_ICON_RIGHT = 0x7f01008b",
             "IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS",
-            "content.offsetRectIntoDescendantCoords(child, childRect)",
-            "childRect.intersect(0, 0, child.getWidth(), child.getHeight())",
-            "inline layout index=",
-            "clipper.applyClip(child, new Rect(childRect))",
+            "child.setPivotX(0f)",
+            "child.setPivotY(0f)",
+            "child.setScaleX(scale)",
+            "child.setScaleY(scale)",
             "icon.setAlpha(1.0f)",
             "icon.setImageAlpha(Math.round(chrome.getIconAlpha() * 255.0f))",
             "chrome.newActionIcon(root.getContext(), kind, enabled)",
         ),
         "Inline Autofill Header module/renderer",
     )
-    # Reading the remote child's screen position is allowed: a Provider Surface keeps the
-    # position it was created at and never follows a layout or render transform, so centring the
-    # chip is impossible without measuring where it actually landed. It is read-only geometry;
-    # the Provider's payload, text and input stay off limits below.
+    # InlineContentView forwards its own scale to the Provider Surface, so the card transform is
+    # handed over instead of compensated: the platform may read the rail's transformed width to
+    # learn that transform, and must not measure, clip or hide the remote content. The
+    # Provider's payload, text and input stay off limits below.
     for forbidden in (
         "getInfo(", "commitText(", "ClipboardManager",
         "getAutofillValue(", "InlineAutofillClipHost",
+        "setClipBounds(", "applyClip(", "offsetRectIntoDescendantCoords",
+        "isEditing(", "centreRemote(", "hiddenForEdit",
     ):
         if forbidden in helper or forbidden in platform:
             raise RuntimeError(f"Inline Autofill violates payload/platform boundaries: {forbidden}")
@@ -302,7 +304,6 @@ def verify_sources(android_jar: Path, jdk: Path) -> None:
             "LayoutInflater;->from(Landroid/content/Context;)Landroid/view/LayoutInflater;",
             "TextView;->getCurrentTextColor()I",
             "InlineAutofillHeaderModule;->setRemoteViews",
-            "View;->setClipBounds(Landroid/graphics/Rect;)V",
         ),
         "Inline Autofill Smali protocol bridge",
     )
@@ -312,7 +313,6 @@ def verify_sources(android_jar: Path, jdk: Path) -> None:
             "InlineAutofillRemoteRenderer;",
             "HeaderChromeFactory;->createCandidateChromeSlot",
             "HeaderChromeFactory;->createActionChromeSlot",
-            "HeaderRemoteSurfaceClipper;->applyClip",
             "InlineAutofillFeedbackCompat;->perform(Landroid/view/View;)V",
         ),
         "Inline Autofill Smali platform renderer",
@@ -331,8 +331,11 @@ def verify_sources(android_jar: Path, jdk: Path) -> None:
         raise RuntimeError("Generated remote Inline View must install and clear its click observer")
     if any(api_type in platform_smali for api_type in API_TYPES):
         raise RuntimeError("API-neutral Header platform directly resolves API 30 Inline classes")
-    if "View;->setClipBounds" in platform_smali:
-        raise RuntimeError("API-neutral Header platform directly invokes post-minSdk clipping")
+    for clipping in ("View;->setClipBounds", "HeaderRemoteSurfaceClipper"):
+        if clipping in platform_smali or clipping in helper_smali:
+            raise RuntimeError(
+                f"Inline Autofill must not clip the Provider Surface: {clipping}"
+            )
     for forbidden in ("Laue;", "AudioManager;", "Vibrator;", "SharedPreferences;"):
         if forbidden in platform_smali:
             raise RuntimeError(
@@ -458,7 +461,6 @@ def verify_decoded(decoded: Path) -> None:
             "InlineAutofillRemoteRenderer;",
             "HeaderChromeFactory;->createCandidateChromeSlot",
             "HeaderChromeFactory;->createActionChromeSlot",
-            "HeaderRemoteSurfaceClipper;->applyClip",
             "InlineAutofillFeedbackCompat;->perform(Landroid/view/View;)V",
         ),
         "final Inline Autofill Header renderer",
@@ -556,7 +558,7 @@ def main() -> None:
     verify_decoded(args.decoded.resolve())
     print(
         "Inline Autofill Header module verified: bounded ordered inflation, native chrome, "
-        "remote Surface carousel/clipping, stale rejection, and old-ART isolation"
+        "remote Surface carousel/scaling, stale rejection, and old-ART isolation"
     )
 
 

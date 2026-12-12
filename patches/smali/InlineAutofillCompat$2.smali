@@ -3,12 +3,12 @@
 .source "InlineAutofillCompat.java"
 
 # interfaces
-.implements Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$EditModeListener;
+.implements Ljava/lang/Runnable;
 
 
 # annotations
-.annotation system Ldalvik/annotation/EnclosingClass;
-    value = Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;
+.annotation system Ldalvik/annotation/EnclosingMethod;
+    value = Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->handleResponse(Landroid/content/Context;Landroid/view/inputmethod/InlineSuggestionsResponse;)Z
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -17,11 +17,26 @@
 .end annotation
 
 
-# direct methods
-.method constructor <init>()V
-    .locals 0
+# instance fields
+.field final synthetic val$callbackGeneration:I
 
-    .line 84
+.field final synthetic val$moduleReference:Ljava/lang/ref/WeakReference;
+
+
+# direct methods
+.method constructor <init>(ILjava/lang/ref/WeakReference;)V
+    .locals 0
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()V"
+        }
+    .end annotation
+
+    .line 281
+    iput p1, p0, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat$2;->val$callbackGeneration:I
+
+    iput-object p2, p0, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat$2;->val$moduleReference:Ljava/lang/ref/WeakReference;
+
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
@@ -29,12 +44,22 @@
 
 
 # virtual methods
-.method public onEditModeChanged(Z)V
-    .locals 0
+.method public run()V
+    .locals 2
 
-    .line 87
-    invoke-static {p1}, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->access$000(Z)V
+    .line 284
+    iget v0, p0, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat$2;->val$callbackGeneration:I
 
-    .line 88
+    iget-object v1, p0, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat$2;->val$moduleReference:Ljava/lang/ref/WeakReference;
+
+    invoke-virtual {v1}, Ljava/lang/ref/WeakReference;->get()Ljava/lang/Object;
+
+    move-result-object v1
+
+    check-cast v1, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillHeaderModule;
+
+    invoke-static {v0, v1}, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->access$100(ILcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillHeaderModule;)V
+
+    .line 285
     return-void
 .end method

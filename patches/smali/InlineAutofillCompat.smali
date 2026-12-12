@@ -10,8 +10,6 @@
 
 .field private static final DIAGNOSTIC_TAG:Ljava/lang/String; = "HeaderPlatformAudit"
 
-.field private static final EDIT_MODE_LISTENER:Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$EditModeListener;
-
 .field private static final HEADER_HEIGHT_RES_ID:I = 0x7f0d00a9
 
 .field private static final ID_CANDIDATE_LABEL:I = 0x7f0f0183
@@ -33,10 +31,6 @@
 .field private static final PRESENTATION_SPEC_COUNT:I = 0x3
 
 .field private static final RAIL_WIDTH_RES_ID:I = 0x7f0d0206
-
-.field private static final REMOTE_CLIPPER:Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderRemoteSurfaceClipper;
-
-.field private static final TITLE_HEIGHT_RATIO:F = 0.34f
 
 .field private static activeInputSession:Z
 
@@ -85,7 +79,7 @@
 .method static constructor <clinit>()V
     .locals 2
 
-    .line 65
+    .line 63
     new-instance v0, Landroid/os/Handler;
 
     invoke-static {}, Landroid/os/Looper;->getMainLooper()Landroid/os/Looper;
@@ -96,27 +90,13 @@
 
     sput-object v0, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->MAIN_HANDLER:Landroid/os/Handler;
 
-    .line 66
-    new-instance v0, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat$1;
-
-    invoke-direct {v0}, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat$1;-><init>()V
-
-    sput-object v0, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->REMOTE_CLIPPER:Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderRemoteSurfaceClipper;
-
-    .line 83
-    new-instance v0, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat$2;
-
-    invoke-direct {v0}, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat$2;-><init>()V
-
-    sput-object v0, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->EDIT_MODE_LISTENER:Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$EditModeListener;
-
     return-void
 .end method
 
 .method private constructor <init>()V
     .locals 0
 
-    .line 94
+    .line 78
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
@@ -129,7 +109,7 @@
 
     monitor-enter v0
 
-    .line 344
+    .line 294
     :try_start_0
     invoke-static {p0, p1}, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->isCurrentLocked(ILcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillHeaderModule;)Z
 
@@ -157,7 +137,7 @@
 
     goto/16 :goto_5
 
-    .line 348
+    .line 298
     :cond_0
     sget-object v1, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->completedInflations:[Z
 
@@ -165,12 +145,12 @@
 
     aput-boolean v2, v1, p2
 
-    .line 349
+    .line 299
     sget-object v1, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->pendingViews:[Landroid/view/View;
 
     aput-object p3, v1, p2
 
-    .line 350
+    .line 300
     if-nez p3, :cond_1
 
     const/4 v1, 0x0
@@ -182,7 +162,7 @@
 
     move-result-object v1
 
-    .line 351
+    .line 301
     :goto_0
     new-instance v3, Ljava/lang/StringBuilder;
 
@@ -224,7 +204,7 @@
 
     move-result-object p2
 
-    .line 353
+    .line 303
     if-nez p3, :cond_3
 
     const-string v3, "none"
@@ -273,14 +253,14 @@
 
     move-result-object p2
 
-    .line 354
+    .line 304
     if-nez p3, :cond_4
 
     const-string p3, "none"
 
     goto :goto_3
 
-    .line 355
+    .line 305
     :cond_4
     new-instance v3, Ljava/lang/StringBuilder;
 
@@ -323,7 +303,7 @@
 
     move-result-object p2
 
-    .line 356
+    .line 306
     if-nez v1, :cond_5
 
     const-string p3, "none"
@@ -366,17 +346,17 @@
 
     move-result-object p2
 
-    .line 351
+    .line 301
     invoke-static {p2}, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderAudit;->log(Ljava/lang/String;)V
 
-    .line 357
+    .line 307
     sget p2, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->pendingCount:I
 
     sub-int/2addr p2, v2
 
     sput p2, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->pendingCount:I
 
-    .line 358
+    .line 308
     sget p2, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->pendingCount:I
 
     if-nez p2, :cond_6
@@ -385,20 +365,20 @@
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
-    .line 359
+    .line 309
     :cond_6
     monitor-exit v0
 
     return-void
 
-    .line 346
+    .line 296
     :cond_7
     :goto_5
     monitor-exit v0
 
     return-void
 
-    .line 343
+    .line 293
     :catchall_0
     move-exception p0
 
@@ -410,94 +390,71 @@
     throw p0
 .end method
 
-.method static synthetic access$000(Z)V
+.method static synthetic access$000(ILcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillHeaderModule;ILandroid/view/View;)V
     .locals 0
 
-    .line 45
-    invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->onEditMode(Z)V
-
-    return-void
-.end method
-
-.method static synthetic access$100(ILcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillHeaderModule;ILandroid/view/View;)V
-    .locals 0
-
-    .line 45
+    .line 44
     invoke-static {p0, p1, p2, p3}, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->acceptInflated(ILcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillHeaderModule;ILandroid/view/View;)V
 
     return-void
 .end method
 
-.method static synthetic access$200(ILcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillHeaderModule;)V
+.method static synthetic access$100(ILcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillHeaderModule;)V
     .locals 0
 
-    .line 45
+    .line 44
     invoke-static {p0, p1}, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->publishPartial(ILcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillHeaderModule;)V
 
-    return-void
-.end method
-
-.method public static applyRemoteClip(Landroid/view/View;Landroid/graphics/Rect;)V
-    .locals 0
-
-    .line 433
-    if-eqz p0, :cond_0
-
-    .line 434
-    invoke-virtual {p0, p1}, Landroid/view/View;->setClipBounds(Landroid/graphics/Rect;)V
-
-    .line 436
-    :cond_0
     return-void
 .end method
 
 .method private static cancelPendingLocked()V
     .locals 3
 
-    .line 410
+    .line 360
     sget-object v0, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->timeout:Ljava/lang/Runnable;
 
     const/4 v1, 0x0
 
     if-eqz v0, :cond_0
 
-    .line 411
+    .line 361
     sget-object v0, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->MAIN_HANDLER:Landroid/os/Handler;
 
     sget-object v2, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->timeout:Ljava/lang/Runnable;
 
     invoke-virtual {v0, v2}, Landroid/os/Handler;->removeCallbacks(Ljava/lang/Runnable;)V
 
-    .line 412
+    .line 362
     sput-object v1, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->timeout:Ljava/lang/Runnable;
 
-    .line 414
+    .line 364
     :cond_0
     const/4 v0, 0x0
 
     sput v0, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->pendingCount:I
 
-    .line 415
+    .line 365
     sput-object v1, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->pendingViews:[Landroid/view/View;
 
-    .line 416
+    .line 366
     sput-object v1, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->completedInflations:[Z
 
-    .line 417
+    .line 367
     sput-object v1, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->pendingModule:Ljava/lang/ref/WeakReference;
 
-    .line 418
+    .line 368
     const-wide/16 v1, 0x0
 
     sput-wide v1, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->pendingSessionToken:J
 
-    .line 419
+    .line 369
     sput-wide v1, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->pendingHeaderToken:J
 
-    .line 420
+    .line 370
     sput-boolean v0, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->published:Z
 
-    .line 421
+    .line 371
     return-void
 .end method
 
@@ -508,7 +465,7 @@
 
     monitor-enter v0
 
-    .line 473
+    .line 417
     :try_start_0
     sget v1, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->generation:I
 
@@ -516,27 +473,27 @@
 
     sput v1, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->generation:I
 
-    .line 474
+    .line 418
     const/4 v1, 0x0
 
     sput-boolean v1, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->activeInputSession:Z
 
-    .line 475
+    .line 419
     const/4 v1, 0x0
 
     sput-object v1, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->activeRequestCandidateTextColor:Ljava/lang/Integer;
 
-    .line 476
+    .line 420
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->cancelPendingLocked()V
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
-    .line 477
+    .line 421
     monitor-exit v0
 
     return-void
 
-    .line 472
+    .line 416
     :catchall_0
     move-exception v1
 
@@ -549,736 +506,640 @@
 .end method
 
 .method public static declared-synchronized createRequest(Landroid/content/Context;Landroid/os/Bundle;)Landroid/view/inputmethod/InlineSuggestionsRequest;
-    .locals 17
+    .locals 12
 
-    move-object/from16 v0, p0
+    const-class p1, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;
 
-    const-class v1, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;
+    monitor-enter p1
 
-    monitor-enter v1
-
-    .line 117
+    .line 100
     :try_start_0
-    invoke-static {v0}, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderAudit;->remember(Landroid/content/Context;)V
+    invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderAudit;->remember(Landroid/content/Context;)V
 
-    .line 118
-    const/4 v2, 0x0
+    .line 101
+    const/4 v0, 0x0
 
-    if-nez v0, :cond_0
+    if-nez p0, :cond_0
 
-    .line 119
-    const-string v0, "inline request rejected api/context"
+    .line 102
+    const-string p0, "inline request rejected api/context"
 
-    invoke-static {v0}, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderAudit;->log(Ljava/lang/String;)V
+    invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderAudit;->log(Ljava/lang/String;)V
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
-    .line 120
-    monitor-exit v1
+    .line 103
+    monitor-exit p1
 
-    return-object v2
+    return-object v0
 
-    .line 122
+    .line 105
     :cond_0
     :try_start_1
-    invoke-static {v0}, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->isEnabled(Landroid/content/Context;)Z
+    invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->isEnabled(Landroid/content/Context;)Z
 
-    move-result v3
+    move-result v1
     :try_end_1
     .catchall {:try_start_1 .. :try_end_1} :catchall_0
 
-    if-nez v3, :cond_1
+    if-nez v1, :cond_1
 
-    .line 125
-    monitor-exit v1
+    .line 108
+    monitor-exit p1
 
-    return-object v2
+    return-object v0
 
-    .line 127
+    .line 110
     :cond_1
     :try_start_2
-    sget v3, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->generation:I
+    sget v1, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->generation:I
 
-    const/4 v4, 0x1
+    const/4 v2, 0x1
 
-    add-int/2addr v3, v4
+    add-int/2addr v1, v2
 
-    sput v3, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->generation:I
+    sput v1, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->generation:I
 
-    .line 128
-    sput-boolean v4, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->activeInputSession:Z
+    .line 111
+    sput-boolean v2, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->activeInputSession:Z
 
-    .line 129
+    .line 112
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->cancelPendingLocked()V
 
-    .line 130
-    invoke-static {v0}, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->findModule(Landroid/content/Context;)Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillHeaderModule;
+    .line 113
+    invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->findModule(Landroid/content/Context;)Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillHeaderModule;
+
+    move-result-object v1
+
+    .line 114
+    new-instance v3, Ljava/lang/StringBuilder;
+
+    invoke-direct {v3}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v4, "inline request generation="
+
+    invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     move-result-object v3
 
-    .line 131
-    new-instance v5, Ljava/lang/StringBuilder;
+    sget v4, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->generation:I
 
-    invoke-direct {v5}, Ljava/lang/StringBuilder;-><init>()V
+    invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
 
-    const-string v6, "inline request generation="
+    move-result-object v3
 
-    invoke-virtual {v5, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    const-string v4, " module="
 
-    move-result-object v5
+    invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    sget v6, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->generation:I
+    move-result-object v3
 
-    invoke-virtual {v5, v6}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    const/4 v4, 0x0
 
-    move-result-object v5
+    if-eqz v1, :cond_2
 
-    const-string v6, " module="
-
-    invoke-virtual {v5, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v5
-
-    const/4 v6, 0x0
-
-    if-eqz v3, :cond_2
-
-    move v7, v4
+    move v5, v2
 
     goto :goto_0
 
     :cond_2
-    move v7, v6
+    move v5, v4
 
     :goto_0
-    invoke-virtual {v5, v7}, Ljava/lang/StringBuilder;->append(Z)Ljava/lang/StringBuilder;
+    invoke-virtual {v3, v5}, Ljava/lang/StringBuilder;->append(Z)Ljava/lang/StringBuilder;
 
-    move-result-object v5
+    move-result-object v3
 
-    const-string v7, " session="
+    const-string v5, " session="
 
-    invoke-virtual {v5, v7}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v3, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    move-result-object v5
+    move-result-object v3
 
-    if-eqz v3, :cond_3
+    if-eqz v1, :cond_3
 
-    .line 133
-    invoke-virtual {v3}, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillHeaderModule;->isSessionAvailable()Z
+    .line 116
+    invoke-virtual {v1}, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillHeaderModule;->isSessionAvailable()Z
 
-    move-result v7
+    move-result v5
 
-    if-eqz v7, :cond_3
+    if-eqz v5, :cond_3
 
-    move v7, v4
+    move v5, v2
 
     goto :goto_1
 
     :cond_3
-    move v7, v6
+    move v5, v4
 
     :goto_1
-    invoke-virtual {v5, v7}, Ljava/lang/StringBuilder;->append(Z)Ljava/lang/StringBuilder;
+    invoke-virtual {v3, v5}, Ljava/lang/StringBuilder;->append(Z)Ljava/lang/StringBuilder;
 
-    move-result-object v5
+    move-result-object v3
 
-    const-string v7, " header="
+    const-string v5, " header="
 
-    invoke-virtual {v5, v7}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v3, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    move-result-object v5
+    move-result-object v3
 
-    if-eqz v3, :cond_4
+    if-eqz v1, :cond_4
 
-    .line 134
-    invoke-virtual {v3}, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillHeaderModule;->getHeaderToken()J
+    .line 117
+    invoke-virtual {v1}, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillHeaderModule;->getHeaderToken()J
 
-    move-result-wide v7
+    move-result-wide v5
 
-    const-wide/16 v9, 0x0
+    const-wide/16 v7, 0x0
 
-    cmp-long v7, v7, v9
+    cmp-long v5, v5, v7
 
-    if-lez v7, :cond_4
+    if-lez v5, :cond_4
 
-    move v7, v4
+    move v5, v2
 
     goto :goto_2
 
     :cond_4
-    move v7, v6
+    move v5, v4
 
     :goto_2
-    invoke-virtual {v5, v7}, Ljava/lang/StringBuilder;->append(Z)Ljava/lang/StringBuilder;
+    invoke-virtual {v3, v5}, Ljava/lang/StringBuilder;->append(Z)Ljava/lang/StringBuilder;
 
-    move-result-object v5
+    move-result-object v3
 
-    invoke-virtual {v5}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    invoke-virtual {v3}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
-    move-result-object v5
+    move-result-object v3
 
-    .line 131
-    invoke-static {v5}, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderAudit;->log(Ljava/lang/String;)V
+    .line 114
+    invoke-static {v3}, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderAudit;->log(Ljava/lang/String;)V
 
-    .line 135
-    if-eqz v3, :cond_5
+    .line 118
+    if-eqz v1, :cond_5
 
-    invoke-virtual {v3}, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillHeaderModule;->clearRemoteViews()V
+    invoke-virtual {v1}, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillHeaderModule;->clearRemoteViews()V
 
-    .line 137
+    .line 120
     :cond_5
-    invoke-virtual {v0}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
+    invoke-virtual {p0}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
+
+    move-result-object v3
+
+    .line 121
+    invoke-virtual {v3}, Landroid/content/res/Resources;->getDisplayMetrics()Landroid/util/DisplayMetrics;
 
     move-result-object v5
 
-    .line 138
-    invoke-virtual {v5}, Landroid/content/res/Resources;->getDisplayMetrics()Landroid/util/DisplayMetrics;
+    .line 122
+    const v6, 0x7f0d00a9
 
-    move-result-object v7
+    invoke-virtual {v3, v6}, Landroid/content/res/Resources;->getDimensionPixelSize(I)I
 
-    .line 143
-    invoke-static {v0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->currentCardScale(Landroid/content/Context;)F
+    move-result v6
+
+    .line 123
+    iget v7, v5, Landroid/util/DisplayMetrics;->density:F
+
+    const/high16 v8, 0x42400000    # 48.0f
+
+    mul-float/2addr v7, v8
+
+    invoke-static {v7}, Ljava/lang/Math;->round(F)I
+
+    move-result v7
+
+    invoke-static {v2, v7}, Ljava/lang/Math;->max(II)I
+
+    move-result v2
+
+    .line 124
+    iget v7, v5, Landroid/util/DisplayMetrics;->density:F
+
+    const/high16 v8, 0x43700000    # 240.0f
+
+    mul-float/2addr v7, v8
+
+    .line 125
+    invoke-static {v7}, Ljava/lang/Math;->round(F)I
+
+    move-result v7
+
+    .line 124
+    invoke-static {v2, v7}, Ljava/lang/Math;->max(II)I
+
+    move-result v7
+
+    .line 126
+    const v8, 0x7f0d0206
+
+    invoke-virtual {v3, v8}, Landroid/content/res/Resources;->getDimensionPixelSize(I)I
 
     move-result v8
 
-    .line 144
-    const v9, 0x7f0d00a9
+    .line 127
+    iget v9, v5, Landroid/util/DisplayMetrics;->widthPixels:I
 
-    invoke-virtual {v5, v9}, Landroid/content/res/Resources;->getDimensionPixelSize(I)I
+    if-lez v9, :cond_6
 
-    move-result v9
-
-    .line 145
-    iget v10, v7, Landroid/util/DisplayMetrics;->density:F
-
-    const/high16 v11, 0x42400000    # 48.0f
-
-    mul-float/2addr v10, v11
-
-    invoke-static {v10}, Ljava/lang/Math;->round(F)I
-
-    move-result v10
-
-    invoke-static {v4, v10}, Ljava/lang/Math;->max(II)I
-
-    move-result v10
-
-    .line 146
-    iget v11, v7, Landroid/util/DisplayMetrics;->density:F
-
-    const/high16 v12, 0x43700000    # 240.0f
-
-    mul-float/2addr v11, v12
-
-    .line 147
-    invoke-static {v11}, Ljava/lang/Math;->round(F)I
-
-    move-result v11
-
-    .line 146
-    invoke-static {v10, v11}, Ljava/lang/Math;->max(II)I
-
-    move-result v11
-
-    .line 148
-    const v12, 0x7f0d0206
-
-    invoke-virtual {v5, v12}, Landroid/content/res/Resources;->getDimensionPixelSize(I)I
-
-    move-result v12
-
-    .line 149
-    iget v13, v7, Landroid/util/DisplayMetrics;->widthPixels:I
-
-    if-lez v13, :cond_6
-
-    iget v13, v7, Landroid/util/DisplayMetrics;->widthPixels:I
+    iget v9, v5, Landroid/util/DisplayMetrics;->widthPixels:I
 
     goto :goto_3
 
     :cond_6
-    move v13, v11
+    move v9, v7
 
-    .line 150
+    .line 128
     :goto_3
-    mul-int/lit8 v12, v12, 0x2
+    mul-int/lit8 v8, v8, 0x2
 
-    sub-int v12, v13, v12
+    sub-int v8, v9, v8
 
-    invoke-static {v10, v12}, Ljava/lang/Math;->max(II)I
+    invoke-static {v2, v8}, Ljava/lang/Math;->max(II)I
 
-    move-result v12
+    move-result v8
 
-    .line 151
-    invoke-static {v11, v12}, Ljava/lang/Math;->min(II)I
+    .line 129
+    invoke-static {v7, v8}, Ljava/lang/Math;->min(II)I
 
-    move-result v11
+    move-result v7
 
-    invoke-static {v10, v11}, Ljava/lang/Math;->max(II)I
+    invoke-static {v2, v7}, Ljava/lang/Math;->max(II)I
 
-    move-result v11
+    move-result v7
 
-    .line 159
-    invoke-static {}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->minCardScale()F
+    .line 134
+    nop
 
-    move-result v12
+    .line 135
+    nop
 
-    const/high16 v14, 0x3f800000    # 1.0f
+    .line 136
+    nop
 
-    invoke-static {v14, v12}, Ljava/lang/Math;->min(FF)F
+    .line 137
+    new-instance v8, Landroid/util/Size;
 
-    move-result v12
+    invoke-direct {v8, v2, v6}, Landroid/util/Size;-><init>(II)V
 
-    .line 160
-    invoke-static {}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->maxCardScale()F
+    .line 138
+    new-instance v10, Landroid/util/Size;
 
-    move-result v15
+    invoke-direct {v10, v7, v6}, Landroid/util/Size;-><init>(II)V
 
-    invoke-static {v14, v15}, Ljava/lang/Math;->max(FF)F
+    .line 139
+    new-instance v11, Landroid/util/Size;
 
-    move-result v15
+    invoke-direct {v11, v7, v6}, Landroid/util/Size;-><init>(II)V
 
-    .line 161
-    int-to-float v9, v9
+    sput-object v11, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->lastSpecMaxSize:Landroid/util/Size;
 
-    mul-float/2addr v12, v9
+    .line 143
+    if-nez v1, :cond_7
 
-    invoke-static {v12}, Ljava/lang/Math;->round(F)I
-
-    move-result v12
-
-    invoke-static {v4, v12}, Ljava/lang/Math;->max(II)I
-
-    move-result v4
-
-    .line 162
-    mul-float/2addr v15, v9
-
-    invoke-static {v15}, Ljava/lang/Math;->round(F)I
-
-    move-result v12
-
-    invoke-static {v4, v12}, Ljava/lang/Math;->max(II)I
-
-    move-result v12
-
-    .line 163
-    mul-float/2addr v9, v8
-
-    .line 164
-    invoke-static {v9}, Ljava/lang/Math;->round(F)I
-
-    move-result v9
-
-    invoke-static {v12, v9}, Ljava/lang/Math;->min(II)I
-
-    move-result v9
-
-    .line 163
-    invoke-static {v4, v9}, Ljava/lang/Math;->max(II)I
-
-    move-result v9
-
-    .line 165
-    new-instance v15, Landroid/util/Size;
-
-    invoke-direct {v15, v10, v4}, Landroid/util/Size;-><init>(II)V
-
-    .line 166
-    new-instance v2, Landroid/util/Size;
-
-    invoke-direct {v2, v11, v12}, Landroid/util/Size;-><init>(II)V
-
-    .line 167
-    move/from16 v16, v14
-
-    new-instance v14, Landroid/util/Size;
-
-    invoke-direct {v14, v11, v9}, Landroid/util/Size;-><init>(II)V
-
-    sput-object v14, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->lastSpecMaxSize:Landroid/util/Size;
-
-    .line 171
-    if-nez v3, :cond_7
-
-    .line 172
-    const/4 v3, 0x0
-
+    .line 144
     goto :goto_4
 
     :cond_7
-    invoke-virtual {v3}, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillHeaderModule;->getCurrentCandidateTextColor()Ljava/lang/Integer;
+    invoke-virtual {v1}, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillHeaderModule;->getCurrentCandidateTextColor()Ljava/lang/Integer;
 
-    move-result-object v3
+    move-result-object v0
+
+    .line 145
+    :goto_4
+    if-nez v0, :cond_8
+
+    .line 146
+    const v0, 0x7f010066
+
+    invoke-static {p0, v0}, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->resolveKeyboardThemeCandidateColor(Landroid/content/Context;I)Ljava/lang/Integer;
+
+    move-result-object v0
+
+    .line 149
+    :cond_8
+    sput-object v0, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->activeRequestCandidateTextColor:Ljava/lang/Integer;
+
+    .line 150
+    new-instance p0, Ljava/lang/StringBuilder;
+
+    invoke-direct {p0}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v1, "inline request geometry orientation="
+
+    invoke-virtual {p0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object p0
+
+    .line 151
+    invoke-virtual {v3}, Landroid/content/res/Resources;->getConfiguration()Landroid/content/res/Configuration;
+
+    move-result-object v1
+
+    iget v1, v1, Landroid/content/res/Configuration;->orientation:I
+
+    invoke-virtual {p0, v1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    move-result-object p0
+
+    const-string v1, " night="
+
+    invoke-virtual {p0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object p0
+
+    .line 152
+    invoke-virtual {v3}, Landroid/content/res/Resources;->getConfiguration()Landroid/content/res/Configuration;
+
+    move-result-object v1
+
+    iget v1, v1, Landroid/content/res/Configuration;->uiMode:I
+
+    and-int/lit8 v1, v1, 0x30
+
+    invoke-virtual {p0, v1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    move-result-object p0
+
+    const-string v1, " screen="
+
+    invoke-virtual {p0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object p0
+
+    invoke-virtual {p0, v9}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    move-result-object p0
+
+    const-string v1, "x"
+
+    invoke-virtual {p0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object p0
+
+    iget v1, v5, Landroid/util/DisplayMetrics;->heightPixels:I
+
+    invoke-virtual {p0, v1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    move-result-object p0
+
+    const-string v1, " specMin="
+
+    invoke-virtual {p0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object p0
+
+    invoke-virtual {p0, v2}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    move-result-object p0
+
+    const-string v1, "x"
+
+    invoke-virtual {p0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object p0
+
+    invoke-virtual {p0, v6}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    move-result-object p0
+
+    const-string v1, " specMax="
+
+    invoke-virtual {p0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object p0
+
+    invoke-virtual {p0, v7}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    move-result-object p0
+
+    const-string v1, "x"
+
+    invoke-virtual {p0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object p0
+
+    invoke-virtual {p0, v6}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    move-result-object p0
+
+    const-string v1, " inflate="
+
+    invoke-virtual {p0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object p0
+
+    invoke-virtual {p0, v6}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    move-result-object p0
+
+    invoke-virtual {p0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object p0
+
+    .line 150
+    invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderAudit;->log(Ljava/lang/String;)V
+
+    .line 161
+    new-instance p0, Landroidx/autofill/inline/common/ViewStyle$Builder;
+
+    invoke-direct {p0}, Landroidx/autofill/inline/common/ViewStyle$Builder;-><init>()V
+
+    .line 162
+    invoke-virtual {p0, v4}, Landroidx/autofill/inline/common/ViewStyle$Builder;->setBackgroundColor(I)Landroidx/autofill/inline/common/ViewStyle$BaseBuilder;
+
+    move-result-object p0
+
+    check-cast p0, Landroidx/autofill/inline/common/ViewStyle$Builder;
+
+    .line 163
+    invoke-virtual {p0, v4, v4, v4, v4}, Landroidx/autofill/inline/common/ViewStyle$Builder;->setPadding(IIII)Landroidx/autofill/inline/common/ViewStyle$BaseBuilder;
+
+    move-result-object p0
+
+    check-cast p0, Landroidx/autofill/inline/common/ViewStyle$Builder;
+
+    .line 164
+    invoke-virtual {p0, v4, v4, v4, v4}, Landroidx/autofill/inline/common/ViewStyle$Builder;->setLayoutMargin(IIII)Landroidx/autofill/inline/common/ViewStyle$BaseBuilder;
+
+    move-result-object p0
+
+    check-cast p0, Landroidx/autofill/inline/common/ViewStyle$Builder;
+
+    .line 165
+    invoke-virtual {p0}, Landroidx/autofill/inline/common/ViewStyle$Builder;->build()Landroidx/autofill/inline/common/ViewStyle;
+
+    move-result-object p0
+
+    .line 170
+    new-instance v1, Landroidx/autofill/inline/common/TextViewStyle$Builder;
+
+    invoke-direct {v1}, Landroidx/autofill/inline/common/TextViewStyle$Builder;-><init>()V
+
+    .line 171
+    new-instance v2, Landroidx/autofill/inline/common/TextViewStyle$Builder;
+
+    invoke-direct {v2}, Landroidx/autofill/inline/common/TextViewStyle$Builder;-><init>()V
+
+    .line 172
+    if-eqz v0, :cond_9
 
     .line 173
-    :goto_4
-    if-nez v3, :cond_8
+    invoke-virtual {v0}, Ljava/lang/Integer;->intValue()I
+
+    move-result v0
 
     .line 174
-    const v3, 0x7f010066
+    invoke-virtual {v1, v0}, Landroidx/autofill/inline/common/TextViewStyle$Builder;->setTextColor(I)Landroidx/autofill/inline/common/TextViewStyle$Builder;
 
-    invoke-static {v0, v3}, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->resolveKeyboardThemeCandidateColor(Landroid/content/Context;I)Ljava/lang/Integer;
-
-    move-result-object v3
+    .line 175
+    invoke-virtual {v2, v0}, Landroidx/autofill/inline/common/TextViewStyle$Builder;->setTextColor(I)Landroidx/autofill/inline/common/TextViewStyle$Builder;
 
     .line 177
-    :cond_8
-    sput-object v3, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->activeRequestCandidateTextColor:Ljava/lang/Integer;
-
-    .line 178
-    new-instance v0, Ljava/lang/StringBuilder;
-
-    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
-
-    const-string v14, "inline request geometry orientation="
-
-    invoke-virtual {v0, v14}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    :cond_9
+    invoke-virtual {v1}, Landroidx/autofill/inline/common/TextViewStyle$Builder;->build()Landroidx/autofill/inline/common/TextViewStyle;
 
     move-result-object v0
+
+    .line 178
+    invoke-virtual {v2}, Landroidx/autofill/inline/common/TextViewStyle$Builder;->build()Landroidx/autofill/inline/common/TextViewStyle;
+
+    move-result-object v1
 
     .line 179
-    invoke-virtual {v5}, Landroid/content/res/Resources;->getConfiguration()Landroid/content/res/Configuration;
+    invoke-static {}, Landroidx/autofill/inline/UiVersions;->newStylesBuilder()Landroidx/autofill/inline/UiVersions$StylesBuilder;
 
-    move-result-object v14
-
-    iget v14, v14, Landroid/content/res/Configuration;->orientation:I
-
-    invoke-virtual {v0, v14}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
-
-    move-result-object v0
-
-    const-string v14, " night="
-
-    invoke-virtual {v0, v14}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v0
+    move-result-object v2
 
     .line 180
-    invoke-virtual {v5}, Landroid/content/res/Resources;->getConfiguration()Landroid/content/res/Configuration;
-
-    move-result-object v5
-
-    iget v5, v5, Landroid/content/res/Configuration;->uiMode:I
-
-    and-int/lit8 v5, v5, 0x30
-
-    invoke-virtual {v0, v5}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
-
-    move-result-object v0
-
-    const-string v5, " screen="
-
-    invoke-virtual {v0, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v0
-
-    invoke-virtual {v0, v13}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
-
-    move-result-object v0
-
-    const-string v5, "x"
-
-    invoke-virtual {v0, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v0
-
-    iget v5, v7, Landroid/util/DisplayMetrics;->heightPixels:I
-
-    invoke-virtual {v0, v5}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
-
-    move-result-object v0
-
-    const-string v5, " specMin="
-
-    invoke-virtual {v0, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v0
-
-    invoke-virtual {v0, v10}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
-
-    move-result-object v0
-
-    const-string v5, "x"
-
-    invoke-virtual {v0, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v0
-
-    invoke-virtual {v0, v4}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
-
-    move-result-object v0
-
-    const-string v4, " specMax="
-
-    invoke-virtual {v0, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v0
-
-    invoke-virtual {v0, v11}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
-
-    move-result-object v0
-
-    const-string v4, "x"
-
-    invoke-virtual {v0, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v0
-
-    invoke-virtual {v0, v12}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
-
-    move-result-object v0
-
-    const-string v4, " inflate="
-
-    invoke-virtual {v0, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v0
-
-    invoke-virtual {v0, v9}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
-
-    move-result-object v0
-
-    const-string v4, " cardScale="
-
-    invoke-virtual {v0, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v0
-
-    invoke-virtual {v0, v8}, Ljava/lang/StringBuilder;->append(F)Ljava/lang/StringBuilder;
-
-    move-result-object v0
-
-    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
-
-    move-result-object v0
-
-    .line 178
-    invoke-static {v0}, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderAudit;->log(Ljava/lang/String;)V
-
-    .line 190
-    new-instance v0, Landroidx/autofill/inline/common/ViewStyle$Builder;
-
-    invoke-direct {v0}, Landroidx/autofill/inline/common/ViewStyle$Builder;-><init>()V
-
-    .line 191
-    invoke-virtual {v0, v6}, Landroidx/autofill/inline/common/ViewStyle$Builder;->setBackgroundColor(I)Landroidx/autofill/inline/common/ViewStyle$BaseBuilder;
-
-    move-result-object v0
-
-    check-cast v0, Landroidx/autofill/inline/common/ViewStyle$Builder;
-
-    .line 192
-    invoke-virtual {v0, v6, v6, v6, v6}, Landroidx/autofill/inline/common/ViewStyle$Builder;->setPadding(IIII)Landroidx/autofill/inline/common/ViewStyle$BaseBuilder;
-
-    move-result-object v0
-
-    check-cast v0, Landroidx/autofill/inline/common/ViewStyle$Builder;
-
-    .line 193
-    invoke-virtual {v0, v6, v6, v6, v6}, Landroidx/autofill/inline/common/ViewStyle$Builder;->setLayoutMargin(IIII)Landroidx/autofill/inline/common/ViewStyle$BaseBuilder;
-
-    move-result-object v0
-
-    check-cast v0, Landroidx/autofill/inline/common/ViewStyle$Builder;
-
-    .line 194
-    invoke-virtual {v0}, Landroidx/autofill/inline/common/ViewStyle$Builder;->build()Landroidx/autofill/inline/common/ViewStyle;
-
-    move-result-object v0
-
-    .line 199
-    new-instance v4, Landroidx/autofill/inline/common/TextViewStyle$Builder;
-
-    invoke-direct {v4}, Landroidx/autofill/inline/common/TextViewStyle$Builder;-><init>()V
-
-    .line 200
-    new-instance v5, Landroidx/autofill/inline/common/TextViewStyle$Builder;
-
-    invoke-direct {v5}, Landroidx/autofill/inline/common/TextViewStyle$Builder;-><init>()V
-
-    .line 201
-    if-eqz v3, :cond_9
-
-    .line 202
-    invoke-virtual {v3}, Ljava/lang/Integer;->intValue()I
-
-    move-result v3
-
-    .line 203
-    invoke-virtual {v4, v3}, Landroidx/autofill/inline/common/TextViewStyle$Builder;->setTextColor(I)Landroidx/autofill/inline/common/TextViewStyle$Builder;
-
-    .line 204
-    invoke-virtual {v5, v3}, Landroidx/autofill/inline/common/TextViewStyle$Builder;->setTextColor(I)Landroidx/autofill/inline/common/TextViewStyle$Builder;
-
-    .line 206
-    :cond_9
-    cmpg-float v3, v8, v16
-
-    if-gez v3, :cond_a
-
-    .line 210
-    int-to-float v3, v9
-
-    const v8, 0x3eae147b    # 0.34f
-
-    mul-float/2addr v3, v8
-
-    iget v7, v7, Landroid/util/DisplayMetrics;->density:F
-
-    div-float/2addr v3, v7
-
-    .line 211
-    invoke-virtual {v4, v3}, Landroidx/autofill/inline/common/TextViewStyle$Builder;->setTextSize(F)Landroidx/autofill/inline/common/TextViewStyle$Builder;
-
-    .line 212
-    invoke-virtual {v5, v3}, Landroidx/autofill/inline/common/TextViewStyle$Builder;->setTextSize(F)Landroidx/autofill/inline/common/TextViewStyle$Builder;
-
-    .line 214
-    :cond_a
-    invoke-virtual {v4}, Landroidx/autofill/inline/common/TextViewStyle$Builder;->build()Landroidx/autofill/inline/common/TextViewStyle;
+    invoke-static {}, Landroidx/autofill/inline/v1/InlineSuggestionUi;->newStyleBuilder()Landroidx/autofill/inline/v1/InlineSuggestionUi$Style$Builder;
 
     move-result-object v3
 
-    .line 215
-    invoke-virtual {v5}, Landroidx/autofill/inline/common/TextViewStyle$Builder;->build()Landroidx/autofill/inline/common/TextViewStyle;
+    .line 181
+    invoke-virtual {v3, p0}, Landroidx/autofill/inline/v1/InlineSuggestionUi$Style$Builder;->setChipStyle(Landroidx/autofill/inline/common/ViewStyle;)Landroidx/autofill/inline/v1/InlineSuggestionUi$Style$Builder;
 
-    move-result-object v4
+    move-result-object v3
 
-    .line 216
-    invoke-static {}, Landroidx/autofill/inline/UiVersions;->newStylesBuilder()Landroidx/autofill/inline/UiVersions$StylesBuilder;
+    .line 182
+    invoke-virtual {v3, p0}, Landroidx/autofill/inline/v1/InlineSuggestionUi$Style$Builder;->setSingleIconChipStyle(Landroidx/autofill/inline/common/ViewStyle;)Landroidx/autofill/inline/v1/InlineSuggestionUi$Style$Builder;
 
-    move-result-object v5
+    move-result-object p0
 
-    .line 217
-    invoke-static {}, Landroidx/autofill/inline/v1/InlineSuggestionUi;->newStyleBuilder()Landroidx/autofill/inline/v1/InlineSuggestionUi$Style$Builder;
+    .line 183
+    invoke-virtual {p0, v0}, Landroidx/autofill/inline/v1/InlineSuggestionUi$Style$Builder;->setTitleStyle(Landroidx/autofill/inline/common/TextViewStyle;)Landroidx/autofill/inline/v1/InlineSuggestionUi$Style$Builder;
 
-    move-result-object v7
+    move-result-object p0
 
-    .line 218
-    invoke-virtual {v7, v0}, Landroidx/autofill/inline/v1/InlineSuggestionUi$Style$Builder;->setChipStyle(Landroidx/autofill/inline/common/ViewStyle;)Landroidx/autofill/inline/v1/InlineSuggestionUi$Style$Builder;
+    .line 184
+    invoke-virtual {p0, v1}, Landroidx/autofill/inline/v1/InlineSuggestionUi$Style$Builder;->setSubtitleStyle(Landroidx/autofill/inline/common/TextViewStyle;)Landroidx/autofill/inline/v1/InlineSuggestionUi$Style$Builder;
 
-    move-result-object v7
+    move-result-object p0
 
-    .line 219
-    invoke-virtual {v7, v0}, Landroidx/autofill/inline/v1/InlineSuggestionUi$Style$Builder;->setSingleIconChipStyle(Landroidx/autofill/inline/common/ViewStyle;)Landroidx/autofill/inline/v1/InlineSuggestionUi$Style$Builder;
+    .line 185
+    invoke-virtual {p0}, Landroidx/autofill/inline/v1/InlineSuggestionUi$Style$Builder;->build()Landroidx/autofill/inline/v1/InlineSuggestionUi$Style;
 
-    move-result-object v0
+    move-result-object p0
 
-    .line 220
-    invoke-virtual {v0, v3}, Landroidx/autofill/inline/v1/InlineSuggestionUi$Style$Builder;->setTitleStyle(Landroidx/autofill/inline/common/TextViewStyle;)Landroidx/autofill/inline/v1/InlineSuggestionUi$Style$Builder;
+    .line 180
+    invoke-virtual {v2, p0}, Landroidx/autofill/inline/UiVersions$StylesBuilder;->addStyle(Landroidx/autofill/inline/UiVersions$Style;)Landroidx/autofill/inline/UiVersions$StylesBuilder;
 
-    move-result-object v0
+    move-result-object p0
 
-    .line 221
-    invoke-virtual {v0, v4}, Landroidx/autofill/inline/v1/InlineSuggestionUi$Style$Builder;->setSubtitleStyle(Landroidx/autofill/inline/common/TextViewStyle;)Landroidx/autofill/inline/v1/InlineSuggestionUi$Style$Builder;
+    .line 186
+    invoke-virtual {p0}, Landroidx/autofill/inline/UiVersions$StylesBuilder;->build()Landroid/os/Bundle;
 
-    move-result-object v0
+    move-result-object p0
 
-    .line 222
-    invoke-virtual {v0}, Landroidx/autofill/inline/v1/InlineSuggestionUi$Style$Builder;->build()Landroidx/autofill/inline/v1/InlineSuggestionUi$Style;
+    .line 187
+    new-instance v0, Landroid/widget/inline/InlinePresentationSpec$Builder;
 
-    move-result-object v0
+    invoke-direct {v0, v8, v10}, Landroid/widget/inline/InlinePresentationSpec$Builder;-><init>(Landroid/util/Size;Landroid/util/Size;)V
 
-    .line 217
-    invoke-virtual {v5, v0}, Landroidx/autofill/inline/UiVersions$StylesBuilder;->addStyle(Landroidx/autofill/inline/UiVersions$Style;)Landroidx/autofill/inline/UiVersions$StylesBuilder;
+    .line 188
+    invoke-virtual {v0, p0}, Landroid/widget/inline/InlinePresentationSpec$Builder;->setStyle(Landroid/os/Bundle;)Landroid/widget/inline/InlinePresentationSpec$Builder;
 
-    move-result-object v0
+    move-result-object p0
 
-    .line 223
-    invoke-virtual {v0}, Landroidx/autofill/inline/UiVersions$StylesBuilder;->build()Landroid/os/Bundle;
+    .line 189
+    invoke-virtual {p0}, Landroid/widget/inline/InlinePresentationSpec$Builder;->build()Landroid/widget/inline/InlinePresentationSpec;
 
-    move-result-object v0
+    move-result-object p0
 
-    .line 224
-    new-instance v3, Landroid/widget/inline/InlinePresentationSpec$Builder;
+    .line 190
+    new-instance v0, Ljava/util/ArrayList;
 
-    invoke-direct {v3, v15, v2}, Landroid/widget/inline/InlinePresentationSpec$Builder;-><init>(Landroid/util/Size;Landroid/util/Size;)V
+    const/4 v1, 0x3
 
-    .line 225
-    invoke-virtual {v3, v0}, Landroid/widget/inline/InlinePresentationSpec$Builder;->setStyle(Landroid/os/Bundle;)Landroid/widget/inline/InlinePresentationSpec$Builder;
+    invoke-direct {v0, v1}, Ljava/util/ArrayList;-><init>(I)V
 
-    move-result-object v0
-
-    .line 226
-    invoke-virtual {v0}, Landroid/widget/inline/InlinePresentationSpec$Builder;->build()Landroid/widget/inline/InlinePresentationSpec;
-
-    move-result-object v0
-
-    .line 227
-    new-instance v2, Ljava/util/ArrayList;
-
-    const/4 v3, 0x3
-
-    invoke-direct {v2, v3}, Ljava/util/ArrayList;-><init>(I)V
-
-    .line 229
+    .line 192
     nop
 
     :goto_5
-    if-ge v6, v3, :cond_b
+    if-ge v4, v1, :cond_a
 
-    .line 230
-    invoke-virtual {v2, v0}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+    .line 193
+    invoke-virtual {v0, p0}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
 
-    .line 229
-    add-int/lit8 v6, v6, 0x1
+    .line 192
+    add-int/lit8 v4, v4, 0x1
 
     goto :goto_5
 
-    .line 232
-    :cond_b
-    new-instance v0, Landroid/view/inputmethod/InlineSuggestionsRequest$Builder;
+    .line 195
+    :cond_a
+    new-instance p0, Landroid/view/inputmethod/InlineSuggestionsRequest$Builder;
 
-    invoke-direct {v0, v2}, Landroid/view/inputmethod/InlineSuggestionsRequest$Builder;-><init>(Ljava/util/List;)V
+    invoke-direct {p0, v0}, Landroid/view/inputmethod/InlineSuggestionsRequest$Builder;-><init>(Ljava/util/List;)V
 
-    .line 233
-    const/4 v2, 0x6
+    .line 196
+    const/4 v0, 0x6
 
-    invoke-virtual {v0, v2}, Landroid/view/inputmethod/InlineSuggestionsRequest$Builder;->setMaxSuggestionCount(I)Landroid/view/inputmethod/InlineSuggestionsRequest$Builder;
+    invoke-virtual {p0, v0}, Landroid/view/inputmethod/InlineSuggestionsRequest$Builder;->setMaxSuggestionCount(I)Landroid/view/inputmethod/InlineSuggestionsRequest$Builder;
 
-    move-result-object v0
+    move-result-object p0
 
-    .line 234
-    invoke-virtual {v0}, Landroid/view/inputmethod/InlineSuggestionsRequest$Builder;->build()Landroid/view/inputmethod/InlineSuggestionsRequest;
+    .line 197
+    invoke-virtual {p0}, Landroid/view/inputmethod/InlineSuggestionsRequest$Builder;->build()Landroid/view/inputmethod/InlineSuggestionsRequest;
 
-    move-result-object v0
+    move-result-object p0
     :try_end_2
     .catchall {:try_start_2 .. :try_end_2} :catchall_0
 
-    .line 232
-    monitor-exit v1
+    .line 195
+    monitor-exit p1
 
-    return-object v0
+    return-object p0
 
-    .line 116
+    .line 99
     :catchall_0
-    move-exception v0
+    move-exception p0
 
     :try_start_3
-    monitor-exit v1
+    monitor-exit p1
     :try_end_3
     .catchall {:try_start_3 .. :try_end_3} :catchall_0
 
-    throw v0
+    throw p0
 .end method
 
 .method private static findModule(Landroid/content/Context;)Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillHeaderModule;
     .locals 2
 
-    .line 424
+    .line 374
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderPlatformOwners;->find(Landroid/content/Context;)Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderPlatformOwner;
 
     move-result-object p0
 
-    .line 425
+    .line 375
     const/4 v0, 0x0
 
     if-nez p0, :cond_0
 
     return-object v0
 
-    .line 426
+    .line 376
     :cond_0
     invoke-interface {p0}, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderPlatformOwner;->getHeaderPlatformController()Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderPlatformController;
 
@@ -1290,12 +1151,12 @@
 
     move-result-object p0
 
-    .line 428
+    .line 378
     instance-of v1, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillHeaderModule;
 
     if-eqz v1, :cond_1
 
-    .line 429
+    .line 379
     move-object v0, p0
 
     check-cast v0, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillHeaderModule;
@@ -1305,7 +1166,7 @@
     :cond_1
     nop
 
-    .line 428
+    .line 378
     :goto_0
     return-object v0
 .end method
@@ -1317,7 +1178,7 @@
 
     monitor-enter v0
 
-    .line 252
+    .line 202
     :try_start_0
     sget-boolean v1, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->activeInputSession:Z
 
@@ -1331,13 +1192,13 @@
 
     goto/16 :goto_8
 
-    .line 257
+    .line 207
     :cond_0
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->findModule(Landroid/content/Context;)Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillHeaderModule;
 
     move-result-object v1
 
-    .line 258
+    .line 208
     const/4 v3, 0x1
 
     if-eqz v1, :cond_a
@@ -1350,13 +1211,13 @@
 
     goto/16 :goto_6
 
-    .line 263
+    .line 213
     :cond_1
     invoke-virtual {p1}, Landroid/view/inputmethod/InlineSuggestionsResponse;->getInlineSuggestions()Ljava/util/List;
 
     move-result-object p1
 
-    .line 264
+    .line 214
     if-nez p1, :cond_2
 
     move v4, v2
@@ -1374,11 +1235,11 @@
 
     move-result v4
 
-    .line 265
+    .line 215
     :goto_0
     if-nez v4, :cond_5
 
-    .line 272
+    .line 222
     new-instance p0, Ljava/lang/StringBuilder;
 
     invoke-direct {p0}, Ljava/lang/StringBuilder;-><init>()V
@@ -1423,26 +1284,26 @@
 
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderAudit;->log(Ljava/lang/String;)V
 
-    .line 274
+    .line 224
     sget-object p0, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->pendingViews:[Landroid/view/View;
 
     if-nez p0, :cond_4
 
-    .line 275
+    .line 225
     invoke-virtual {v1}, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillHeaderModule;->clearRemoteViews()V
 
-    .line 276
+    .line 226
     sput-boolean v2, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->published:Z
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
-    .line 278
+    .line 228
     :cond_4
     monitor-exit v0
 
     return v3
 
-    .line 281
+    .line 231
     :cond_5
     :try_start_1
     sget v5, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->generation:I
@@ -1451,13 +1312,13 @@
 
     sput v5, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->generation:I
 
-    .line 282
+    .line 232
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->cancelPendingLocked()V
 
-    .line 283
+    .line 233
     invoke-virtual {v1}, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillHeaderModule;->clearRemoteViews()V
 
-    .line 284
+    .line 234
     new-instance v5, Ljava/lang/StringBuilder;
 
     invoke-direct {v5}, Ljava/lang/StringBuilder;-><init>()V
@@ -1490,7 +1351,7 @@
 
     move-result-object v5
 
-    .line 285
+    .line 235
     invoke-virtual {v1}, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillHeaderModule;->getHeaderToken()J
 
     move-result-wide v6
@@ -1517,73 +1378,73 @@
 
     move-result-object v5
 
-    .line 284
+    .line 234
     invoke-static {v5}, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderAudit;->log(Ljava/lang/String;)V
 
-    .line 286
+    .line 236
     new-instance v5, Ljava/lang/ref/WeakReference;
 
     invoke-direct {v5, v1}, Ljava/lang/ref/WeakReference;-><init>(Ljava/lang/Object;)V
 
     sput-object v5, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->lastModule:Ljava/lang/ref/WeakReference;
 
-    .line 287
+    .line 237
     sget v5, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->generation:I
 
-    .line 288
+    .line 238
     new-instance v6, Ljava/lang/ref/WeakReference;
 
     invoke-direct {v6, v1}, Ljava/lang/ref/WeakReference;-><init>(Ljava/lang/Object;)V
 
-    .line 290
+    .line 240
     sput v4, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->pendingCount:I
 
-    .line 291
+    .line 241
     new-array v7, v4, [Landroid/view/View;
 
     sput-object v7, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->pendingViews:[Landroid/view/View;
 
-    .line 292
+    .line 242
     new-array v7, v4, [Z
 
     sput-object v7, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->completedInflations:[Z
 
-    .line 293
+    .line 243
     sput-object v6, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->pendingModule:Ljava/lang/ref/WeakReference;
 
-    .line 294
+    .line 244
     invoke-virtual {v1}, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillHeaderModule;->getSessionToken()J
 
     move-result-wide v7
 
     sput-wide v7, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->pendingSessionToken:J
 
-    .line 295
+    .line 245
     invoke-virtual {v1}, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillHeaderModule;->getHeaderToken()J
 
     move-result-wide v7
 
     sput-wide v7, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->pendingHeaderToken:J
 
-    .line 296
+    .line 246
     sput-boolean v2, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->published:Z
 
-    .line 297
+    .line 247
     invoke-virtual {p0}, Landroid/content/Context;->getMainExecutor()Ljava/util/concurrent/Executor;
 
     move-result-object v1
 
-    .line 303
+    .line 253
     sget-object v7, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->lastSpecMaxSize:Landroid/util/Size;
 
     if-eqz v7, :cond_7
 
-    .line 304
+    .line 254
     sget-object v7, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->lastSpecMaxSize:Landroid/util/Size;
 
     goto :goto_3
 
-    .line 305
+    .line 255
     :cond_7
     new-instance v7, Landroid/util/Size;
 
@@ -1593,17 +1454,17 @@
     :try_end_1
     .catchall {:try_start_1 .. :try_end_1} :catchall_0
 
-    .line 308
+    .line 258
     :goto_3
     nop
 
     :goto_4
     if-ge v2, v4, :cond_8
 
-    .line 309
+    .line 259
     nop
 
-    .line 311
+    .line 261
     :try_start_2
     invoke-interface {p1, v2}, Ljava/util/List;->get(I)Ljava/lang/Object;
 
@@ -1611,23 +1472,23 @@
 
     check-cast v8, Landroid/view/inputmethod/InlineSuggestion;
 
-    new-instance v9, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat$3;
+    new-instance v9, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat$1;
 
-    invoke-direct {v9, v5, v6, v2}, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat$3;-><init>(ILjava/lang/ref/WeakReference;I)V
+    invoke-direct {v9, v5, v6, v2}, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat$1;-><init>(ILjava/lang/ref/WeakReference;I)V
 
     invoke-virtual {v8, p0, v7, v1, v9}, Landroid/view/inputmethod/InlineSuggestion;->inflate(Landroid/content/Context;Landroid/util/Size;Ljava/util/concurrent/Executor;Ljava/util/function/Consumer;)V
     :try_end_2
     .catch Ljava/lang/RuntimeException; {:try_start_2 .. :try_end_2} :catch_0
     .catchall {:try_start_2 .. :try_end_2} :catchall_0
 
-    .line 327
+    .line 277
     goto :goto_5
 
-    .line 321
+    .line 271
     :catch_0
     move-exception v8
 
-    .line 322
+    .line 272
     :try_start_3
     new-instance v9, Ljava/lang/StringBuilder;
 
@@ -1649,7 +1510,7 @@
 
     move-result-object v9
 
-    .line 323
+    .line 273
     invoke-virtual {v8}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
 
     move-result-object v10
@@ -1668,7 +1529,7 @@
 
     move-result-object v9
 
-    .line 324
+    .line 274
     invoke-virtual {v8}, Ljava/lang/RuntimeException;->getMessage()Ljava/lang/String;
 
     move-result-object v8
@@ -1683,7 +1544,7 @@
 
     move-result-object v8
 
-    .line 325
+    .line 275
     invoke-virtual {v7}, Landroid/util/Size;->getWidth()I
 
     move-result v9
@@ -1710,10 +1571,10 @@
 
     move-result-object v8
 
-    .line 322
+    .line 272
     invoke-static {v8}, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderAudit;->log(Ljava/lang/String;)V
 
-    .line 326
+    .line 276
     invoke-virtual {v6}, Ljava/lang/ref/WeakReference;->get()Ljava/lang/Object;
 
     move-result-object v8
@@ -1724,26 +1585,26 @@
 
     invoke-static {v5, v8, v2, v9}, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->acceptInflated(ILcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillHeaderModule;ILandroid/view/View;)V
 
-    .line 308
+    .line 258
     :goto_5
     add-int/lit8 v2, v2, 0x1
 
     goto :goto_4
 
-    .line 330
+    .line 280
     :cond_8
     sget-boolean p0, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->published:Z
 
     if-nez p0, :cond_9
 
-    .line 331
-    new-instance p0, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat$4;
+    .line 281
+    new-instance p0, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat$2;
 
-    invoke-direct {p0, v5, v6}, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat$4;-><init>(ILjava/lang/ref/WeakReference;)V
+    invoke-direct {p0, v5, v6}, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat$2;-><init>(ILjava/lang/ref/WeakReference;)V
 
     sput-object p0, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->timeout:Ljava/lang/Runnable;
 
-    .line 337
+    .line 287
     sget-object p0, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->MAIN_HANDLER:Landroid/os/Handler;
 
     sget-object p1, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->timeout:Ljava/lang/Runnable;
@@ -1754,13 +1615,13 @@
     :try_end_3
     .catchall {:try_start_3 .. :try_end_3} :catchall_0
 
-    .line 339
+    .line 289
     :cond_9
     monitor-exit v0
 
     return v3
 
-    .line 259
+    .line 209
     :cond_a
     :goto_6
     :try_start_4
@@ -1794,12 +1655,12 @@
     :try_end_4
     .catchall {:try_start_4 .. :try_end_4} :catchall_0
 
-    .line 261
+    .line 211
     monitor-exit v0
 
     return v2
 
-    .line 253
+    .line 203
     :cond_c
     :goto_8
     :try_start_5
@@ -1809,12 +1670,12 @@
     :try_end_5
     .catchall {:try_start_5 .. :try_end_5} :catchall_0
 
-    .line 254
+    .line 204
     monitor-exit v0
 
     return v2
 
-    .line 251
+    .line 201
     :catchall_0
     move-exception p0
 
@@ -1829,7 +1690,7 @@
 .method private static isCurrentLocked(ILcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillHeaderModule;)Z
     .locals 2
 
-    .line 370
+    .line 320
     sget v0, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->generation:I
 
     if-ne p0, v0, :cond_0
@@ -1842,7 +1703,7 @@
 
     sget-wide v0, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->pendingSessionToken:J
 
-    .line 373
+    .line 323
     invoke-virtual {p1, v0, v1}, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillHeaderModule;->isSessionAvailableFor(J)Z
 
     move-result p0
@@ -1855,7 +1716,7 @@
 
     sget-object p0, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->pendingModule:Ljava/lang/ref/WeakReference;
 
-    .line 375
+    .line 325
     invoke-virtual {p0}, Ljava/lang/ref/WeakReference;->get()Ljava/lang/Object;
 
     move-result-object p0
@@ -1873,7 +1734,7 @@
     :cond_0
     const/4 p0, 0x0
 
-    .line 370
+    .line 320
     :goto_0
     return p0
 .end method
@@ -1881,7 +1742,7 @@
 .method private static isEnabled(Landroid/content/Context;)Z
     .locals 3
 
-    .line 106
+    .line 89
     const/4 v0, 0x1
 
     :try_start_0
@@ -1889,7 +1750,7 @@
 
     invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
 
-    .line 107
+    .line 90
     invoke-virtual {p0}, Landroid/content/Context;->getPackageName()Ljava/lang/String;
 
     move-result-object v2
@@ -1908,7 +1769,7 @@
 
     move-result-object v1
 
-    .line 106
+    .line 89
     const/4 v2, 0x0
 
     invoke-virtual {p0, v1, v2}, Landroid/content/Context;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
@@ -1917,84 +1778,28 @@
 
     const-string v1, "enable_inline_autofill"
 
-    .line 108
+    .line 91
     invoke-interface {p0, v1, v0}, Landroid/content/SharedPreferences;->getBoolean(Ljava/lang/String;Z)Z
 
     move-result p0
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
-    .line 106
+    .line 89
     return p0
 
-    .line 109
+    .line 92
     :catchall_0
     move-exception p0
 
-    .line 111
+    .line 94
     return v0
-.end method
-
-.method private static onEditMode(Z)V
-    .locals 2
-
-    .line 244
-    sget-object v0, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->lastModule:Ljava/lang/ref/WeakReference;
-
-    if-nez v0, :cond_0
-
-    const/4 v0, 0x0
-
-    goto :goto_0
-
-    :cond_0
-    sget-object v0, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->lastModule:Ljava/lang/ref/WeakReference;
-
-    invoke-virtual {v0}, Ljava/lang/ref/WeakReference;->get()Ljava/lang/Object;
-
-    move-result-object v0
-
-    check-cast v0, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillHeaderModule;
-
-    .line 245
-    :goto_0
-    if-nez v0, :cond_1
-
-    return-void
-
-    .line 246
-    :cond_1
-    invoke-virtual {v0, p0}, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillHeaderModule;->setRemoteHidden(Z)V
-
-    .line 247
-    new-instance v0, Ljava/lang/StringBuilder;
-
-    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
-
-    const-string v1, "inline edit mode="
-
-    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v0
-
-    invoke-virtual {v0, p0}, Ljava/lang/StringBuilder;->append(Z)Ljava/lang/StringBuilder;
-
-    move-result-object p0
-
-    invoke-virtual {p0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
-
-    move-result-object p0
-
-    invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderAudit;->log(Ljava/lang/String;)V
-
-    .line 248
-    return-void
 .end method
 
 .method private static publishLocked(ILcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillHeaderModule;)V
     .locals 7
 
-    .line 381
+    .line 331
     invoke-static {p0, p1}, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->isCurrentLocked(ILcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillHeaderModule;)Z
 
     move-result p0
@@ -2007,30 +1812,30 @@
 
     goto/16 :goto_3
 
-    .line 385
+    .line 335
     :cond_0
     const/4 p0, 0x1
 
     sput-boolean p0, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->published:Z
 
-    .line 386
+    .line 336
     sget-object v0, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->timeout:Ljava/lang/Runnable;
 
     const/4 v1, 0x0
 
     if-eqz v0, :cond_1
 
-    .line 387
+    .line 337
     sget-object v0, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->MAIN_HANDLER:Landroid/os/Handler;
 
     sget-object v2, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->timeout:Ljava/lang/Runnable;
 
     invoke-virtual {v0, v2}, Landroid/os/Handler;->removeCallbacks(Ljava/lang/Runnable;)V
 
-    .line 388
+    .line 338
     sput-object v1, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->timeout:Ljava/lang/Runnable;
 
-    .line 390
+    .line 340
     :cond_1
     new-instance v0, Ljava/util/ArrayList;
 
@@ -2040,7 +1845,7 @@
 
     invoke-direct {v0, v2}, Ljava/util/ArrayList;-><init>(I)V
 
-    .line 391
+    .line 341
     sget-object v2, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->pendingViews:[Landroid/view/View;
 
     array-length v3, v2
@@ -2063,55 +1868,53 @@
 
     goto :goto_0
 
-    .line 392
+    .line 342
     :cond_3
     sput-object v1, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->pendingViews:[Landroid/view/View;
 
-    .line 393
+    .line 343
     sput-object v1, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->completedInflations:[Z
 
-    .line 394
+    .line 344
     sput-object v1, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->pendingModule:Ljava/lang/ref/WeakReference;
 
-    .line 395
+    .line 345
     const-wide/16 v1, 0x0
 
     sput-wide v1, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->pendingSessionToken:J
 
-    .line 396
+    .line 346
     sput-wide v1, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->pendingHeaderToken:J
 
-    .line 397
+    .line 347
     sput v4, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->pendingCount:I
 
-    .line 398
+    .line 348
     invoke-virtual {v0}, Ljava/util/ArrayList;->isEmpty()Z
 
     move-result v3
 
     if-eqz v3, :cond_4
 
-    .line 399
+    .line 349
     const-string p0, "inline publish empty"
 
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderAudit;->log(Ljava/lang/String;)V
 
-    .line 400
+    .line 350
     invoke-virtual {p1}, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillHeaderModule;->clearRemoteViews()V
 
     goto :goto_2
 
-    .line 402
+    .line 352
     :cond_4
-    sget-object v3, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->REMOTE_CLIPPER:Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderRemoteSurfaceClipper;
+    sget-object v3, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->activeRequestCandidateTextColor:Ljava/lang/Integer;
 
-    sget-object v5, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->activeRequestCandidateTextColor:Ljava/lang/Integer;
-
-    invoke-virtual {p1, v0, v3, v5}, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillHeaderModule;->setRemoteViews(Ljava/util/List;Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderRemoteSurfaceClipper;Ljava/lang/Integer;)Z
+    invoke-virtual {p1, v0, v3}, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillHeaderModule;->setRemoteViews(Ljava/util/List;Ljava/lang/Integer;)Z
 
     move-result v3
 
-    .line 404
+    .line 354
     new-instance v5, Ljava/lang/StringBuilder;
 
     invoke-direct {v5}, Ljava/lang/StringBuilder;-><init>()V
@@ -2146,7 +1949,7 @@
 
     move-result-object v0
 
-    .line 405
+    .line 355
     invoke-virtual {p1}, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillHeaderModule;->getHeaderToken()J
 
     move-result-wide v5
@@ -2169,21 +1972,21 @@
 
     move-result-object p0
 
-    .line 404
+    .line 354
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderAudit;->log(Ljava/lang/String;)V
 
-    .line 407
+    .line 357
     :goto_2
     return-void
 
-    .line 382
+    .line 332
     :cond_6
     :goto_3
     const-string p0, "inline publish skipped stale/published"
 
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderAudit;->log(Ljava/lang/String;)V
 
-    .line 383
+    .line 333
     return-void
 .end method
 
@@ -2194,7 +1997,7 @@
 
     monitor-enter v0
 
-    .line 363
+    .line 313
     :try_start_0
     invoke-static {p0, p1}, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->isCurrentLocked(ILcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillHeaderModule;)Z
 
@@ -2206,18 +2009,18 @@
 
     if-nez v1, :cond_0
 
-    .line 364
+    .line 314
     invoke-static {p0, p1}, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->publishLocked(ILcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillHeaderModule;)V
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
-    .line 366
+    .line 316
     :cond_0
     monitor-exit v0
 
     return-void
 
-    .line 362
+    .line 312
     :catchall_0
     move-exception p0
 
@@ -2232,10 +2035,10 @@
 .method private static resolveKeyboardThemeCandidateColor(Landroid/content/Context;I)Ljava/lang/Integer;
     .locals 5
 
-    .line 440
+    .line 384
     nop
 
-    .line 441
+    .line 385
     instance-of v0, p0, Lcom/google/android/inputmethod/pinyin/PinyinIME;
 
     const/4 v1, 0x0
@@ -2244,7 +2047,7 @@
 
     if-eqz v0, :cond_1
 
-    .line 446
+    .line 390
     move-object v0, p0
 
     check-cast v0, Lcom/google/android/inputmethod/pinyin/PinyinIME;
@@ -2253,15 +2056,15 @@
 
     move-result-object v0
 
-    .line 447
+    .line 391
     if-eqz v0, :cond_1
 
-    .line 448
+    .line 392
     new-instance v3, Landroid/view/ContextThemeWrapper;
 
     invoke-direct {v3, p0, v2}, Landroid/view/ContextThemeWrapper;-><init>(Landroid/content/Context;I)V
 
-    .line 449
+    .line 393
     invoke-virtual {v3}, Landroid/view/ContextThemeWrapper;->getTheme()Landroid/content/res/Resources$Theme;
 
     move-result-object v4
@@ -2272,13 +2075,13 @@
 
     invoke-virtual {v4, p0}, Landroid/content/res/Resources$Theme;->setTo(Landroid/content/res/Resources$Theme;)V
 
-    .line 450
+    .line 394
     invoke-interface {v0, v3}, Lcom/google/android/apps/inputmethod/libs/framework/keyboard/IKeyboardTheme;->applyToContext(Landroid/content/Context;)V
 
-    .line 451
+    .line 395
     nop
 
-    .line 455
+    .line 399
     invoke-static {v3}, Landroid/view/LayoutInflater;->from(Landroid/content/Context;)Landroid/view/LayoutInflater;
 
     move-result-object p0
@@ -2289,19 +2092,19 @@
 
     move-result-object p0
 
-    .line 457
+    .line 401
     const v0, 0x7f0f0183
 
     invoke-virtual {p0, v0}, Landroid/view/View;->findViewById(I)Landroid/view/View;
 
     move-result-object p0
 
-    .line 458
+    .line 402
     instance-of v0, p0, Landroid/widget/TextView;
 
     if-eqz v0, :cond_0
 
-    .line 459
+    .line 403
     check-cast p0, Landroid/widget/TextView;
 
     invoke-virtual {p0}, Landroid/widget/TextView;->getCurrentTextColor()I
@@ -2314,11 +2117,11 @@
 
     return-object p0
 
-    .line 458
+    .line 402
     :cond_0
     move-object p0, v3
 
-    .line 463
+    .line 407
     :cond_1
     filled-new-array {p1}, [I
 
@@ -2328,13 +2131,13 @@
 
     move-result-object p0
 
-    .line 465
+    .line 409
     :try_start_0
     invoke-virtual {p0, v2}, Landroid/content/res/TypedArray;->getColorStateList(I)Landroid/content/res/ColorStateList;
 
     move-result-object p1
 
-    .line 466
+    .line 410
     if-nez p1, :cond_2
 
     :goto_0
@@ -2353,20 +2156,20 @@
 
     goto :goto_0
 
-    .line 468
+    .line 412
     :goto_1
     invoke-virtual {p0}, Landroid/content/res/TypedArray;->recycle()V
 
-    .line 466
+    .line 410
     return-object v1
 
-    .line 468
+    .line 412
     :catchall_0
     move-exception p1
 
     invoke-virtual {p0}, Landroid/content/res/TypedArray;->recycle()V
 
-    .line 469
+    .line 413
     throw p1
 .end method
 
@@ -2377,7 +2180,7 @@
 
     monitor-enter v0
 
-    .line 97
+    .line 81
     :try_start_0
     sget v1, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->generation:I
 
@@ -2387,18 +2190,13 @@
 
     sput v1, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->generation:I
 
-    .line 98
+    .line 82
     sput-boolean v2, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->activeInputSession:Z
 
-    .line 99
-    sget-object v1, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->EDIT_MODE_LISTENER:Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$EditModeListener;
-
-    invoke-static {v1}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->setEditModeListener(Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$EditModeListener;)V
-
-    .line 100
+    .line 83
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->cancelPendingLocked()V
 
-    .line 101
+    .line 84
     new-instance v1, Ljava/lang/StringBuilder;
 
     invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
@@ -2423,12 +2221,12 @@
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
-    .line 102
+    .line 85
     monitor-exit v0
 
     return-void
 
-    .line 96
+    .line 80
     :catchall_0
     move-exception v1
 

@@ -25,7 +25,7 @@
 .method constructor <init>(Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillRemoteContent;)V
     .locals 0
 
-    .line 133
+    .line 127
     iput-object p1, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillRemoteContent$3;->this$0:Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillRemoteContent;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -38,11 +38,11 @@
 .method public onClick(Landroid/view/View;)V
     .locals 1
 
-    .line 135
+    .line 129
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillRemoteContent$3;->this$0:Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillRemoteContent;
 
     invoke-static {v0, p1}, Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillRemoteContent;->access$200(Lcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillRemoteContent;Landroid/view/View;)V
 
-    .line 136
+    .line 130
     return-void
 .end method

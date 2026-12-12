@@ -25,7 +25,6 @@ import com.google.android.apps.inputmethod.libs.framework.keyboard.IKeyboardThem
 import com.google.android.inputmethod.pinyin.headerplatform.HeaderModule;
 import com.google.android.inputmethod.pinyin.headerplatform.HeaderPlatformOwner;
 import com.google.android.inputmethod.pinyin.headerplatform.HeaderPlatformOwners;
-import com.google.android.inputmethod.pinyin.headerplatform.HeaderRemoteSurfaceClipper;
 import com.google.android.inputmethod.pinyin.headerplatform.InlineAutofillHeaderModule;
 
 import androidx.autofill.inline.UiVersions;
@@ -54,7 +53,6 @@ public final class InlineAutofillCompat {
     private static final int LAYOUT_SOFTKEY_CANDIDATE = 0x7f040171;
     private static final int ID_CANDIDATE_LABEL = 0x7f0f0183;
     /** Type size relative to the chip height, matching the platform default at full size. */
-    private static final float TITLE_HEIGHT_RATIO = 0.34f;
 
     private static final int PRESENTATION_SPEC_COUNT = 3;
     private static final int MAX_SUGGESTION_COUNT = 6;
@@ -63,13 +61,6 @@ public final class InlineAutofillCompat {
     private static final long INFLATION_TIMEOUT_MS = 1200L;
 
     private static final Handler MAIN_HANDLER = new Handler(Looper.getMainLooper());
-    private static final HeaderRemoteSurfaceClipper REMOTE_CLIPPER =
-            new HeaderRemoteSurfaceClipper() {
-                @Override
-                public void applyClip(View view, android.graphics.Rect bounds) {
-                    applyRemoteClip(view, bounds);
-                }
-            };
     private static int generation;
     private static boolean activeInputSession;
     private static int pendingCount;
@@ -80,13 +71,6 @@ public final class InlineAutofillCompat {
     private static long pendingHeaderToken;
     private static volatile android.util.Size lastSpecMaxSize;
     private static WeakReference<InlineAutofillHeaderModule> lastModule;
-    private static final FloatingKeyboardCompat.EditModeListener EDIT_MODE_LISTENER =
-            new FloatingKeyboardCompat.EditModeListener() {
-                @Override
-                public void onEditModeChanged(boolean editing) {
-                    onEditMode(editing);
-                }
-            };
     private static Runnable timeout;
     private static boolean published;
     private static Integer activeRequestCandidateTextColor;
@@ -96,7 +80,6 @@ public final class InlineAutofillCompat {
     public static synchronized void startInputSession() {
         generation++;
         activeInputSession = true;
-        FloatingKeyboardCompat.setEditModeListener(EDIT_MODE_LISTENER);
         cancelPendingLocked();
         HeaderAudit.log("inline session started generation=" + generation);
     }
@@ -136,11 +119,6 @@ public final class InlineAutofillCompat {
 
         Resources resources = context.getResources();
         DisplayMetrics metrics = resources.getDisplayMetrics();
-        // The card is drawn through a render transform, which never reaches a surface another
-        // process renders into: the chip would arrive at full size inside a shrunken card.
-        // Asking for the geometry and the type already multiplied by the scale makes the
-        // provider render it at the size it will actually occupy.
-        float cardScale = FloatingKeyboardCompat.currentCardScale(context);
         int height = resources.getDimensionPixelSize(HEADER_HEIGHT_RES_ID);
         int minWidth = Math.max(1, Math.round(MIN_CHIP_WIDTH_DP * metrics.density));
         int requestedMaxWidth = Math.max(
@@ -150,18 +128,12 @@ public final class InlineAutofillCompat {
         int availableWidth = Math.max(minWidth, screenWidth - (2 * railWidth));
         int maxWidth = Math.max(minWidth, Math.min(requestedMaxWidth, availableWidth));
 
-        // The spec is immutable once handed to Framework and every later inflate has to stay
-        // inside it, so declare the whole range the card can be resized to. The height actually
-        // asked for is the committed one, because a surface cannot change size after creation.
-        // The floating card scale never reaches 1.0, but a docked keyboard renders at exactly
-        // that: the spec has to span both, or Framework rejects the inflate size and every
-        // suggestion is dropped.
-        float minScale = Math.min(1f, FloatingKeyboardCompat.minCardScale());
-        float maxScale = Math.max(1f, FloatingKeyboardCompat.maxCardScale());
-        int minHeight = Math.max(1, Math.round(height * minScale));
-        int maxHeight = Math.max(minHeight, Math.round(height * maxScale));
-        int inflateHeight = Math.max(minHeight,
-                Math.min(maxHeight, Math.round(height * cardScale)));
+        // The chip is laid out at the unscaled header height in every mode. A surface cannot
+        // change size after creation, so the request never follows the card: the render scale is
+        // applied to the embedded Surface instead.
+        int minHeight = height;
+        int maxHeight = height;
+        int inflateHeight = height;
         Size minSize = new Size(minWidth, minHeight);
         Size maxSize = new Size(maxWidth, maxHeight);
         lastSpecMaxSize = new Size(maxWidth, inflateHeight);
@@ -182,8 +154,7 @@ public final class InlineAutofillCompat {
                 + " screen=" + screenWidth + "x" + metrics.heightPixels
                 + " specMin=" + minWidth + "x" + minHeight
                 + " specMax=" + maxWidth + "x" + maxHeight
-                + " inflate=" + inflateHeight
-                + " cardScale=" + cardScale);
+                + " inflate=" + inflateHeight);
         // Official AndroidX protocol bundle required by ExtServices to render
         // androidx.autofill.inline.v1 Slice presentations. Native chrome remains
         // platform-owned; these styles only make the remote payload renderable.
@@ -202,14 +173,6 @@ public final class InlineAutofillCompat {
             int textColor = nativeCandidateColor.intValue();
             titleStyleBuilder.setTextColor(textColor);
             subtitleStyleBuilder.setTextColor(textColor);
-        }
-        if (cardScale < 1f) {
-            // Derived from the requested height rather than a fixed size, so the type follows the
-            // card and stays independent of the display density. The ratio is the one the
-            // platform's own chip uses at full height.
-            float textSp = inflateHeight * TITLE_HEIGHT_RATIO / metrics.density;
-            titleStyleBuilder.setTextSize(textSp);
-            subtitleStyleBuilder.setTextSize(textSp);
         }
         TextViewStyle titleStyle = titleStyleBuilder.build();
         TextViewStyle subtitleStyle = subtitleStyleBuilder.build();
@@ -232,19 +195,6 @@ public final class InlineAutofillCompat {
         return new InlineSuggestionsRequest.Builder(specs)
                 .setMaxSuggestionCount(MAX_SUGGESTION_COUNT)
                 .build();
-    }
-
-    /**
-     * Edit gestures only move a render transform, so nothing re-lays out and an embedded surface
-     * can never follow them. Framework also inflates a suggestion exactly once, so a chip cannot
-     * be resized afterwards: hide it for the gesture and let the next response carry the size the
-     * card has by then.
-     */
-    private static void onEditMode(final boolean editing) {
-        InlineAutofillHeaderModule module = lastModule == null ? null : lastModule.get();
-        if (module == null) return;
-        module.setRemoteHidden(editing);
-        HeaderAudit.log("inline edit mode=" + editing);
     }
 
     public static synchronized boolean handleResponse(
@@ -400,7 +350,7 @@ public final class InlineAutofillCompat {
             module.clearRemoteViews();
         } else {
             boolean accepted = module.setRemoteViews(
-                    views, REMOTE_CLIPPER, activeRequestCandidateTextColor);
+                    views, activeRequestCandidateTextColor);
             HeaderAudit.log("inline publish views=" + views.size()
                     + " accepted=" + accepted + " header=" + (module.getHeaderToken() > 0L));
         }
@@ -427,12 +377,6 @@ public final class InlineAutofillCompat {
                 InlineAutofillHeaderModule.MODULE_ID);
         return module instanceof InlineAutofillHeaderModule
                 ? (InlineAutofillHeaderModule) module : null;
-    }
-
-    public static void applyRemoteClip(View view, android.graphics.Rect clipBounds) {
-        if (Build.VERSION.SDK_INT >= API_R && view != null) {
-            view.setClipBounds(clipBounds);
-        }
     }
 
     private static Integer resolveKeyboardThemeCandidateColor(

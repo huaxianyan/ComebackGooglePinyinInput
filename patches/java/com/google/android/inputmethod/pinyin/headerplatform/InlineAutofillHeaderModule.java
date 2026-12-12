@@ -99,25 +99,16 @@ public final class InlineAutofillHeaderModule implements HeaderModule {
 
     /** Called only by the API 30 bridge after its generation/session checks complete. */
     public boolean setRemoteViews(List<? extends View> views,
-            HeaderRemoteSurfaceClipper clipper, Integer requestCandidateTextColor) {
+            Integer requestCandidateTextColor) {
         if (!isSessionAvailable()) return false;
         if (views == null || views.isEmpty()) {
             clearRemoteViews();
             return false;
         }
         payload = new InlineAutofillRemotePayload(
-                views, clipper, requestCandidateTextColor);
+                views, requestCandidateTextColor);
         publishIfReady();
         return true;
-    }
-
-    /** Hides the chip without discarding it, e.g. while the card is being resized. */
-    public void setRemoteHidden(boolean hidden) {
-        if (hidden) {
-            withdraw();
-        } else if (payload != null) {
-            publishIfReady();
-        }
     }
 
     public void clearRemoteViews() {
