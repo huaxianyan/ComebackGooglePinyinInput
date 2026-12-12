@@ -151,6 +151,11 @@ def verify_sources(android_jar: Path, jdk: Path) -> None:
             "LayoutInflater.from(isolated).inflate(",
             "((TextView) label).getCurrentTextColor()",
             "new InlinePresentationSpec.Builder(minSize, maxSize)",
+            # A spec whose range excludes the un-scaled height makes Framework reject every
+            # inflate, so the clamp is part of the protocol contract, not styling.
+            "Math.min(1f, FloatingKeyboardCompat.minCardScale())",
+            "Math.max(1f, FloatingKeyboardCompat.maxCardScale())",
+            "Math.min(maxHeight, Math.round(height * cardScale))",
             ".setStyle(styles)",
             "titleStyleBuilder.setTextColor(textColor)",
             "subtitleStyleBuilder.setTextColor(textColor)",
