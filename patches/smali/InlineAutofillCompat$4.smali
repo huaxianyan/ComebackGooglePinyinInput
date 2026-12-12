@@ -32,7 +32,7 @@
         }
     .end annotation
 
-    .line 326
+    .line 331
     iput p1, p0, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat$4;->val$callbackGeneration:I
 
     iput-object p2, p0, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat$4;->val$moduleReference:Ljava/lang/ref/WeakReference;
@@ -47,7 +47,7 @@
 .method public run()V
     .locals 2
 
-    .line 329
+    .line 334
     iget v0, p0, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat$4;->val$callbackGeneration:I
 
     iget-object v1, p0, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat$4;->val$moduleReference:Ljava/lang/ref/WeakReference;
@@ -60,6 +60,6 @@
 
     invoke-static {v0, v1}, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->access$200(ILcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillHeaderModule;)V
 
-    .line 330
+    .line 335
     return-void
 .end method

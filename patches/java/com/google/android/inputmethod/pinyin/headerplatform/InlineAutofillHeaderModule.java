@@ -43,6 +43,7 @@ public final class InlineAutofillHeaderModule implements HeaderModule {
     @Override
     public void onHeaderUnavailable(long token) {
         if (headerToken == token) {
+            HeaderAudit.log("module header withdrawn token=" + token);
             headerToken = 0L;
             withdraw();
         }

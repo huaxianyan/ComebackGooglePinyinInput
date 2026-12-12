@@ -112,6 +112,7 @@ public final class HeaderPlatformHostView extends FrameLayout
             nativeCandidateSource.setHeaderNativeCandidateStateListener(null);
         }
         if (controller != null) controller.unbindHost(this);
+        HeaderAudit.log("host released token=" + boundHeaderToken);
         if (nativeLayer != null) nativeLayer.setVisibility(VISIBLE);
         controller = null;
         chromeFactory = null;

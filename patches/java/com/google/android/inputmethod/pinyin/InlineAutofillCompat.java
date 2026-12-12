@@ -153,10 +153,15 @@ public final class InlineAutofillCompat {
         // The spec is immutable once handed to Framework and every later inflate has to stay
         // inside it, so declare the whole range the card can be resized to. The height actually
         // asked for is the committed one, because a surface cannot change size after creation.
-        int inflateHeight = Math.max(1, Math.round(height * cardScale));
-        int minHeight = Math.max(1, Math.round(height * FloatingKeyboardCompat.minCardScale()));
-        int maxHeight = Math.max(minHeight,
-                Math.round(height * FloatingKeyboardCompat.maxCardScale()));
+        // The floating card scale never reaches 1.0, but a docked keyboard renders at exactly
+        // that: the spec has to span both, or Framework rejects the inflate size and every
+        // suggestion is dropped.
+        float minScale = Math.min(1f, FloatingKeyboardCompat.minCardScale());
+        float maxScale = Math.max(1f, FloatingKeyboardCompat.maxCardScale());
+        int minHeight = Math.max(1, Math.round(height * minScale));
+        int maxHeight = Math.max(minHeight, Math.round(height * maxScale));
+        int inflateHeight = Math.max(minHeight,
+                Math.min(maxHeight, Math.round(height * cardScale)));
         Size minSize = new Size(minWidth, minHeight);
         Size maxSize = new Size(maxWidth, maxHeight);
         lastSpecMaxSize = new Size(maxWidth, inflateHeight);
