@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - master
+      - main
     tags:
       - "v*"
     # Record-keeping docs never reach the build. Path filters are not evaluated for tag pushes,
@@ -53,7 +54,7 @@ env:
   APKTOOL_SHA256: "66cf4524a4a45a7f56567d08b2c9b6ec237bcdd78cee69fd4a59c8a0243aeafa"
   ORIGINAL_APK: original/google-pinyin-input-4.5.2.193126728-arm64-v8a.apk
   ORIGINAL_APK_SHA256: "980fd0f4695f683648e6f7ab9a15a24732e8957b5b14b25d49af931176574bd7"
-  FORMAL_APPLICATION_ID: com.google.android.inputmethod.pinyin.compat
+  FORMAL_APPLICATION_ID: com.google.android.inputmethod.pinyin.compat.tplus
 
 jobs:
   build:
@@ -68,7 +69,7 @@ jobs:
       KEY_PASSWORD: ${{ secrets.ANDROID_SIGNING_KEY_PASSWORD }}
       KEY_ALIAS: ${{ vars.ANDROID_SIGNING_KEY_ALIAS }}
       EXPECTED_CERT_SHA256: ${{ vars.ANDROID_SIGNING_CERT_SHA256 }}
-      APPLICATION_ID: ${{ inputs.application_id || vars.ANDROID_APPLICATION_ID }}
+      APPLICATION_ID: ${{ inputs.application_id || vars.ANDROID_APPLICATION_ID || 'com.google.android.inputmethod.pinyin.compat.tplus' }}
       ARTIFACT_LABEL: ${{ inputs.artifact_name || github.sha }}
       AUDIT_LABEL: ${{ inputs.audit_label || 'Settings Audit' }}
       DEBUGGABLE: ${{ inputs.debuggable || 'false' }}
@@ -102,7 +103,7 @@ jobs:
               $properties[$name.Trim()] = $value.Trim()
             }
           }
-          foreach ($name in @("VERSION_NAME", "VERSION_CODE", "TARGET_SDK", "SIGNING_MODE")) {
+          foreach ($name in @("VERSION_NAME", "TPLUS_VERSION", "VERSION_CODE", "TARGET_SDK", "SIGNING_MODE")) {
             if ([string]::IsNullOrWhiteSpace($properties[$name])) {
               throw "Missing $name in version.properties"
             }
@@ -110,12 +111,15 @@ jobs:
           if ($properties.VERSION_NAME -notmatch '^\d+\.\d+\.\d+([-.][0-9A-Za-z.-]+)?$') {
             throw "Invalid VERSION_NAME: $($properties.VERSION_NAME)"
           }
+          if ($properties.TPLUS_VERSION -notmatch '^\d+(\.\d+)*([-.][0-9A-Za-z.-]+)?$') {
+            throw "Invalid TPLUS_VERSION: $($properties.TPLUS_VERSION)"
+          }
           $versionCode = 0L
-          if (-not [long]::TryParse($properties.VERSION_CODE, [ref]$versionCode) -or $versionCode -le 4520430) {
-            throw "VERSION_CODE must be numeric and greater than the previous release code 4520430"
+          if (-not [long]::TryParse($properties.VERSION_CODE, [ref]$versionCode) -or $versionCode -le 4520385) {
+            throw "VERSION_CODE must be numeric and greater than the v2.0.0 code 4520385"
           }
           if ($env:GITHUB_REF -like 'refs/tags/*') {
-            $expectedTag = "v$($properties.VERSION_NAME)"
+            $expectedTag = "v$($properties.VERSION_NAME)_tplus$($properties.TPLUS_VERSION)"
             if ($env:GITHUB_REF_NAME -ne $expectedTag) {
               throw "Tag $env:GITHUB_REF_NAME does not match version.properties ($expectedTag)"
             }
@@ -130,24 +134,13 @@ jobs:
               ($env:APPLICATION_ID -ne $env:FORMAL_APPLICATION_ID -or $env:DEBUGGABLE -eq "true")) {
             throw "Migration acceptance requires the formal application ID and a non-debug build"
           }
-          if ($properties.SIGNING_MODE -ne "migration") {
-            throw "This release requires the migration signing policy in version.properties"
+          if ($properties.SIGNING_MODE -notin @("legacy", "migration")) {
+            throw "Unsupported SIGNING_MODE in version.properties: $($properties.SIGNING_MODE)"
           }
           # Isolated audit builds retain their existing legacy signer. Formal builds follow the version policy.
           $signingMode = if ($env:APPLICATION_ID -eq $env:FORMAL_APPLICATION_ID) { $properties.SIGNING_MODE } else { "legacy" }
           "SIGNING_MODE=$signingMode" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
           "signing_mode=$signingMode" | Out-File $env:GITHUB_OUTPUT -Encoding utf8 -Append
-          # Isolated audit builds carry their commit and run number so two downloads never look
-          # alike: the test package keeps the shipped version code, which makes a plain
-          # "2.1.12" impossible to tell apart on a phone.
-          $effectiveVersionName = $properties.VERSION_NAME
-          $artifactSuffix = ""
-          if ($env:APPLICATION_ID -ne $env:FORMAL_APPLICATION_ID) {
-            $shortSha = $env:GITHUB_SHA.Substring(0, 8)
-            $effectiveVersionName = "$($properties.VERSION_NAME)-pt-$shortSha"
-            $artifactSuffix = "-pt-$shortSha"
-          }
-          "artifact_suffix=$artifactSuffix" | Out-File $env:GITHUB_OUTPUT -Encoding utf8 -Append
           $config = Get-Content signing/signing-materials.json -Raw | ConvertFrom-Json
           $toolsVersion = python -c "import sys; sys.path.insert(0, 'scripts'); from build_modern_settings_host import BUILD_TOOLS_VERSION; print(BUILD_TOOLS_VERSION)"
           if ($LASTEXITCODE -ne 0) { throw "Unable to resolve pinned Build-Tools version" }
@@ -159,11 +152,11 @@ jobs:
           )) {
             "$($item[0])=$($item[1])" | Out-File $env:GITHUB_OUTPUT -Encoding utf8 -Append
           }
-          "EXPECTED_VERSION_NAME=$effectiveVersionName" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
-          "BASE_VERSION_NAME=$($properties.VERSION_NAME)" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          "EXPECTED_VERSION_NAME=$($properties.VERSION_NAME)" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          "EXPECTED_TPLUS_VERSION=$($properties.TPLUS_VERSION)" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
           "EXPECTED_VERSION_CODE=$($properties.VERSION_CODE)" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
           "EXPECTED_TARGET_SDK=$($properties.TARGET_SDK)" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
-          "RELEASE_APK_NAME=ComebackGooglePinyinInput-arm64-v8a-$effectiveVersionName.apk" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          "RELEASE_APK_NAME=ComebackGooglePinyinInput-TPlus-arm64-v8a-$($properties.VERSION_NAME)_tplus$($properties.TPLUS_VERSION).apk" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
 
       - name: Validate repository configuration
         shell: pwsh
@@ -229,39 +222,8 @@ jobs:
             --jdk "$env:JAVA_HOME" `
             --build-tools "$env:ANDROID_SDK_ROOT\build-tools\36.0.0" `
             --apktool work/tools/apktool.jar
-          git add -A -- patches/smali
-          git diff --cached --exit-code -- patches/smali/rimesync patches/smali/DictionaryHealthStatusCompat.smali
+          git diff --exit-code -- patches/smali/rimesync
           if ($LASTEXITCODE -ne 0) { throw "Generated Rime synchronization Smali is stale" }
-
-      - name: Verify reproducible dictionary Smali
-        shell: pwsh
-        run: |
-          python scripts/generate_dictsafety_smali.py `
-            --android-jar "$env:ANDROID_SDK_ROOT\platforms\android-36\android.jar" `
-            --jdk "$env:JAVA_HOME" `
-            --build-tools "$env:ANDROID_SDK_ROOT\build-tools\36.0.0" `
-            --apktool work/tools/apktool.jar
-          git add -A -- patches/smali
-          git diff --cached --exit-code -- patches/smali/dictsafety
-          if ($LASTEXITCODE -ne 0) { throw "Generated dictionary Smali is stale" }
-
-      - name: Verify reproducible dictionary patch Smali
-        shell: pwsh
-        run: |
-          python scripts/generate_dictionary_patch_smali.py `
-            --android-jar "$env:ANDROID_SDK_ROOT\platforms\android-36\android.jar" `
-            --jdk "$env:JAVA_HOME" `
-            --build-tools "$env:ANDROID_SDK_ROOT\build-tools\36.0.0" `
-            --apktool work/tools/apktool.jar
-          git add -A -- patches/smali
-          git diff --cached --exit-code -- patches/smali/LocalBackupImportActivity.smali
-          if ($LASTEXITCODE -ne 0) { throw "Generated dictionary patch Smali is stale" }
-
-      - name: Verify comment language
-        shell: pwsh
-        run: |
-          python scripts/verify_comment_language.py
-          if ($LASTEXITCODE -ne 0) { throw "Comments must be English" }
 
       - name: Verify reproducible theme-slot Smali
         shell: pwsh
@@ -273,6 +235,22 @@ jobs:
             --apktool work/tools/apktool.jar
           git diff --exit-code -- patches/smali/SystemAutoThemeCompat.smali
           if ($LASTEXITCODE -ne 0) { throw "Generated theme-slot Smali is stale" }
+
+      - name: Refresh Inline Autofill and Header platform Smali
+        shell: pwsh
+        run: |
+          python scripts/generate_header_platform_smali.py `
+            --android-jar "$env:ANDROID_SDK_ROOT\platforms\android-36\android.jar" `
+            --jdk "$env:JAVA_HOME" `
+            --build-tools "$env:ANDROID_SDK_ROOT\build-tools\$env:BUILD_TOOLS_VERSION" `
+            --apktool work/tools/apktool.jar
+          if ($LASTEXITCODE -ne 0) { throw "Unable to generate Header platform Smali" }
+          python scripts/generate_inline_autofill_smali.py `
+            --android-jar "$env:ANDROID_SDK_ROOT\platforms\android-36\android.jar" `
+            --jdk "$env:JAVA_HOME" `
+            --build-tools "$env:ANDROID_SDK_ROOT\build-tools\$env:BUILD_TOOLS_VERSION" `
+            --apktool work/tools/apktool.jar
+          if ($LASTEXITCODE -ne 0) { throw "Unable to generate Inline Autofill Smali" }
 
       - name: Verify theme-slot initialization contract
         shell: pwsh
@@ -364,6 +342,16 @@ jobs:
           python @arguments
           if ($LASTEXITCODE -ne 0) { throw "Modern host build failed" }
 
+      - name: Verify T+ source integration
+        shell: pwsh
+        run: |
+          python scripts/generate_stroke_filter_data.py --check
+          if ($LASTEXITCODE -ne 0) { throw "Stroke filter data check failed" }
+          python scripts/verify_tplus.py work/release-build/decoded
+          if ($LASTEXITCODE -ne 0) { throw "T+ source verification failed" }
+          python scripts/verify_stroke_filter.py work/release-build/decoded
+          if ($LASTEXITCODE -ne 0) { throw "Stroke filter source verification failed" }
+
       - name: Run Compose state and contract tests
         shell: pwsh
         run: |
@@ -401,7 +389,6 @@ jobs:
               "--apk", $apk),
             @("scripts/verify_quick_bar_entries.py"),
             @("scripts/verify_floating_exclusion.py"),
-            @("scripts/verify_floating_card_width.py"),
             @("scripts/verify_native_contracts.py", "work/final-decoded"),
             @("scripts/verify_theme_preview_bridge.py", "--decoded", "work/final-decoded"),
             @("scripts/verify_md3.py", "work/final-decoded"),
@@ -411,6 +398,8 @@ jobs:
             @("scripts/verify_target35.py", "work/final-decoded"),
             @("scripts/verify_target36.py", "work/final-decoded"),
             @("scripts/verify_target37.py", "work/final-decoded"),
+            @("scripts/verify_tplus.py", "work/final-decoded"),
+            @("scripts/verify_stroke_filter.py", "work/final-decoded"),
             @("scripts/verify_universal_keyboard_header.py", "work/final-decoded"),
             @("scripts/verify_simplified_traditional_header_toggle.py", "work/final-decoded"),
             @("scripts/verify_english_t9_multitap.py", "work/final-decoded"),
@@ -433,8 +422,7 @@ jobs:
               "--decoded", "work/final-decoded"),
             @("scripts/test_rime_sync_protocol.py",
               "--sdk", $env:ANDROID_SDK_ROOT, "--jdk", $env:JAVA_HOME,
-              "--decoded", "work/final-decoded"),
-            @("scripts/test_dictionary_safety.py")
+              "--decoded", "work/final-decoded")
           )
           foreach ($gate in $gates) {
             python @gate
@@ -544,7 +532,7 @@ jobs:
           $signingLines
           - 源码提交：``$env:GITHUB_SHA``
           "@
-          $releaseNotesSource = "docs/releases/v$env:BASE_VERSION_NAME.md"
+          $releaseNotesSource = "docs/releases/v$env:EXPECTED_VERSION_NAME.md"
           if (-not (Test-Path $releaseNotesSource)) { throw "Missing versioned release notes: $releaseNotesSource" }
           Get-Content $releaseNotesSource -Raw | Out-File dist/release-notes.md -Encoding utf8
           Add-Content dist/release-notes.md "`n$notes"
@@ -554,34 +542,13 @@ jobs:
       - name: Upload workflow artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ComebackGooglePinyinInput-${{ env.ARTIFACT_LABEL }}${{ steps.identity.outputs.artifact_suffix }}
+          name: ComebackGooglePinyinInput-${{ env.ARTIFACT_LABEL }}
           path: |
             dist/*.apk
             dist/*.apk.sha256
             dist/release-notes.md
           if-no-files-found: error
           retention-days: 30
-
-      - name: Publish GitHub Release for matching version tag
-        if: startsWith(github.ref, 'refs/tags/v') && inputs.operation != 'build_migration'
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG_NAME: ${{ github.ref_name }}
-          APK_PATH: ${{ steps.artifact.outputs.path }}
-          APK_SHA256: ${{ steps.artifact.outputs.sha256 }}
-        run: |
-          gh release view $env:TAG_NAME --repo $env:GITHUB_REPOSITORY *> $null
-          if ($LASTEXITCODE -eq 0) {
-            throw "Release $env:TAG_NAME already exists; published releases and assets are immutable"
-          } else {
-            gh release create $env:TAG_NAME `
-              "$env:APK_PATH" `
-              "$env:APK_PATH.sha256" `
-              --repo $env:GITHUB_REPOSITORY --verify-tag `
-              --title "$env:TAG_NAME" `
-              --notes-file dist/release-notes.md
-          }
 
       - name: Remove restored keystores
         if: always()

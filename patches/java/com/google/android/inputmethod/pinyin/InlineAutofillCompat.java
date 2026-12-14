@@ -25,6 +25,7 @@ import com.google.android.apps.inputmethod.libs.framework.keyboard.IKeyboardThem
 import com.google.android.inputmethod.pinyin.headerplatform.HeaderModule;
 import com.google.android.inputmethod.pinyin.headerplatform.HeaderPlatformOwner;
 import com.google.android.inputmethod.pinyin.headerplatform.HeaderPlatformOwners;
+import com.google.android.inputmethod.pinyin.headerplatform.HeaderRemoteSurfaceClipper;
 import com.google.android.inputmethod.pinyin.headerplatform.InlineAutofillHeaderModule;
 
 import androidx.autofill.inline.UiVersions;
@@ -53,14 +54,21 @@ public final class InlineAutofillCompat {
     private static final int LAYOUT_SOFTKEY_CANDIDATE = 0x7f040171;
     private static final int ID_CANDIDATE_LABEL = 0x7f0f0183;
     /** Type size relative to the chip height, matching the platform default at full size. */
+    private static final float TITLE_HEIGHT_RATIO = 0.34f;
 
-    private static final int PRESENTATION_SPEC_COUNT = 3;
+    private static final int PRESENTATION_SPEC_COUNT = 6;
     private static final int MAX_SUGGESTION_COUNT = 6;
-    private static final float MIN_CHIP_WIDTH_DP = 48.0f;
-    private static final float MAX_CHIP_WIDTH_DP = 240.0f;
+    private static final float FALLBACK_MAX_CHIP_WIDTH_DP = 320.0f;
     private static final long INFLATION_TIMEOUT_MS = 1200L;
 
     private static final Handler MAIN_HANDLER = new Handler(Looper.getMainLooper());
+    private static final HeaderRemoteSurfaceClipper REMOTE_CLIPPER =
+            new HeaderRemoteSurfaceClipper() {
+                @Override
+                public void applyClip(View view, android.graphics.Rect bounds) {
+                    applyRemoteClip(view, bounds);
+                }
+            };
     private static int generation;
     private static boolean activeInputSession;
     private static int pendingCount;
@@ -69,8 +77,15 @@ public final class InlineAutofillCompat {
     private static WeakReference<InlineAutofillHeaderModule> pendingModule;
     private static long pendingSessionToken;
     private static long pendingHeaderToken;
-    private static volatile android.util.Size lastSpecMaxSize;
+    private static volatile android.util.Size lastInflateSize;
     private static WeakReference<InlineAutofillHeaderModule> lastModule;
+    private static final FloatingKeyboardCompat.EditModeListener EDIT_MODE_LISTENER =
+            new FloatingKeyboardCompat.EditModeListener() {
+                @Override
+                public void onEditModeChanged(boolean editing) {
+                    onEditMode(editing);
+                }
+            };
     private static Runnable timeout;
     private static boolean published;
     private static Integer activeRequestCandidateTextColor;
@@ -80,6 +95,7 @@ public final class InlineAutofillCompat {
     public static synchronized void startInputSession() {
         generation++;
         activeInputSession = true;
+        FloatingKeyboardCompat.setEditModeListener(EDIT_MODE_LISTENER);
         cancelPendingLocked();
         HeaderAudit.log("inline session started generation=" + generation);
     }
@@ -105,6 +121,7 @@ public final class InlineAutofillCompat {
         if (!isEnabled(context)) {
             // Returning null tells the framework this IME offers no inline suggestions, so no
             // request is sent to password managers and no Header area is reserved.
+            HeaderAudit.log("inline request disabled by preference");
             return null;
         }
         generation++;
@@ -112,31 +129,42 @@ public final class InlineAutofillCompat {
         cancelPendingLocked();
         InlineAutofillHeaderModule module = findModule(context);
         HeaderAudit.log("inline request generation=" + generation
+                + " specs=" + PRESENTATION_SPEC_COUNT
+                + " maxSuggestions=" + MAX_SUGGESTION_COUNT
                 + " module=" + (module != null)
                 + " session=" + (module != null && module.isSessionAvailable())
-                + " header=" + (module != null && module.getHeaderToken() > 0L));
+                + " sessionToken=" + (module == null ? 0L : module.getSessionToken())
+                + " header=" + (module != null && module.getHeaderToken() > 0L)
+                + " headerToken=" + (module == null ? 0L : module.getHeaderToken()));
         if (module != null) module.clearRemoteViews();
 
         Resources resources = context.getResources();
         DisplayMetrics metrics = resources.getDisplayMetrics();
+        // The card is drawn through a render transform, which never reaches a surface another
+        // process renders into: the chip would arrive at full size inside a shrunken card.
+        // Asking for the geometry and the type already multiplied by the scale makes the
+        // provider render it at the size it will actually occupy.
+        float cardScale = FloatingKeyboardCompat.currentCardScale(context);
         int height = resources.getDimensionPixelSize(HEADER_HEIGHT_RES_ID);
-        int minWidth = Math.max(1, Math.round(MIN_CHIP_WIDTH_DP * metrics.density));
-        int requestedMaxWidth = Math.max(
-                minWidth, Math.round(MAX_CHIP_WIDTH_DP * metrics.density));
         int railWidth = resources.getDimensionPixelSize(RAIL_WIDTH_RES_ID);
-        int screenWidth = metrics.widthPixels > 0 ? metrics.widthPixels : requestedMaxWidth;
-        int availableWidth = Math.max(minWidth, screenWidth - (2 * railWidth));
-        int maxWidth = Math.max(minWidth, Math.min(requestedMaxWidth, availableWidth));
-
-        // The chip is laid out at the unscaled header height in every mode. A surface cannot
-        // change size after creation, so the request never follows the card: the render scale is
-        // applied to the embedded Surface instead.
-        int minHeight = height;
-        int maxHeight = height;
-        int inflateHeight = height;
+        int fallbackMaxWidth = Math.max(
+                1, Math.round(FALLBACK_MAX_CHIP_WIDTH_DP * metrics.density));
+        int screenWidth = metrics.widthPixels > 0 ? metrics.widthPixels : fallbackMaxWidth;
+        int unscaledSlotWidth = Math.max(1, screenWidth - (2 * railWidth));
+        // Relax minSize to 0x0 so narrow pinned action icons and compact RemoteViews/Slices
+        // are never rejected, and expand maxWidth to the full single-slot width between rails
+        // so wide Keepass2Android chips are never dropped before dispatch.
+        int minWidth = 0;
+        int minHeight = 0;
+        int inflateHeight = Math.max(1, Math.round(height * cardScale));
+        int maxWidth = Math.max(1, Math.round(unscaledSlotWidth * cardScale));
+        int maxHeight = Math.max(height, inflateHeight);
         Size minSize = new Size(minWidth, minHeight);
         Size maxSize = new Size(maxWidth, maxHeight);
-        lastSpecMaxSize = new Size(maxWidth, inflateHeight);
+        lastInflateSize = cardScale < 1f
+                ? new Size(ViewGroup.LayoutParams.WRAP_CONTENT, inflateHeight)
+                : new Size(ViewGroup.LayoutParams.WRAP_CONTENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT);
         // A bound Header is the authoritative runtime theme source. Only
         // fall back to isolated native-shell resolution when Framework asks
         // before the new Header exists.
@@ -152,9 +180,11 @@ public final class InlineAutofillCompat {
                 + " night=" + (resources.getConfiguration().uiMode
                         & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
                 + " screen=" + screenWidth + "x" + metrics.heightPixels
+                + " rail=" + railWidth
                 + " specMin=" + minWidth + "x" + minHeight
                 + " specMax=" + maxWidth + "x" + maxHeight
-                + " inflate=" + inflateHeight);
+                + " inflate=" + lastInflateSize.getWidth() + "x" + lastInflateSize.getHeight()
+                + " cardScale=" + cardScale);
         // Official AndroidX protocol bundle required by ExtServices to render
         // androidx.autofill.inline.v1 Slice presentations. Native chrome remains
         // platform-owned; these styles only make the remote payload renderable.
@@ -173,6 +203,14 @@ public final class InlineAutofillCompat {
             int textColor = nativeCandidateColor.intValue();
             titleStyleBuilder.setTextColor(textColor);
             subtitleStyleBuilder.setTextColor(textColor);
+        }
+        if (cardScale < 1f) {
+            // Derived from the requested height rather than a fixed size, so the type follows the
+            // card and stays independent of the display density. The ratio is the one the
+            // platform's own chip uses at full height.
+            float textSp = inflateHeight * TITLE_HEIGHT_RATIO / metrics.density;
+            titleStyleBuilder.setTextSize(textSp);
+            subtitleStyleBuilder.setTextSize(textSp);
         }
         TextViewStyle titleStyle = titleStyleBuilder.build();
         TextViewStyle subtitleStyle = subtitleStyleBuilder.build();
@@ -197,20 +235,39 @@ public final class InlineAutofillCompat {
                 .build();
     }
 
+    /**
+     * Edit gestures only move a render transform, so nothing re-lays out and an embedded surface
+     * can never follow them. Framework also inflates a suggestion exactly once, so a chip cannot
+     * be resized afterwards: hide it for the gesture and let the next response carry the size the
+     * card has by then.
+     */
+    private static void onEditMode(final boolean editing) {
+        InlineAutofillHeaderModule module = lastModule == null ? null : lastModule.get();
+        if (module == null) return;
+        module.setRemoteHidden(editing);
+        HeaderAudit.log("inline edit mode=" + editing);
+    }
+
     public static synchronized boolean handleResponse(
             final Context context, final InlineSuggestionsResponse response) {
+        if (context != null) HeaderAudit.remember(context);
         if (!activeInputSession || context == null || response == null) {
-            HeaderAudit.log("inline response rejected active/context/response");
+            HeaderAudit.log("inline response rejected active=" + activeInputSession
+                    + " context=" + (context != null)
+                    + " response=" + (response != null));
             return false;
         }
 
         final InlineAutofillHeaderModule module = findModule(context);
         if (module == null || !module.isSessionAvailable()) {
             HeaderAudit.log("inline response rejected module/session module="
-                    + (module != null));
+                    + (module != null)
+                    + " sessionToken=" + (module == null ? 0L : module.getSessionToken())
+                    + " headerToken=" + (module == null ? 0L : module.getHeaderToken()));
             return false;
         }
         List<InlineSuggestion> suggestions = response.getInlineSuggestions();
+        int rawCount = suggestions == null ? -1 : suggestions.size();
         int count = suggestions == null ? 0 : Math.min(MAX_SUGGESTION_COUNT, suggestions.size());
         if (count == 0) {
             // Framework can emit an empty companion response immediately after
@@ -219,7 +276,8 @@ public final class InlineAutofillCompat {
             // flight. Once no inflation is pending, an empty response is an
             // explicit invalidation of any published remote Surfaces (for
             // example when a password vault is locked).
-            HeaderAudit.log("inline empty response pending=" + (pendingViews != null)
+            HeaderAudit.log("inline empty response rawCount=" + rawCount
+                    + " pending=" + (pendingViews != null)
                     + " published=" + published);
             if (pendingViews == null) {
                 module.clearRemoteViews();
@@ -231,8 +289,19 @@ public final class InlineAutofillCompat {
         generation++;
         cancelPendingLocked();
         module.clearRemoteViews();
-        HeaderAudit.log("inline response accepted count=" + count
-                + " generation=" + generation + " header=" + (module.getHeaderToken() > 0L));
+        final Size fallbackWrapSize = new Size(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        final Size inflateSize = lastInflateSize != null
+                ? lastInflateSize
+                : fallbackWrapSize;
+        HeaderAudit.log("inline response accepted rawCount=" + rawCount
+                + " count=" + count
+                + " inflate=" + inflateSize.getWidth() + "x" + inflateSize.getHeight()
+                + " generation=" + generation
+                + " sessionToken=" + module.getSessionToken()
+                + " header=" + (module.getHeaderToken() > 0L)
+                + " headerToken=" + module.getHeaderToken());
         lastModule = new WeakReference<>(module);
         final int callbackGeneration = generation;
         final WeakReference<InlineAutofillHeaderModule> moduleReference =
@@ -245,29 +314,39 @@ public final class InlineAutofillCompat {
         pendingHeaderToken = module.getHeaderToken();
         published = false;
         final Executor executor = context.getMainExecutor();
-        // Responses retain the presentation spec from the request that created
-        // them. During rotation or theme/configuration replacement, current
-        // resource dimensions can already differ from that spec. WRAP_CONTENT
-        // is explicitly valid for both axes and lets Framework constrain the
-        // remote view to its own immutable min/max contract.
-        final Size inflateSize = lastSpecMaxSize != null
-                ? lastSpecMaxSize
-                : new Size(ViewGroup.LayoutParams.WRAP_CONTENT,
-                        ViewGroup.LayoutParams.WRAP_CONTENT);
 
         for (int i = 0; i < count; i++) {
             final int index = i;
+            final InlineSuggestion suggestion = suggestions.get(i);
+            final Consumer<InlineContentView> callback = new Consumer<InlineContentView>() {
+                @Override
+                public void accept(InlineContentView view) {
+                    acceptInflated(callbackGeneration, moduleReference.get(), index, view);
+                }
+            };
             try {
-                suggestions.get(i).inflate(
+                suggestion.inflate(
                         context,
                         inflateSize,
                         executor,
-                        new Consumer<InlineContentView>() {
-                            @Override
-                            public void accept(InlineContentView view) {
-                                acceptInflated(callbackGeneration, moduleReference.get(), index, view);
-                            }
-                        });
+                        callback);
+            } catch (IllegalArgumentException sizeMismatch) {
+                HeaderAudit.log("inline inflate size mismatch index=" + index
+                        + " wanted=" + inflateSize.getWidth() + "x" + inflateSize.getHeight()
+                        + " message=" + sizeMismatch.getMessage()
+                        + " retrying=WRAP_CONTENT");
+                try {
+                    suggestion.inflate(
+                            context,
+                            fallbackWrapSize,
+                            executor,
+                            callback);
+                } catch (RuntimeException retryFailure) {
+                    HeaderAudit.log("inline inflate retry threw index=" + index
+                            + " type=" + retryFailure.getClass().getSimpleName()
+                            + " message=" + retryFailure.getMessage());
+                    acceptInflated(callbackGeneration, moduleReference.get(), index, null);
+                }
             } catch (RuntimeException failure) {
                 HeaderAudit.log("inline inflate threw index=" + index
                         + " type=" + failure.getClass().getSimpleName()
@@ -311,6 +390,8 @@ public final class InlineAutofillCompat {
     private static synchronized void publishPartial(
             int callbackGeneration, InlineAutofillHeaderModule module) {
         if (isCurrentLocked(callbackGeneration, module) && !published) {
+            HeaderAudit.log("inline inflate timeout publishing partial generation="
+                    + callbackGeneration + " remaining=" + pendingCount);
             publishLocked(callbackGeneration, module);
         }
     }
@@ -350,7 +431,7 @@ public final class InlineAutofillCompat {
             module.clearRemoteViews();
         } else {
             boolean accepted = module.setRemoteViews(
-                    views, activeRequestCandidateTextColor);
+                    views, REMOTE_CLIPPER, activeRequestCandidateTextColor);
             HeaderAudit.log("inline publish views=" + views.size()
                     + " accepted=" + accepted + " header=" + (module.getHeaderToken() > 0L));
         }
@@ -377,6 +458,12 @@ public final class InlineAutofillCompat {
                 InlineAutofillHeaderModule.MODULE_ID);
         return module instanceof InlineAutofillHeaderModule
                 ? (InlineAutofillHeaderModule) module : null;
+    }
+
+    public static void applyRemoteClip(View view, android.graphics.Rect clipBounds) {
+        if (Build.VERSION.SDK_INT >= API_R && view != null) {
+            view.setClipBounds(clipBounds);
+        }
     }
 
     private static Integer resolveKeyboardThemeCandidateColor(
@@ -418,5 +505,6 @@ public final class InlineAutofillCompat {
         activeInputSession = false;
         activeRequestCandidateTextColor = null;
         cancelPendingLocked();
+        HeaderAudit.log("inline session cleared generation=" + generation);
     }
 }

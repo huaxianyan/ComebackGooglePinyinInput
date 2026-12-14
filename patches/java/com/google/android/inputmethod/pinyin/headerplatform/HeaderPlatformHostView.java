@@ -112,7 +112,6 @@ public final class HeaderPlatformHostView extends FrameLayout
             nativeCandidateSource.setHeaderNativeCandidateStateListener(null);
         }
         if (controller != null) controller.unbindHost(this);
-        HeaderAudit.log("host released token=" + boundHeaderToken);
         if (nativeLayer != null) nativeLayer.setVisibility(VISIBLE);
         controller = null;
         chromeFactory = null;
@@ -160,9 +159,14 @@ public final class HeaderPlatformHostView extends FrameLayout
         }
         if (nextGeneration > 0L) appliedRenderGeneration = nextGeneration;
         currentPlan = next;
+        HeaderContribution centerContribution = currentPlan.getCenter();
         HeaderAudit.log("host plan native=" + currentPlan.isNativeOwned()
                 + " idle=" + currentPlan.isIdle()
-                + " center=" + (currentPlan.getCenter() != null));
+                + " center=" + (centerContribution != null)
+                + " centerModule="
+                + (centerContribution == null ? "none" : centerContribution.getModuleId())
+                + " token=" + boundHeaderToken
+                + " gen=" + nextGeneration);
         if (currentPlan.isNativeOwned()) {
             // Temporary native Candidate ownership must not destroy prepared
             // remote Surfaces. Hide the platform tree and restore it atomically.

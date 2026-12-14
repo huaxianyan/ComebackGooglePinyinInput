@@ -4,6 +4,8 @@
 
 
 # static fields
+.field private static final FORCE_DIAGNOSTIC_LOG:Z = true
+
 .field private static final TAG:Ljava/lang/String; = "HeaderPlatformAudit"
 
 .field private static volatile flags:I
@@ -34,29 +36,24 @@
 .method public static log(Ljava/lang/String;)V
     .locals 1
 
-    .line 35
+    .line 38
     sget v0, Lcom/google/android/inputmethod/pinyin/headerplatform/HeaderAudit;->flags:I
 
-    .line 36
-    if-gez v0, :cond_0
+    .line 39
+    if-ltz v0, :cond_0
 
-    return-void
+    if-nez p0, :cond_1
 
-    .line 37
     :cond_0
-    and-int/lit8 v0, v0, 0x2
-
-    if-nez v0, :cond_1
-
     return-void
 
-    .line 38
+    .line 41
     :cond_1
     const-string v0, "HeaderPlatformAudit"
 
     invoke-static {v0, p0}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
 
-    .line 39
+    .line 42
     return-void
 .end method
 

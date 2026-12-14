@@ -16,6 +16,9 @@ import android.util.Log;
  */
 public final class HeaderAudit {
     private static final String TAG = "HeaderPlatformAudit";
+    // Temporarily enabled so non-debuggable formal signed test builds emit
+    // Inline Autofill and Header arbitration diagnostics to adb logcat.
+    private static final boolean FORCE_DIAGNOSTIC_LOG = true;
     private static volatile int flags = -1;
 
     private HeaderAudit() {
@@ -33,8 +36,8 @@ public final class HeaderAudit {
 
     public static void log(String message) {
         int captured = flags;
-        if (captured < 0) return;
-        if ((captured & ApplicationInfo.FLAG_DEBUGGABLE) == 0) return;
+        if (captured < 0 || message == null) return;
+        if (!FORCE_DIAGNOSTIC_LOG && (captured & ApplicationInfo.FLAG_DEBUGGABLE) == 0) return;
         Log.i(TAG, message);
     }
 }
