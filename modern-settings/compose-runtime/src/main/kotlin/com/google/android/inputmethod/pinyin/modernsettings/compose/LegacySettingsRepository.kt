@@ -386,7 +386,7 @@ class LegacySettingsRepository(context: Context) {
     }
 
     fun setOneHandedModeIndex(index: Int): SettingsSnapshot {
-        require(SettingsCapabilityResolver.resolve(applicationContext).oneHandedModeVisible) {
+        require(index == 0 || SettingsCapabilityResolver.resolve(applicationContext).oneHandedModeVisible) {
             "One-handed mode is unavailable"
         }
         val contract = ListSettingContracts.oneHandedMode

@@ -32,7 +32,6 @@ public final class ClipboardHistoryCompat {
     private static final long DEFAULT_RETENTION_MS = 60 * 60 * 1000L;
     /** Matches ClipboardSettingsScreen.DEFAULT_CAPACITY. */
     private static final int DEFAULT_CAPACITY = 50;
-    private static final int MAX_CAPACITY = 500;
 
     private static volatile ClipboardHistoryCompat current;
 
@@ -40,9 +39,10 @@ public final class ClipboardHistoryCompat {
     private final ClipboardManager clipboardManager;
     private final SharedPreferences preferences;
     private final List<Entry> entries = new ArrayList<>();
-    private boolean enabled;
+    private volatile boolean enabled;
     private boolean listening;
-    private int capacity;
+    private volatile int capacity;
+    private long lastId;
     private final ClipboardManager.OnPrimaryClipChangedListener listener =
             new ClipboardManager.OnPrimaryClipChangedListener() {
                 @Override public void onPrimaryClipChanged() {
@@ -50,7 +50,7 @@ public final class ClipboardHistoryCompat {
                 }
             };
 
-    /** One saved clip. {@code id} is the capture timestamp, unique enough for list operations. */
+    /** One saved clip. {@code id} is monotonic so panel state keys stay unique. */
     public static final class Entry {
         public final long id;
         public final String text;
@@ -83,7 +83,12 @@ public final class ClipboardHistoryCompat {
                             capacity = normalizeCapacity(
                                     sharedPreferences.getInt(KEY_CAPACITY, DEFAULT_CAPACITY));
                             prune(System.currentTimeMillis());
-                            save();
+                        }
+                        return;
+                    }
+                    if (KEY_RETENTION.equals(key)) {
+                        synchronized (ClipboardHistoryCompat.this) {
+                            prune(System.currentTimeMillis());
                         }
                         return;
                     }
@@ -110,8 +115,8 @@ public final class ClipboardHistoryCompat {
     }
 
     private static int normalizeCapacity(int value) {
-        if (value <= 0 || value > MAX_CAPACITY) return DEFAULT_CAPACITY;
-        return value;
+        if (value == 20 || value == 50 || value == 100 || value == 200) return value;
+        return DEFAULT_CAPACITY;
     }
 
     private void syncListener() {
@@ -130,11 +135,12 @@ public final class ClipboardHistoryCompat {
         if (context == null) return;
         synchronized (ClipboardHistoryCompat.class) {
             if (current != null) return;
-            current = new ClipboardHistoryCompat(context);
-            current.syncListener();
-            current.prune(System.currentTimeMillis());
-            android.util.Log.i(TAG, "installed entries=" + current.entries.size()
-                    + " enabled=" + current.enabled);
+            ClipboardHistoryCompat instance = new ClipboardHistoryCompat(context);
+            instance.syncListener();
+            instance.prune(System.currentTimeMillis());
+            current = instance;
+            android.util.Log.i(TAG, "installed entries=" + instance.entries.size()
+                    + " enabled=" + instance.enabled);
         }
     }
 
@@ -156,7 +162,7 @@ public final class ClipboardHistoryCompat {
                 if (entry.id != id) continue;
                 instance.entries.set(index, new Entry(entry.id, entry.text, entry.time,
                         !entry.pinned, entry.sensitive));
-                instance.save();
+                if (!instance.prune(System.currentTimeMillis())) instance.save();
                 return;
             }
         }
@@ -206,22 +212,26 @@ public final class ClipboardHistoryCompat {
                 Entry existing = entries.get(index);
                 if (existing.text.equals(value)) {
                     entries.remove(index);
-                    entries.add(0, new Entry(now, value, now, existing.pinned, sensitive));
-                    save();
+                    entries.add(0, new Entry(existing.id, value, now, existing.pinned, sensitive));
+                    if (!prune(now)) save();
                     android.util.Log.i(TAG, "capture dedupe length=" + value.length()
                             + " total=" + entries.size());
                     return;
                 }
             }
-            entries.add(0, new Entry(now, value, now, false, sensitive));
-            prune(now);
-            save();
+            entries.add(0, new Entry(nextId(now), value, now, false, sensitive));
+            if (!prune(now)) save();
             android.util.Log.i(TAG, "capture length=" + value.length()
                     + " sensitive=" + sensitive + " total=" + entries.size());
         }
     }
 
-    private void prune(long now) {
+    private long nextId(long now) {
+        lastId = Math.max(now, lastId + 1);
+        return lastId;
+    }
+
+    private boolean prune(long now) {
         long retention = preferences.getLong(KEY_RETENTION, DEFAULT_RETENTION_MS);
         boolean changed = false;
         if (retention > 0) {
@@ -243,6 +253,7 @@ public final class ClipboardHistoryCompat {
             }
         }
         if (changed) save();
+        return changed;
     }
 
     private void load() {
@@ -251,13 +262,18 @@ public final class ClipboardHistoryCompat {
         try {
             JSONArray array = new JSONArray(raw);
             for (int index = 0; index < array.length(); index++) {
-                JSONObject item = array.getJSONObject(index);
+                JSONObject item = array.optJSONObject(index);
+                if (item == null) continue;
+                String text = item.optString("text");
+                if (text.isEmpty() || "null".equals(text)) continue;
+                long id = item.optLong("id");
                 entries.add(new Entry(
-                        item.optLong("id"),
-                        item.optString("text"),
+                        id,
+                        text,
                         item.optLong("time"),
                         item.optBoolean("pinned"),
                         item.optBoolean("sensitive")));
+                if (id > lastId) lastId = id;
             }
         } catch (Exception unusable) {
             entries.clear();

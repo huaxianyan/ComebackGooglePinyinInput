@@ -88,12 +88,28 @@ class SettingsNavigationTest {
             SettingsRouteStack.push(enhancementPath, SettingsRoute.Clipboard),
             SettingsRouteStack.push(enhancementPath, SettingsRoute.FloatingKeyboard),
             SettingsRouteStack.push(appearance, SettingsRoute.ThemeCatalog),
+            LegacySettingsNavigation.themeRoutePath,
+            enhancementPath,
             appearance,
         )
         origins.forEach { origin ->
             val quickBar = SettingsRouteStack.push(origin, SettingsRoute.QuickBar)
             assertEquals(SettingsRoute.QuickBar, SettingsRouteStack.current(quickBar))
+            assertTrue(SettingsRouteStack.canPop(quickBar))
             assertEquals(origin, SettingsRouteStack.pop(quickBar))
         }
+    }
+
+    @Test
+    fun pushingCurrentRouteTwiceDoesNotStack() {
+        val origin = SettingsRouteStack.push(
+            SettingsRouteStack.push(
+                SettingsRouteStack.initialPath,
+                SettingsRoute.Enhancements,
+            ),
+            SettingsRoute.Clipboard,
+        )
+        val once = SettingsRouteStack.push(origin, SettingsRoute.QuickBar)
+        assertEquals(once, SettingsRouteStack.push(once, SettingsRoute.QuickBar))
     }
 }

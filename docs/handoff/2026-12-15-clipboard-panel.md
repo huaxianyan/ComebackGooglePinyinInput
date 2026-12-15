@@ -71,6 +71,14 @@
 - 面板内中文文案未下沉为双语资源（设置页新增文案已中英文成对）。
 - 剪贴板历史与面板状态机仍主要靠源码门禁与真机夹具验证，没有宿主进程自动化测试，也没有把剪贴板场景并入 `run_floating_card_device_test.py`。
 
+## 第二轮评审修复（2026-12-16）
+
+- 悬浮键盘开关在无单手能力设备上开启时不再因 `setOneHandedModeIndex(0)` 抛异常。
+- 设置页冷启动修改容量或保留时长时由 `ClipboardHistoryPruner` 直接裁剪已存条目，不依赖 IME 进程监听器；Java 侧监听器补 `KEY_RETENTION` 即时裁剪、取消固定与去重后裁剪、容量档位归一、条目 ID 单调递增、损坏条目逐条跳过、`current` 发布顺序与 volatile 字段。
+- `SettingsRouteStack.push` 对重复当前路由短路；清空确认对话框改 `rememberSaveable`；清空确认文案补齐不可恢复说明；英文快捷工具栏跳转标题统一为 `Toolbar shortcut settings`。
+- 门禁加强：备份排除校验偏好文件名一致并覆盖 backup/cloud/device-transfer；快捷工具栏跳转逐文件精确断言与首页顺序、导航测试名；README 悬浮键盘路径与设置首页截图更新。
+- 本轮无实机，验证以门禁、Compose 单测、隔离审计构建与 CI 为准。
+
 ## 合并与 CI
 
 - `feat/clipboard-panel` 已合并进 `master`（`a8342aaf`），后续提交 `62cc7cfa` 修正 `verify_target34.py` 门禁：面板的调试广播接收器在 API 33+ 用 `RECEIVER_EXPORTED` 三参注册，旧 API 跳过注册，门禁允许这处带标志的接收器并校验标志与 SDK 判断。
@@ -112,7 +120,7 @@
 - `work/cp1/rf5.png`：悬浮卡片底部长按菜单上翻
 - `work/cp1/rc4.png`、`work/cp1/rc5.png`、`work/cp1/rc6.png`：面板清空确认、取消与清空后空状态
 - `work/cp1/ms2.png`、`work/cp1/ms4.png`：设置页剪贴板总开关与清空确认弹窗
-- `work/cp1/ms5.png`、`work/cp1/ms6.png`：设置页容量上限选项（50 条默认、切换 20 条）
+- `work/cp1/ms5.png`、`work/cp1/ms6.png`：旧行内单选交互取证，已被弹窗选择验证（`clip_picker_rows.png`、`clip_retention_dialog.png`、`clip_capacity_dialog.png`）取代
 - `work/cp1/nav_input.png`：旧「输入设置」入口截图，已失效
 - `work/cp1/enh_home.png`：首页新增「增强功能」大类及顺序（输入设置 → 键盘 → 增强功能 → 词典与备份 → 其他）
 - `work/cp1/enh_page.png`：增强功能页（剪贴板、悬浮键盘、快捷工具栏、内联自动填充）

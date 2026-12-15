@@ -129,20 +129,15 @@
 
     move-result-wide v1
 
-    invoke-static {p1, v1, v2}, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->access$500(Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;J)V
+    invoke-static {p1, v1, v2}, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->access$500(Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;J)Z
 
     .line 86
-    iget-object p1, p0, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$2;->this$0:Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;
-
-    invoke-static {p1}, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->access$600(Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;)V
-
-    .line 87
     monitor-exit v0
 
-    .line 88
+    .line 87
     return-void
 
-    .line 87
+    .line 86
     :catchall_1
     move-exception p1
 
@@ -152,20 +147,61 @@
 
     throw p1
 
-    .line 90
+    .line 89
     :cond_1
+    const-string v0, "retention_ms"
+
+    invoke-virtual {v0, p2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_2
+
+    .line 90
+    iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$2;->this$0:Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;
+
+    monitor-enter v0
+
+    .line 91
+    :try_start_2
+    iget-object p1, p0, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$2;->this$0:Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;
+
+    invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
+
+    move-result-wide v1
+
+    invoke-static {p1, v1, v2}, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->access$500(Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;J)Z
+
+    .line 92
+    monitor-exit v0
+
+    .line 93
+    return-void
+
+    .line 92
+    :catchall_2
+    move-exception p1
+
+    monitor-exit v0
+    :try_end_2
+    .catchall {:try_start_2 .. :try_end_2} :catchall_2
+
+    throw p1
+
+    .line 95
+    :cond_2
     const-string v0, "entries"
 
     invoke-virtual {v0, p2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result p2
 
-    if-nez p2, :cond_2
+    if-nez p2, :cond_3
 
     return-void
 
-    .line 91
-    :cond_2
+    .line 96
+    :cond_3
     const-string p2, "entries"
 
     const-string v0, ""
@@ -174,14 +210,14 @@
 
     move-result-object p1
 
-    .line 92
-    if-eqz p1, :cond_3
+    .line 97
+    if-eqz p1, :cond_4
 
     invoke-virtual {p1}, Ljava/lang/String;->isEmpty()Z
 
     move-result p2
 
-    if-nez p2, :cond_3
+    if-nez p2, :cond_4
 
     const-string p2, "[]"
 
@@ -189,38 +225,38 @@
 
     move-result p1
 
-    if-eqz p1, :cond_4
+    if-eqz p1, :cond_5
 
-    .line 93
-    :cond_3
+    .line 98
+    :cond_4
     iget-object p1, p0, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$2;->this$0:Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;
 
     monitor-enter p1
 
-    .line 94
-    :try_start_2
+    .line 99
+    :try_start_3
     iget-object p2, p0, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$2;->this$0:Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;
 
-    invoke-static {p2}, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->access$700(Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;)Ljava/util/List;
+    invoke-static {p2}, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->access$600(Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;)Ljava/util/List;
 
     move-result-object p2
 
     invoke-interface {p2}, Ljava/util/List;->clear()V
 
-    .line 95
+    .line 100
     monitor-exit p1
 
-    .line 97
-    :cond_4
+    .line 102
+    :cond_5
     return-void
 
-    .line 95
-    :catchall_2
+    .line 100
+    :catchall_3
     move-exception p2
 
     monitor-exit p1
-    :try_end_2
-    .catchall {:try_start_2 .. :try_end_2} :catchall_2
+    :try_end_3
+    .catchall {:try_start_3 .. :try_end_3} :catchall_3
 
     throw p2
 .end method

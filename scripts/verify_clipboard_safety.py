@@ -66,19 +66,32 @@ def check_local_only(history: str, panel: str, others: dict[str, str]) -> list[s
     return problems
 
 
-def check_backup_exclusion(apply_patches: str) -> list[str]:
+def check_backup_exclusion(
+    apply_patches: str, history: str, settings: str
+) -> list[str]:
     problems = []
+    java_prefs = re.search(r'PREFERENCES\s*=\s*"([^"]+)"', history)
+    kotlin_prefs = re.search(r'CLIPBOARD_PREFERENCES\s*=\s*"([^"]+)"', settings)
+    if not java_prefs or not kotlin_prefs or java_prefs.group(1) != kotlin_prefs.group(1):
+        problems.append("clipboard preferences name differs between history and settings")
+        return problems
+    prefs_file = kotlin_prefs.group(1) + ".xml"
     for token in (
         "fullBackupContent",
         "dataExtractionRules",
         "clipboard_backup_rules.xml",
         "clipboard_data_extraction_rules.xml",
-        "clipboard_history_preferences.xml",
+        prefs_file,
+        "full-backup-content",
         "cloud-backup",
+        "device-transfer",
         "sharedpref",
     ):
         if token not in apply_patches:
             problems.append(f"clipboard history is missing backup exclusion token: {token}")
+    exclude = f'<exclude domain="sharedpref" path="{prefs_file}" />'
+    if apply_patches.count(exclude) < 3:
+        problems.append("clipboard preferences are not excluded from backup, cloud and transfer")
     return problems
 
 
@@ -120,6 +133,10 @@ def check_sensitive_rules(
         problems.append("ClipboardSettingsScreen lost the clipboard history switch")
     if "KEY_CAPACITY" not in history or "entries.size() > capacity" not in history:
         problems.append("ClipboardHistoryCompat no longer enforces the configured history limit")
+    if "!entries.get(index).pinned" not in history:
+        problems.append("ClipboardHistoryCompat capacity eviction must skip pinned entries")
+    if "KEY_RETENTION" not in history or "prune(System.currentTimeMillis());" not in history:
+        problems.append("ClipboardHistoryCompat must prune when retention changes")
     if (
         'CAPACITY_KEY = "capacity"' not in settings
         or "putInt(CAPACITY_KEY" not in settings
@@ -128,6 +145,8 @@ def check_sensitive_rules(
         or "modern_settings_clipboard_capacity_title" not in settings
     ):
         problems.append("ClipboardSettingsScreen lost the history limit options")
+    if "pruneClipboardEntries(" not in settings or "trimStoredHistory(" not in settings:
+        problems.append("ClipboardSettingsScreen must trim stored history without the IME listener")
     if "AlertDialog" not in settings or "clipboard_clear_confirm_action" not in settings:
         problems.append("ClipboardSettingsScreen clear action lost its confirmation")
 
@@ -191,7 +210,7 @@ def main() -> int:
             "ClipboardSettingsScreen": settings,
         },
     )
-    problems += check_backup_exclusion(apply_patches)
+    problems += check_backup_exclusion(apply_patches, history, settings)
     problems += check_logs_carry_no_payload(
         {
             "ClipboardHistoryCompat": history,

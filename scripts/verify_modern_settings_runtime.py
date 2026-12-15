@@ -933,6 +933,13 @@ def main() -> int:
         ("SettingsRoute.Enhancements", "modern_settings_home_enhancements_title"),
         "enhancements home entry",
     )
+    home_source = split_sources["SettingsHomeScreen.kt"]
+    home_routes = [
+        home_source.index("SettingsRoute." + name)
+        for name in ("Input", "Keyboard", "Enhancements", "Dictionary", "Other")
+    ]
+    if home_routes != sorted(home_routes):
+        raise RuntimeError("settings home categories are out of order")
     require(
         split_sources["EnhancementSettingsScreen.kt"],
         (
@@ -940,26 +947,39 @@ def main() -> int:
             "SettingsRoute.FloatingKeyboard",
             "SettingsRoute.QuickBar",
             "modern_settings_inline_autofill_title",
-            "QuickBarSettingsLinkRow(",
+            "QuickBarSettingsLinkRow(onClick = onOpenQuickBar)",
         ),
         "enhancements page",
     )
     for name in (
         "ThemeCatalogScreen.kt",
         "ClipboardSettingsScreen.kt",
-        "KeyboardSettingsScreens.kt",
         "EnhancementSettingsScreen.kt",
     ):
         require(
             split_sources[name],
-            ("QuickBarSettingsLinkRow(",),
+            ("QuickBarSettingsLinkRow(onClick = onOpenQuickBar)",),
             name + " quick toolbar settings link",
         )
     require(
-        split_sources["SettingsScreen.kt"],
-        ("onOpenQuickBar = { navigateTo(SettingsRoute.QuickBar) }",),
-        "quick toolbar settings jump callback",
+        split_sources["KeyboardSettingsScreens.kt"],
+        ("QuickBarSettingsLinkRow(onClick = { navigateTo(SettingsRoute.QuickBar) })",),
+        "appearance quick toolbar settings link",
     )
+    require(
+        split_sources["SettingsScreen.kt"],
+        (
+            "ClipboardSettingsScreen(",
+            "FloatingKeyboardSettingsScreen(",
+            "ThemeCatalogScreen(",
+            "QuickBarSettingsScreen(",
+        ),
+        "quick toolbar settings page dispatcher",
+    )
+    if split_sources["SettingsScreen.kt"].count(
+        "onOpenQuickBar = { navigateTo(SettingsRoute.QuickBar) }"
+    ) < 3:
+        raise RuntimeError("quick toolbar jump callback is missing from a settings page")
     if "SettingsSwitchRow(" in split_sources["SettingsScreen.kt"]:
         raise RuntimeError("top-level SettingsScreen must not own page controls")
     require(
@@ -1249,6 +1269,9 @@ def main() -> int:
             "routeDepthDeterminesTransitionDirection",
             "homeCannotBePushedAsAChild",
             "invalidRestoredPathFallsBackToHome",
+            "keyboardThemeShortcutOpensAsRootAndSettingsEntryReturnsToAppearance",
+            "quickBarJumpReturnsToOriginPage",
+            "pushingCurrentRouteTwiceDoesNotStack",
         ),
         "settings navigation tests",
     )
@@ -1325,7 +1348,7 @@ def main() -> int:
             "requireVibrationControlsAvailable()",
             "require(SettingsCapabilityResolver.resolve(applicationContext).vibrationControlsVisible)",
             "fun setOneHandedModeIndex(index: Int)",
-            'require(SettingsCapabilityResolver.resolve(applicationContext).oneHandedModeVisible)',
+            'require(index == 0 || SettingsCapabilityResolver.resolve(applicationContext).oneHandedModeVisible)',
             "fun setPinyinSchemeIndex(index: Int)",
             "preferences.edit().putString(contract.key, contract.valueAt(index)).apply()",
             "fun setGestureInputEnabled(enabled: Boolean)",

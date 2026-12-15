@@ -24,8 +24,6 @@
 
 .field private static final KEY_RETENTION:Ljava/lang/String; = "retention_ms"
 
-.field private static final MAX_CAPACITY:I = 0x1f4
-
 .field private static final PREFERENCES:Ljava/lang/String; = "clipboard_history_preferences"
 
 .field private static final TAG:Ljava/lang/String; = "ClipboardHistory"
@@ -34,13 +32,13 @@
 
 
 # instance fields
-.field private capacity:I
+.field private volatile capacity:I
 
 .field private final clipboardManager:Landroid/content/ClipboardManager;
 
 .field private final context:Landroid/content/Context;
 
-.field private enabled:Z
+.field private volatile enabled:Z
 
 .field private final entries:Ljava/util/List;
     .annotation system Ldalvik/annotation/Signature;
@@ -51,6 +49,8 @@
         }
     .end annotation
 .end field
+
+.field private lastId:J
 
 .field private final listener:Landroid/content/ClipboardManager$OnPrimaryClipChangedListener;
 
@@ -65,10 +65,10 @@
 .method private constructor <init>(Landroid/content/Context;)V
     .locals 2
 
-    .line 100
+    .line 105
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    .line 42
+    .line 41
     new-instance v0, Ljava/util/ArrayList;
 
     invoke-direct {v0}, Ljava/util/ArrayList;-><init>()V
@@ -89,17 +89,17 @@
 
     iput-object v0, p0, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->preferenceListener:Landroid/content/SharedPreferences$OnSharedPreferenceChangeListener;
 
-    .line 101
+    .line 106
     invoke-virtual {p1}, Landroid/content/Context;->getApplicationContext()Landroid/content/Context;
 
     move-result-object v0
 
     iput-object v0, p0, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->context:Landroid/content/Context;
 
-    .line 102
+    .line 107
     nop
 
-    .line 103
+    .line 108
     const-string v0, "clipboard"
 
     invoke-virtual {p1, v0}, Landroid/content/Context;->getSystemService(Ljava/lang/String;)Ljava/lang/Object;
@@ -110,7 +110,7 @@
 
     iput-object v0, p0, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->clipboardManager:Landroid/content/ClipboardManager;
 
-    .line 104
+    .line 109
     const-string v0, "clipboard_history_preferences"
 
     const/4 v1, 0x0
@@ -121,7 +121,7 @@
 
     iput-object p1, p0, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->preferences:Landroid/content/SharedPreferences;
 
-    .line 105
+    .line 110
     iget-object p1, p0, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->preferences:Landroid/content/SharedPreferences;
 
     const-string v0, "enabled"
@@ -134,10 +134,10 @@
 
     iput-boolean p1, p0, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->enabled:Z
 
-    .line 106
+    .line 111
     iget-object p1, p0, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->preferences:Landroid/content/SharedPreferences;
 
-    .line 107
+    .line 112
     const-string v0, "capacity"
 
     const/16 v1, 0x32
@@ -146,24 +146,24 @@
 
     move-result p1
 
-    .line 106
+    .line 111
     invoke-static {p1}, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->normalizeCapacity(I)I
 
     move-result p1
 
     iput p1, p0, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->capacity:I
 
-    .line 108
+    .line 113
     iget-object p1, p0, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->preferences:Landroid/content/SharedPreferences;
 
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->preferenceListener:Landroid/content/SharedPreferences$OnSharedPreferenceChangeListener;
 
     invoke-interface {p1, v0}, Landroid/content/SharedPreferences;->registerOnSharedPreferenceChangeListener(Landroid/content/SharedPreferences$OnSharedPreferenceChangeListener;)V
 
-    .line 109
+    .line 114
     invoke-direct {p0}, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->load()V
 
-    .line 110
+    .line 115
     return-void
 .end method
 
@@ -214,25 +214,18 @@
     return p0
 .end method
 
-.method static synthetic access$500(Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;J)V
+.method static synthetic access$500(Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;J)Z
     .locals 0
 
     .line 23
-    invoke-direct {p0, p1, p2}, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->prune(J)V
+    invoke-direct {p0, p1, p2}, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->prune(J)Z
 
-    return-void
+    move-result p0
+
+    return p0
 .end method
 
-.method static synthetic access$600(Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;)V
-    .locals 0
-
-    .line 23
-    invoke-direct {p0}, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->save()V
-
-    return-void
-.end method
-
-.method static synthetic access$700(Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;)Ljava/util/List;
+.method static synthetic access$600(Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;)Ljava/util/List;
     .locals 0
 
     .line 23
@@ -244,14 +237,14 @@
 .method private capture()V
     .locals 11
 
-    .line 189
+    .line 195
     iget-boolean v0, p0, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->enabled:Z
 
-    if-eqz v0, :cond_8
+    if-eqz v0, :cond_a
 
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->clipboardManager:Landroid/content/ClipboardManager;
 
-    if-eqz v0, :cond_8
+    if-eqz v0, :cond_a
 
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->clipboardManager:Landroid/content/ClipboardManager;
 
@@ -263,7 +256,7 @@
 
     goto/16 :goto_2
 
-    .line 190
+    .line 196
     :cond_0
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->clipboardManager:Landroid/content/ClipboardManager;
 
@@ -271,8 +264,8 @@
 
     move-result-object v0
 
-    .line 191
-    if-eqz v0, :cond_7
+    .line 197
+    if-eqz v0, :cond_9
 
     invoke-virtual {v0}, Landroid/content/ClipData;->getItemCount()I
 
@@ -282,7 +275,7 @@
 
     goto/16 :goto_1
 
-    .line 192
+    .line 198
     :cond_1
     const/4 v1, 0x0
 
@@ -294,18 +287,18 @@
 
     move-result-object v2
 
-    .line 193
+    .line 199
     if-nez v2, :cond_2
 
     return-void
 
-    .line 194
+    .line 200
     :cond_2
     invoke-interface {v2}, Ljava/lang/CharSequence;->toString()Ljava/lang/String;
 
     move-result-object v6
 
-    .line 195
+    .line 201
     invoke-virtual {v6}, Ljava/lang/String;->isEmpty()Z
 
     move-result v2
@@ -314,7 +307,7 @@
 
     return-void
 
-    .line 196
+    .line 202
     :cond_3
     invoke-virtual {v0}, Landroid/content/ClipData;->getDescription()Landroid/content/ClipDescription;
 
@@ -324,10 +317,10 @@
 
     move-result v10
 
-    .line 197
+    .line 203
     if-eqz v10, :cond_4
 
-    .line 200
+    .line 206
     const-string v0, "ClipboardHistory"
 
     new-instance v1, Ljava/lang/StringBuilder;
@@ -354,19 +347,19 @@
 
     invoke-static {v0, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
 
-    .line 201
+    .line 207
     return-void
 
-    .line 203
+    .line 209
     :cond_4
     invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
 
-    move-result-wide v4
+    move-result-wide v7
 
-    .line 204
+    .line 210
     monitor-enter p0
 
-    .line 205
+    .line 211
     const/4 v0, 0x0
 
     :goto_0
@@ -377,9 +370,9 @@
 
     move-result v2
 
-    if-ge v0, v2, :cond_6
+    if-ge v0, v2, :cond_7
 
-    .line 206
+    .line 212
     iget-object v2, p0, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->entries:Ljava/util/List;
 
     invoke-interface {v2, v0}, Ljava/util/List;->get(I)Ljava/lang/Object;
@@ -388,37 +381,44 @@
 
     check-cast v2, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;
 
-    .line 207
+    .line 213
     iget-object v3, v2, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;->text:Ljava/lang/String;
 
     invoke-virtual {v3, v6}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result v3
 
-    if-eqz v3, :cond_5
+    if-eqz v3, :cond_6
 
-    .line 208
+    .line 214
     iget-object v3, p0, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->entries:Ljava/util/List;
 
     invoke-interface {v3, v0}, Ljava/util/List;->remove(I)Ljava/lang/Object;
 
-    .line 209
+    .line 215
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->entries:Ljava/util/List;
 
     new-instance v3, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;
 
-    iget-boolean v9, v2, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;->pinned:Z
+    iget-wide v4, v2, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;->id:J
 
-    move-wide v7, v4
+    iget-boolean v9, v2, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;->pinned:Z
 
     invoke-direct/range {v3 .. v10}, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;-><init>(JLjava/lang/String;JZZ)V
 
     invoke-interface {v0, v1, v3}, Ljava/util/List;->add(ILjava/lang/Object;)V
 
-    .line 210
+    .line 216
+    invoke-direct {p0, v7, v8}, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->prune(J)Z
+
+    move-result v0
+
+    if-nez v0, :cond_5
+
     invoke-direct {p0}, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->save()V
 
-    .line 211
+    .line 217
+    :cond_5
     const-string v0, "ClipboardHistory"
 
     new-instance v1, Ljava/lang/StringBuilder;
@@ -447,7 +447,7 @@
 
     iget-object v2, p0, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->entries:Ljava/util/List;
 
-    .line 212
+    .line 218
     invoke-interface {v2}, Ljava/util/List;->size()I
 
     move-result v2
@@ -460,41 +460,47 @@
 
     move-result-object v1
 
-    .line 211
+    .line 217
     invoke-static {v0, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
 
-    .line 213
+    .line 219
     monitor-exit p0
 
     return-void
 
-    .line 205
-    :cond_5
+    .line 211
+    :cond_6
     add-int/lit8 v0, v0, 0x1
 
     goto :goto_0
 
-    .line 216
-    :cond_6
+    .line 222
+    :cond_7
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->entries:Ljava/util/List;
 
     new-instance v3, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;
 
-    const/4 v9, 0x0
+    invoke-direct {p0, v7, v8}, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->nextId(J)J
 
-    move-wide v7, v4
+    move-result-wide v4
+
+    const/4 v9, 0x0
 
     invoke-direct/range {v3 .. v10}, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;-><init>(JLjava/lang/String;JZZ)V
 
     invoke-interface {v0, v1, v3}, Ljava/util/List;->add(ILjava/lang/Object;)V
 
-    .line 217
-    invoke-direct {p0, v4, v5}, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->prune(J)V
+    .line 223
+    invoke-direct {p0, v7, v8}, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->prune(J)Z
 
-    .line 218
+    move-result v0
+
+    if-nez v0, :cond_8
+
     invoke-direct {p0}, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->save()V
 
-    .line 219
+    .line 224
+    :cond_8
     const-string v0, "ClipboardHistory"
 
     new-instance v1, Ljava/lang/StringBuilder;
@@ -533,7 +539,7 @@
 
     iget-object v2, p0, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->entries:Ljava/util/List;
 
-    .line 220
+    .line 225
     invoke-interface {v2}, Ljava/util/List;->size()I
 
     move-result v2
@@ -546,16 +552,16 @@
 
     move-result-object v1
 
-    .line 219
+    .line 224
     invoke-static {v0, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
 
-    .line 221
+    .line 226
     monitor-exit p0
 
-    .line 222
+    .line 227
     return-void
 
-    .line 221
+    .line 226
     :catchall_0
     move-exception v0
 
@@ -565,13 +571,13 @@
 
     throw v0
 
-    .line 191
-    :cond_7
+    .line 197
+    :cond_9
     :goto_1
     return-void
 
-    .line 189
-    :cond_8
+    .line 195
+    :cond_a
     :goto_2
     return-void
 .end method
@@ -579,34 +585,34 @@
 .method public static clear()V
     .locals 2
 
-    .line 180
+    .line 186
     sget-object v0, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->current:Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;
 
-    .line 181
+    .line 187
     if-nez v0, :cond_0
 
     return-void
 
-    .line 182
+    .line 188
     :cond_0
     monitor-enter v0
 
-    .line 183
+    .line 189
     :try_start_0
     iget-object v1, v0, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->entries:Ljava/util/List;
 
     invoke-interface {v1}, Ljava/util/List;->clear()V
 
-    .line 184
+    .line 190
     invoke-direct {v0}, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->save()V
 
-    .line 185
+    .line 191
     monitor-exit v0
 
-    .line 186
+    .line 192
     return-void
 
-    .line 185
+    .line 191
     :catchall_0
     move-exception v1
 
@@ -620,19 +626,19 @@
 .method public static delete(J)V
     .locals 5
 
-    .line 166
+    .line 172
     sget-object v0, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->current:Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;
 
-    .line 167
+    .line 173
     if-nez v0, :cond_0
 
     return-void
 
-    .line 168
+    .line 174
     :cond_0
     monitor-enter v0
 
-    .line 169
+    .line 175
     const/4 v1, 0x0
 
     :goto_0
@@ -645,7 +651,7 @@
 
     if-ge v1, v2, :cond_2
 
-    .line 170
+    .line 176
     iget-object v2, v0, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->entries:Ljava/util/List;
 
     invoke-interface {v2, v1}, Ljava/util/List;->get(I)Ljava/lang/Object;
@@ -660,33 +666,33 @@
 
     if-nez v4, :cond_1
 
-    .line 171
+    .line 177
     iget-object p0, v0, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->entries:Ljava/util/List;
 
     invoke-interface {p0, v1}, Ljava/util/List;->remove(I)Ljava/lang/Object;
 
-    .line 172
+    .line 178
     invoke-direct {v0}, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->save()V
 
-    .line 173
+    .line 179
     monitor-exit v0
 
     return-void
 
-    .line 169
+    .line 175
     :cond_1
     add-int/lit8 v1, v1, 0x1
 
     goto :goto_0
 
-    .line 176
+    .line 182
     :cond_2
     monitor-exit v0
 
-    .line 177
+    .line 183
     return-void
 
-    .line 176
+    .line 182
     :catchall_0
     move-exception p0
 
@@ -704,20 +710,20 @@
 .end method
 
 .method public static install(Landroid/content/Context;)V
-    .locals 3
+    .locals 4
 
-    .line 130
+    .line 135
     if-nez p0, :cond_0
 
     return-void
 
-    .line 131
+    .line 136
     :cond_0
     const-class v0, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;
 
     monitor-enter v0
 
-    .line 132
+    .line 137
     :try_start_0
     sget-object v1, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->current:Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;
 
@@ -727,64 +733,57 @@
 
     return-void
 
-    .line 133
+    .line 138
     :cond_1
     new-instance v1, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;
 
     invoke-direct {v1, p0}, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;-><init>(Landroid/content/Context;)V
 
-    sput-object v1, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->current:Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;
+    .line 139
+    invoke-direct {v1}, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->syncListener()V
 
-    .line 134
-    sget-object p0, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->current:Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;
-
-    invoke-direct {p0}, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->syncListener()V
-
-    .line 135
-    sget-object p0, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->current:Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;
-
+    .line 140
     invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
 
-    move-result-wide v1
+    move-result-wide v2
 
-    invoke-direct {p0, v1, v2}, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->prune(J)V
+    invoke-direct {v1, v2, v3}, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->prune(J)Z
 
-    .line 136
+    .line 141
+    sput-object v1, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->current:Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;
+
+    .line 142
     const-string p0, "ClipboardHistory"
 
-    new-instance v1, Ljava/lang/StringBuilder;
+    new-instance v2, Ljava/lang/StringBuilder;
 
-    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
 
-    const-string v2, "installed entries="
+    const-string v3, "installed entries="
 
-    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    move-result-object v1
+    move-result-object v2
 
-    sget-object v2, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->current:Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;
+    iget-object v3, v1, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->entries:Ljava/util/List;
 
-    iget-object v2, v2, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->entries:Ljava/util/List;
+    invoke-interface {v3}, Ljava/util/List;->size()I
 
-    invoke-interface {v2}, Ljava/util/List;->size()I
+    move-result v3
 
-    move-result v2
+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
 
-    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    move-result-object v2
 
-    move-result-object v1
+    const-string v3, " enabled="
 
-    const-string v2, " enabled="
+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    move-result-object v2
 
-    move-result-object v1
+    iget-boolean v1, v1, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->enabled:Z
 
-    sget-object v2, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->current:Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;
-
-    iget-boolean v2, v2, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->enabled:Z
-
-    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Z)Ljava/lang/StringBuilder;
+    invoke-virtual {v2, v1}, Ljava/lang/StringBuilder;->append(Z)Ljava/lang/StringBuilder;
 
     move-result-object v1
 
@@ -794,13 +793,13 @@
 
     invoke-static {p0, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
 
-    .line 138
+    .line 144
     monitor-exit v0
 
-    .line 139
+    .line 145
     return-void
 
-    .line 138
+    .line 144
     :catchall_0
     move-exception p0
 
@@ -814,7 +813,7 @@
 .method private load()V
     .locals 12
 
-    .line 249
+    .line 260
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->preferences:Landroid/content/SharedPreferences;
 
     const-string v1, "entries"
@@ -825,7 +824,7 @@
 
     move-result-object v0
 
-    .line 250
+    .line 261
     invoke-virtual {v0}, Ljava/lang/String;->isEmpty()Z
 
     move-result v1
@@ -834,14 +833,14 @@
 
     return-void
 
-    .line 252
+    .line 263
     :cond_0
     :try_start_0
     new-instance v1, Lorg/json/JSONArray;
 
     invoke-direct {v1, v0}, Lorg/json/JSONArray;-><init>(Ljava/lang/String;)V
 
-    .line 253
+    .line 264
     const/4 v0, 0x0
 
     :goto_0
@@ -849,111 +848,176 @@
 
     move-result v2
 
-    if-ge v0, v2, :cond_1
+    if-ge v0, v2, :cond_4
 
-    .line 254
-    invoke-virtual {v1, v0}, Lorg/json/JSONArray;->getJSONObject(I)Lorg/json/JSONObject;
+    .line 265
+    invoke-virtual {v1, v0}, Lorg/json/JSONArray;->optJSONObject(I)Lorg/json/JSONObject;
 
     move-result-object v2
 
-    .line 255
+    .line 266
+    if-nez v2, :cond_1
+
+    goto :goto_1
+
+    .line 267
+    :cond_1
+    const-string v3, "text"
+
+    invoke-virtual {v2, v3}, Lorg/json/JSONObject;->optString(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v7
+
+    .line 268
+    invoke-virtual {v7}, Ljava/lang/String;->isEmpty()Z
+
+    move-result v3
+
+    if-nez v3, :cond_3
+
+    const-string v3, "null"
+
+    invoke-virtual {v3, v7}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v3
+
+    if-eqz v3, :cond_2
+
+    goto :goto_1
+
+    .line 269
+    :cond_2
+    const-string v3, "id"
+
+    invoke-virtual {v2, v3}, Lorg/json/JSONObject;->optLong(Ljava/lang/String;)J
+
+    move-result-wide v5
+
+    .line 270
     iget-object v3, p0, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->entries:Ljava/util/List;
 
     new-instance v4, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;
 
-    const-string v5, "id"
-
-    .line 256
-    invoke-virtual {v2, v5}, Lorg/json/JSONObject;->optLong(Ljava/lang/String;)J
-
-    move-result-wide v5
-
-    const-string v7, "text"
-
-    .line 257
-    invoke-virtual {v2, v7}, Lorg/json/JSONObject;->optString(Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v7
-
     const-string v8, "time"
 
-    .line 258
+    .line 273
     invoke-virtual {v2, v8}, Lorg/json/JSONObject;->optLong(Ljava/lang/String;)J
 
     move-result-wide v8
 
     const-string v10, "pinned"
 
-    .line 259
+    .line 274
     invoke-virtual {v2, v10}, Lorg/json/JSONObject;->optBoolean(Ljava/lang/String;)Z
 
     move-result v10
 
     const-string v11, "sensitive"
 
-    .line 260
+    .line 275
     invoke-virtual {v2, v11}, Lorg/json/JSONObject;->optBoolean(Ljava/lang/String;)Z
 
     move-result v11
 
     invoke-direct/range {v4 .. v11}, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;-><init>(JLjava/lang/String;JZZ)V
 
-    .line 255
+    .line 270
     invoke-interface {v3, v4}, Ljava/util/List;->add(Ljava/lang/Object;)Z
+
+    .line 276
+    iget-wide v2, p0, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->lastId:J
+
+    cmp-long v4, v5, v2
+
+    if-lez v4, :cond_3
+
+    iput-wide v5, p0, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->lastId:J
     :try_end_0
     .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
 
-    .line 253
+    .line 264
+    :cond_3
+    :goto_1
     add-int/lit8 v0, v0, 0x1
 
     goto :goto_0
 
-    .line 264
-    :cond_1
-    goto :goto_1
+    .line 280
+    :cond_4
+    goto :goto_2
 
-    .line 262
+    .line 278
     :catch_0
     move-exception v0
 
-    .line 263
+    .line 279
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->entries:Ljava/util/List;
 
     invoke-interface {v0}, Ljava/util/List;->clear()V
 
-    .line 265
-    :goto_1
+    .line 281
+    :goto_2
     return-void
 .end method
 
+.method private nextId(J)J
+    .locals 4
+
+    .line 230
+    iget-wide v0, p0, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->lastId:J
+
+    const-wide/16 v2, 0x1
+
+    add-long/2addr v0, v2
+
+    invoke-static {p1, p2, v0, v1}, Ljava/lang/Math;->max(JJ)J
+
+    move-result-wide p1
+
+    iput-wide p1, p0, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->lastId:J
+
+    .line 231
+    iget-wide p1, p0, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->lastId:J
+
+    return-wide p1
+.end method
+
 .method private static normalizeCapacity(I)I
-    .locals 1
+    .locals 2
 
-    .line 113
-    if-lez p0, :cond_1
+    .line 118
+    const/16 v0, 0x14
 
-    const/16 v0, 0x1f4
+    if-eq p0, v0, :cond_1
 
-    if-le p0, v0, :cond_0
+    const/16 v0, 0x32
+
+    if-eq p0, v0, :cond_1
+
+    const/16 v1, 0x64
+
+    if-eq p0, v1, :cond_1
+
+    const/16 v1, 0xc8
+
+    if-ne p0, v1, :cond_0
 
     goto :goto_0
 
-    .line 114
+    .line 119
     :cond_0
-    return p0
+    return v0
 
-    .line 113
+    .line 118
     :cond_1
     :goto_0
-    const/16 p0, 0x32
-
     return p0
 .end method
 
-.method private prune(J)V
+.method private prune(J)Z
     .locals 8
 
-    .line 225
+    .line 235
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->preferences:Landroid/content/SharedPreferences;
 
     const-string v1, "retention_ms"
@@ -964,10 +1028,10 @@
 
     move-result-wide v0
 
-    .line 226
+    .line 236
     nop
 
-    .line 227
+    .line 237
     const-wide/16 v2, 0x0
 
     const/4 v4, 0x1
@@ -978,7 +1042,7 @@
 
     if-lez v6, :cond_1
 
-    .line 228
+    .line 238
     iget-object v2, p0, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->entries:Ljava/util/List;
 
     invoke-interface {v2}, Ljava/util/List;->size()I
@@ -990,7 +1054,7 @@
     :goto_0
     if-ltz v2, :cond_1
 
-    .line 229
+    .line 239
     iget-object v3, p0, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->entries:Ljava/util/List;
 
     invoke-interface {v3, v2}, Ljava/util/List;->get(I)Ljava/lang/Object;
@@ -999,7 +1063,7 @@
 
     check-cast v3, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;
 
-    .line 230
+    .line 240
     iget-boolean v6, v3, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;->pinned:Z
 
     if-nez v6, :cond_0
@@ -1012,21 +1076,21 @@
 
     if-lez v3, :cond_0
 
-    .line 231
+    .line 241
     iget-object v3, p0, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->entries:Ljava/util/List;
 
     invoke-interface {v3, v2}, Ljava/util/List;->remove(I)Ljava/lang/Object;
 
-    .line 232
+    .line 242
     const/4 v5, 0x1
 
-    .line 228
+    .line 238
     :cond_0
     add-int/lit8 v2, v2, -0x1
 
     goto :goto_0
 
-    .line 236
+    .line 246
     :cond_1
     iget-object p1, p0, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->entries:Ljava/util/List;
 
@@ -1038,7 +1102,7 @@
 
     if-le p1, p2, :cond_3
 
-    .line 237
+    .line 247
     iget-object p1, p0, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->entries:Ljava/util/List;
 
     invoke-interface {p1}, Ljava/util/List;->size()I
@@ -1060,7 +1124,7 @@
 
     if-le p2, v0, :cond_3
 
-    .line 239
+    .line 249
     iget-object p2, p0, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->entries:Ljava/util/List;
 
     invoke-interface {p2, p1}, Ljava/util/List;->get(I)Ljava/lang/Object;
@@ -1073,41 +1137,41 @@
 
     if-nez p2, :cond_2
 
-    .line 240
+    .line 250
     iget-object p2, p0, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->entries:Ljava/util/List;
 
     invoke-interface {p2, p1}, Ljava/util/List;->remove(I)Ljava/lang/Object;
 
-    .line 241
+    .line 251
     const/4 v5, 0x1
 
-    .line 238
+    .line 248
     :cond_2
     add-int/lit8 p1, p1, -0x1
 
     goto :goto_1
 
-    .line 245
+    .line 255
     :cond_3
     if-eqz v5, :cond_4
 
     invoke-direct {p0}, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->save()V
 
-    .line 246
+    .line 256
     :cond_4
-    return-void
+    return v5
 .end method
 
 .method private save()V
     .locals 7
 
-    .line 269
+    .line 285
     :try_start_0
     new-instance v0, Lorg/json/JSONArray;
 
     invoke-direct {v0}, Lorg/json/JSONArray;-><init>()V
 
-    .line 270
+    .line 286
     iget-object v1, p0, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->entries:Ljava/util/List;
 
     invoke-interface {v1}, Ljava/util/List;->iterator()Ljava/util/Iterator;
@@ -1127,53 +1191,53 @@
 
     check-cast v2, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;
 
-    .line 271
+    .line 287
     new-instance v3, Lorg/json/JSONObject;
 
     invoke-direct {v3}, Lorg/json/JSONObject;-><init>()V
 
-    .line 272
+    .line 288
     const-string v4, "id"
 
     iget-wide v5, v2, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;->id:J
 
     invoke-virtual {v3, v4, v5, v6}, Lorg/json/JSONObject;->put(Ljava/lang/String;J)Lorg/json/JSONObject;
 
-    .line 273
+    .line 289
     const-string v4, "text"
 
     iget-object v5, v2, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;->text:Ljava/lang/String;
 
     invoke-virtual {v3, v4, v5}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
 
-    .line 274
+    .line 290
     const-string v4, "time"
 
     iget-wide v5, v2, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;->time:J
 
     invoke-virtual {v3, v4, v5, v6}, Lorg/json/JSONObject;->put(Ljava/lang/String;J)Lorg/json/JSONObject;
 
-    .line 275
+    .line 291
     const-string v4, "pinned"
 
     iget-boolean v5, v2, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;->pinned:Z
 
     invoke-virtual {v3, v4, v5}, Lorg/json/JSONObject;->put(Ljava/lang/String;Z)Lorg/json/JSONObject;
 
-    .line 276
+    .line 292
     const-string v4, "sensitive"
 
     iget-boolean v2, v2, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;->sensitive:Z
 
     invoke-virtual {v3, v4, v2}, Lorg/json/JSONObject;->put(Ljava/lang/String;Z)Lorg/json/JSONObject;
 
-    .line 277
+    .line 293
     invoke-virtual {v0, v3}, Lorg/json/JSONArray;->put(Ljava/lang/Object;)Lorg/json/JSONArray;
 
-    .line 278
+    .line 294
     goto :goto_0
 
-    .line 279
+    .line 295
     :cond_0
     iget-object v1, p0, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->preferences:Landroid/content/SharedPreferences;
 
@@ -1195,14 +1259,14 @@
     :try_end_0
     .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
 
-    .line 282
+    .line 298
     goto :goto_1
 
-    .line 280
+    .line 296
     :catch_0
     move-exception v0
 
-    .line 283
+    .line 299
     :goto_1
     return-void
 .end method
@@ -1218,10 +1282,10 @@
         }
     .end annotation
 
-    .line 142
+    .line 148
     sget-object v0, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->current:Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;
 
-    .line 143
+    .line 149
     if-nez v0, :cond_0
 
     new-instance v0, Ljava/util/ArrayList;
@@ -1230,19 +1294,19 @@
 
     return-object v0
 
-    .line 144
+    .line 150
     :cond_0
     monitor-enter v0
 
-    .line 145
+    .line 151
     :try_start_0
     invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
 
     move-result-wide v1
 
-    invoke-direct {v0, v1, v2}, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->prune(J)V
+    invoke-direct {v0, v1, v2}, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->prune(J)Z
 
-    .line 146
+    .line 152
     new-instance v1, Ljava/util/ArrayList;
 
     iget-object v2, v0, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->entries:Ljava/util/List;
@@ -1253,7 +1317,7 @@
 
     return-object v1
 
-    .line 147
+    .line 153
     :catchall_0
     move-exception v1
 
@@ -1267,14 +1331,14 @@
 .method private syncListener()V
     .locals 2
 
-    .line 118
+    .line 123
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->clipboardManager:Landroid/content/ClipboardManager;
 
     if-nez v0, :cond_0
 
     return-void
 
-    .line 119
+    .line 124
     :cond_0
     iget-boolean v0, p0, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->enabled:Z
 
@@ -1284,21 +1348,21 @@
 
     if-nez v0, :cond_1
 
-    .line 120
+    .line 125
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->clipboardManager:Landroid/content/ClipboardManager;
 
     iget-object v1, p0, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->listener:Landroid/content/ClipboardManager$OnPrimaryClipChangedListener;
 
     invoke-virtual {v0, v1}, Landroid/content/ClipboardManager;->addPrimaryClipChangedListener(Landroid/content/ClipboardManager$OnPrimaryClipChangedListener;)V
 
-    .line 121
+    .line 126
     const/4 v0, 0x1
 
     iput-boolean v0, p0, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->listening:Z
 
     goto :goto_0
 
-    .line 122
+    .line 127
     :cond_1
     iget-boolean v0, p0, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->enabled:Z
 
@@ -1308,19 +1372,19 @@
 
     if-eqz v0, :cond_2
 
-    .line 123
+    .line 128
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->clipboardManager:Landroid/content/ClipboardManager;
 
     iget-object v1, p0, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->listener:Landroid/content/ClipboardManager$OnPrimaryClipChangedListener;
 
     invoke-virtual {v0, v1}, Landroid/content/ClipboardManager;->removePrimaryClipChangedListener(Landroid/content/ClipboardManager$OnPrimaryClipChangedListener;)V
 
-    .line 124
+    .line 129
     const/4 v0, 0x0
 
     iput-boolean v0, p0, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->listening:Z
 
-    .line 126
+    .line 131
     :cond_2
     :goto_0
     return-void
@@ -1329,19 +1393,19 @@
 .method public static togglePin(J)V
     .locals 12
 
-    .line 151
+    .line 157
     sget-object v1, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->current:Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;
 
-    .line 152
+    .line 158
     if-nez v1, :cond_0
 
     return-void
 
-    .line 153
+    .line 159
     :cond_0
     monitor-enter v1
 
-    .line 154
+    .line 160
     const/4 v0, 0x0
 
     const/4 v2, 0x0
@@ -1354,9 +1418,9 @@
 
     move-result v3
 
-    if-ge v2, v3, :cond_3
+    if-ge v2, v3, :cond_4
 
-    .line 155
+    .line 161
     iget-object v3, v1, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->entries:Ljava/util/List;
 
     invoke-interface {v3, v2}, Ljava/util/List;->get(I)Ljava/lang/Object;
@@ -1365,19 +1429,19 @@
 
     check-cast v3, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;
 
-    .line 156
+    .line 162
     iget-wide v4, v3, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;->id:J
 
     cmp-long v6, v4, p0
 
     if-eqz v6, :cond_1
 
-    .line 154
+    .line 160
     add-int/lit8 v2, v2, 0x1
 
     goto :goto_0
 
-    .line 157
+    .line 163
     :cond_1
     iget-object p0, v1, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->entries:Ljava/util/List;
 
@@ -1409,22 +1473,33 @@
 
     invoke-interface {p0, v2, v4}, Ljava/util/List;->set(ILjava/lang/Object;)Ljava/lang/Object;
 
-    .line 159
+    .line 165
+    invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
+
+    move-result-wide p0
+
+    invoke-direct {v1, p0, p1}, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->prune(J)Z
+
+    move-result p0
+
+    if-nez p0, :cond_3
+
     invoke-direct {v1}, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->save()V
 
-    .line 160
-    monitor-exit v1
-
-    return-void
-
-    .line 162
+    .line 166
     :cond_3
     monitor-exit v1
 
-    .line 163
     return-void
 
-    .line 162
+    .line 168
+    :cond_4
+    monitor-exit v1
+
+    .line 169
+    return-void
+
+    .line 168
     :catchall_0
     move-exception v0
 

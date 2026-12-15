@@ -195,7 +195,7 @@
     <string name="modern_settings_quick_bar_text_editing">Text editing</string>
     <string name="modern_settings_quick_bar_floating">Floating keyboard</string>
     <string name="modern_settings_quick_bar_clipboard">Clipboard</string>
-    <string name="modern_settings_quick_bar_settings_link">Quick toolbar settings</string>
+    <string name="modern_settings_quick_bar_settings_link">Toolbar shortcut settings</string>
     <string name="modern_settings_clipboard_title">Clipboard</string>
     <string name="modern_settings_clipboard_enabled_title">Record clipboard history</string>
     <string name="modern_settings_clipboard_retention_title">Keep history for</string>
@@ -210,7 +210,7 @@
     <string name="modern_settings_clipboard_capacity_200">200 clips</string>
     <string name="modern_settings_clipboard_clear_title">Clear clipboard history</string>
     <string name="modern_settings_clipboard_clear_confirm_title">Clear clipboard history?</string>
-    <string name="modern_settings_clipboard_clear_confirm_message">All history, including pinned items, will be deleted.</string>
+    <string name="modern_settings_clipboard_clear_confirm_message">All history, including pinned items, will be deleted and cannot be restored.</string>
     <string name="modern_settings_clipboard_clear_confirm_action">Clear</string>
     <string name="modern_settings_quick_bar_limit">Up to %1$d at a time</string>
     <string name="modern_settings_quick_bar_move_up">Move %1$s up</string>

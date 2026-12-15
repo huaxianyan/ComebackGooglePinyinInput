@@ -1,6 +1,7 @@
 package com.google.android.inputmethod.pinyin.modernsettings.compose
 
 import android.content.Context
+import android.content.SharedPreferences
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
@@ -18,6 +19,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -50,7 +52,7 @@ internal fun ClipboardSettingsScreen(onNavigateBack: () -> Unit, onOpenQuickBar:
     var capacity by remember {
         mutableIntStateOf(preferences.getInt(CAPACITY_KEY, DEFAULT_CAPACITY))
     }
-    var confirmClear by remember { mutableStateOf(false) }
+    var confirmClear by rememberSaveable { mutableStateOf(false) }
     val retentionValues = listOf(3_600_000L, 21_600_000L, 86_400_000L, 0L)
     val retentionLabels = listOf(
         stringResource(R.string.modern_settings_clipboard_retention_1h),
@@ -108,6 +110,7 @@ internal fun ClipboardSettingsScreen(onNavigateBack: () -> Unit, onOpenQuickBar:
                         val value = retentionValues[index]
                         retention = value
                         preferences.edit().putLong(RETENTION_KEY, value).apply()
+                        trimStoredHistory(preferences, value, capacity)
                     },
                 )
             }
@@ -121,6 +124,7 @@ internal fun ClipboardSettingsScreen(onNavigateBack: () -> Unit, onOpenQuickBar:
                         val value = capacityValues[index]
                         capacity = value
                         preferences.edit().putInt(CAPACITY_KEY, value).apply()
+                        trimStoredHistory(preferences, retention, value)
                     },
                 )
             }
@@ -161,4 +165,15 @@ internal fun ClipboardSettingsScreen(onNavigateBack: () -> Unit, onOpenQuickBar:
             },
         )
     }
+}
+
+private fun trimStoredHistory(
+    preferences: SharedPreferences,
+    retentionMs: Long,
+    capacity: Int,
+) {
+    val raw = preferences.getString(ENTRIES_KEY, null) ?: return
+    if (raw.isEmpty()) return
+    val pruned = pruneClipboardEntries(raw, retentionMs, capacity, System.currentTimeMillis())
+    if (pruned != raw) preferences.edit().putString(ENTRIES_KEY, pruned).apply()
 }

@@ -207,7 +207,7 @@
     <string name="modern_settings_clipboard_capacity_200">200 条</string>
     <string name="modern_settings_clipboard_clear_title">清空剪贴板历史</string>
     <string name="modern_settings_clipboard_clear_confirm_title">清空剪贴板历史？</string>
-    <string name="modern_settings_clipboard_clear_confirm_message">将删除全部历史记录，包括已固定的条目。</string>
+    <string name="modern_settings_clipboard_clear_confirm_message">将删除全部历史记录，包括已固定的条目，清空后无法恢复。</string>
     <string name="modern_settings_clipboard_clear_confirm_action">清空</string>
     <string name="modern_settings_quick_bar_limit">最多同时开启 %1$d 个</string>
     <string name="modern_settings_quick_bar_move_up">把 %1$s 上移</string>

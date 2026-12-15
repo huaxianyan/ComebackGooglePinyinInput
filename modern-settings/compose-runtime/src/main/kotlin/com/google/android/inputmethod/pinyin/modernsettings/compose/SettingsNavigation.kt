@@ -47,7 +47,9 @@ internal object SettingsRouteStack {
 
     fun push(path: String, destination: SettingsRoute): String {
         require(destination != SettingsRoute.Home)
-        return decode(path).joinToString("/") { it.name } + "/" + destination.name
+        val routes = decode(path)
+        if (routes.last() == destination) return routes.joinToString("/") { it.name }
+        return routes.joinToString("/") { it.name } + "/" + destination.name
     }
 
     fun pop(path: String): String {
