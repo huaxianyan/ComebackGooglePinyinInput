@@ -40,6 +40,7 @@ public final class AccessPointsOrder {
         "access_point_theme_setting",
         "access_point_one_handed",
         "access_point_floating",
+        "access_point_clipboard",
         "access_point_textediting",
         "access_point_settings",
     };

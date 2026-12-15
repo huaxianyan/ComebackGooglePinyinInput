@@ -113,3 +113,98 @@ def _add_drawable(decoded: Path) -> None:
     target = decoded / "res/drawable" / f"{DRAWABLE}.xml"
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(VECTOR, encoding="utf-8")
+
+
+CLIPBOARD_STRING_ID = "id_access_point_clipboard"
+CLIPBOARD_STRING_LABEL = "label_access_point_clipboard"
+CLIPBOARD_STRING_DESC = "access_point_clipboard_content_desc"
+CLIPBOARD_STYLE = "ClipboardAccessPoint"
+CLIPBOARD_DRAWABLE = "ic_access_point_clipboard"
+
+CLIPBOARD_VECTOR = """<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M9,4.2H15V6.6H9Z" />
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M15,5.2H17.2Q19.4,5.2 19.4,7.4V18.6Q19.4,20.8 17.2,20.8H6.8Q4.6,20.8 4.6,18.6V7.4Q4.6,5.2 6.8,5.2H9" />
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.6"
+        android:strokeLineCap="round"
+        android:pathData="M8.4,10.6H15.6M8.4,13.8H15.6M8.4,17H13.2" />
+</vector>
+"""
+
+
+def apply_clipboard_access_point(decoded: Path) -> None:
+    """Adds the clipboard entry next to the floating-keyboard entry."""
+    values = decoded / "res/values"
+
+    _add_clipboard_strings(values / "strings.xml")
+    _add_clipboard_style(values / "styles.xml")
+    _add_clipboard_to_init_array(values / "arrays.xml")
+    _add_clipboard_drawable(decoded)
+
+
+def _add_clipboard_strings(path: Path) -> None:
+    source = path.read_text(encoding="utf-8")
+    if CLIPBOARD_STRING_ID in source:
+        return
+    anchor = f'    <string name="{STRING_DESC}">悬浮键盘</string>' + NL
+    if anchor not in source:
+        raise SystemExit("strings.xml: floating content desc anchor missing")
+    addition = (
+        anchor
+        + f'    <string name="{CLIPBOARD_STRING_ID}">access_point_clipboard</string>' + NL
+        + f'    <string name="{CLIPBOARD_STRING_LABEL}">剪贴板</string>' + NL
+        + f'    <string name="{CLIPBOARD_STRING_DESC}">剪贴板</string>' + NL
+    )
+    path.write_text(source.replace(anchor, addition, 1), encoding="utf-8")
+
+
+def _add_clipboard_style(path: Path) -> None:
+    source = path.read_text(encoding="utf-8")
+    if f'name="{CLIPBOARD_STYLE}"' in source:
+        return
+    anchor = '    <style name="MoreAccessPoints">' + NL
+    if anchor not in source:
+        raise SystemExit("styles.xml: MoreAccessPoints anchor missing")
+    style = (
+        f'    <style name="{CLIPBOARD_STYLE}">' + NL
+        + f'        <item name="apStringId">@string/{CLIPBOARD_STRING_ID}</item>' + NL
+        + f'        <item name="apIcon">@drawable/{CLIPBOARD_DRAWABLE}</item>' + NL
+        + f'        <item name="apLabel">@string/{CLIPBOARD_STRING_LABEL}</item>' + NL
+        + f'        <item name="apContentDescription">@string/{CLIPBOARD_STRING_DESC}</item>' + NL
+        + "    </style>" + NL
+        + anchor
+    )
+    path.write_text(source.replace(anchor, style, 1), encoding="utf-8")
+
+
+def _add_clipboard_to_init_array(path: Path) -> None:
+    source = path.read_text(encoding="utf-8")
+    if f"@style/{CLIPBOARD_STYLE}" in source:
+        return
+    anchor = f"        <item>@style/{STYLE}</item>" + NL
+    if anchor not in source:
+        raise SystemExit("arrays.xml: FloatingAccessPoint anchor missing")
+    addition = anchor + f"        <item>@style/{CLIPBOARD_STYLE}</item>" + NL
+    path.write_text(source.replace(anchor, addition, 1), encoding="utf-8")
+
+
+def _add_clipboard_drawable(decoded: Path) -> None:
+    target = decoded / "res/drawable" / f"{CLIPBOARD_DRAWABLE}.xml"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(CLIPBOARD_VECTOR, encoding="utf-8")

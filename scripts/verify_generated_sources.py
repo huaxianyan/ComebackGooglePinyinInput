@@ -30,6 +30,9 @@ JOBS = [
             PKG / "ClipboardDismissAlign.java",
             PKG / "AccessPointsOrder.java",
             PKG / "FloatingAccessPointHandler.java",
+            PKG / "ClipboardHistoryCompat.java",
+            PKG / "ClipboardPanelCompat.java",
+            PKG / "ClipboardAccessPointHandler.java",
         ],
         "output_dir": OUT,
         "classes": [
@@ -40,6 +43,9 @@ JOBS = [
             "ClipboardDismissAlign",
             "AccessPointsOrder",
             "FloatingAccessPointHandler",
+            "ClipboardHistoryCompat",
+            "ClipboardPanelCompat",
+            "ClipboardAccessPointHandler",
         ],
     },
     {

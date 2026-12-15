@@ -24,6 +24,9 @@ COMPAT_CLASS_PREFIXES = (
     "FloatingKeyboardHandle",
     "AccessPointsOrder",
     "FloatingAccessPointHandler",
+    "ClipboardHistoryCompat",
+    "ClipboardPanelCompat",
+    "ClipboardAccessPointHandler",
 )
 FORMAL_APPLICATION_ID = "com.google.android.inputmethod.pinyin.compat"
 
@@ -58,6 +61,10 @@ _COLLAPSE_BRIDGE = """.method public collapseAccessPoints()V
 _REGISTER = """    iget-object v7, p0, Lcom/google/android/apps/inputmethod/libs/framework/core/GoogleInputMethodService;->a:Lcom/google/android/apps/inputmethod/libs/framework/core/AccessPointsManager;
 
     invoke-static {p0, v7}, Lcom/google/android/inputmethod/pinyin/FloatingAccessPointHandler;->register(Landroid/content/Context;Lcom/google/android/apps/inputmethod/libs/framework/core/AccessPointsManager;)V
+
+    invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->install(Landroid/content/Context;)V
+
+    invoke-static {p0, v7}, Lcom/google/android/inputmethod/pinyin/ClipboardAccessPointHandler;->register(Landroid/content/Context;Lcom/google/android/apps/inputmethod/libs/framework/core/AccessPointsManager;)V
 
 """
 
@@ -3766,6 +3773,8 @@ def apply(
     from floating_toolbar_patches import apply_floating_toolbar
     apply_floating_toolbar(decoded)
     apply_floating_access_point(decoded)
+    from access_point_patches import apply_clipboard_access_point
+    apply_clipboard_access_point(decoded)
 
     # The bar only renders the entry; a tap needs a handler to claim its id. Registered where the
     # stock service finishes building its access point manager, so the instance already exists.

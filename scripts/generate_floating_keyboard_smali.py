@@ -27,6 +27,9 @@ SOURCES = [
     ROOT / f"patches/java/{PACKAGE_DIR}/ClipboardDismissAlign.java",
     ROOT / f"patches/java/{PACKAGE_DIR}/AccessPointsOrder.java",
     ROOT / f"patches/java/{PACKAGE_DIR}/FloatingAccessPointHandler.java",
+    ROOT / f"patches/java/{PACKAGE_DIR}/ClipboardHistoryCompat.java",
+    ROOT / f"patches/java/{PACKAGE_DIR}/ClipboardPanelCompat.java",
+    ROOT / f"patches/java/{PACKAGE_DIR}/ClipboardAccessPointHandler.java",
 ]
 OUTPUT_DIR = ROOT / "patches/smali"
 # Anonymous and nested classes compile to their own files; copying only the top level class leaves
@@ -39,6 +42,9 @@ SMALI_PREFIXES = [
     "ClipboardDismissAlign",
     "AccessPointsOrder",
     "FloatingAccessPointHandler",
+    "ClipboardHistoryCompat",
+    "ClipboardPanelCompat",
+    "ClipboardAccessPointHandler",
 ]
 
 # Only the contract the handler implements: enough for javac, never packaged.

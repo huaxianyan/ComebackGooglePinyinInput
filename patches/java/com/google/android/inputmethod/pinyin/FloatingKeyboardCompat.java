@@ -274,6 +274,7 @@ public final class FloatingKeyboardCompat {
      */
     public static boolean onBackKey(int keyCode) {
         if (keyCode != KeyEvent.KEYCODE_BACK) return false;
+        if (ClipboardPanelCompat.hide()) return true;
         View area = currentCard;
         if (!editing || area == null) return false;
         exitEditMode(area.getRootView(), area);
@@ -1764,6 +1765,7 @@ public final class FloatingKeyboardCompat {
      * <p>A theme change is reached through the theme picker, which hides the keyboard first.
      */
     public static void onKeyboardHidden() {
+        ClipboardPanelCompat.hide();
         detachSnapshotCover();
         snapshotBitmap = null;
         cancelGestures();
