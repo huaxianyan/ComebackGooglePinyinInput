@@ -161,6 +161,12 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.keyboardAppearanceSe
         )
     }
     item {
+        SettingsNavigationRow(
+            title = stringResource(R.string.modern_settings_clipboard_title),
+            onClick = { navigateTo(SettingsRoute.Clipboard) },
+        )
+    }
+    item {
         DiscreteSettingsSlider(
             title = legacyString(
                 "setting_keyboard_height_ratio_title",

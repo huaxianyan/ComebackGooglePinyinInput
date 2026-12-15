@@ -193,6 +193,13 @@
     <string name="modern_settings_quick_bar_text_editing">Text editing</string>
     <string name="modern_settings_quick_bar_floating">Floating keyboard</string>
     <string name="modern_settings_quick_bar_clipboard">Clipboard</string>
+    <string name="modern_settings_clipboard_title">Clipboard</string>
+    <string name="modern_settings_clipboard_retention_title">Keep history for</string>
+    <string name="modern_settings_clipboard_retention_1h">1 hour</string>
+    <string name="modern_settings_clipboard_retention_6h">6 hours</string>
+    <string name="modern_settings_clipboard_retention_24h">24 hours</string>
+    <string name="modern_settings_clipboard_retention_forever">Always keep</string>
+    <string name="modern_settings_clipboard_clear_title">Clear clipboard history</string>
     <string name="modern_settings_quick_bar_limit">Up to %1$d at a time</string>
     <string name="modern_settings_quick_bar_move_up">Move %1$s up</string>
     <string name="modern_settings_quick_bar_move_down">Move %1$s down</string>

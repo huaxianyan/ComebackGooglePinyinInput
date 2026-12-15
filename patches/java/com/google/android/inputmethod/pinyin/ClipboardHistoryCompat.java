@@ -23,10 +23,11 @@ import java.util.List;
 public final class ClipboardHistoryCompat {
     private static final String PREFERENCES = "clipboard_history_preferences";
     private static final String KEY_ENTRIES = "entries";
+    private static final String KEY_RETENTION = "retention_ms";
     private static final String TAG = "ClipboardHistory";
 
-    /** KEEP IN SYNC with the retention option in the settings screen once that exists. */
-    private static final long MAX_AGE_MS = 60 * 60 * 1000L;
+    /** Matches ClipboardSettingsScreen.DEFAULT_RETENTION_MS; 0 means keep until cleared. */
+    private static final long DEFAULT_RETENTION_MS = 60 * 60 * 1000L;
     private static final int MAX_ENTRIES = 50;
     private static final String EXTRA_IS_SENSITIVE = "android.content.extra.IS_SENSITIVE";
 
@@ -60,11 +61,26 @@ public final class ClipboardHistoryCompat {
         }
     }
 
+    private final SharedPreferences.OnSharedPreferenceChangeListener preferenceListener =
+            new SharedPreferences.OnSharedPreferenceChangeListener() {
+                @Override public void onSharedPreferenceChanged(
+                        SharedPreferences sharedPreferences, String key) {
+                    if (!KEY_ENTRIES.equals(key)) return;
+                    String raw = sharedPreferences.getString(KEY_ENTRIES, "");
+                    if (raw == null || raw.isEmpty() || "[]".equals(raw)) {
+                        synchronized (ClipboardHistoryCompat.this) {
+                            entries.clear();
+                        }
+                    }
+                }
+            };
+
     private ClipboardHistoryCompat(Context context) {
         this.context = context.getApplicationContext();
         this.clipboardManager =
                 (ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
         this.preferences = context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE);
+        this.preferences.registerOnSharedPreferenceChangeListener(preferenceListener);
         load();
     }
 
@@ -165,12 +181,15 @@ public final class ClipboardHistoryCompat {
     }
 
     private void prune(long now) {
+        long retention = preferences.getLong(KEY_RETENTION, DEFAULT_RETENTION_MS);
         boolean changed = false;
-        for (int index = entries.size() - 1; index >= 0; index--) {
-            Entry entry = entries.get(index);
-            if (!entry.pinned && now - entry.time > MAX_AGE_MS) {
-                entries.remove(index);
-                changed = true;
+        if (retention > 0) {
+            for (int index = entries.size() - 1; index >= 0; index--) {
+                Entry entry = entries.get(index);
+                if (!entry.pinned && now - entry.time > retention) {
+                    entries.remove(index);
+                    changed = true;
+                }
             }
         }
         if (entries.size() > MAX_ENTRIES) {
