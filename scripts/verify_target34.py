@@ -15,6 +15,7 @@ FLAGS_REGISTER = (
     "->registerReceiver(Landroid/content/BroadcastReceiver;"
     "Landroid/content/IntentFilter;I)Landroid/content/Intent;"
 )
+CLIPBOARD_PANEL = "com/google/android/inputmethod/pinyin/ClipboardPanelCompat.smali"
 EXPECTED_TWO_ARG_COUNTS = {
     "acz.smali": 2,  # ACTION_POWER_CONNECTED and sticky BATTERY_CHANGED
     "anw.smali": 1,  # USER_UNLOCKED
@@ -54,10 +55,10 @@ def main() -> None:
             "Unexpected two-argument dynamic receiver sites. "
             f"Expected {EXPECTED_TWO_ARG_COUNTS}, got {actual_two_arg}"
         )
-    if flags_sites != ["btp.smali"]:
+    if sorted(flags_sites) != sorted(["btp.smali", CLIPBOARD_PANEL]):
         raise RuntimeError(
-            "Expected exactly one flagged dynamic receiver in btp.smali; "
-            f"got {flags_sites}"
+            "Expected flagged dynamic receivers only in btp.smali and "
+            f"ClipboardPanelCompat.smali; got {flags_sites}"
         )
 
     btp = (smali / "btp.smali").read_text(encoding="utf-8")
@@ -74,6 +75,23 @@ def main() -> None:
         raise RuntimeError(
             "GServices receiver compatibility patch is incomplete: "
             + ", ".join(missing)
+        )
+
+    panel = (smali / CLIPBOARD_PANEL).read_text(encoding="utf-8", errors="ignore")
+    panel_required = (
+        "DEBUG_CLIPBOARD",
+        "Landroid/os/Build$VERSION;->SDK_INT:I",
+        "const/16 v",
+        "0x21",
+        "const/4 v",
+        "0x2",
+        FLAGS_REGISTER,
+    )
+    panel_missing = [fragment for fragment in panel_required if fragment not in panel]
+    if panel_missing:
+        raise RuntimeError(
+            "Clipboard debug receiver compatibility patch is incomplete: "
+            + ", ".join(panel_missing)
         )
 
     # The only raw DexFile.loadDex call is the bundled legacy multidex
@@ -99,9 +117,10 @@ def main() -> None:
 
     print(
         "Android 14 invariants verified: GServices receiver uses "
-        "RECEIVER_EXPORTED on API 33+ with a legacy fallback; all other "
-        "dynamic receivers are system-broadcast sites; no API-34 dynamic "
-        "DexClassLoader path was introduced"
+        "RECEIVER_EXPORTED on API 33+ with a legacy fallback; the debug-only "
+        "clipboard receiver registers with RECEIVER_EXPORTED on API 33+; "
+        "all other dynamic receivers are system-broadcast sites; no API-34 "
+        "dynamic DexClassLoader path was introduced"
     )
 
 

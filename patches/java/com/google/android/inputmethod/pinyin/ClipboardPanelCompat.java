@@ -95,12 +95,9 @@ public final class ClipboardPanelCompat {
         };
         IntentFilter filter = new IntentFilter(
                 "com.google.android.inputmethod.pinyin.DEBUG_CLIPBOARD");
+        if (Build.VERSION.SDK_INT < 33) return;
         Context app = context.getApplicationContext();
-        if (Build.VERSION.SDK_INT >= 33) {
-            app.registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED);
-        } else {
-            app.registerReceiver(receiver, filter);
-        }
+        app.registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED);
         android.util.Log.i(TAG, "debug trigger installed");
     }
 

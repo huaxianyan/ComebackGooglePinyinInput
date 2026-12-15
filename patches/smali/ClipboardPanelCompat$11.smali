@@ -30,7 +30,7 @@
         }
     .end annotation
 
-    .line 624
+    .line 621
     iput-object p1, p0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$11;->val$entry:Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -43,14 +43,14 @@
 .method public onClick(Landroid/view/View;)V
     .locals 5
 
-    .line 626
+    .line 623
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->access$400()Z
 
     move-result v0
 
     if-eqz v0, :cond_1
 
-    .line 627
+    .line 624
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->access$300()Ljava/util/Set;
 
     move-result-object v0
@@ -83,7 +83,7 @@
 
     invoke-interface {v0, v1}, Ljava/util/Set;->add(Ljava/lang/Object;)Z
 
-    .line 628
+    .line 625
     :cond_0
     invoke-virtual {p1}, Landroid/view/View;->getContext()Landroid/content/Context;
 
@@ -91,10 +91,10 @@
 
     invoke-static {p1}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->access$500(Landroid/content/Context;)V
 
-    .line 629
+    .line 626
     return-void
 
-    .line 631
+    .line 628
     :cond_1
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->access$600()J
 
@@ -106,25 +106,25 @@
 
     if-eqz v4, :cond_2
 
-    .line 632
+    .line 629
     invoke-static {v2, v3}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->access$602(J)J
 
-    .line 633
+    .line 630
     invoke-virtual {p1}, Landroid/view/View;->getContext()Landroid/content/Context;
 
     move-result-object p1
 
     invoke-static {p1}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->access$500(Landroid/content/Context;)V
 
-    .line 634
+    .line 631
     return-void
 
-    .line 636
+    .line 633
     :cond_2
     iget-object p1, p0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$11;->val$entry:Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;
 
     invoke-static {p1}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->access$1100(Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;)V
 
-    .line 637
+    .line 634
     return-void
 .end method
