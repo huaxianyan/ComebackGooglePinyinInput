@@ -50,6 +50,7 @@
 
 - `feat/clipboard-panel` 已合并进 `master`（`a8342aaf`），后续提交 `62cc7cfa` 修正 `verify_target34.py` 门禁：面板的调试广播接收器在 API 33+ 用 `RECEIVER_EXPORTED` 三参注册，旧 API 跳过注册，门禁允许这处带标志的接收器并校验标志与 SDK 判断。
 - 推送 `master` 后 GitHub Actions 构建与全部门禁通过（run 49586738879）。
+- 后续修正单手模式面板范围（`6c164262`），CI run 49591343793 通过。
 
 ## 门禁
 
