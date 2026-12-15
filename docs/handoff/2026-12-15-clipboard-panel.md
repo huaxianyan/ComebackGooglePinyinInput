@@ -57,6 +57,7 @@
   - 敏感来源（API 36 设备）：夹具发布带 `EXTRA_IS_SENSITIVE` 的 16 字符剪贴，日志 `capture skip sensitive length=16`，历史未出现敏感文本；此前普通剪贴仍正常入库。
   - 备份排除：`aapt2 dump xmltree` 确认最终 APK 的 `AndroidManifest.xml` 带 `fullBackupContent` 与 `dataExtractionRules`，对应 `res/xml/clipboard_backup_rules.xml` 与 `res/xml/clipboard_data_extraction_rules.xml` 均排除 `sharedpref` 的 `clipboard_history_preferences.xml`。
   - 门禁与构建：四路评审后重建隔离审计包通过；`verify_clipboard_safety.py`、`verify_target34.py`（收紧后的结构化调试接收器校验）、`verify_generated_sources.py`、`verify_quick_bar_entries.py`、`verify_chinese_copywriting.py`、`verify_comment_language.py`、`verify_modern_settings_runtime.py`、`test_sensitive_clipboard_compat.py` 全部通过。
+  - 设置架构（真机脚本 `work/verify_enh_nav.py`）：首页顺序与「增强功能」四个入口正确；外观与布局不再包含悬浮键盘三行和快捷工具栏配置行，只剩主题、单手模式、快捷工具栏设置跳转行、键盘高度。从剪贴板、悬浮键盘、主题、外观与布局四处点击「快捷工具栏设置」均打开快捷工具栏页，按返回键回到各自来源页；`SettingsNavigationTest.quickBarJumpReturnsOriginPage` 同步覆盖返回栈。
 
 ## 范围外
 
@@ -111,4 +112,8 @@
 - `work/cp1/rc4.png`、`work/cp1/rc5.png`、`work/cp1/rc6.png`：面板清空确认、取消与清空后空状态
 - `work/cp1/ms2.png`、`work/cp1/ms4.png`：设置页剪贴板总开关与清空确认弹窗
 - `work/cp1/ms5.png`、`work/cp1/ms6.png`：设置页容量上限选项（50 条默认、切换 20 条）
-- `work/cp1/nav_input.png`：旧「输入设置」入口截图，已失效；新「增强功能」结构与快捷工具栏跳转待设备重连后补截图
+- `work/cp1/nav_input.png`：旧「输入设置」入口截图，已失效
+- `work/cp1/enh_home.png`：首页新增「增强功能」大类及顺序（输入设置 → 键盘 → 增强功能 → 词典与备份 → 其他）
+- `work/cp1/enh_page.png`：增强功能页（剪贴板、悬浮键盘、快捷工具栏、内联自动填充）
+- `work/cp1/enh_appearance.png`：外观与布局页只剩主题、单手模式、快捷工具栏设置跳转行、键盘高度
+- `work/cp1/enh_clipboard_jump.png`、`work/cp1/enh_floating_jump.png`、`work/cp1/enh_theme_jump.png`：剪贴板、悬浮键盘、主题页的快捷工具栏设置跳转入口
