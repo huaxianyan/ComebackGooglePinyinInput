@@ -106,6 +106,14 @@ def check_sensitive_rules(
         problems.append("ClipboardHistoryCompat must add and remove the clipboard listener")
     if 'ENABLED_KEY = "enabled"' not in settings or "putBoolean(ENABLED_KEY" not in settings:
         problems.append("ClipboardSettingsScreen lost the clipboard history switch")
+    if "KEY_CAPACITY" not in history or "entries.size() > capacity" not in history:
+        problems.append("ClipboardHistoryCompat no longer enforces the configured history limit")
+    if (
+        'CAPACITY_KEY = "capacity"' not in settings
+        or "putInt(CAPACITY_KEY" not in settings
+        or "capacityOptions" not in settings
+    ):
+        problems.append("ClipboardSettingsScreen lost the history limit options")
     if "AlertDialog" not in settings or "clipboard_clear_confirm_action" not in settings:
         problems.append("ClipboardSettingsScreen clear action lost its confirmation")
 

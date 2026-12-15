@@ -25,11 +25,14 @@ public final class ClipboardHistoryCompat {
     private static final String KEY_ENTRIES = "entries";
     private static final String KEY_RETENTION = "retention_ms";
     private static final String KEY_ENABLED = "enabled";
+    private static final String KEY_CAPACITY = "capacity";
     private static final String TAG = "ClipboardHistory";
 
     /** Matches ClipboardSettingsScreen.DEFAULT_RETENTION_MS; 0 means keep until cleared. */
     private static final long DEFAULT_RETENTION_MS = 60 * 60 * 1000L;
-    private static final int MAX_ENTRIES = 50;
+    /** Matches ClipboardSettingsScreen.DEFAULT_CAPACITY. */
+    private static final int DEFAULT_CAPACITY = 50;
+    private static final int MAX_CAPACITY = 500;
 
     private static volatile ClipboardHistoryCompat current;
 
@@ -39,6 +42,7 @@ public final class ClipboardHistoryCompat {
     private final List<Entry> entries = new ArrayList<>();
     private boolean enabled;
     private boolean listening;
+    private int capacity;
     private final ClipboardManager.OnPrimaryClipChangedListener listener =
             new ClipboardManager.OnPrimaryClipChangedListener() {
                 @Override public void onPrimaryClipChanged() {
@@ -74,6 +78,15 @@ public final class ClipboardHistoryCompat {
                         }
                         return;
                     }
+                    if (KEY_CAPACITY.equals(key)) {
+                        synchronized (ClipboardHistoryCompat.this) {
+                            capacity = normalizeCapacity(
+                                    sharedPreferences.getInt(KEY_CAPACITY, DEFAULT_CAPACITY));
+                            prune(System.currentTimeMillis());
+                            save();
+                        }
+                        return;
+                    }
                     if (!KEY_ENTRIES.equals(key)) return;
                     String raw = sharedPreferences.getString(KEY_ENTRIES, "");
                     if (raw == null || raw.isEmpty() || "[]".equals(raw)) {
@@ -90,8 +103,15 @@ public final class ClipboardHistoryCompat {
                 (ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
         this.preferences = context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE);
         this.enabled = preferences.getBoolean(KEY_ENABLED, true);
+        this.capacity = normalizeCapacity(
+                preferences.getInt(KEY_CAPACITY, DEFAULT_CAPACITY));
         this.preferences.registerOnSharedPreferenceChangeListener(preferenceListener);
         load();
+    }
+
+    private static int normalizeCapacity(int value) {
+        if (value <= 0 || value > MAX_CAPACITY) return DEFAULT_CAPACITY;
+        return value;
     }
 
     private void syncListener() {
@@ -213,8 +233,8 @@ public final class ClipboardHistoryCompat {
                 }
             }
         }
-        if (entries.size() > MAX_ENTRIES) {
-            for (int index = entries.size() - 1; index >= 0 && entries.size() > MAX_ENTRIES;
+        if (entries.size() > capacity) {
+            for (int index = entries.size() - 1; index >= 0 && entries.size() > capacity;
                     index--) {
                 if (!entries.get(index).pinned) {
                     entries.remove(index);

@@ -200,6 +200,11 @@
     <string name="modern_settings_clipboard_retention_6h">6 hours</string>
     <string name="modern_settings_clipboard_retention_24h">24 hours</string>
     <string name="modern_settings_clipboard_retention_forever">Always keep</string>
+    <string name="modern_settings_clipboard_capacity_title">History limit</string>
+    <string name="modern_settings_clipboard_capacity_20">20 clips</string>
+    <string name="modern_settings_clipboard_capacity_50">50 clips</string>
+    <string name="modern_settings_clipboard_capacity_100">100 clips</string>
+    <string name="modern_settings_clipboard_capacity_200">200 clips</string>
     <string name="modern_settings_clipboard_clear_title">Clear clipboard history</string>
     <string name="modern_settings_clipboard_clear_confirm_title">Clear clipboard history?</string>
     <string name="modern_settings_clipboard_clear_confirm_message">All history, including pinned items, will be deleted.</string>

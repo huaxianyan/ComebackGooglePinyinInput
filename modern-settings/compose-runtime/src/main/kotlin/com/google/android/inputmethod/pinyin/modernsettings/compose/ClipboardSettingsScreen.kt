@@ -21,6 +21,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -39,8 +40,10 @@ import androidx.compose.ui.unit.dp
 private const val CLIPBOARD_PREFERENCES = "clipboard_history_preferences"
 private const val ENABLED_KEY = "enabled"
 private const val RETENTION_KEY = "retention_ms"
+private const val CAPACITY_KEY = "capacity"
 private const val ENTRIES_KEY = "entries"
 private const val DEFAULT_RETENTION_MS = 3_600_000L
+private const val DEFAULT_CAPACITY = 50
 
 @Composable
 internal fun ClipboardSettingsScreen(onNavigateBack: () -> Unit) {
@@ -54,12 +57,21 @@ internal fun ClipboardSettingsScreen(onNavigateBack: () -> Unit) {
     var retention by remember {
         mutableLongStateOf(preferences.getLong(RETENTION_KEY, DEFAULT_RETENTION_MS))
     }
+    var capacity by remember {
+        mutableIntStateOf(preferences.getInt(CAPACITY_KEY, DEFAULT_CAPACITY))
+    }
     var confirmClear by remember { mutableStateOf(false) }
     val options = listOf(
         3_600_000L to R.string.modern_settings_clipboard_retention_1h,
         21_600_000L to R.string.modern_settings_clipboard_retention_6h,
         86_400_000L to R.string.modern_settings_clipboard_retention_24h,
         0L to R.string.modern_settings_clipboard_retention_forever,
+    )
+    val capacityOptions = listOf(
+        20 to R.string.modern_settings_clipboard_capacity_20,
+        50 to R.string.modern_settings_clipboard_capacity_50,
+        100 to R.string.modern_settings_clipboard_capacity_100,
+        200 to R.string.modern_settings_clipboard_capacity_200,
     )
     Scaffold(
         topBar = {
@@ -103,12 +115,34 @@ internal fun ClipboardSettingsScreen(onNavigateBack: () -> Unit) {
             item {
                 Column(modifier = Modifier.selectableGroup()) {
                     options.forEach { (value, labelRes) ->
-                        RetentionRow(
+                        RadioOptionRow(
                             label = stringResource(labelRes),
                             selected = retention == value,
                             onSelect = {
                                 retention = value
                                 preferences.edit().putLong(RETENTION_KEY, value).apply()
+                            },
+                        )
+                    }
+                }
+            }
+            item {
+                Text(
+                    text = stringResource(R.string.modern_settings_clipboard_capacity_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(start = 24.dp, top = 16.dp, bottom = 8.dp),
+                )
+            }
+            item {
+                Column(modifier = Modifier.selectableGroup()) {
+                    capacityOptions.forEach { (value, labelRes) ->
+                        RadioOptionRow(
+                            label = stringResource(labelRes),
+                            selected = capacity == value,
+                            onSelect = {
+                                capacity = value
+                                preferences.edit().putInt(CAPACITY_KEY, value).apply()
                             },
                         )
                     }
@@ -151,7 +185,7 @@ internal fun ClipboardSettingsScreen(onNavigateBack: () -> Unit) {
 }
 
 @Composable
-private fun RetentionRow(label: String, selected: Boolean, onSelect: () -> Unit) {
+private fun RadioOptionRow(label: String, selected: Boolean, onSelect: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()

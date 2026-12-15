@@ -197,6 +197,11 @@
     <string name="modern_settings_clipboard_retention_6h">6 小时</string>
     <string name="modern_settings_clipboard_retention_24h">24 小时</string>
     <string name="modern_settings_clipboard_retention_forever">永久保留</string>
+    <string name="modern_settings_clipboard_capacity_title">容量上限</string>
+    <string name="modern_settings_clipboard_capacity_20">20 条</string>
+    <string name="modern_settings_clipboard_capacity_50">50 条</string>
+    <string name="modern_settings_clipboard_capacity_100">100 条</string>
+    <string name="modern_settings_clipboard_capacity_200">200 条</string>
     <string name="modern_settings_clipboard_clear_title">清空剪贴板历史</string>
     <string name="modern_settings_clipboard_clear_confirm_title">清空剪贴板历史？</string>
     <string name="modern_settings_clipboard_clear_confirm_message">将删除全部历史记录，包括已固定的条目。</string>
