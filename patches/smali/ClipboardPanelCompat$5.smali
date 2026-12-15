@@ -21,7 +21,7 @@
 .method constructor <init>()V
     .locals 0
 
-    .line 268
+    .line 299
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
@@ -32,28 +32,28 @@
 .method public onClick(Landroid/view/View;)V
     .locals 1
 
-    .line 270
+    .line 301
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->clear()V
 
-    .line 271
+    .line 302
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->access$300()Ljava/util/Set;
 
     move-result-object v0
 
     invoke-interface {v0}, Ljava/util/Set;->clear()V
 
-    .line 272
+    .line 303
     const/4 v0, 0x0
 
     invoke-static {v0}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->access$402(Z)Z
 
-    .line 273
+    .line 304
     invoke-virtual {p1}, Landroid/view/View;->getContext()Landroid/content/Context;
 
     move-result-object p1
 
     invoke-static {p1}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->access$500(Landroid/content/Context;)V
 
-    .line 274
+    .line 305
     return-void
 .end method

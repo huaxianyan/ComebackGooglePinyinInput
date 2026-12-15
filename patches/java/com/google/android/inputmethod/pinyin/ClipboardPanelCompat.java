@@ -69,6 +69,8 @@ public final class ClipboardPanelCompat {
     private static int cachedTextColor;
     private static View pendingMenuAnchor;
     private static ClipboardHistoryCompat.Entry pendingMenuEntry;
+    private static View hiddenAutofillHost;
+    private static int hiddenAutofillVisibility;
 
     private ClipboardPanelCompat() {
     }
@@ -134,6 +136,13 @@ public final class ClipboardPanelCompat {
         panel = view;
         panelWidth = area.getWidth() > 0 ? area.getWidth()
                 : service.getResources().getDisplayMetrics().widthPixels;
+        // Inline autofill chips render in their own Surface, so they float above any view added
+        // here; hide their host while the panel covers the keyboard.
+        hiddenAutofillHost = findAutofillHost(decor);
+        if (hiddenAutofillHost != null) {
+            hiddenAutofillVisibility = hiddenAutofillHost.getVisibility();
+            hiddenAutofillHost.setVisibility(View.INVISIBLE);
+        }
         refresh(themed);
         android.util.Log.i(TAG, "show masked=" + masked + " entries="
                 + ClipboardHistoryCompat.snapshot().size()
@@ -187,8 +196,30 @@ public final class ClipboardPanelCompat {
         selected.clear();
         pendingMenuAnchor = null;
         pendingMenuEntry = null;
+        if (hiddenAutofillHost != null) {
+            try {
+                hiddenAutofillHost.setVisibility(hiddenAutofillVisibility);
+            } catch (Throwable ignored) {
+            }
+            hiddenAutofillHost = null;
+        }
         colorContext = null;
         cachedTextColor = 0;
+    }
+
+    private static View findAutofillHost(View root) {
+        if (!(root instanceof ViewGroup)) return null;
+        ViewGroup group = (ViewGroup) root;
+        for (int index = 0; index < group.getChildCount(); index++) {
+            View child = group.getChildAt(index);
+            // The header platform host lives outside this compile unit; match it by type name.
+            if (child.getClass().getName().endsWith("headerplatform.HeaderPlatformHostView")) {
+                return child;
+            }
+            View nested = findAutofillHost(child);
+            if (nested != null) return nested;
+        }
+        return null;
     }
 
     /**
@@ -434,8 +465,9 @@ public final class ClipboardPanelCompat {
         card.setBackground(new RippleDrawable(
                 ColorStateList.valueOf(withAlpha(textColor(context), 0.12f)), fill, mask));
 
+        final boolean hideText = masked || entry.sensitive;
         TextView label = new TextView(context);
-        label.setText(masked ? mask(entry.text) : entry.text);
+        label.setText(hideText ? mask(entry.text) : entry.text);
         label.setMaxLines(2);
         label.setEllipsize(TextUtils.TruncateAt.END);
         label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
@@ -446,6 +478,7 @@ public final class ClipboardPanelCompat {
         label.setGravity(Gravity.CENTER_VERTICAL);
         card.addView(label, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        if (hideText) card.setContentDescription("粘贴敏感剪贴板内容");
 
         if (deleteMode) {
             FrameLayout box = new FrameLayout(context);
@@ -706,8 +739,9 @@ public final class ClipboardPanelCompat {
     }
 
     private static String mask(String text) {
+        int count = Math.min(text.length(), 32);
         StringBuilder builder = new StringBuilder();
-        for (int index = 0; index < text.length(); index++) builder.append('•');
+        for (int index = 0; index < count; index++) builder.append('\u2022');
         return builder.toString();
     }
 
@@ -717,8 +751,7 @@ public final class ClipboardPanelCompat {
         if (type == InputType.TYPE_CLASS_TEXT) {
             int variation = info.inputType & InputType.TYPE_MASK_VARIATION;
             return variation == InputType.TYPE_TEXT_VARIATION_PASSWORD
-                    || variation == InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD
-                    || variation == InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD;
+                    || variation == InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD;
         }
         return type == InputType.TYPE_CLASS_NUMBER
                 && (info.inputType & InputType.TYPE_MASK_VARIATION)

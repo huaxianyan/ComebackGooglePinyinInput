@@ -153,6 +153,12 @@ public final class ClipboardHistoryCompat {
         String value = text.toString();
         if (value.isEmpty()) return;
         boolean sensitive = isSensitive(clip.getDescription());
+        if (sensitive) {
+            // Source-marked clips stay out of the on-disk history; the stock candidate path
+            // already offers one-tap paste for the current clip.
+            android.util.Log.i(TAG, "capture skip sensitive length=" + value.length());
+            return;
+        }
         long now = System.currentTimeMillis();
         synchronized (this) {
             for (int index = 0; index < entries.size(); index++) {

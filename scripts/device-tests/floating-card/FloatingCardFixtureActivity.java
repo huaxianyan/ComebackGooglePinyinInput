@@ -1,6 +1,9 @@
 package com.google.android.inputmethod.pinyin.floatingcardfixture;
 
 import android.app.Activity;
+import android.content.ClipData;
+import android.content.ClipDescription;
+import android.content.ClipboardManager;
 import android.content.Intent;
 import android.graphics.Rect;
 import android.os.Bundle;
@@ -23,6 +26,8 @@ import android.widget.LinearLayout;
 public final class FloatingCardFixtureActivity extends Activity {
     private static final String TAG = "FloatingCardFixture";
     private static final String EXTRA_FIELD = "field";
+    private static final String EXTRA_SENSITIVE_CLIP = "sensitiveClip";
+    private static final String SENSITIVE_CLIP_TEXT = "1234567890abcdef";
 
     private EditText textField;
     private EditText passwordField;
@@ -63,6 +68,7 @@ public final class FloatingCardFixtureActivity extends Activity {
         column.addView(plainField, plainParams);
 
         setContentView(column);
+        publishSensitiveClip(getIntent());
         focusRequestedField(getIntent());
     }
 
@@ -71,6 +77,22 @@ public final class FloatingCardFixtureActivity extends Activity {
         super.onNewIntent(intent);
         setIntent(intent);
         focusRequestedField(intent);
+    }
+
+    /**
+     * Mirrors a password manager marking a clip as sensitive, so the test can assert the history
+     * skips it. Only on API 33+ where the extended description bundle is typed.
+     */
+    private void publishSensitiveClip(Intent intent) {
+        if (intent == null || !intent.getBooleanExtra(EXTRA_SENSITIVE_CLIP, false)) return;
+        if (android.os.Build.VERSION.SDK_INT < 33) return;
+        ClipboardManager clipboard = getSystemService(ClipboardManager.class);
+        ClipData clip = ClipData.newPlainText("sensitive", SENSITIVE_CLIP_TEXT);
+        android.os.PersistableBundle extras = new android.os.PersistableBundle();
+        extras.putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true);
+        clip.getDescription().setExtras(extras);
+        clipboard.setPrimaryClip(clip);
+        Log.i(TAG, "sensitiveClip published length=" + SENSITIVE_CLIP_TEXT.length());
     }
 
     private void focusRequestedField(Intent intent) {
