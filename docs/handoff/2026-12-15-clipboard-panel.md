@@ -17,6 +17,7 @@
 - 敏感内容按调研模型处理：来源带 `EXTRA_IS_SENSITIVE` 的剪贴内容不写入历史，只记长度日志（复用 `SensitiveClipboardCompat.isSourceSensitive`，保留 API 24 保护）；目标为密码框时面板内所有条目按圆点掩码显示（长度上限 32），点击仍提交原文；`VISIBLE_PASSWORD` 不强制掩码；掩码卡片带通用无障碍描述。
 - 剪贴板历史总开关：设置页剪贴板页顶部新增开关（偏好键 `enabled`，默认开启）；关闭时 `ClipboardHistoryCompat` 立即移除剪贴板监听并停止捕获，已有历史保留，重新开启立即恢复监听。设置页「清空剪贴板历史」先弹 Material 3 `AlertDialog` 确认（中英文成对，提示包含固定项）。
 - 容量上限：设置页提供 20/50/100/200 条四档单选（偏好键 `capacity`，默认 50）；每次捕获超过上限时从最旧未固定项依次淘汰，设置页调低上限时立即裁剪并写盘。「永久保留」只关闭时间过期，容量淘汰仍生效，历史体积不会随长期使用增长。固定项按既定语义不参与容量淘汰；全部固定项占满上限时新剪贴不再写入。
+- 设置入口：剪贴板设置页挂在「输入设置」页底部导航列表（中文输入法、英文输入法之后），不再放在「外观与布局」；快捷工具栏入口位置不变。
 - 云端备份排除：`AndroidManifest.xml` 增加 `fullBackupContent` 与 `dataExtractionRules`，两个 xml 均排除 `sharedpref` 域 `clipboard_history_preferences.xml`，使剪贴板历史不进入 Android Auto Backup 与设备迁移（原 `BackupAgent` 只备份默认 `_preferences` 文件）。
 - 面板打开期间把内联 autofill 宿主 `HeaderPlatformHostView` 设为 `INVISIBLE`（其芯片在独立 Surface 上，会压住面板），关闭时恢复原可见性。用 `GONE` 会让头部控制器清空芯片且无法恢复。
 - 颜色全部从键盘主题取色：正文色来自候选标签颜色，卡片、分隔线、次要文字为正文色叠加透明度，强调色沿用正文色，勾号颜色取自面板背景采样，不写死颜色。
@@ -77,7 +78,7 @@
 
 ## 门禁
 
-- `scripts/verify_clipboard_safety.py` 已加强：扫描面板、历史、快捷栏处理器、敏感规则与设置页源码；钉住只存应用私有存储、无网络或外部存储访问、云端备份排除存在、日志不直接写剪贴内容（只允许长度）、历史层复用 `SensitiveClipboardCompat.isSourceSensitive` 与按 `capacity` 淘汰、面板层复用 `isPasswordEditor`/`mask` 与 `hideText && !isRevealed` 渲染规则、敏感规则保留 0x80/0xe0/0x10 密码变化与 32 上限且不含 0x90、设置页保留 `enabled` 开关、`capacity` 选项与清空确认。
+- `scripts/verify_clipboard_safety.py` 已加强：扫描面板、历史、快捷栏处理器、敏感规则与设置页源码；钉住只存应用私有存储、无网络或外部存储访问、云端备份排除存在、日志不直接写剪贴内容（只允许长度）、历史层复用 `SensitiveClipboardCompat.isSourceSensitive` 与按 `capacity` 淘汰、面板层复用 `isPasswordEditor`/`mask` 与 `hideText && !isRevealed` 渲染规则、敏感规则保留 0x80/0xe0/0x10 密码变化与 32 上限且不含 0x90、设置页保留 `enabled` 开关、`capacity` 选项与清空确认、入口挂在「输入设置」而不在「键盘」外观页。
 - `scripts/verify_target34.py` 从跨文件子串匹配改为解析 `ClipboardPanelCompat.installDebugTrigger` 方法体：要求 `FLAG_DEBUGGABLE` 的 `const/4 0x2`、`and-int`、`if-nez` 早退先于动作构造，`SDK_INT` 的 `0x21` 判断早退先于 `registerReceiver`，且三参注册的 flags 寄存器来自值为 `0x2` 的常量、无二参注册路径。
 - `scripts/generate_floating_keyboard_smali.py` 编译源加入共用的 `SensitiveClipboardCompat.java`，不额外输出该类 smali。
 - 夹具新增 `copyText` 启动/复用参数用于可靠写普通剪贴板（仅日志记长度），`sensitiveClip` 在 `onNewIntent` 与延迟后发布，`--ez sensitiveClip true` 路径已复测。
@@ -110,3 +111,4 @@
 - `work/cp1/rc4.png`、`work/cp1/rc5.png`、`work/cp1/rc6.png`：面板清空确认、取消与清空后空状态
 - `work/cp1/ms2.png`、`work/cp1/ms4.png`：设置页剪贴板总开关与清空确认弹窗
 - `work/cp1/ms5.png`、`work/cp1/ms6.png`：设置页容量上限选项（50 条默认、切换 20 条）
+- `work/cp1/nav_input.png`：剪贴板入口位于「输入设置」页（中文输入法、英文输入法之后）

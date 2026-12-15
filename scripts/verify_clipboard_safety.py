@@ -22,6 +22,14 @@ SETTINGS_SCREEN = (
     ROOT / "modern-settings/compose-runtime/src/main/kotlin/com/google/android/inputmethod/"
     "pinyin/modernsettings/compose/ClipboardSettingsScreen.kt"
 )
+INPUT_SETTINGS_SCREEN = (
+    ROOT / "modern-settings/compose-runtime/src/main/kotlin/com/google/android/inputmethod/"
+    "pinyin/modernsettings/compose/InputSettingsScreens.kt"
+)
+KEYBOARD_SETTINGS_SCREEN = (
+    ROOT / "modern-settings/compose-runtime/src/main/kotlin/com/google/android/inputmethod/"
+    "pinyin/modernsettings/compose/KeyboardSettingsScreens.kt"
+)
 APPLY_PATCHES = ROOT / "scripts/apply_patches.py"
 
 FORBIDDEN_STORAGE = (
@@ -155,7 +163,13 @@ def main() -> int:
     access_point = read(ACCESS_POINT)
     sensitive = read(SENSITIVE)
     settings = read(SETTINGS_SCREEN)
+    input_settings = read(INPUT_SETTINGS_SCREEN)
+    keyboard_settings = read(KEYBOARD_SETTINGS_SCREEN)
     apply_patches = read(APPLY_PATCHES)
+    if "SettingsRoute.Clipboard" not in input_settings:
+        problems.append("Clipboard settings must be reachable from the input settings page")
+    if "SettingsRoute.Clipboard" in keyboard_settings:
+        problems.append("Clipboard settings must not live under appearance and layout")
     problems = []
     problems += check_local_only(
         history,

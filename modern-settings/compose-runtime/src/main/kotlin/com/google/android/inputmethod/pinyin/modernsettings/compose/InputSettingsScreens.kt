@@ -141,6 +141,12 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.inputSettingsItems(s
                 onClick = { navigateTo(SettingsRoute.EnglishInput) },
             )
         }
+        item {
+            SettingsNavigationRow(
+                title = stringResource(R.string.modern_settings_clipboard_title),
+                onClick = { navigateTo(SettingsRoute.Clipboard) },
+            )
+        }
 }
 
 internal fun androidx.compose.foundation.lazy.LazyListScope.chineseInputSettingsItems(snapshot: SettingsSnapshot, actions: SettingsActions, navigateTo: (SettingsRoute) -> Unit) {
