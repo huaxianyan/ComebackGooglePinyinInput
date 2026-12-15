@@ -7,9 +7,7 @@ import android.content.IntentFilter;
 import android.content.pm.ApplicationInfo;
 import android.util.TypedValue;
 import android.view.ContextThemeWrapper;
-import android.graphics.Color;
 import android.graphics.drawable.Drawable;
-import android.graphics.drawable.GradientDrawable;
 import android.inputmethodservice.InputMethodService;
 import android.os.Build;
 import android.text.InputType;
@@ -190,17 +188,6 @@ public final class ClipboardPanelCompat {
                 android.R.attr.selectableItemBackground, ripple, true) && ripple.resourceId != 0) {
             row.setBackgroundResource(ripple.resourceId);
         }
-        View dot = new View(context);
-        if (entry.pinned) {
-            GradientDrawable shape = new GradientDrawable();
-            shape.setShape(GradientDrawable.OVAL);
-            shape.setColor(accentColor(context));
-            dot.setBackground(shape);
-        }
-        LinearLayout.LayoutParams dotParams = new LinearLayout.LayoutParams(
-                dp(context, 6), dp(context, 6));
-        dotParams.setMarginEnd(dp(context, 12));
-        row.addView(dot, dotParams);
         TextView label = new TextView(context);
         label.setText(masked ? mask(entry.text) : entry.text);
         label.setMaxLines(2);
@@ -209,6 +196,14 @@ public final class ClipboardPanelCompat {
         label.setTextColor(textColor(context));
         row.addView(label, new LinearLayout.LayoutParams(
                 0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        if (entry.pinned) {
+            TextView pinned = new TextView(context);
+            pinned.setText("已固定");
+            pinned.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+            pinned.setTextColor(secondaryColor(context));
+            pinned.setPadding(dp(context, 8), 0, 0, 0);
+            row.addView(pinned);
+        }
         row.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View view) {
                 commit(entry);
@@ -311,6 +306,18 @@ public final class ClipboardPanelCompat {
             }
         });
         header.addView(clear);
+
+        TextView close = new TextView(context);
+        close.setText("×");
+        close.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
+        close.setTextColor(secondaryColor(context));
+        close.setPadding(dp(context, 12), dp(context, 6), dp(context, 12), dp(context, 6));
+        close.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View view) {
+                hide();
+            }
+        });
+        header.addView(close);
         root.addView(header, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
