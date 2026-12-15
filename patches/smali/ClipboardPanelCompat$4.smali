@@ -34,7 +34,7 @@
         }
     .end annotation
 
-    .line 346
+    .line 388
     iput-object p1, p0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$4;->val$themed:Landroid/content/Context;
 
     iput-object p2, p0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$4;->val$anchor:Landroid/view/View;
@@ -51,7 +51,7 @@
 .method public run()V
     .locals 3
 
-    .line 348
+    .line 390
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->isShowing()Z
 
     move-result v0
@@ -66,7 +66,7 @@
 
     invoke-static {v0, v1, v2}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->access$200(Landroid/content/Context;Landroid/view/View;Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;)V
 
-    .line 349
+    .line 391
     :cond_0
     return-void
 .end method

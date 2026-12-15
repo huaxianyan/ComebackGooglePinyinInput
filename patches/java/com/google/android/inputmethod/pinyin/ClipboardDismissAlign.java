@@ -54,11 +54,23 @@ public final class ClipboardDismissAlign {
     }
 
     /** Product of the scale factors between {@code view} and the window. */
-    private static float accumulatedScaleX(View view) {
+    static float accumulatedScaleX(View view) {
         float scale = 1f;
         View current = view;
         while (current != null) {
             float value = current.getScaleX();
+            if (value > 0f) scale *= value;
+            current = current.getParent() instanceof View ? (View) current.getParent() : null;
+        }
+        return scale > 0f ? scale : 1f;
+    }
+
+    /** Vertical product of the scale factors between {@code view} and the window. */
+    static float accumulatedScaleY(View view) {
+        float scale = 1f;
+        View current = view;
+        while (current != null) {
+            float value = current.getScaleY();
             if (value > 0f) scale *= value;
             current = current.getParent() instanceof View ? (View) current.getParent() : null;
         }

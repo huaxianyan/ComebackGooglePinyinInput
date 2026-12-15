@@ -144,6 +144,30 @@ def apply(
         '</receiver>\n    </application>',
     )
 
+    # Clipboard history stays on-device: keep it out of Android Auto Backup and
+    # device-to-device transfer as well as the legacy shared_preferences backup.
+    (decoded / "res/xml/clipboard_backup_rules.xml").write_text(
+        '<?xml version="1.0" encoding="utf-8"?>\n'
+        '<full-backup-content>\n'
+        '    <exclude domain="sharedpref" path="clipboard_history_preferences.xml" />\n'
+        '</full-backup-content>\n',
+        encoding="utf-8",
+        newline="\n",
+    )
+    (decoded / "res/xml/clipboard_data_extraction_rules.xml").write_text(
+        '<?xml version="1.0" encoding="utf-8"?>\n'
+        '<data-extraction-rules>\n'
+        '    <cloud-backup>\n'
+        '        <exclude domain="sharedpref" path="clipboard_history_preferences.xml" />\n'
+        '    </cloud-backup>\n'
+        '    <device-transfer>\n'
+        '        <exclude domain="sharedpref" path="clipboard_history_preferences.xml" />\n'
+        '    </device-transfer>\n'
+        '</data-extraction-rules>\n',
+        encoding="utf-8",
+        newline="\n",
+    )
+
     # Target SDK modernization is deliberately staged one API level at a time.
     # API 35 has passed its isolated audit; this branch isolates Android 16 /
     # API 36 while retaining all previously accepted compatibility fixes.
@@ -2010,6 +2034,9 @@ def apply(
         "PasswordBodyView;->setEditorInfo(Landroid/view/inputmethod/EditorInfo;)V\n\n"
         "    invoke-super {p0, p1, p2}, Labp;->onStartInput("
         "Landroid/view/inputmethod/EditorInfo;Z)V\n\n"
+        "    invoke-static {p1}, Lcom/google/android/inputmethod/pinyin/"
+        "ClipboardPanelCompat;->onEditorChanged("
+        "Landroid/view/inputmethod/EditorInfo;)V\n\n"
         "    invoke-virtual {p0}, Lcom/google/android/inputmethod/pinyin/PinyinIME;"
         "->getHeaderPlatformController()Lcom/google/android/inputmethod/pinyin/"
         "headerplatform/HeaderPlatformController;\n\n"
@@ -2579,6 +2606,12 @@ def apply(
             '    <application android:enableOnBackInvokedCallback="false" '
             'android:backupAgent=',
         )
+    replace_once(
+        manifest,
+        "    <application ",
+        '    <application android:fullBackupContent="@xml/clipboard_backup_rules" '
+        'android:dataExtractionRules="@xml/clipboard_data_extraction_rules" ',
+    )
     replace_once(
         manifest,
         'android:authorities="com.google.android.inputmethod.pinyin.user_dictionary"',

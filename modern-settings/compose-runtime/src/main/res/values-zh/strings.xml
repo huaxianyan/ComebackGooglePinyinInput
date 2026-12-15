@@ -191,12 +191,16 @@
     <string name="modern_settings_quick_bar_floating">悬浮键盘</string>
     <string name="modern_settings_quick_bar_clipboard">剪贴板</string>
     <string name="modern_settings_clipboard_title">剪贴板</string>
+    <string name="modern_settings_clipboard_enabled_title">记录剪贴板历史</string>
     <string name="modern_settings_clipboard_retention_title">保留时长</string>
     <string name="modern_settings_clipboard_retention_1h">1 小时</string>
     <string name="modern_settings_clipboard_retention_6h">6 小时</string>
     <string name="modern_settings_clipboard_retention_24h">24 小时</string>
     <string name="modern_settings_clipboard_retention_forever">永久保留</string>
     <string name="modern_settings_clipboard_clear_title">清空剪贴板历史</string>
+    <string name="modern_settings_clipboard_clear_confirm_title">清空剪贴板历史？</string>
+    <string name="modern_settings_clipboard_clear_confirm_message">将删除全部历史记录，包括已固定的条目。</string>
+    <string name="modern_settings_clipboard_clear_confirm_action">清空</string>
     <string name="modern_settings_quick_bar_limit">最多同时开启 %1$d 个</string>
     <string name="modern_settings_quick_bar_move_up">把 %1$s 上移</string>
     <string name="modern_settings_quick_bar_move_down">把 %1$s 下移</string>

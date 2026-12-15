@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import re
 from pathlib import Path
 
 GSERVICES_ACTION = "com.google.gservices.intent.action.GSERVICES_CHANGED"
@@ -78,20 +79,51 @@ def main() -> None:
         )
 
     panel = (smali / CLIPBOARD_PANEL).read_text(encoding="utf-8", errors="ignore")
-    panel_required = (
-        "DEBUG_CLIPBOARD",
-        "Landroid/os/Build$VERSION;->SDK_INT:I",
-        "const/16 v",
-        "0x21",
-        "const/4 v",
-        "0x2",
-        FLAGS_REGISTER,
+    debug_method = re.search(
+        r"\.method private static installDebugTrigger\(Landroid/content/Context;\)V"
+        r"(.*?)\.end method",
+        panel,
+        re.S,
     )
-    panel_missing = [fragment for fragment in panel_required if fragment not in panel]
-    if panel_missing:
+    if debug_method is None:
+        raise RuntimeError("Clipboard debug receiver installer method is missing")
+    body = debug_method.group(1)
+    if body.count(FLAGS_REGISTER) != 1 or TWO_ARG_REGISTER in body:
         raise RuntimeError(
-            "Clipboard debug receiver compatibility patch is incomplete: "
-            + ", ".join(panel_missing)
+            "Clipboard debug receiver must register exactly once with explicit export flags"
+        )
+    flag_gate = re.search(
+        r"ApplicationInfo;->flags:I[\s\S]{0,200}?const/4 (v\d+), 0x2"
+        r"[\s\S]{0,160}?and-int/2addr (v\d+), \1"
+        r"[\s\S]{0,160}?if-nez \2, :\S+[\s\S]{0,200}?return-void",
+        body,
+    )
+    if flag_gate is None:
+        raise RuntimeError(
+            "Clipboard debug receiver must be gated on ApplicationInfo.FLAG_DEBUGGABLE"
+        )
+    debug_action = body.find("DEBUG_CLIPBOARD")
+    register_index = body.find(FLAGS_REGISTER)
+    if not (flag_gate.end() <= debug_action < register_index):
+        raise RuntimeError("Clipboard debug receiver action is not built after the debug gate")
+    sdk_gate = re.search(
+        r"Build\$VERSION;->SDK_INT:I[\s\S]{0,160}?const/16 (v\d+), 0x21"
+        r"[\s\S]{0,160}?if-ge (v\d+), \1[\s\S]{0,160}?return-void",
+        body[debug_action:register_index],
+    )
+    if sdk_gate is None:
+        raise RuntimeError(
+            "Clipboard debug receiver must return early below API 33 before registering"
+        )
+    args = re.findall(r"\{([^}]*)\}", body[max(0, register_index - 260):register_index])
+    if not args:
+        raise RuntimeError("Clipboard debug receiver registerReceiver arguments are missing")
+    parts = [part.strip() for part in args[-1].split(",")]
+    exported_registers = set(re.findall(r"const/4 (v\d+), 0x2", body[:register_index]))
+    if len(parts) != 4 or parts[3] not in exported_registers:
+        raise RuntimeError(
+            "Clipboard debug receiver flags register is not a known 0x2 constant: "
+            + ", ".join(parts)
         )
 
     # The only raw DexFile.loadDex call is the bundled legacy multidex

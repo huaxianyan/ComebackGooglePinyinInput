@@ -24,19 +24,21 @@ public final class ClipboardHistoryCompat {
     private static final String PREFERENCES = "clipboard_history_preferences";
     private static final String KEY_ENTRIES = "entries";
     private static final String KEY_RETENTION = "retention_ms";
+    private static final String KEY_ENABLED = "enabled";
     private static final String TAG = "ClipboardHistory";
 
     /** Matches ClipboardSettingsScreen.DEFAULT_RETENTION_MS; 0 means keep until cleared. */
     private static final long DEFAULT_RETENTION_MS = 60 * 60 * 1000L;
     private static final int MAX_ENTRIES = 50;
-    private static final String EXTRA_IS_SENSITIVE = "android.content.extra.IS_SENSITIVE";
 
-    private static ClipboardHistoryCompat current;
+    private static volatile ClipboardHistoryCompat current;
 
     private final Context context;
     private final ClipboardManager clipboardManager;
     private final SharedPreferences preferences;
     private final List<Entry> entries = new ArrayList<>();
+    private boolean enabled;
+    private boolean listening;
     private final ClipboardManager.OnPrimaryClipChangedListener listener =
             new ClipboardManager.OnPrimaryClipChangedListener() {
                 @Override public void onPrimaryClipChanged() {
@@ -65,6 +67,13 @@ public final class ClipboardHistoryCompat {
             new SharedPreferences.OnSharedPreferenceChangeListener() {
                 @Override public void onSharedPreferenceChanged(
                         SharedPreferences sharedPreferences, String key) {
+                    if (KEY_ENABLED.equals(key)) {
+                        synchronized (ClipboardHistoryCompat.this) {
+                            enabled = sharedPreferences.getBoolean(KEY_ENABLED, true);
+                            syncListener();
+                        }
+                        return;
+                    }
                     if (!KEY_ENTRIES.equals(key)) return;
                     String raw = sharedPreferences.getString(KEY_ENTRIES, "");
                     if (raw == null || raw.isEmpty() || "[]".equals(raw)) {
@@ -80,8 +89,20 @@ public final class ClipboardHistoryCompat {
         this.clipboardManager =
                 (ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
         this.preferences = context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE);
+        this.enabled = preferences.getBoolean(KEY_ENABLED, true);
         this.preferences.registerOnSharedPreferenceChangeListener(preferenceListener);
         load();
+    }
+
+    private void syncListener() {
+        if (clipboardManager == null) return;
+        if (enabled && !listening) {
+            clipboardManager.addPrimaryClipChangedListener(listener);
+            listening = true;
+        } else if (!enabled && listening) {
+            clipboardManager.removePrimaryClipChangedListener(listener);
+            listening = false;
+        }
     }
 
     /** Registers the clip listener once per process. Safe to call from every service start. */
@@ -90,10 +111,10 @@ public final class ClipboardHistoryCompat {
         synchronized (ClipboardHistoryCompat.class) {
             if (current != null) return;
             current = new ClipboardHistoryCompat(context);
-            if (current.clipboardManager != null) {
-                current.clipboardManager.addPrimaryClipChangedListener(current.listener);
-            }
-            android.util.Log.i(TAG, "installed entries=" + current.entries.size());
+            current.syncListener();
+            current.prune(System.currentTimeMillis());
+            android.util.Log.i(TAG, "installed entries=" + current.entries.size()
+                    + " enabled=" + current.enabled);
         }
     }
 
@@ -145,14 +166,14 @@ public final class ClipboardHistoryCompat {
     }
 
     private void capture() {
-        if (clipboardManager == null || !clipboardManager.hasPrimaryClip()) return;
+        if (!enabled || clipboardManager == null || !clipboardManager.hasPrimaryClip()) return;
         ClipData clip = clipboardManager.getPrimaryClip();
         if (clip == null || clip.getItemCount() == 0) return;
         CharSequence text = clip.getItemAt(0).getText();
         if (text == null) return;
         String value = text.toString();
         if (value.isEmpty()) return;
-        boolean sensitive = isSensitive(clip.getDescription());
+        boolean sensitive = SensitiveClipboardCompat.isSourceSensitive(clip.getDescription());
         if (sensitive) {
             // Source-marked clips stay out of the on-disk history; the stock candidate path
             // already offers one-tap paste for the current clip.
@@ -178,12 +199,6 @@ public final class ClipboardHistoryCompat {
             android.util.Log.i(TAG, "capture length=" + value.length()
                     + " sensitive=" + sensitive + " total=" + entries.size());
         }
-    }
-
-    private static boolean isSensitive(ClipDescription description) {
-        if (description == null) return false;
-        android.os.PersistableBundle extras = description.getExtras();
-        return extras != null && extras.getBoolean(EXTRA_IS_SENSITIVE, false);
     }
 
     private void prune(long now) {

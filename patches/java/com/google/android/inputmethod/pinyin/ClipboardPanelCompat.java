@@ -62,6 +62,7 @@ public final class ClipboardPanelCompat {
     private static boolean masked;
     private static long menuEntryId;
     private static boolean deleteMode;
+    private static boolean confirmingClear;
     private static final Set<Long> selected = new HashSet<>();
     private static final Set<Long> revealed = new HashSet<>();
     private static boolean triggerInstalled;
@@ -89,7 +90,6 @@ public final class ClipboardPanelCompat {
     private static void installDebugTrigger(Context context) {
         if (triggerInstalled || context == null) return;
         if ((context.getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) == 0) return;
-        triggerInstalled = true;
         BroadcastReceiver receiver = new BroadcastReceiver() {
             @Override public void onReceive(Context ignored, Intent intent) {
                 toggle();
@@ -100,6 +100,7 @@ public final class ClipboardPanelCompat {
         if (Build.VERSION.SDK_INT < 33) return;
         Context app = context.getApplicationContext();
         app.registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED);
+        triggerInstalled = true;
         android.util.Log.i(TAG, "debug trigger installed");
     }
 
@@ -113,7 +114,21 @@ public final class ClipboardPanelCompat {
 
     public static boolean isShowing() {
         return panel != null && host != null && panel.getParent() == host
-                && panel.getVisibility() == View.VISIBLE;
+                && panel.getVisibility() == View.VISIBLE && panel.isAttachedToWindow()
+                && host.isAttachedToWindow();
+    }
+
+    public static void onEditorChanged(EditorInfo info) {
+        if (service == null) return;
+        if (isShowing()) {
+            hide();
+            return;
+        }
+        boolean nextMasked = SensitiveClipboardCompat.isPasswordEditor(info);
+        if (nextMasked != masked) {
+            masked = nextMasked;
+            revealed.clear();
+        }
     }
 
     public static boolean show() {
@@ -125,7 +140,7 @@ public final class ClipboardPanelCompat {
         View area = findKeyboardArea(decor);
         if (area == null || !(area instanceof ViewGroup)) return false;
         InputConnection connection = service.getCurrentInputConnection();
-        masked = isPasswordEditor(service.getCurrentInputEditorInfo());
+        masked = SensitiveClipboardCompat.isPasswordEditor(service.getCurrentInputEditorInfo());
         if (connection == null && !masked) return false;
         removePanel();
         Context themed = themedContext(service);
@@ -190,6 +205,11 @@ public final class ClipboardPanelCompat {
      */
     public static boolean handleBack() {
         if (!isShowing()) return false;
+        if (confirmingClear) {
+            confirmingClear = false;
+            refresh(panel.getContext());
+            return true;
+        }
         if (deleteMode) {
             exitDeleteMode(panel.getContext());
             return true;
@@ -220,6 +240,7 @@ public final class ClipboardPanelCompat {
         emptyView = null;
         menuEntryId = 0;
         deleteMode = false;
+        confirmingClear = false;
         selected.clear();
         revealed.clear();
         pendingMenuAnchor = null;
@@ -227,7 +248,8 @@ public final class ClipboardPanelCompat {
         if (hiddenAutofillHost != null) {
             try {
                 hiddenAutofillHost.setVisibility(hiddenAutofillVisibility);
-            } catch (Throwable ignored) {
+            } catch (Throwable unusable) {
+                android.util.Log.w(TAG, "restore autofill host failed", unusable);
             }
             hiddenAutofillHost = null;
         }
@@ -266,14 +288,18 @@ public final class ClipboardPanelCompat {
         int targetHeight = constrained ? holder.getHeight() : ViewGroup.LayoutParams.MATCH_PARENT;
         if (!(panel.getLayoutParams() instanceof FrameLayout.LayoutParams)) return;
         FrameLayout.LayoutParams current = (FrameLayout.LayoutParams) panel.getLayoutParams();
-        if (current.leftMargin == targetLeft && current.topMargin == targetTop
-                && current.width == targetWidth && current.height == targetHeight) return;
-        FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(targetWidth, targetHeight);
-        params.leftMargin = targetLeft;
-        params.topMargin = targetTop;
-        panel.setLayoutParams(params);
         int newWidth = constrained ? holder.getWidth() : host.getWidth();
-        if (newWidth > 0 && newWidth != panelWidth) {
+        boolean widthChanged = newWidth > 0 && newWidth != panelWidth;
+        boolean layoutChanged = current.leftMargin != targetLeft || current.topMargin != targetTop
+                || current.width != targetWidth || current.height != targetHeight;
+        if (!layoutChanged && !widthChanged) return;
+        if (layoutChanged) {
+            FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(targetWidth, targetHeight);
+            params.leftMargin = targetLeft;
+            params.topMargin = targetTop;
+            panel.setLayoutParams(params);
+        }
+        if (widthChanged) {
             panelWidth = newWidth;
             refresh(panel.getContext());
         }
@@ -313,7 +339,23 @@ public final class ClipboardPanelCompat {
 
     private static void refresh(Context context) {
         if (listContainer == null || header == null || emptyView == null) return;
+        if (service != null) {
+            boolean nextMasked = SensitiveClipboardCompat.isPasswordEditor(
+                    service.getCurrentInputEditorInfo());
+            if (nextMasked != masked) {
+                masked = nextMasked;
+                revealed.clear();
+            }
+        }
+        confirmingClear = false;
         List<ClipboardHistoryCompat.Entry> entries = ClipboardHistoryCompat.snapshot();
+        Set<Long> validIds = new HashSet<>();
+        for (ClipboardHistoryCompat.Entry entry : entries) validIds.add(entry.id);
+        selected.retainAll(validIds);
+        revealed.retainAll(validIds);
+        if (menuEntryId != 0 && !validIds.contains(menuEntryId)) {
+            menuEntryId = 0;
+        }
         boolean empty = entries.isEmpty();
         if (empty) {
             deleteMode = false;
@@ -380,10 +422,7 @@ public final class ClipboardPanelCompat {
             TextView clear = headerText(context, "全部清空", secondaryColor(context));
             clear.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View view) {
-                    ClipboardHistoryCompat.clear();
-                    selected.clear();
-                    deleteMode = false;
-                    refresh(view.getContext());
+                    showClearConfirm(view.getContext());
                 }
             });
             actions.addView(clear);
@@ -468,10 +507,10 @@ public final class ClipboardPanelCompat {
                     return;
                 }
                 ClipboardDismissAlign.align(bar, close, reference);
-                closeParams.gravity = Gravity.START | Gravity.CENTER_VERTICAL;
+                closeParams.gravity = Gravity.LEFT | Gravity.CENTER_VERTICAL;
                 close.setLayoutParams(closeParams);
                 if (trashParams != null) {
-                    trashParams.gravity = Gravity.START | Gravity.CENTER_VERTICAL;
+                    trashParams.gravity = Gravity.LEFT | Gravity.CENTER_VERTICAL;
                     trashParams.leftMargin = closeParams.leftMargin - dp(context, 44);
                     trash.setLayoutParams(trashParams);
                 }
@@ -522,6 +561,79 @@ public final class ClipboardPanelCompat {
 
     private static View spacer(Context context) {
         return new View(context);
+    }
+
+    private static void showClearConfirm(final Context context) {
+        if (overlay == null) return;
+        confirmingClear = true;
+        overlay.removeAllViews();
+        View scrim = new View(context);
+        scrim.setBackgroundColor(0x66000000);
+        scrim.setClickable(true);
+        scrim.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View view) {
+                confirmingClear = false;
+                refresh(view.getContext());
+            }
+        });
+        overlay.addView(scrim, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+        LinearLayout card = new LinearLayout(context);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setClickable(true);
+        card.setPadding(dp(context, 20), dp(context, 18), dp(context, 20), dp(context, 12));
+        GradientDrawable fill = new GradientDrawable();
+        fill.setCornerRadius(dp(context, 16));
+        fill.setColor(surfaceColor);
+        card.setBackground(fill);
+        card.setElevation(dp(context, 6));
+
+        TextView title = new TextView(context);
+        title.setText("清空全部历史记录？");
+        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+        title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        title.setTextColor(textColor(context));
+        card.addView(title);
+
+        TextView body = new TextView(context);
+        body.setText("包括已固定的条目，清空后无法恢复。");
+        body.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        body.setTextColor(secondaryColor(context));
+        body.setPadding(0, dp(context, 6), 0, dp(context, 8));
+        card.addView(body);
+
+        LinearLayout actions = new LinearLayout(context);
+        actions.setOrientation(LinearLayout.HORIZONTAL);
+        actions.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
+        TextView cancel = headerText(context, "取消", secondaryColor(context));
+        cancel.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View view) {
+                confirmingClear = false;
+                refresh(view.getContext());
+            }
+        });
+        actions.addView(cancel);
+        TextView confirm = headerText(context, "清空", textColor(context));
+        confirm.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View view) {
+                confirmingClear = false;
+                ClipboardHistoryCompat.clear();
+                selected.clear();
+                deleteMode = false;
+                refresh(view.getContext());
+            }
+        });
+        actions.addView(confirm);
+        card.addView(actions);
+
+        FrameLayout.LayoutParams cardParams = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+                Gravity.CENTER);
+        cardParams.leftMargin = dp(context, 32);
+        cardParams.rightMargin = dp(context, 32);
+        overlay.addView(card, cardParams);
+        android.util.Log.i(TAG, "clear confirm shown");
     }
 
     private static void exitDeleteMode(Context context) {
@@ -618,7 +730,8 @@ public final class ClipboardPanelCompat {
         final boolean isRevealed = hideText && revealed.contains(entry.id);
         final boolean showEye = hideText && !deleteMode;
         TextView label = new TextView(context);
-        label.setText(hideText && !isRevealed ? mask(entry.text) : entry.text);
+        label.setText(hideText && !isRevealed
+                ? SensitiveClipboardCompat.mask(entry.text) : entry.text);
         label.setMaxLines(2);
         label.setEllipsize(TextUtils.TruncateAt.END);
         label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
@@ -781,13 +894,23 @@ public final class ClipboardPanelCompat {
         anchor.getLocationInWindow(anchorLoc);
         pill.measure(View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
                 View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        float scaleX = ClipboardDismissAlign.accumulatedScaleX(overlay);
+        float scaleY = ClipboardDismissAlign.accumulatedScaleY(overlay);
+        int localLeft = Math.round((anchorLoc[0] - rootLoc[0]) / scaleX);
+        int localTop = Math.round((anchorLoc[1] - rootLoc[1]) / scaleY);
         int menuWidth = pill.getMeasuredWidth();
-        int left = anchorLoc[0] - rootLoc[0];
-        int top = anchorLoc[1] - rootLoc[1] + anchor.getHeight() + dp(context, 6);
+        int menuHeight = pill.getMeasuredHeight();
+        int gap = dp(context, 6);
         int margin = dp(context, 8);
+        int left = localLeft;
+        int top = localTop + anchor.getHeight() + gap;
         int maxLeft = Math.max(margin, overlay.getWidth() - menuWidth - margin);
         if (left > maxLeft) left = maxLeft;
         if (left < margin) left = margin;
+        int overlayHeight = overlay.getHeight();
+        if (overlayHeight > 0 && top + menuHeight + margin > overlayHeight) {
+            top = Math.max(margin, localTop - gap - menuHeight);
+        }
         FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         params.leftMargin = left;
@@ -913,26 +1036,6 @@ public final class ClipboardPanelCompat {
 
     private static int iconRes(Context context, String name) {
         return context.getResources().getIdentifier(name, "drawable", context.getPackageName());
-    }
-
-    private static String mask(String text) {
-        int count = Math.min(text.length(), 32);
-        StringBuilder builder = new StringBuilder();
-        for (int index = 0; index < count; index++) builder.append('\u2022');
-        return builder.toString();
-    }
-
-    private static boolean isPasswordEditor(EditorInfo info) {
-        if (info == null) return false;
-        int type = info.inputType & InputType.TYPE_MASK_CLASS;
-        if (type == InputType.TYPE_CLASS_TEXT) {
-            int variation = info.inputType & InputType.TYPE_MASK_VARIATION;
-            return variation == InputType.TYPE_TEXT_VARIATION_PASSWORD
-                    || variation == InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD;
-        }
-        return type == InputType.TYPE_CLASS_NUMBER
-                && (info.inputType & InputType.TYPE_MASK_VARIATION)
-                == InputType.TYPE_NUMBER_VARIATION_PASSWORD;
     }
 
     private static int textColor(Context context) {

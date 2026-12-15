@@ -13,7 +13,7 @@
     return-void
 .end method
 
-.method private static accumulatedScaleX(Landroid/view/View;)F
+.method static accumulatedScaleX(Landroid/view/View;)F
     .locals 4
 
     .line 58
@@ -68,6 +68,72 @@
     goto :goto_0
 
     .line 65
+    :cond_2
+    cmpl-float p0, v1, v2
+
+    if-lez p0, :cond_3
+
+    move v0, v1
+
+    :cond_3
+    return v0
+.end method
+
+.method static accumulatedScaleY(Landroid/view/View;)F
+    .locals 4
+
+    .line 70
+    nop
+
+    .line 71
+    const/high16 v0, 0x3f800000    # 1.0f
+
+    const/high16 v1, 0x3f800000    # 1.0f
+
+    .line 72
+    :goto_0
+    const/4 v2, 0x0
+
+    if-eqz p0, :cond_2
+
+    .line 73
+    invoke-virtual {p0}, Landroid/view/View;->getScaleY()F
+
+    move-result v3
+
+    .line 74
+    cmpl-float v2, v3, v2
+
+    if-lez v2, :cond_0
+
+    mul-float v1, v1, v3
+
+    .line 75
+    :cond_0
+    invoke-virtual {p0}, Landroid/view/View;->getParent()Landroid/view/ViewParent;
+
+    move-result-object v2
+
+    instance-of v2, v2, Landroid/view/View;
+
+    if-eqz v2, :cond_1
+
+    invoke-virtual {p0}, Landroid/view/View;->getParent()Landroid/view/ViewParent;
+
+    move-result-object p0
+
+    check-cast p0, Landroid/view/View;
+
+    goto :goto_1
+
+    :cond_1
+    const/4 p0, 0x0
+
+    .line 76
+    :goto_1
+    goto :goto_0
+
+    .line 77
     :cond_2
     cmpl-float p0, v1, v2
 

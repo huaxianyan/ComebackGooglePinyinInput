@@ -16,13 +16,22 @@ ROOT = Path(__file__).resolve().parent.parent
 BASE = ROOT / "patches/java/com/google/android/inputmethod/pinyin"
 HISTORY = BASE / "ClipboardHistoryCompat.java"
 PANEL = BASE / "ClipboardPanelCompat.java"
+ACCESS_POINT = BASE / "ClipboardAccessPointHandler.java"
+SENSITIVE = BASE / "SensitiveClipboardCompat.java"
+SETTINGS_SCREEN = (
+    ROOT / "modern-settings/compose-runtime/src/main/kotlin/com/google/android/inputmethod/"
+    "pinyin/modernsettings/compose/ClipboardSettingsScreen.kt"
+)
+APPLY_PATCHES = ROOT / "scripts/apply_patches.py"
 
 FORBIDDEN_STORAGE = (
     "getExternalStorage", "Environment", "MediaStore", "FileOutputStream", "openFileOutput",
-    "SQLiteDatabase", "ContentResolver.insert",
+    "SQLiteDatabase", "ContentResolver.insert", "getExternalFilesDir", "openOrCreateDatabase",
+    "writeBytes", "java.io.File",
 )
 FORBIDDEN_NETWORK = (
     "HttpURLConnection", "OkHttp", "Socket", "Firebase", "Drive", "http://", "https://",
+    "java.net", "URL(",
 )
 
 
@@ -30,9 +39,10 @@ def read(path: Path) -> str:
     return path.read_text(encoding="utf-8")
 
 
-def check_local_only(history: str, panel: str) -> list[str]:
+def check_local_only(history: str, panel: str, others: dict[str, str]) -> list[str]:
     problems = []
-    for name, text in (("ClipboardHistoryCompat", history), ("ClipboardPanelCompat", panel)):
+    sources = {"ClipboardHistoryCompat": history, "ClipboardPanelCompat": panel, **others}
+    for name, text in sources.items():
         for token in FORBIDDEN_STORAGE:
             if token in text:
                 problems.append(f"{name} reaches outside app-private storage: {token}")
@@ -44,50 +54,121 @@ def check_local_only(history: str, panel: str) -> list[str]:
     return problems
 
 
-def check_logs_carry_no_payload(history: str, panel: str) -> list[str]:
+def check_backup_exclusion(apply_patches: str) -> list[str]:
     problems = []
-    pattern = re.compile(r"Log\.[a-z]\([^;]*\);")
-    for name, text in (("ClipboardHistoryCompat", history), ("ClipboardPanelCompat", panel)):
-        for match in pattern.finditer(text):
-            call = match.group(0)
-            if re.search(r"value|entry\.text|payload|clipData", call) and "length" not in call:
-                problems.append(f"{name} logs clip content: {call[:80]}")
+    for token in (
+        "fullBackupContent",
+        "dataExtractionRules",
+        "clipboard_backup_rules.xml",
+        "clipboard_data_extraction_rules.xml",
+        "clipboard_history_preferences.xml",
+        "cloud-backup",
+        "sharedpref",
+    ):
+        if token not in apply_patches:
+            problems.append(f"clipboard history is missing backup exclusion token: {token}")
     return problems
 
 
-def check_sensitive_rules(history: str, panel: str) -> list[str]:
+def check_logs_carry_no_payload(sources: dict[str, str]) -> list[str]:
     problems = []
+    pattern = re.compile(r"Log\.[a-z]\([^;]*\);")
+    for name, text in sources.items():
+        for match in pattern.finditer(text):
+            call = match.group(0)
+            # Only payload lengths are allowed; erase length expressions before scanning variables.
+            stripped = re.sub(r"[A-Za-z_][\w.]*\.length\s*\(\)", "LEN", call)
+            if re.search(
+                r"\bvalue\b|\bentry\.text\b|\bpayload\b|\bclipData\b|getPrimaryClip|getText\s*\(",
+                stripped,
+            ):
+                problems.append(f"{name} logs clip content: {call[:100]}")
+    return problems
+
+
+def check_sensitive_rules(
+    history: str, panel: str, sensitive: str, settings: str
+) -> list[str]:
+    problems = []
+    if "SensitiveClipboardCompat.isSourceSensitive(" not in history:
+        problems.append(
+            "ClipboardHistoryCompat must reuse SensitiveClipboardCompat.isSourceSensitive for API guards"
+        )
+    if "getExtras(" in history or "EXTRA_IS_SENSITIVE" in history:
+        problems.append("ClipboardHistoryCompat reads ClipDescription extras without an API guard")
     if "capture skip sensitive" not in history:
         problems.append("ClipboardHistoryCompat no longer skips source-marked sensitive clips")
     if not re.search(r"if \(sensitive\)\s*\{\s*(//[^\n]*\n\s*)*[\s\S]{0,240}?return;", history):
         problems.append("source-marked sensitive clips are not rejected before capture")
-    if "Math.min(text.length(), 32)" not in panel:
-        problems.append("ClipboardPanelCompat mask is no longer bounded to 32 code units")
-    if "\\u2022" not in panel:
-        problems.append("ClipboardPanelCompat mask dropped the bullet character")
+    if "if (!enabled" not in history:
+        problems.append("ClipboardHistoryCompat capture is not gated by the history switch")
+    if "addPrimaryClipChangedListener" not in history or "removePrimaryClipChangedListener" not in history:
+        problems.append("ClipboardHistoryCompat must add and remove the clipboard listener")
+    if 'ENABLED_KEY = "enabled"' not in settings or "putBoolean(ENABLED_KEY" not in settings:
+        problems.append("ClipboardSettingsScreen lost the clipboard history switch")
+    if "AlertDialog" not in settings or "clipboard_clear_confirm_action" not in settings:
+        problems.append("ClipboardSettingsScreen clear action lost its confirmation")
+
+    if "SensitiveClipboardCompat.isPasswordEditor(" not in panel:
+        problems.append("ClipboardPanelCompat must reuse SensitiveClipboardCompat.isPasswordEditor")
+    if "SensitiveClipboardCompat.mask(" not in panel:
+        problems.append("ClipboardPanelCompat must reuse SensitiveClipboardCompat.mask")
     if "masked || entry.sensitive" not in panel:
         problems.append("ClipboardPanelCompat no longer masks source-marked entries")
+    if not re.search(
+        r"SensitiveClipboardCompat\.mask\(entry\.text\)\s*:\s*entry\.text", panel
+    ):
+        problems.append("ClipboardPanelCompat no longer masks hidden entries at render time")
+    if "hideText && !isRevealed" not in panel:
+        problems.append("ClipboardPanelCompat revealed entries no longer follow the hide rule")
     if "commitText(entry.text" not in panel:
         problems.append("ClipboardPanelCompat no longer submits the original payload")
     if "粘贴敏感剪贴板内容" not in panel:
         problems.append("ClipboardPanelCompat lost the generic content description for masked cards")
-    editor = re.search(r"isPasswordEditor\(EditorInfo info\)\s*\{(.*?)\n    \}", panel, re.S)
-    if editor is None:
-        problems.append("ClipboardPanelCompat isPasswordEditor is missing")
-    elif "TYPE_TEXT_VARIATION_VISIBLE_PASSWORD" in editor.group(1):
+
+    if not re.search(r"MAX_MASK_CODE_UNITS\s*=\s*32", sensitive):
+        problems.append("SensitiveClipboardCompat mask is no longer bounded to 32 code units")
+    if "\\u2022" not in sensitive:
+        problems.append("SensitiveClipboardCompat mask dropped the bullet character")
+    if not re.search(r"variation\s*==\s*0x80\s*\|\|\s*variation\s*==\s*0xe0", sensitive):
+        problems.append("SensitiveClipboardCompat lost a text password variation (0x80/0xe0)")
+    if "variation == 0x10" not in sensitive:
+        problems.append("SensitiveClipboardCompat lost the number password variation (0x10)")
+    if re.search(r"variation\s*==\s*0x90", sensitive):
         problems.append("visible password fields must not be force-masked")
-    if "TYPE_TEXT_VARIATION_PASSWORD" not in panel or "TYPE_NUMBER_VARIATION_PASSWORD" not in panel:
-        problems.append("ClipboardPanelCompat lost a password variation from the mask rule")
+    if "isPasswordInputType" not in sensitive:
+        problems.append("SensitiveClipboardCompat lost its input-type helper")
     return problems
 
 
 def main() -> int:
     history = read(HISTORY)
     panel = read(PANEL)
+    access_point = read(ACCESS_POINT)
+    sensitive = read(SENSITIVE)
+    settings = read(SETTINGS_SCREEN)
+    apply_patches = read(APPLY_PATCHES)
     problems = []
-    problems += check_local_only(history, panel)
-    problems += check_logs_carry_no_payload(history, panel)
-    problems += check_sensitive_rules(history, panel)
+    problems += check_local_only(
+        history,
+        panel,
+        {
+            "ClipboardAccessPointHandler": access_point,
+            "SensitiveClipboardCompat": sensitive,
+            "ClipboardSettingsScreen": settings,
+        },
+    )
+    problems += check_backup_exclusion(apply_patches)
+    problems += check_logs_carry_no_payload(
+        {
+            "ClipboardHistoryCompat": history,
+            "ClipboardPanelCompat": panel,
+            "ClipboardAccessPointHandler": access_point,
+            "SensitiveClipboardCompat": sensitive,
+            "ClipboardSettingsScreen": settings,
+        }
+    )
+    problems += check_sensitive_rules(history, panel, sensitive, settings)
     if problems:
         for problem in problems:
             print(f"FAIL: {problem}")

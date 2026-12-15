@@ -2106,6 +2106,7 @@ public final class FloatingKeyboardCompat {
      * therefore restored from preferences instead of being written from the new view.
      */
     public static void onCardRebuilt() {
+        ClipboardPanelCompat.hide();
         cancelGestures();
         leaveEditMode(false);
     }

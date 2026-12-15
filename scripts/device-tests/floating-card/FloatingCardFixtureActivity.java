@@ -27,6 +27,7 @@ public final class FloatingCardFixtureActivity extends Activity {
     private static final String TAG = "FloatingCardFixture";
     private static final String EXTRA_FIELD = "field";
     private static final String EXTRA_SENSITIVE_CLIP = "sensitiveClip";
+    private static final String EXTRA_COPY_TEXT = "copyText";
     private static final String SENSITIVE_CLIP_TEXT = "1234567890abcdef";
 
     private EditText textField;
@@ -68,8 +69,10 @@ public final class FloatingCardFixtureActivity extends Activity {
         column.addView(plainField, plainParams);
 
         setContentView(column);
-        publishSensitiveClip(getIntent());
         focusRequestedField(getIntent());
+        publishPlainClip(getIntent());
+        final Intent initialIntent = getIntent();
+        textField.postDelayed(() -> publishSensitiveClip(initialIntent), 2000);
     }
 
     @Override
@@ -77,6 +80,17 @@ public final class FloatingCardFixtureActivity extends Activity {
         super.onNewIntent(intent);
         setIntent(intent);
         focusRequestedField(intent);
+        publishPlainClip(intent);
+        publishSensitiveClip(intent);
+    }
+
+    private void publishPlainClip(Intent intent) {
+        if (intent == null) return;
+        String text = intent.getStringExtra(EXTRA_COPY_TEXT);
+        if (text == null || text.isEmpty()) return;
+        ClipboardManager clipboard = getSystemService(ClipboardManager.class);
+        clipboard.setPrimaryClip(ClipData.newPlainText("copy", text));
+        Log.i(TAG, "plainClip published length=" + text.length());
     }
 
     /**

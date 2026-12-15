@@ -28,6 +28,7 @@ SOURCES = [
     ROOT / f"patches/java/{PACKAGE_DIR}/AccessPointsOrder.java",
     ROOT / f"patches/java/{PACKAGE_DIR}/FloatingAccessPointHandler.java",
     ROOT / f"patches/java/{PACKAGE_DIR}/ClipboardHistoryCompat.java",
+    ROOT / f"patches/java/{PACKAGE_DIR}/SensitiveClipboardCompat.java",
     ROOT / f"patches/java/{PACKAGE_DIR}/ClipboardPanelCompat.java",
     ROOT / f"patches/java/{PACKAGE_DIR}/ClipboardAccessPointHandler.java",
 ]
