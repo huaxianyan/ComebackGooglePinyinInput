@@ -6,6 +6,7 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.ApplicationInfo;
 import android.content.res.ColorStateList;
+import android.content.res.Resources;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Typeface;
@@ -54,7 +55,7 @@ public final class ClipboardPanelCompat {
     private static View host;
     private static View panel;
     private static FrameLayout overlay;
-    private static LinearLayout header;
+    private static FrameLayout header;
     private static LinearLayout listContainer;
     private static ScrollView listScroll;
     private static View emptyView;
@@ -62,6 +63,7 @@ public final class ClipboardPanelCompat {
     private static long menuEntryId;
     private static boolean deleteMode;
     private static final Set<Long> selected = new HashSet<>();
+    private static final Set<Long> revealed = new HashSet<>();
     private static boolean triggerInstalled;
     private static int panelWidth;
     private static int surfaceColor = 0xFF1F1F1F;
@@ -194,6 +196,7 @@ public final class ClipboardPanelCompat {
         menuEntryId = 0;
         deleteMode = false;
         selected.clear();
+        revealed.clear();
         pendingMenuAnchor = null;
         pendingMenuEntry = null;
         if (hiddenAutofillHost != null) {
@@ -281,8 +284,15 @@ public final class ClipboardPanelCompat {
 
     private static void rebuildHeader(final Context context) {
         header.removeAllViews();
-        int paddingLeft = deleteMode ? dp(context, 4) : dp(context, 12);
-        header.setPadding(paddingLeft, 0, dp(context, 6), 0);
+        LinearLayout titleRow = new LinearLayout(context);
+        titleRow.setOrientation(LinearLayout.HORIZONTAL);
+        titleRow.setGravity(Gravity.CENTER_VERTICAL);
+        FrameLayout.LayoutParams titleParams = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        titleParams.gravity = Gravity.START | Gravity.CENTER_VERTICAL;
+        titleParams.leftMargin = dp(context, deleteMode ? 2 : 12);
+        header.addView(titleRow, titleParams);
+
         if (deleteMode) {
             ImageButton back = iconButton(context, "ic_clipboard_panel_back",
                     textColor(context), 40, 10);
@@ -291,9 +301,12 @@ public final class ClipboardPanelCompat {
                     exitDeleteMode(view.getContext());
                 }
             });
-            header.addView(back, new LinearLayout.LayoutParams(dp(context, 40), dp(context, 40)));
-            header.addView(headerTitle(context, "已选 " + selected.size() + " 项"));
-            header.addView(spacer(context), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
+            titleRow.addView(back, new LinearLayout.LayoutParams(dp(context, 40), dp(context, 40)));
+            titleRow.addView(headerTitle(context, "已选 " + selected.size() + " 项"));
+
+            LinearLayout actions = new LinearLayout(context);
+            actions.setOrientation(LinearLayout.HORIZONTAL);
+            actions.setGravity(Gravity.CENTER_VERTICAL);
 
             TextView clear = headerText(context, "全部清空", secondaryColor(context));
             clear.setOnClickListener(new View.OnClickListener() {
@@ -304,7 +317,7 @@ public final class ClipboardPanelCompat {
                     refresh(view.getContext());
                 }
             });
-            header.addView(clear);
+            actions.addView(clear);
 
             final TextView ok = headerText(context, "确定", textColor(context));
             ok.setEnabled(!selected.isEmpty());
@@ -318,7 +331,13 @@ public final class ClipboardPanelCompat {
                     refresh(view.getContext());
                 }
             });
-            header.addView(ok);
+            actions.addView(ok);
+
+            FrameLayout.LayoutParams actionParams = new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            actionParams.gravity = Gravity.END | Gravity.CENTER_VERTICAL;
+            actionParams.rightMargin = dp(context, 6);
+            header.addView(actions, actionParams);
             return;
         }
 
@@ -326,9 +345,8 @@ public final class ClipboardPanelCompat {
         LinearLayout.LayoutParams brandParams = new LinearLayout.LayoutParams(
                 dp(context, 20), dp(context, 20));
         brandParams.setMarginEnd(dp(context, 10));
-        header.addView(brand, brandParams);
-        header.addView(headerTitle(context, "剪贴板"));
-        header.addView(spacer(context), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
+        titleRow.addView(brand, brandParams);
+        titleRow.addView(headerTitle(context, "剪贴板"));
 
         ImageButton trash = iconButton(context, "ic_clipboard_panel_trash",
                 secondaryColor(context), 40, 10);
@@ -340,7 +358,7 @@ public final class ClipboardPanelCompat {
                 refresh(view.getContext());
             }
         });
-        header.addView(trash, new LinearLayout.LayoutParams(dp(context, 40), dp(context, 40)));
+        header.addView(trash, new FrameLayout.LayoutParams(dp(context, 40), dp(context, 40)));
 
         ImageButton close = iconButton(context, "ic_clipboard_panel_close",
                 textColor(context), 40, 10);
@@ -349,7 +367,67 @@ public final class ClipboardPanelCompat {
                 hide();
             }
         });
-        header.addView(close, new LinearLayout.LayoutParams(dp(context, 40), dp(context, 40)));
+        header.addView(close, new FrameLayout.LayoutParams(dp(context, 40), dp(context, 40)));
+        alignHeaderTrailing(close, trash);
+    }
+
+    /**
+     * Places the close control on the same right-hand key column as the quick paste dismiss chip,
+     * keeping the delete control just to its left.
+     */
+    private static void alignHeaderTrailing(final View close, final View trash) {
+        final FrameLayout bar = header;
+        if (bar == null) return;
+        bar.post(new Runnable() {
+            @Override public void run() {
+                if (header != bar || close.getParent() != bar) return;
+                Context context = close.getContext();
+                FrameLayout.LayoutParams closeParams =
+                        (FrameLayout.LayoutParams) close.getLayoutParams();
+                FrameLayout.LayoutParams trashParams = trash != null && trash.getParent() == bar
+                        ? (FrameLayout.LayoutParams) trash.getLayoutParams() : null;
+                View reference = findRightColumnReference(bar);
+                if (reference == null) {
+                    closeParams.gravity = Gravity.END | Gravity.CENTER_VERTICAL;
+                    closeParams.rightMargin = dp(context, 6);
+                    close.setLayoutParams(closeParams);
+                    if (trashParams != null) {
+                        trashParams.gravity = Gravity.END | Gravity.CENTER_VERTICAL;
+                        trashParams.rightMargin = dp(context, 6 + 44);
+                        trash.setLayoutParams(trashParams);
+                    }
+                    return;
+                }
+                ClipboardDismissAlign.align(bar, close, reference);
+                closeParams.gravity = Gravity.START | Gravity.CENTER_VERTICAL;
+                close.setLayoutParams(closeParams);
+                if (trashParams != null) {
+                    trashParams.gravity = Gravity.START | Gravity.CENTER_VERTICAL;
+                    trashParams.leftMargin = closeParams.leftMargin - dp(context, 44);
+                    trash.setLayoutParams(trashParams);
+                }
+            }
+        });
+    }
+
+    /** Same reference chain as ClipboardCandidateCompat: hide key, delete, cursor, header voice. */
+    private static View findRightColumnReference(View root) {
+        View decor = root.getRootView();
+        if (decor == null) decor = root;
+        String[] names = {
+                "softkey_hide_keyboard", "key_pos_del", "key_pos_move_cursor", "key_pos_header_voice"
+        };
+        Resources resources = decor.getResources();
+        String pkg = decor.getContext().getPackageName();
+        for (String name : names) {
+            int id = resources.getIdentifier(name, "id", pkg);
+            if (id == 0) continue;
+            View candidate = decor.findViewById(id);
+            if (candidate != null && candidate.isShown() && candidate.getWidth() > 0) {
+                return candidate;
+            }
+        }
+        return null;
     }
 
     private static TextView headerTitle(Context context, String text) {
@@ -358,6 +436,8 @@ public final class ClipboardPanelCompat {
         title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
         title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         title.setTextColor(textColor(context));
+        title.setIncludeFontPadding(false);
+        title.setTranslationY(-dp(context, 0.75f));
         return title;
     }
 
@@ -466,19 +546,22 @@ public final class ClipboardPanelCompat {
                 ColorStateList.valueOf(withAlpha(textColor(context), 0.12f)), fill, mask));
 
         final boolean hideText = masked || entry.sensitive;
+        final boolean isRevealed = hideText && revealed.contains(entry.id);
+        final boolean showEye = hideText && !deleteMode;
         TextView label = new TextView(context);
-        label.setText(hideText ? mask(entry.text) : entry.text);
+        label.setText(hideText && !isRevealed ? mask(entry.text) : entry.text);
         label.setMaxLines(2);
         label.setEllipsize(TextUtils.TruncateAt.END);
         label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
         label.setTextColor(textColor(context));
         int right = deleteMode ? 36 : (entry.pinned ? 22 : 0);
+        if (showEye) right = entry.pinned ? 60 : 40;
         label.setPadding(dp(context, 12), dp(context, 10), dp(context, 12 + right), dp(context, 10));
         label.setMinHeight(dp(context, 52));
         label.setGravity(Gravity.CENTER_VERTICAL);
         card.addView(label, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        if (hideText) card.setContentDescription("粘贴敏感剪贴板内容");
+        if (hideText && !isRevealed) card.setContentDescription("粘贴敏感剪贴板内容");
 
         if (deleteMode) {
             FrameLayout box = new FrameLayout(context);
@@ -502,6 +585,33 @@ public final class ClipboardPanelCompat {
             boxParams.topMargin = dp(context, 8);
             boxParams.rightMargin = dp(context, 8);
             card.addView(box, boxParams);
+        } else if (hideText) {
+            LinearLayout rightRow = new LinearLayout(context);
+            rightRow.setOrientation(LinearLayout.HORIZONTAL);
+            rightRow.setGravity(Gravity.CENTER_VERTICAL);
+            if (entry.pinned) {
+                ImageView pin = iconView(context, "ic_clipboard_panel_pin", secondaryColor(context));
+                LinearLayout.LayoutParams pinParams = new LinearLayout.LayoutParams(
+                        dp(context, 16), dp(context, 16));
+                pinParams.setMarginEnd(dp(context, 4));
+                rightRow.addView(pin, pinParams);
+            }
+            ImageButton eye = iconButton(context,
+                    isRevealed ? "ic_clipboard_panel_eye_off" : "ic_clipboard_panel_eye",
+                    secondaryColor(context), 36, 8);
+            eye.setContentDescription(isRevealed ? "隐藏明文" : "显示明文");
+            eye.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View view) {
+                    if (!revealed.remove(entry.id)) revealed.add(entry.id);
+                    refresh(view.getContext());
+                }
+            });
+            rightRow.addView(eye, new LinearLayout.LayoutParams(dp(context, 36), dp(context, 36)));
+            FrameLayout.LayoutParams rowParams = new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+                    Gravity.END | Gravity.CENTER_VERTICAL);
+            rowParams.rightMargin = dp(context, 4);
+            card.addView(rightRow, rowParams);
         } else if (entry.pinned) {
             ImageView pin = iconView(context, "ic_clipboard_panel_pin", secondaryColor(context));
             FrameLayout.LayoutParams pinParams = new FrameLayout.LayoutParams(
@@ -643,9 +753,7 @@ public final class ClipboardPanelCompat {
 
         LinearLayout column = new LinearLayout(context);
         column.setOrientation(LinearLayout.VERTICAL);
-        header = new LinearLayout(context);
-        header.setOrientation(LinearLayout.HORIZONTAL);
-        header.setGravity(Gravity.CENTER_VERTICAL);
+        header = new FrameLayout(context);
         column.addView(header, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(context, 48)));
 

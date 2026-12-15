@@ -3,12 +3,12 @@
 .source "ClipboardPanelCompat.java"
 
 # interfaces
-.implements Landroid/view/View$OnClickListener;
+.implements Landroid/view/View$OnLongClickListener;
 
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->showMenu(Landroid/content/Context;Landroid/view/View;Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;)V
+    value = Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->buildCard(Landroid/content/Context;Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;)Landroid/view/View;
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -30,7 +30,7 @@
         }
     .end annotation
 
-    .line 580
+    .line 640
     iput-object p1, p0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$12;->val$entry:Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -40,28 +40,25 @@
 
 
 # virtual methods
-.method public onClick(Landroid/view/View;)V
+.method public onLongClick(Landroid/view/View;)Z
     .locals 2
 
-    .line 582
-    const-wide/16 v0, 0x0
-
-    invoke-static {v0, v1}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->access$602(J)J
-
-    .line 583
+    .line 642
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$12;->val$entry:Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;
 
     iget-wide v0, v0, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;->id:J
 
-    invoke-static {v0, v1}, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->delete(J)V
+    invoke-static {v0, v1}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->access$602(J)J
 
-    .line 584
+    .line 643
     invoke-virtual {p1}, Landroid/view/View;->getContext()Landroid/content/Context;
 
     move-result-object p1
 
     invoke-static {p1}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->access$500(Landroid/content/Context;)V
 
-    .line 585
-    return-void
+    .line 644
+    const/4 p1, 0x1
+
+    return p1
 .end method
