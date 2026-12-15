@@ -37,11 +37,22 @@ postScaleY = InlineContentView.this.getScaleY();
 | 内容位置 | 文字与两侧箭头同一行居中，无裁切，未做任何位移补偿 |
 | 缩放变化 | 日志显示缩放值更新期间没有新的 `inline request` 与 `inline inflate` |
 
+## Keepass2Android 与外部反馈
+
+2026-12-15。第三方自动填充服务 Keepass2Android（1.16-r2）在竖屏停靠与悬浮 0.5 倍两种状态下都能在
+卡片顶部显示芯片，日志为 `inline response accepted count=2` 与 `publish views=2`，请求尺寸
+`specMin=126x105 specMax=630x105` 与系统渲染的 `630x105` 一致。
+
+有外部反馈称 Keepass2Android 的宽芯片会被丢弃，对应 PR #17。该反馈针对 v2.1.14 之前的实现，
+分支 rebase 到 master 时把两个文件解决回旧内容，引用了已删除的 `HeaderRemoteSurfaceClipper`，
+无法编译，因此关闭。反馈者用 master 的 CI 构建复测后确认症状不再出现。
+
 ## 未验证
 
 - 拖拽缩放过程中逐帧跟随：编辑入口依赖工具栏配置，测试包刚安装时工具栏为空，本轮未能进入编辑态做手势截图
 - 0.5 倍时文字的清晰度：运行中的进程保留已应用的缩放值，写 pref 后要重启输入法才生效
 - 横屏、横屏悬浮跟随与单手模式的组合
+- Keepass2Android 配置了多条目数据库后的多芯片与宽芯片：本轮只有未配置数据库时的引导芯片
 
 ## 排查工具
 
