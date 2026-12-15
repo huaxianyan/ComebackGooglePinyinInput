@@ -5,29 +5,42 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.ApplicationInfo;
-import android.util.TypedValue;
-import android.view.ContextThemeWrapper;
+import android.content.res.ColorStateList;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Typeface;
+import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.RippleDrawable;
 import android.inputmethodservice.InputMethodService;
 import android.os.Build;
 import android.text.InputType;
 import android.text.TextUtils;
+import android.util.TypedValue;
+import android.view.ContextThemeWrapper;
 import android.view.Gravity;
-import android.view.View;
 import android.view.LayoutInflater;
+import android.view.View;
 import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputConnection;
+import android.widget.FrameLayout;
+import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
 import com.google.android.apps.inputmethod.libs.framework.keyboard.IKeyboardTheme;
 
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
- * Overlay that replaces the keyboard area with the clipboard history list.
+ * Overlay that replaces the keyboard area with the clipboard history grid.
  *
  * <p>The panel is added as a child of {@code keyboard_area} so it inherits the card scale and
  * position transform for free, and it is built from a context themed with the current keyboard
@@ -40,12 +53,22 @@ public final class ClipboardPanelCompat {
     private static InputMethodService service;
     private static View host;
     private static View panel;
+    private static FrameLayout overlay;
+    private static LinearLayout header;
     private static LinearLayout listContainer;
     private static ScrollView listScroll;
-    private static TextView emptyView;
+    private static View emptyView;
     private static boolean masked;
     private static long menuEntryId;
+    private static boolean deleteMode;
+    private static final Set<Long> selected = new HashSet<>();
     private static boolean triggerInstalled;
+    private static int panelWidth;
+    private static int surfaceColor = 0xFF1F1F1F;
+    private static Context colorContext;
+    private static int cachedTextColor;
+    private static View pendingMenuAnchor;
+    private static ClipboardHistoryCompat.Entry pendingMenuEntry;
 
     private ClipboardPanelCompat() {
     }
@@ -109,11 +132,14 @@ public final class ClipboardPanelCompat {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         host = area;
         panel = view;
+        panelWidth = area.getWidth() > 0 ? area.getWidth()
+                : service.getResources().getDisplayMetrics().widthPixels;
         refresh(themed);
         android.util.Log.i(TAG, "show masked=" + masked + " entries="
                 + ClipboardHistoryCompat.snapshot().size()
                 + " themed=" + (themed != service)
-                + " text=" + Integer.toHexString(textColor(themed)));
+                + " text=" + Integer.toHexString(textColor(themed))
+                + " surface=" + Integer.toHexString(surfaceColor));
         return true;
     }
 
@@ -126,15 +152,43 @@ public final class ClipboardPanelCompat {
         return true;
     }
 
+    /**
+     * Consumes the back key while the panel is open: delete mode first, then the long-press menu,
+     * then the panel itself.
+     */
+    public static boolean handleBack() {
+        if (!isShowing()) return false;
+        if (deleteMode) {
+            exitDeleteMode(panel.getContext());
+            return true;
+        }
+        if (menuEntryId != 0) {
+            menuEntryId = 0;
+            refresh(panel.getContext());
+            return true;
+        }
+        hide();
+        return true;
+    }
+
     private static void removePanel() {
         if (panel != null && host != null && panel.getParent() == host) {
             ((ViewGroup) host).removeView(panel);
         }
         panel = null;
         host = null;
+        overlay = null;
+        header = null;
         listContainer = null;
         listScroll = null;
         emptyView = null;
+        menuEntryId = 0;
+        deleteMode = false;
+        selected.clear();
+        pendingMenuAnchor = null;
+        pendingMenuEntry = null;
+        colorContext = null;
+        cachedTextColor = 0;
     }
 
     /**
@@ -155,68 +209,304 @@ public final class ClipboardPanelCompat {
     }
 
     private static void refresh(Context context) {
-        if (listContainer == null || emptyView == null) return;
-        listContainer.removeAllViews();
+        if (listContainer == null || header == null || emptyView == null) return;
         List<ClipboardHistoryCompat.Entry> entries = ClipboardHistoryCompat.snapshot();
         boolean empty = entries.isEmpty();
+        if (empty) {
+            deleteMode = false;
+            selected.clear();
+            menuEntryId = 0;
+        }
+        final int scrollY = listScroll != null ? listScroll.getScrollY() : 0;
+        rebuildHeader(context);
+        if (overlay != null) overlay.removeAllViews();
+        pendingMenuAnchor = null;
+        pendingMenuEntry = null;
+        listContainer.removeAllViews();
         if (listScroll != null) listScroll.setVisibility(empty ? View.GONE : View.VISIBLE);
         emptyView.setVisibility(empty ? View.VISIBLE : View.GONE);
-        for (int index = 0; index < entries.size(); index++) {
-            final ClipboardHistoryCompat.Entry entry = entries.get(index);
-            listContainer.addView(buildRow(context, entry), new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-            if (entry.id == menuEntryId) {
-                listContainer.addView(buildActions(context, entry), new LinearLayout.LayoutParams(
-                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-            }
-            if (index < entries.size() - 1) {
-                View line = new View(context);
-                line.setBackgroundColor(separatorColor(context));
-                listContainer.addView(line, new LinearLayout.LayoutParams(
-                        ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, dp(context, 1))));
-            }
+        if (empty) return;
+        buildSections(context, entries);
+        if (listScroll != null && scrollY > 0) {
+            listScroll.post(new Runnable() {
+                @Override public void run() {
+                    if (listScroll != null) listScroll.scrollTo(0, scrollY);
+                }
+            });
+        }
+        final View anchor = pendingMenuAnchor;
+        final ClipboardHistoryCompat.Entry entry = pendingMenuEntry;
+        pendingMenuAnchor = null;
+        pendingMenuEntry = null;
+        if (anchor != null && entry != null && !deleteMode) {
+            final Context themed = context;
+            anchor.post(new Runnable() {
+                @Override public void run() {
+                    if (isShowing()) showMenu(themed, anchor, entry);
+                }
+            });
         }
     }
 
-    private static View buildRow(final Context context, final ClipboardHistoryCompat.Entry entry) {
-        LinearLayout row = new LinearLayout(context);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(dp(context, 16), dp(context, 12), dp(context, 16), dp(context, 12));
-        TypedValue ripple = new TypedValue();
-        if (context.getTheme().resolveAttribute(
-                android.R.attr.selectableItemBackground, ripple, true) && ripple.resourceId != 0) {
-            row.setBackgroundResource(ripple.resourceId);
+    private static void rebuildHeader(final Context context) {
+        header.removeAllViews();
+        int paddingLeft = deleteMode ? dp(context, 4) : dp(context, 12);
+        header.setPadding(paddingLeft, 0, dp(context, 6), 0);
+        if (deleteMode) {
+            ImageButton back = iconButton(context, "ic_clipboard_panel_back",
+                    textColor(context), 40, 10);
+            back.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View view) {
+                    exitDeleteMode(view.getContext());
+                }
+            });
+            header.addView(back, new LinearLayout.LayoutParams(dp(context, 40), dp(context, 40)));
+            header.addView(headerTitle(context, "已选 " + selected.size() + " 项"));
+            header.addView(spacer(context), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
+
+            TextView clear = headerText(context, "全部清空", secondaryColor(context));
+            clear.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View view) {
+                    ClipboardHistoryCompat.clear();
+                    selected.clear();
+                    deleteMode = false;
+                    refresh(view.getContext());
+                }
+            });
+            header.addView(clear);
+
+            final TextView ok = headerText(context, "确定", textColor(context));
+            ok.setEnabled(!selected.isEmpty());
+            ok.setAlpha(selected.isEmpty() ? 0.5f : 1f);
+            ok.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View view) {
+                    if (selected.isEmpty()) return;
+                    for (Long id : new ArrayList<>(selected)) ClipboardHistoryCompat.delete(id);
+                    selected.clear();
+                    deleteMode = false;
+                    refresh(view.getContext());
+                }
+            });
+            header.addView(ok);
+            return;
         }
+
+        ImageView brand = iconView(context, "ic_access_point_clipboard", secondaryColor(context));
+        LinearLayout.LayoutParams brandParams = new LinearLayout.LayoutParams(
+                dp(context, 20), dp(context, 20));
+        brandParams.setMarginEnd(dp(context, 10));
+        header.addView(brand, brandParams);
+        header.addView(headerTitle(context, "剪贴板"));
+        header.addView(spacer(context), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
+
+        ImageButton trash = iconButton(context, "ic_clipboard_panel_trash",
+                secondaryColor(context), 40, 10);
+        trash.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View view) {
+                deleteMode = true;
+                selected.clear();
+                menuEntryId = 0;
+                refresh(view.getContext());
+            }
+        });
+        header.addView(trash, new LinearLayout.LayoutParams(dp(context, 40), dp(context, 40)));
+
+        ImageButton close = iconButton(context, "ic_clipboard_panel_close",
+                textColor(context), 40, 10);
+        close.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View view) {
+                hide();
+            }
+        });
+        header.addView(close, new LinearLayout.LayoutParams(dp(context, 40), dp(context, 40)));
+    }
+
+    private static TextView headerTitle(Context context, String text) {
+        TextView title = new TextView(context);
+        title.setText(text);
+        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+        title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        title.setTextColor(textColor(context));
+        return title;
+    }
+
+    private static TextView headerText(Context context, String text, int color) {
+        TextView button = new TextView(context);
+        button.setText(text);
+        button.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        button.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        button.setTextColor(color);
+        button.setPadding(dp(context, 12), dp(context, 8), dp(context, 12), dp(context, 8));
+        return button;
+    }
+
+    private static View spacer(Context context) {
+        return new View(context);
+    }
+
+    private static void exitDeleteMode(Context context) {
+        deleteMode = false;
+        selected.clear();
+        refresh(context);
+    }
+
+    private static void buildSections(Context context, List<ClipboardHistoryCompat.Entry> entries) {
+        List<ClipboardHistoryCompat.Entry> pinned = new ArrayList<>();
+        List<ClipboardHistoryCompat.Entry> recent = new ArrayList<>();
+        for (ClipboardHistoryCompat.Entry entry : entries) {
+            if (entry.pinned) pinned.add(entry);
+            else recent.add(entry);
+        }
+        addSection(context, "已固定", pinned, true);
+        addSection(context, "最近", recent, false);
+    }
+
+    private static void addSection(final Context context, String label,
+            List<ClipboardHistoryCompat.Entry> entries, boolean first) {
+        if (entries.isEmpty()) return;
+        TextView title = new TextView(context);
+        title.setText(label);
+        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        title.setLetterSpacing(0.02f);
+        title.setTextColor(secondaryColor(context));
+        LinearLayout.LayoutParams labelParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        labelParams.topMargin = first ? 0 : dp(context, 8);
+        labelParams.bottomMargin = dp(context, 6);
+        listContainer.addView(title, labelParams);
+
+        int gap = dp(context, 8);
+        int cardWidth = (panelWidth - dp(context, 32) - gap) / 2;
+        for (int index = 0; index < entries.size(); index += 2) {
+            LinearLayout row = new LinearLayout(context);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            View left = buildCard(context, entries.get(index));
+            row.addView(left, new LinearLayout.LayoutParams(
+                    0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            View right = null;
+            if (index + 1 < entries.size()) {
+                right = buildCard(context, entries.get(index + 1));
+            }
+            View gapView = new View(context);
+            row.addView(gapView, new LinearLayout.LayoutParams(gap,
+                    ViewGroup.LayoutParams.MATCH_PARENT));
+            if (right != null) {
+                row.addView(right, new LinearLayout.LayoutParams(
+                        0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+                equalizeRow(left, right, cardWidth);
+            } else {
+                row.addView(new View(context), new LinearLayout.LayoutParams(0, 0, 1f));
+            }
+            LinearLayout.LayoutParams rowParams = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            rowParams.bottomMargin = gap;
+            listContainer.addView(row, rowParams);
+        }
+    }
+
+    /** Both cards in a row share the taller card's height so the grid stays even. */
+    private static void equalizeRow(View left, View right, int cardWidth) {
+        try {
+            int widthSpec = View.MeasureSpec.makeMeasureSpec(
+                    Math.max(1, cardWidth), View.MeasureSpec.EXACTLY);
+            int heightSpec = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED);
+            left.measure(widthSpec, heightSpec);
+            right.measure(widthSpec, heightSpec);
+            int max = Math.max(left.getMeasuredHeight(), right.getMeasuredHeight());
+            left.setMinimumHeight(max);
+            right.setMinimumHeight(max);
+        } catch (Throwable unusable) {
+        }
+    }
+
+    private static View buildCard(final Context context, final ClipboardHistoryCompat.Entry entry) {
+        final boolean isSelected = deleteMode && selected.contains(entry.id);
+        final boolean highlighted = isSelected || (!deleteMode && entry.id == menuEntryId);
+        FrameLayout card = new FrameLayout(context);
+        GradientDrawable fill = new GradientDrawable();
+        fill.setCornerRadius(dp(context, 12));
+        fill.setColor(highlighted ? cardSelectedColor(context) : cardColor(context));
+        if (highlighted) fill.setStroke(dp(context, 2), textColor(context));
+        GradientDrawable mask = new GradientDrawable();
+        mask.setCornerRadius(dp(context, 12));
+        mask.setColor(0xFFFFFFFF);
+        card.setBackground(new RippleDrawable(
+                ColorStateList.valueOf(withAlpha(textColor(context), 0.12f)), fill, mask));
+
         TextView label = new TextView(context);
         label.setText(masked ? mask(entry.text) : entry.text);
         label.setMaxLines(2);
         label.setEllipsize(TextUtils.TruncateAt.END);
-        label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+        label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
         label.setTextColor(textColor(context));
-        row.addView(label, new LinearLayout.LayoutParams(
-                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        if (entry.pinned) {
-            TextView pinned = new TextView(context);
-            pinned.setText("已固定");
-            pinned.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
-            pinned.setTextColor(secondaryColor(context));
-            pinned.setPadding(dp(context, 8), 0, 0, 0);
-            row.addView(pinned);
+        int right = deleteMode ? 36 : (entry.pinned ? 22 : 0);
+        label.setPadding(dp(context, 12), dp(context, 10), dp(context, 12 + right), dp(context, 10));
+        label.setMinHeight(dp(context, 52));
+        label.setGravity(Gravity.CENTER_VERTICAL);
+        card.addView(label, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        if (deleteMode) {
+            FrameLayout box = new FrameLayout(context);
+            GradientDrawable circle = new GradientDrawable();
+            circle.setShape(GradientDrawable.OVAL);
+            if (isSelected) {
+                circle.setColor(textColor(context));
+            } else {
+                circle.setColor(0x00000000);
+                circle.setStroke(dp(context, 1.5f), secondaryColor(context));
+            }
+            box.setBackground(circle);
+            if (isSelected) {
+                ImageView check = iconView(context, "ic_clipboard_panel_check", surfaceColor);
+                FrameLayout.LayoutParams checkParams = new FrameLayout.LayoutParams(
+                        dp(context, 12), dp(context, 12), Gravity.CENTER);
+                box.addView(check, checkParams);
+            }
+            FrameLayout.LayoutParams boxParams = new FrameLayout.LayoutParams(
+                    dp(context, 18), dp(context, 18), Gravity.TOP | Gravity.END);
+            boxParams.topMargin = dp(context, 8);
+            boxParams.rightMargin = dp(context, 8);
+            card.addView(box, boxParams);
+        } else if (entry.pinned) {
+            ImageView pin = iconView(context, "ic_clipboard_panel_pin", secondaryColor(context));
+            FrameLayout.LayoutParams pinParams = new FrameLayout.LayoutParams(
+                    dp(context, 16), dp(context, 16), Gravity.TOP | Gravity.END);
+            pinParams.topMargin = dp(context, 8);
+            pinParams.rightMargin = dp(context, 8);
+            card.addView(pin, pinParams);
         }
-        row.setOnClickListener(new View.OnClickListener() {
+
+        card.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View view) {
+                if (deleteMode) {
+                    if (!selected.remove(entry.id)) selected.add(entry.id);
+                    refresh(view.getContext());
+                    return;
+                }
+                if (menuEntryId != 0) {
+                    menuEntryId = 0;
+                    refresh(view.getContext());
+                    return;
+                }
                 commit(entry);
             }
         });
-        row.setOnLongClickListener(new View.OnLongClickListener() {
-            @Override public boolean onLongClick(View view) {
-                menuEntryId = entry.id;
-                refresh(view.getContext());
-                return true;
-            }
-        });
-        return row;
+        if (!deleteMode) {
+            card.setOnLongClickListener(new View.OnLongClickListener() {
+                @Override public boolean onLongClick(View view) {
+                    menuEntryId = entry.id;
+                    refresh(view.getContext());
+                    return true;
+                }
+            });
+        }
+        if (entry.id == menuEntryId && !deleteMode) {
+            pendingMenuAnchor = card;
+            pendingMenuEntry = entry;
+        }
+        return card;
     }
 
     private static void commit(ClipboardHistoryCompat.Entry entry) {
@@ -228,47 +518,73 @@ public final class ClipboardPanelCompat {
         hide();
     }
 
-    private static View buildActions(final Context context, final ClipboardHistoryCompat.Entry entry) {
-        LinearLayout actions = new LinearLayout(context);
-        actions.setOrientation(LinearLayout.HORIZONTAL);
-        actions.setPadding(dp(context, 16), 0, dp(context, 16), dp(context, 8));
-        actions.addView(actionButton(context, entry.pinned ? "取消固定" : "固定",
-                new View.OnClickListener() {
-                    @Override public void onClick(View view) {
-                        menuEntryId = 0;
-                        ClipboardHistoryCompat.togglePin(entry.id);
-                        refresh(view.getContext());
-                    }
-                }));
-        actions.addView(actionButton(context, "删除", new View.OnClickListener() {
+    private static void showMenu(final Context context, View anchor,
+            final ClipboardHistoryCompat.Entry entry) {
+        if (overlay == null || anchor == null) return;
+        LinearLayout pill = new LinearLayout(context);
+        pill.setOrientation(LinearLayout.HORIZONTAL);
+        pill.setGravity(Gravity.CENTER_VERTICAL);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setCornerRadius(dp(context, 20));
+        bg.setColor(blend(surfaceColor, textColor(context), 0.14f));
+        pill.setBackground(bg);
+        pill.setPadding(dp(context, 2), dp(context, 2), dp(context, 2), dp(context, 2));
+        pill.setElevation(dp(context, 4));
+
+        ImageButton pinButton = iconButton(context, "ic_clipboard_panel_pin",
+                textColor(context), 36, 8);
+        pinButton.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View view) {
+                menuEntryId = 0;
+                ClipboardHistoryCompat.togglePin(entry.id);
+                refresh(view.getContext());
+            }
+        });
+        pill.addView(pinButton, new LinearLayout.LayoutParams(dp(context, 36), dp(context, 36)));
+
+        ImageButton trashButton = iconButton(context, "ic_clipboard_panel_trash",
+                textColor(context), 36, 8);
+        trashButton.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View view) {
                 menuEntryId = 0;
                 ClipboardHistoryCompat.delete(entry.id);
                 refresh(view.getContext());
             }
-        }));
-        actions.addView(actionButton(context, "取消", new View.OnClickListener() {
+        });
+        pill.addView(trashButton, new LinearLayout.LayoutParams(dp(context, 36), dp(context, 36)));
+
+        ImageButton closeButton = iconButton(context, "ic_clipboard_panel_close",
+                textColor(context), 36, 8);
+        closeButton.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View view) {
                 menuEntryId = 0;
                 refresh(view.getContext());
             }
-        }));
-        return actions;
-    }
+        });
+        pill.addView(closeButton, new LinearLayout.LayoutParams(dp(context, 36), dp(context, 36)));
 
-    private static TextView actionButton(Context context, String label, View.OnClickListener click) {
-        TextView button = new TextView(context);
-        button.setText(label);
-        button.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-        button.setTextColor(accentColor(context));
-        button.setPadding(dp(context, 8), dp(context, 10), dp(context, 16), dp(context, 10));
-        button.setOnClickListener(click);
-        return button;
+        int[] rootLoc = new int[2];
+        int[] anchorLoc = new int[2];
+        overlay.getLocationInWindow(rootLoc);
+        anchor.getLocationInWindow(anchorLoc);
+        pill.measure(View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        int menuWidth = pill.getMeasuredWidth();
+        int left = anchorLoc[0] - rootLoc[0];
+        int top = anchorLoc[1] - rootLoc[1] + anchor.getHeight() + dp(context, 6);
+        int margin = dp(context, 8);
+        int maxLeft = Math.max(margin, overlay.getWidth() - menuWidth - margin);
+        if (left > maxLeft) left = maxLeft;
+        if (left < margin) left = margin;
+        FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        params.leftMargin = left;
+        params.topMargin = top;
+        overlay.addView(pill, params);
     }
 
     private static View buildPanel(Context context, View hostArea) {
-        LinearLayout root = new LinearLayout(context);
-        root.setOrientation(LinearLayout.VERTICAL);
+        FrameLayout root = new FrameLayout(context);
         root.setClickable(true);
         Drawable background = hostArea.getBackground();
         if (background != null && background.getConstantState() != null) {
@@ -282,44 +598,31 @@ public final class ClipboardPanelCompat {
                 root.setBackgroundColor(0xFF1F1F1F);
             }
         }
+        surfaceColor = sampleSurface(root.getBackground(), 0xFF1F1F1F);
+        root.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View view) {
+                if (menuEntryId != 0 && !deleteMode) {
+                    menuEntryId = 0;
+                    refresh(view.getContext());
+                }
+            }
+        });
 
-        LinearLayout header = new LinearLayout(context);
+        LinearLayout column = new LinearLayout(context);
+        column.setOrientation(LinearLayout.VERTICAL);
+        header = new LinearLayout(context);
         header.setOrientation(LinearLayout.HORIZONTAL);
         header.setGravity(Gravity.CENTER_VERTICAL);
-        header.setPadding(dp(context, 16), dp(context, 8), dp(context, 8), dp(context, 8));
-        TextView title = new TextView(context);
-        title.setText("剪贴板");
-        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
-        title.setTextColor(secondaryColor(context));
-        header.addView(title, new LinearLayout.LayoutParams(0,
-                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        column.addView(header, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(context, 48)));
 
-        TextView clear = new TextView(context);
-        clear.setText("清空");
-        clear.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
-        clear.setTextColor(accentColor(context));
-        clear.setPadding(dp(context, 16), dp(context, 10), dp(context, 16), dp(context, 10));
-        clear.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View view) {
-                ClipboardHistoryCompat.clear();
-                refresh(view.getContext());
-            }
-        });
-        header.addView(clear);
-
-        TextView close = new TextView(context);
-        close.setText("×");
-        close.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
-        close.setTextColor(secondaryColor(context));
-        close.setPadding(dp(context, 12), dp(context, 6), dp(context, 12), dp(context, 6));
-        close.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View view) {
-                hide();
-            }
-        });
-        header.addView(close);
-        root.addView(header, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        View rule = new View(context);
+        rule.setBackgroundColor(dividerColor(context));
+        LinearLayout.LayoutParams ruleParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, dp(context, 1)));
+        ruleParams.leftMargin = dp(context, 16);
+        ruleParams.rightMargin = dp(context, 16);
+        column.addView(rule, ruleParams);
 
         ScrollView scroll = new ScrollView(context);
         scroll.setVerticalScrollBarEnabled(true);
@@ -327,19 +630,79 @@ public final class ClipboardPanelCompat {
         listScroll = scroll;
         listContainer = new LinearLayout(context);
         listContainer.setOrientation(LinearLayout.VERTICAL);
+        listContainer.setPadding(dp(context, 16), dp(context, 8), dp(context, 16), dp(context, 12));
         scroll.addView(listContainer, new ScrollView.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        root.addView(scroll, new LinearLayout.LayoutParams(
+        column.addView(scroll, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
-        emptyView = new TextView(context);
-        emptyView.setText("暂无剪贴板记录");
-        emptyView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-        emptyView.setTextColor(secondaryColor(context));
-        emptyView.setGravity(Gravity.CENTER);
-        root.addView(emptyView, new LinearLayout.LayoutParams(
+        emptyView = buildEmpty(context);
+        column.addView(emptyView, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+
+        root.addView(column, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        overlay = new FrameLayout(context);
+        root.addView(overlay, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         return root;
+    }
+
+    private static View buildEmpty(Context context) {
+        LinearLayout box = new LinearLayout(context);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setGravity(Gravity.CENTER_HORIZONTAL | Gravity.CENTER_VERTICAL);
+
+        FrameLayout ring = new FrameLayout(context);
+        GradientDrawable oval = new GradientDrawable();
+        oval.setShape(GradientDrawable.OVAL);
+        oval.setColor(cardColor(context));
+        ring.setBackground(oval);
+        ImageView icon = iconView(context, "ic_access_point_clipboard", secondaryColor(context));
+        ring.addView(icon, new FrameLayout.LayoutParams(
+                dp(context, 26), dp(context, 26), Gravity.CENTER));
+        box.addView(ring, new LinearLayout.LayoutParams(dp(context, 56), dp(context, 56)));
+
+        TextView hint = new TextView(context);
+        hint.setText("复制的文字会显示在这里");
+        hint.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        hint.setTextColor(secondaryColor(context));
+        LinearLayout.LayoutParams hintParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        hintParams.topMargin = dp(context, 12);
+        box.addView(hint, hintParams);
+        return box;
+    }
+
+    private static ImageView iconView(Context context, String name, int tint) {
+        ImageView view = new ImageView(context);
+        view.setImageResource(iconRes(context, name));
+        view.setImageTintList(ColorStateList.valueOf(tint));
+        view.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        return view;
+    }
+
+    private static ImageButton iconButton(Context context, String name, int tint,
+            int sizeDp, int paddingDp) {
+        ImageButton button = new ImageButton(context);
+        button.setImageResource(iconRes(context, name));
+        button.setImageTintList(ColorStateList.valueOf(tint));
+        button.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        button.setPadding(dp(context, paddingDp), dp(context, paddingDp),
+                dp(context, paddingDp), dp(context, paddingDp));
+        TypedValue ripple = new TypedValue();
+        if (context.getTheme().resolveAttribute(
+                android.R.attr.selectableItemBackgroundBorderless, ripple, true)
+                && ripple.resourceId != 0) {
+            button.setBackgroundResource(ripple.resourceId);
+        } else {
+            button.setBackgroundColor(0x00000000);
+        }
+        return button;
+    }
+
+    private static int iconRes(Context context, String name) {
+        return context.getResources().getIdentifier(name, "drawable", context.getPackageName());
     }
 
     private static String mask(String text) {
@@ -363,12 +726,20 @@ public final class ClipboardPanelCompat {
     }
 
     private static int textColor(Context context) {
+        if (context == colorContext && cachedTextColor != 0) return cachedTextColor;
         Integer candidate = candidateTextColor(context);
-        if (candidate != null) return candidate;
-        boolean night = (context.getResources().getConfiguration().uiMode
-                & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
-                == android.content.res.Configuration.UI_MODE_NIGHT_YES;
-        return night ? 0xFFEDEDED : 0xFF1F1F1F;
+        int result;
+        if (candidate != null) {
+            result = candidate;
+        } else {
+            boolean night = (context.getResources().getConfiguration().uiMode
+                    & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+                    == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+            result = night ? 0xFFEDEDED : 0xFF1F1F1F;
+        }
+        colorContext = context;
+        cachedTextColor = result;
+        return result;
     }
 
     /**
@@ -392,38 +763,49 @@ public final class ClipboardPanelCompat {
     }
 
     private static int secondaryColor(Context context) {
-        return (textColor(context) & 0x00FFFFFF) | 0x99000000;
+        return withAlpha(textColor(context), 0.70f);
     }
 
-    private static int separatorColor(Context context) {
-        return (textColor(context) & 0x00FFFFFF) | 0x33000000;
+    private static int dividerColor(Context context) {
+        return withAlpha(textColor(context), 0.12f);
     }
 
-    /**
-     * Same hue as body text: the keyboard theme's dashboard-active colour is the label colour on
-     * a filled active button, which is near-white on light themes and unreadable here.
-     */
-    private static int accentColor(Context context) {
-        return textColor(context);
+    private static int cardColor(Context context) {
+        return withAlpha(textColor(context), 0.10f);
     }
 
-    private static int themeColor(Context context, String name, int fallback) {
-        int attr = context.getResources().getIdentifier(name, "attr",
-                context.getPackageName());
-        if (attr == 0) return fallback;
-        TypedValue value = new TypedValue();
-        if (!context.getTheme().resolveAttribute(attr, value, true)) return fallback;
-        if (value.type >= TypedValue.TYPE_FIRST_COLOR_INT
-                && value.type <= TypedValue.TYPE_LAST_COLOR_INT) {
-            return value.data;
-        }
-        if (value.resourceId != 0) {
-            try {
-                return context.getResources().getColorStateList(value.resourceId)
-                        .getDefaultColor();
-            } catch (Throwable unusable) {
-                return fallback;
+    private static int cardSelectedColor(Context context) {
+        return withAlpha(textColor(context), 0.20f);
+    }
+
+    private static int withAlpha(int color, float alpha) {
+        int a = Math.max(0, Math.min(255, Math.round(alpha * 255f)));
+        return (a << 24) | (color & 0x00FFFFFF);
+    }
+
+    private static int blend(int from, int to, float ratio) {
+        float keep = 1f - ratio;
+        int r = Math.round(((from >> 16) & 0xFF) * keep + ((to >> 16) & 0xFF) * ratio);
+        int g = Math.round(((from >> 8) & 0xFF) * keep + ((to >> 8) & 0xFF) * ratio);
+        int b = Math.round((from & 0xFF) * keep + (to & 0xFF) * ratio);
+        return 0xFF000000 | (r << 16) | (g << 8) | b;
+    }
+
+    private static int sampleSurface(Drawable drawable, int fallback) {
+        try {
+            if (drawable instanceof ColorDrawable) {
+                return ((ColorDrawable) drawable).getColor();
             }
+            if (drawable != null) {
+                Bitmap bitmap = Bitmap.createBitmap(4, 4, Bitmap.Config.ARGB_8888);
+                Canvas canvas = new Canvas(bitmap);
+                drawable.setBounds(0, 0, 4, 4);
+                drawable.draw(canvas);
+                int pixel = bitmap.getPixel(2, 2);
+                bitmap.recycle();
+                return pixel;
+            }
+        } catch (Throwable unusable) {
         }
         return fallback;
     }
@@ -443,7 +825,7 @@ public final class ClipboardPanelCompat {
         return null;
     }
 
-    private static int dp(Context context, int value) {
+    private static int dp(Context context, float value) {
         return (int) (value * context.getResources().getDisplayMetrics().density + 0.5f);
     }
 

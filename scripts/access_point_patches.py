@@ -148,6 +148,39 @@ CLIPBOARD_VECTOR = """<?xml version="1.0" encoding="utf-8"?>
 """
 
 
+CLIPBOARD_PANEL_ICONS = {
+    "ic_clipboard_panel_pin": (
+        'M16,9V4h1c0.55,0 1,-0.45 1,-1s-0.45,-1 -1,-1H7c-0.55,0 -1,0.45 -1,1s0.45,1 1,1h1v5'
+        'c0,1.66 -1.34,3 -3,3v2h5.97v7l1,1 1,-1v-7H19v-2c-1.66,0 -3,-1.34 -3,-3z'
+    ),
+    "ic_clipboard_panel_trash": (
+        'M16,9v10H8V9h8m-1.5,-6h-5l-1,1H5v2h14V4h-3.5l-1,-1zM18,7H6v12c0,1.1 0.9,2 2,2h8'
+        'c1.1,0 2,-0.9 2,-2V7z'
+    ),
+    "ic_clipboard_panel_close": (
+        'M19,6.41L17.59,5 12,10.59 6.41,5 5,6.41 10.59,12 5,17.59 6.41,19 12,13.41 17.59,19 19,17.59 13.41,12z'
+    ),
+    "ic_clipboard_panel_back": (
+        'M20,11H7.83l5.59,-5.59L12,4l-8,8 8,8 1.41,-1.41L7.83,13H20v-2z'
+    ),
+    "ic_clipboard_panel_check": (
+        'M9,16.17L4.83,12l-1.42,1.41L9,19 21,7l-1.41,-1.41z'
+    ),
+}
+
+CLIPBOARD_PANEL_ICON_VECTOR = """<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="%s" />
+</vector>
+"""
+
+
 def apply_clipboard_access_point(decoded: Path) -> None:
     """Adds the clipboard entry next to the floating-keyboard entry."""
     values = decoded / "res/values"
@@ -156,6 +189,7 @@ def apply_clipboard_access_point(decoded: Path) -> None:
     _add_clipboard_style(values / "styles.xml")
     _add_clipboard_to_init_array(values / "arrays.xml")
     _add_clipboard_drawable(decoded)
+    _add_clipboard_panel_icons(decoded)
 
 
 def _add_clipboard_strings(path: Path) -> None:
@@ -208,3 +242,10 @@ def _add_clipboard_drawable(decoded: Path) -> None:
     target = decoded / "res/drawable" / f"{CLIPBOARD_DRAWABLE}.xml"
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(CLIPBOARD_VECTOR, encoding="utf-8")
+
+
+def _add_clipboard_panel_icons(decoded: Path) -> None:
+    folder = decoded / "res/drawable"
+    folder.mkdir(parents=True, exist_ok=True)
+    for name, path in CLIPBOARD_PANEL_ICONS.items():
+        (folder / f"{name}.xml").write_text(CLIPBOARD_PANEL_ICON_VECTOR % path, encoding="utf-8")

@@ -5945,7 +5945,7 @@
 
     .line 277
     :cond_0
-    invoke-static {}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->hide()Z
+    invoke-static {}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->handleBack()Z
 
     move-result p0
 

@@ -274,7 +274,7 @@ public final class FloatingKeyboardCompat {
      */
     public static boolean onBackKey(int keyCode) {
         if (keyCode != KeyEvent.KEYCODE_BACK) return false;
-        if (ClipboardPanelCompat.hide()) return true;
+        if (ClipboardPanelCompat.handleBack()) return true;
         View area = currentCard;
         if (!editing || area == null) return false;
         exitEditMode(area.getRootView(), area);
