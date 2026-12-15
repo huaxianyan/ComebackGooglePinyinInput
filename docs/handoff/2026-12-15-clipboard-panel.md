@@ -16,7 +16,7 @@
 - 标题栏改为 FrameLayout：关闭按钮复用 `ClipboardDismissAlign`，参考视图顺序与快捷粘贴候选的关闭键一致（`softkey_hide_keyboard`、`key_pos_del`、`key_pos_move_cursor`、`key_pos_header_voice`），找不到时回退到右侧 6 dp，垃圾桶按钮紧随其左 44 dp；删除模式标题行左缩进 2 dp，使返回箭头与普通模式图标的字形左缘一致；标题取消字体额外内边距后上移 0.75 dp，使文字与图标的视觉中心一致。
 - 敏感内容按调研模型处理：来源带 `EXTRA_IS_SENSITIVE` 的剪贴内容不写入历史，只记长度日志（复用 `SensitiveClipboardCompat.isSourceSensitive`，保留 API 24 保护）；目标为密码框时面板内所有条目按圆点掩码显示（长度上限 32），点击仍提交原文；`VISIBLE_PASSWORD` 不强制掩码；掩码卡片带通用无障碍描述。
 - 剪贴板历史总开关：设置页剪贴板页顶部新增开关（偏好键 `enabled`，默认开启）；关闭时 `ClipboardHistoryCompat` 立即移除剪贴板监听并停止捕获，已有历史保留，重新开启立即恢复监听。设置页「清空剪贴板历史」先弹 Material 3 `AlertDialog` 确认（中英文成对，提示包含固定项）。
-- 容量上限：设置页提供 20/50/100/200 条四档单选（偏好键 `capacity`，默认 50）；每次捕获超过上限时从最旧未固定项依次淘汰，设置页调低上限时立即裁剪并写盘。「永久保留」只关闭时间过期，容量淘汰仍生效，历史体积不会随长期使用增长。固定项按既定语义不参与容量淘汰；全部固定项占满上限时新剪贴不再写入。
+- 容量上限：设置页提供 20/50/100/200 条四档（偏好键 `capacity`，默认 50），保留时长与容量上限均以一行显示当前值，点击后弹出单选对话框选择，交互与备份页的间隔/份数一致；每次捕获超过上限时从最旧未固定项依次淘汰，设置页调低上限时立即裁剪并写盘。「永久保留」只关闭时间过期，容量淘汰仍生效，历史体积不会随长期使用增长。固定项按既定语义不参与容量淘汰；全部固定项占满上限时新剪贴不再写入。
 - 设置入口：剪贴板设置页挂在顶层「增强功能」页（与悬浮键盘、快捷工具栏、内联自动填充同页）；页底提供「快捷工具栏设置」跳转行，返回键回到剪贴板页。
 - 云端备份排除：`AndroidManifest.xml` 增加 `fullBackupContent` 与 `dataExtractionRules`，两个 xml 均排除 `sharedpref` 域 `clipboard_history_preferences.xml`，使剪贴板历史不进入 Android Auto Backup 与设备迁移（原 `BackupAgent` 只备份默认 `_preferences` 文件）。
 - 面板打开期间把内联 autofill 宿主 `HeaderPlatformHostView` 设为 `INVISIBLE`（其芯片在独立 Surface 上，会压住面板），关闭时恢复原可见性。用 `GONE` 会让头部控制器清空芯片且无法恢复。
@@ -54,6 +54,7 @@
   - 面板删除模式点「全部清空」：出现不透明确认卡片（`rc4.png`），点「取消」保留 10 条历史与删除模式（`rc5.png`），确认后清空并回到空状态（`rc6.png`）。
   - 设置页剪贴板页：顶部显示「记录剪贴板历史」开关（`ms2.png`）；关闭后写 `enabled=false` 并立即停止捕获（夹具发布 `copytest2` 后历史未增加），重新开启后同进程立即捕获 `copytest3`；「清空剪贴板历史」弹确认对话框（`ms4.png`），取消保留条目，确认后 `entries=[]`。
   - 容量上限（横屏设置页 `ms5.png`）：夹具逐个发布 25 条 `cap01`..`cap25` 后历史 25 条；设置页改选 20 条后写入 `capacity=20`，历史立即裁为最新的 `cap06`..`cap25` 共 20 条。切到「永久保留」（`retention_ms=0`）后再发布 `cap26`，历史保持 20 条，`cap06` 被自动淘汰，`cap26` 入库。
+  - 弹窗选择（`work/verify_clip_picker.py`）：剪贴板页显示「保留时长 / 1 小时」「容量上限 / 50 条」两行（`clip_picker_rows.png`）；点保留时长弹出 1 小时/6 小时/24 小时/永久保留对话框（`clip_retention_dialog.png`），选永久保留后写入 `retention_ms=0`；点容量上限弹出 20/50/100/200 条对话框（`clip_capacity_dialog.png`），选 20 条后写入 `capacity=20`。
   - 敏感来源（API 36 设备）：夹具发布带 `EXTRA_IS_SENSITIVE` 的 16 字符剪贴，日志 `capture skip sensitive length=16`，历史未出现敏感文本；此前普通剪贴仍正常入库。
   - 备份排除：`aapt2 dump xmltree` 确认最终 APK 的 `AndroidManifest.xml` 带 `fullBackupContent` 与 `dataExtractionRules`，对应 `res/xml/clipboard_backup_rules.xml` 与 `res/xml/clipboard_data_extraction_rules.xml` 均排除 `sharedpref` 的 `clipboard_history_preferences.xml`。
   - 门禁与构建：四路评审后重建隔离审计包通过；`verify_clipboard_safety.py`、`verify_target34.py`（收紧后的结构化调试接收器校验）、`verify_generated_sources.py`、`verify_quick_bar_entries.py`、`verify_chinese_copywriting.py`、`verify_comment_language.py`、`verify_modern_settings_runtime.py`、`test_sensitive_clipboard_compat.py` 全部通过。

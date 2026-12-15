@@ -1,20 +1,13 @@
 package com.google.android.inputmethod.pinyin.modernsettings.compose
 
 import android.content.Context
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -26,12 +19,9 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.dp
 
 /**
  * Clipboard history retention and clearing, stored in the same preferences file the input method
@@ -61,18 +51,22 @@ internal fun ClipboardSettingsScreen(onNavigateBack: () -> Unit, onOpenQuickBar:
         mutableIntStateOf(preferences.getInt(CAPACITY_KEY, DEFAULT_CAPACITY))
     }
     var confirmClear by remember { mutableStateOf(false) }
-    val options = listOf(
-        3_600_000L to R.string.modern_settings_clipboard_retention_1h,
-        21_600_000L to R.string.modern_settings_clipboard_retention_6h,
-        86_400_000L to R.string.modern_settings_clipboard_retention_24h,
-        0L to R.string.modern_settings_clipboard_retention_forever,
+    val retentionValues = listOf(3_600_000L, 21_600_000L, 86_400_000L, 0L)
+    val retentionLabels = listOf(
+        stringResource(R.string.modern_settings_clipboard_retention_1h),
+        stringResource(R.string.modern_settings_clipboard_retention_6h),
+        stringResource(R.string.modern_settings_clipboard_retention_24h),
+        stringResource(R.string.modern_settings_clipboard_retention_forever),
     )
-    val capacityOptions = listOf(
-        20 to R.string.modern_settings_clipboard_capacity_20,
-        50 to R.string.modern_settings_clipboard_capacity_50,
-        100 to R.string.modern_settings_clipboard_capacity_100,
-        200 to R.string.modern_settings_clipboard_capacity_200,
+    val retentionIndex = retentionValues.indexOf(retention).takeIf { it >= 0 } ?: 0
+    val capacityValues = listOf(20, 50, 100, 200)
+    val capacityLabels = listOf(
+        stringResource(R.string.modern_settings_clipboard_capacity_20),
+        stringResource(R.string.modern_settings_clipboard_capacity_50),
+        stringResource(R.string.modern_settings_clipboard_capacity_100),
+        stringResource(R.string.modern_settings_clipboard_capacity_200),
     )
+    val capacityIndex = capacityValues.indexOf(capacity).takeIf { it >= 0 } ?: 1
     Scaffold(
         topBar = {
             TopAppBar(
@@ -104,49 +98,31 @@ internal fun ClipboardSettingsScreen(onNavigateBack: () -> Unit, onOpenQuickBar:
                     },
                 )
             }
-            item {
-                Text(
-                    text = stringResource(R.string.modern_settings_clipboard_retention_title),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(start = 24.dp, top = 16.dp, bottom = 8.dp),
+            item(key = "clipboard_retention", contentType = "list") {
+                EnumeratedListSetting(
+                    title = stringResource(R.string.modern_settings_clipboard_retention_title),
+                    selectedIndex = retentionIndex,
+                    selectedLabel = retentionLabels[retentionIndex],
+                    labels = retentionLabels,
+                    onSelect = { index ->
+                        val value = retentionValues[index]
+                        retention = value
+                        preferences.edit().putLong(RETENTION_KEY, value).apply()
+                    },
                 )
             }
-            item {
-                Column(modifier = Modifier.selectableGroup()) {
-                    options.forEach { (value, labelRes) ->
-                        RadioOptionRow(
-                            label = stringResource(labelRes),
-                            selected = retention == value,
-                            onSelect = {
-                                retention = value
-                                preferences.edit().putLong(RETENTION_KEY, value).apply()
-                            },
-                        )
-                    }
-                }
-            }
-            item {
-                Text(
-                    text = stringResource(R.string.modern_settings_clipboard_capacity_title),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(start = 24.dp, top = 16.dp, bottom = 8.dp),
+            item(key = "clipboard_capacity", contentType = "list") {
+                EnumeratedListSetting(
+                    title = stringResource(R.string.modern_settings_clipboard_capacity_title),
+                    selectedIndex = capacityIndex,
+                    selectedLabel = capacityLabels[capacityIndex],
+                    labels = capacityLabels,
+                    onSelect = { index ->
+                        val value = capacityValues[index]
+                        capacity = value
+                        preferences.edit().putInt(CAPACITY_KEY, value).apply()
+                    },
                 )
-            }
-            item {
-                Column(modifier = Modifier.selectableGroup()) {
-                    capacityOptions.forEach { (value, labelRes) ->
-                        RadioOptionRow(
-                            label = stringResource(labelRes),
-                            selected = capacity == value,
-                            onSelect = {
-                                capacity = value
-                                preferences.edit().putInt(CAPACITY_KEY, value).apply()
-                            },
-                        )
-                    }
-                }
             }
             item {
                 SettingsActionRow(
@@ -183,24 +159,6 @@ internal fun ClipboardSettingsScreen(onNavigateBack: () -> Unit, onOpenQuickBar:
                     Text(stringResource(R.string.modern_settings_cancel))
                 }
             },
-        )
-    }
-}
-
-@Composable
-private fun RadioOptionRow(label: String, selected: Boolean, onSelect: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .selectable(selected = selected, onClick = onSelect, role = Role.RadioButton)
-            .padding(horizontal = 24.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        RadioButton(selected = selected, onClick = null)
-        Text(
-            text = label,
-            modifier = Modifier.padding(start = 16.dp),
-            style = MaterialTheme.typography.bodyLarge,
         )
     }
 }

@@ -123,7 +123,9 @@ def check_sensitive_rules(
     if (
         'CAPACITY_KEY = "capacity"' not in settings
         or "putInt(CAPACITY_KEY" not in settings
-        or "capacityOptions" not in settings
+        or settings.count("EnumeratedListSetting(") < 2
+        or "modern_settings_clipboard_retention_title" not in settings
+        or "modern_settings_clipboard_capacity_title" not in settings
     ):
         problems.append("ClipboardSettingsScreen lost the history limit options")
     if "AlertDialog" not in settings or "clipboard_clear_confirm_action" not in settings:
