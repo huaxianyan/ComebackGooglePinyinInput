@@ -1,0 +1,249 @@
+package com.google.android.inputmethod.pinyin;
+
+import android.content.ClipData;
+import android.content.ClipDescription;
+import android.content.ClipboardManager;
+import android.content.Context;
+import android.content.SharedPreferences;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Local clipboard history for the clipboard panel.
+ *
+ * <p>The stock candidate path keeps a single clip for 120 seconds. The panel needs a list, so this
+ * class owns the history instead: it listens to {@link ClipboardManager}, stores text clips with
+ * their timestamp, pin state and sensitivity flag, and persists them in the app's preferences.
+ * Nothing leaves the device and no clip text is written to the log.
+ */
+public final class ClipboardHistoryCompat {
+    private static final String PREFERENCES = "clipboard_history_preferences";
+    private static final String KEY_ENTRIES = "entries";
+    private static final String KEY_RETENTION = "retention_ms";
+    private static final String TAG = "ClipboardHistory";
+
+    /** Matches ClipboardSettingsScreen.DEFAULT_RETENTION_MS; 0 means keep until cleared. */
+    private static final long DEFAULT_RETENTION_MS = 60 * 60 * 1000L;
+    private static final int MAX_ENTRIES = 50;
+    private static final String EXTRA_IS_SENSITIVE = "android.content.extra.IS_SENSITIVE";
+
+    private static ClipboardHistoryCompat current;
+
+    private final Context context;
+    private final ClipboardManager clipboardManager;
+    private final SharedPreferences preferences;
+    private final List<Entry> entries = new ArrayList<>();
+    private final ClipboardManager.OnPrimaryClipChangedListener listener =
+            new ClipboardManager.OnPrimaryClipChangedListener() {
+                @Override public void onPrimaryClipChanged() {
+                    capture();
+                }
+            };
+
+    /** One saved clip. {@code id} is the capture timestamp, unique enough for list operations. */
+    public static final class Entry {
+        public final long id;
+        public final String text;
+        public final long time;
+        public final boolean pinned;
+        public final boolean sensitive;
+
+        Entry(long id, String text, long time, boolean pinned, boolean sensitive) {
+            this.id = id;
+            this.text = text;
+            this.time = time;
+            this.pinned = pinned;
+            this.sensitive = sensitive;
+        }
+    }
+
+    private final SharedPreferences.OnSharedPreferenceChangeListener preferenceListener =
+            new SharedPreferences.OnSharedPreferenceChangeListener() {
+                @Override public void onSharedPreferenceChanged(
+                        SharedPreferences sharedPreferences, String key) {
+                    if (!KEY_ENTRIES.equals(key)) return;
+                    String raw = sharedPreferences.getString(KEY_ENTRIES, "");
+                    if (raw == null || raw.isEmpty() || "[]".equals(raw)) {
+                        synchronized (ClipboardHistoryCompat.this) {
+                            entries.clear();
+                        }
+                    }
+                }
+            };
+
+    private ClipboardHistoryCompat(Context context) {
+        this.context = context.getApplicationContext();
+        this.clipboardManager =
+                (ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
+        this.preferences = context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE);
+        this.preferences.registerOnSharedPreferenceChangeListener(preferenceListener);
+        load();
+    }
+
+    /** Registers the clip listener once per process. Safe to call from every service start. */
+    public static void install(Context context) {
+        if (context == null) return;
+        synchronized (ClipboardHistoryCompat.class) {
+            if (current != null) return;
+            current = new ClipboardHistoryCompat(context);
+            if (current.clipboardManager != null) {
+                current.clipboardManager.addPrimaryClipChangedListener(current.listener);
+            }
+            android.util.Log.i(TAG, "installed entries=" + current.entries.size());
+        }
+    }
+
+    public static List<Entry> snapshot() {
+        ClipboardHistoryCompat instance = current;
+        if (instance == null) return new ArrayList<>();
+        synchronized (instance) {
+            instance.prune(System.currentTimeMillis());
+            return new ArrayList<>(instance.entries);
+        }
+    }
+
+    public static void togglePin(long id) {
+        ClipboardHistoryCompat instance = current;
+        if (instance == null) return;
+        synchronized (instance) {
+            for (int index = 0; index < instance.entries.size(); index++) {
+                Entry entry = instance.entries.get(index);
+                if (entry.id != id) continue;
+                instance.entries.set(index, new Entry(entry.id, entry.text, entry.time,
+                        !entry.pinned, entry.sensitive));
+                instance.save();
+                return;
+            }
+        }
+    }
+
+    public static void delete(long id) {
+        ClipboardHistoryCompat instance = current;
+        if (instance == null) return;
+        synchronized (instance) {
+            for (int index = 0; index < instance.entries.size(); index++) {
+                if (instance.entries.get(index).id == id) {
+                    instance.entries.remove(index);
+                    instance.save();
+                    return;
+                }
+            }
+        }
+    }
+
+    public static void clear() {
+        ClipboardHistoryCompat instance = current;
+        if (instance == null) return;
+        synchronized (instance) {
+            instance.entries.clear();
+            instance.save();
+        }
+    }
+
+    private void capture() {
+        if (clipboardManager == null || !clipboardManager.hasPrimaryClip()) return;
+        ClipData clip = clipboardManager.getPrimaryClip();
+        if (clip == null || clip.getItemCount() == 0) return;
+        CharSequence text = clip.getItemAt(0).getText();
+        if (text == null) return;
+        String value = text.toString();
+        if (value.isEmpty()) return;
+        boolean sensitive = isSensitive(clip.getDescription());
+        if (sensitive) {
+            // Source-marked clips stay out of the on-disk history; the stock candidate path
+            // already offers one-tap paste for the current clip.
+            android.util.Log.i(TAG, "capture skip sensitive length=" + value.length());
+            return;
+        }
+        long now = System.currentTimeMillis();
+        synchronized (this) {
+            for (int index = 0; index < entries.size(); index++) {
+                Entry existing = entries.get(index);
+                if (existing.text.equals(value)) {
+                    entries.remove(index);
+                    entries.add(0, new Entry(now, value, now, existing.pinned, sensitive));
+                    save();
+                    android.util.Log.i(TAG, "capture dedupe length=" + value.length()
+                            + " total=" + entries.size());
+                    return;
+                }
+            }
+            entries.add(0, new Entry(now, value, now, false, sensitive));
+            prune(now);
+            save();
+            android.util.Log.i(TAG, "capture length=" + value.length()
+                    + " sensitive=" + sensitive + " total=" + entries.size());
+        }
+    }
+
+    private static boolean isSensitive(ClipDescription description) {
+        if (description == null) return false;
+        android.os.PersistableBundle extras = description.getExtras();
+        return extras != null && extras.getBoolean(EXTRA_IS_SENSITIVE, false);
+    }
+
+    private void prune(long now) {
+        long retention = preferences.getLong(KEY_RETENTION, DEFAULT_RETENTION_MS);
+        boolean changed = false;
+        if (retention > 0) {
+            for (int index = entries.size() - 1; index >= 0; index--) {
+                Entry entry = entries.get(index);
+                if (!entry.pinned && now - entry.time > retention) {
+                    entries.remove(index);
+                    changed = true;
+                }
+            }
+        }
+        if (entries.size() > MAX_ENTRIES) {
+            for (int index = entries.size() - 1; index >= 0 && entries.size() > MAX_ENTRIES;
+                    index--) {
+                if (!entries.get(index).pinned) {
+                    entries.remove(index);
+                    changed = true;
+                }
+            }
+        }
+        if (changed) save();
+    }
+
+    private void load() {
+        String raw = preferences.getString(KEY_ENTRIES, "");
+        if (raw.isEmpty()) return;
+        try {
+            JSONArray array = new JSONArray(raw);
+            for (int index = 0; index < array.length(); index++) {
+                JSONObject item = array.getJSONObject(index);
+                entries.add(new Entry(
+                        item.optLong("id"),
+                        item.optString("text"),
+                        item.optLong("time"),
+                        item.optBoolean("pinned"),
+                        item.optBoolean("sensitive")));
+            }
+        } catch (Exception unusable) {
+            entries.clear();
+        }
+    }
+
+    private void save() {
+        try {
+            JSONArray array = new JSONArray();
+            for (Entry entry : entries) {
+                JSONObject item = new JSONObject();
+                item.put("id", entry.id);
+                item.put("text", entry.text);
+                item.put("time", entry.time);
+                item.put("pinned", entry.pinned);
+                item.put("sensitive", entry.sensitive);
+                array.put(item);
+            }
+            preferences.edit().putString(KEY_ENTRIES, array.toString()).apply();
+        } catch (Exception unusable) {
+            // Persistence is best effort; the in-memory list still works for this session.
+        }
+    }
+}

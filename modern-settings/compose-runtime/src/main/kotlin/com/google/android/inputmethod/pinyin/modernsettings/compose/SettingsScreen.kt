@@ -198,6 +198,10 @@ private fun SettingsRoutePage(
         QuickBarSettingsScreen(onNavigateBack = navigateBack)
         return
     }
+    if (route == SettingsRoute.Clipboard) {
+        ClipboardSettingsScreen(onNavigateBack = navigateBack)
+        return
+    }
     if (route == SettingsRoute.FuzzyPinyin) {
         FuzzyPinyinDetailScreen(
             snapshot = snapshot,
@@ -291,6 +295,7 @@ private fun SettingsRoutePage(
                 SettingsRoute.About -> aboutSettingsItems(actions, navigateTo)
                 SettingsRoute.Licenses -> error("Licenses uses its dedicated screen")
                 SettingsRoute.QuickBar -> error("Quick bar uses its dedicated screen")
+                SettingsRoute.Clipboard -> error("Clipboard uses its dedicated screen")
                 SettingsRoute.FuzzyPinyin -> error("Fuzzy Pinyin uses its dedicated screen")
             }
         }
@@ -327,6 +332,7 @@ private fun routeTitle(route: SettingsRoute): String = when (route) {
     )
     SettingsRoute.Licenses -> stringResource(R.string.modern_settings_licenses_title)
     SettingsRoute.QuickBar -> stringResource(R.string.modern_settings_quick_bar_title)
+    SettingsRoute.Clipboard -> stringResource(R.string.modern_settings_clipboard_title)
     SettingsRoute.FuzzyPinyin -> legacyString(
         "setting_fuzzy_pinyin_detail_title",
         R.string.modern_settings_fuzzy_pinyin_detail_title,

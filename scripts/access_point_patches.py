@@ -113,3 +113,154 @@ def _add_drawable(decoded: Path) -> None:
     target = decoded / "res/drawable" / f"{DRAWABLE}.xml"
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(VECTOR, encoding="utf-8")
+
+
+CLIPBOARD_STRING_ID = "id_access_point_clipboard"
+CLIPBOARD_STRING_LABEL = "label_access_point_clipboard"
+CLIPBOARD_STRING_DESC = "access_point_clipboard_content_desc"
+CLIPBOARD_STYLE = "ClipboardAccessPoint"
+CLIPBOARD_DRAWABLE = "ic_access_point_clipboard"
+
+CLIPBOARD_VECTOR = """<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M9,4.2H15V6.6H9Z" />
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M15,5.2H17.2Q19.4,5.2 19.4,7.4V18.6Q19.4,20.8 17.2,20.8H6.8Q4.6,20.8 4.6,18.6V7.4Q4.6,5.2 6.8,5.2H9" />
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.6"
+        android:strokeLineCap="round"
+        android:pathData="M8.4,10.6H15.6M8.4,13.8H15.6M8.4,17H13.2" />
+</vector>
+"""
+
+
+CLIPBOARD_PANEL_ICONS = {
+    "ic_clipboard_panel_pin": (
+        'M16,9V4h1c0.55,0 1,-0.45 1,-1s-0.45,-1 -1,-1H7c-0.55,0 -1,0.45 -1,1s0.45,1 1,1h1v5'
+        'c0,1.66 -1.34,3 -3,3v2h5.97v7l1,1 1,-1v-7H19v-2c-1.66,0 -3,-1.34 -3,-3z'
+    ),
+    "ic_clipboard_panel_trash": (
+        'M16,9v10H8V9h8m-1.5,-6h-5l-1,1H5v2h14V4h-3.5l-1,-1zM18,7H6v12c0,1.1 0.9,2 2,2h8'
+        'c1.1,0 2,-0.9 2,-2V7z'
+    ),
+    "ic_clipboard_panel_close": (
+        'M19,6.41L17.59,5 12,10.59 6.41,5 5,6.41 10.59,12 5,17.59 6.41,19 12,13.41 17.59,19 19,17.59 13.41,12z'
+    ),
+    "ic_clipboard_panel_back": (
+        'M20,11H7.83l5.59,-5.59L12,4l-8,8 8,8 1.41,-1.41L7.83,13H20v-2z'
+    ),
+    "ic_clipboard_panel_check": (
+        'M9,16.17L4.83,12l-1.42,1.41L9,19 21,7l-1.41,-1.41z'
+    ),
+    "ic_clipboard_panel_eye": (
+        'M12,4.5C7,4.5 2.73,7.61 1,12c1.73,4.39 6,7.5 11,7.5s9.27,-3.11 11,-7.5'
+        'c-1.73,-4.39 -6,-7.5 -11,-7.5zM12,17c-2.76,0 -5,-2.24 -5,-5s2.24,-5 5,-5 5,2.24 5,5'
+        ' -2.24,5 -5,5zM12,9c-1.66,0 -3,1.34 -3,3s1.34,3 3,3 3,-1.34 3,-3 -1.34,-3 -3,-3z'
+    ),
+    "ic_clipboard_panel_eye_off": (
+        'M12,7c2.76,0 5,2.24 5,5 0,0.65 -0.13,1.26 -0.36,1.83l2.92,2.92'
+        'c1.51,-1.26 2.7,-2.89 3.43,-4.75 -1.73,-4.39 -6,-7.5 -11,-7.5'
+        ' -1.4,0 -2.74,0.25 -3.98,0.7l2.16,2.16C10.74,7.13 11.35,7 12,7z'
+        'M2,4.27l2.28,2.28 0.46,0.46C3.08,8.3 1.78,10.02 1,12'
+        'c1.73,4.39 6,7.5 11,7.5 1.55,0 3.03,-0.3 4.38,-0.84l0.42,0.42L19.73,22 21,20.73'
+        ' 3.27,3 2,4.27zM7.53,9.8l1.55,1.55c-0.05,0.21 -0.08,0.43 -0.08,0.65'
+        ' 0,1.66 1.34,3 3,3 0.22,0 0.44,-0.03 0.65,-0.08l1.55,1.55'
+        'c-0.67,0.33 -1.41,0.53 -2.2,0.53 -2.76,0 -5,-2.24 -5,-5 0,-0.79 0.2,-1.53 0.53,-2.2z'
+    ),
+}
+
+CLIPBOARD_PANEL_ICON_VECTOR = """<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="%s" />
+</vector>
+"""
+
+
+def apply_clipboard_access_point(decoded: Path) -> None:
+    """Adds the clipboard entry next to the floating-keyboard entry."""
+    values = decoded / "res/values"
+
+    _add_clipboard_strings(values / "strings.xml")
+    _add_clipboard_style(values / "styles.xml")
+    _add_clipboard_to_init_array(values / "arrays.xml")
+    _add_clipboard_drawable(decoded)
+    _add_clipboard_panel_icons(decoded)
+
+
+def _add_clipboard_strings(path: Path) -> None:
+    source = path.read_text(encoding="utf-8")
+    if CLIPBOARD_STRING_ID in source:
+        return
+    anchor = f'    <string name="{STRING_DESC}">悬浮键盘</string>' + NL
+    if anchor not in source:
+        raise SystemExit("strings.xml: floating content desc anchor missing")
+    addition = (
+        anchor
+        + f'    <string name="{CLIPBOARD_STRING_ID}">access_point_clipboard</string>' + NL
+        + f'    <string name="{CLIPBOARD_STRING_LABEL}">剪贴板</string>' + NL
+        + f'    <string name="{CLIPBOARD_STRING_DESC}">剪贴板</string>' + NL
+    )
+    path.write_text(source.replace(anchor, addition, 1), encoding="utf-8")
+
+
+def _add_clipboard_style(path: Path) -> None:
+    source = path.read_text(encoding="utf-8")
+    if f'name="{CLIPBOARD_STYLE}"' in source:
+        return
+    anchor = '    <style name="MoreAccessPoints">' + NL
+    if anchor not in source:
+        raise SystemExit("styles.xml: MoreAccessPoints anchor missing")
+    style = (
+        f'    <style name="{CLIPBOARD_STYLE}">' + NL
+        + f'        <item name="apStringId">@string/{CLIPBOARD_STRING_ID}</item>' + NL
+        + f'        <item name="apIcon">@drawable/{CLIPBOARD_DRAWABLE}</item>' + NL
+        + f'        <item name="apLabel">@string/{CLIPBOARD_STRING_LABEL}</item>' + NL
+        + f'        <item name="apContentDescription">@string/{CLIPBOARD_STRING_DESC}</item>' + NL
+        + "    </style>" + NL
+        + anchor
+    )
+    path.write_text(source.replace(anchor, style, 1), encoding="utf-8")
+
+
+def _add_clipboard_to_init_array(path: Path) -> None:
+    source = path.read_text(encoding="utf-8")
+    if f"@style/{CLIPBOARD_STYLE}" in source:
+        return
+    anchor = f"        <item>@style/{STYLE}</item>" + NL
+    if anchor not in source:
+        raise SystemExit("arrays.xml: FloatingAccessPoint anchor missing")
+    addition = anchor + f"        <item>@style/{CLIPBOARD_STYLE}</item>" + NL
+    path.write_text(source.replace(anchor, addition, 1), encoding="utf-8")
+
+
+def _add_clipboard_drawable(decoded: Path) -> None:
+    target = decoded / "res/drawable" / f"{CLIPBOARD_DRAWABLE}.xml"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(CLIPBOARD_VECTOR, encoding="utf-8")
+
+
+def _add_clipboard_panel_icons(decoded: Path) -> None:
+    folder = decoded / "res/drawable"
+    folder.mkdir(parents=True, exist_ok=True)
+    for name, path in CLIPBOARD_PANEL_ICONS.items():
+        (folder / f"{name}.xml").write_text(CLIPBOARD_PANEL_ICON_VECTOR % path, encoding="utf-8")

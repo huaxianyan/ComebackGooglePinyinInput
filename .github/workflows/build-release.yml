@@ -400,6 +400,7 @@ jobs:
               "--project", "modern-settings", "--decoded", "work/final-decoded",
               "--apk", $apk),
             @("scripts/verify_quick_bar_entries.py"),
+            @("scripts/verify_clipboard_safety.py"),
             @("scripts/verify_floating_exclusion.py"),
             @("scripts/verify_floating_card_width.py"),
             @("scripts/verify_native_contracts.py", "work/final-decoded"),

@@ -25,6 +25,7 @@ internal enum class SettingsRoute {
     Licenses,
     FuzzyPinyin,
     QuickBar,
+    Clipboard,
 }
 
 /** Saveable, argument-free route stack for the fixed settings hierarchy. */

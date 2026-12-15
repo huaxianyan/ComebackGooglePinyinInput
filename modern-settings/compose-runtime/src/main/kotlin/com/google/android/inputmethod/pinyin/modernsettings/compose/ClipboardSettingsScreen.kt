@@ -1,0 +1,125 @@
+package com.google.android.inputmethod.pinyin.modernsettings.compose
+
+import android.content.Context
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+
+/**
+ * Clipboard history retention and clearing, stored in the same preferences file the input method
+ * reads. The input method watches the entries key, so the clear button reaches the live list too.
+ */
+private const val CLIPBOARD_PREFERENCES = "clipboard_history_preferences"
+private const val RETENTION_KEY = "retention_ms"
+private const val ENTRIES_KEY = "entries"
+private const val DEFAULT_RETENTION_MS = 3_600_000L
+
+@Composable
+internal fun ClipboardSettingsScreen(onNavigateBack: () -> Unit) {
+    val context = LocalContext.current
+    val preferences = remember {
+        context.getSharedPreferences(CLIPBOARD_PREFERENCES, Context.MODE_PRIVATE)
+    }
+    var retention by remember {
+        mutableLongStateOf(preferences.getLong(RETENTION_KEY, DEFAULT_RETENTION_MS))
+    }
+    val options = listOf(
+        3_600_000L to R.string.modern_settings_clipboard_retention_1h,
+        21_600_000L to R.string.modern_settings_clipboard_retention_6h,
+        86_400_000L to R.string.modern_settings_clipboard_retention_24h,
+        0L to R.string.modern_settings_clipboard_retention_forever,
+    )
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.modern_settings_clipboard_title)) },
+                navigationIcon = {
+                    IconButton(onClick = onNavigateBack) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(
+                                R.string.modern_settings_navigate_back,
+                            ),
+                        )
+                    }
+                },
+            )
+        },
+    ) { innerPadding ->
+        LazyColumn(
+            contentPadding = innerPadding,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            item {
+                Text(
+                    text = stringResource(R.string.modern_settings_clipboard_retention_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(start = 24.dp, top = 16.dp, bottom = 8.dp),
+                )
+            }
+            item {
+                Column(modifier = Modifier.selectableGroup()) {
+                    options.forEach { (value, labelRes) ->
+                        RetentionRow(
+                            label = stringResource(labelRes),
+                            selected = retention == value,
+                            onSelect = {
+                                retention = value
+                                preferences.edit().putLong(RETENTION_KEY, value).apply()
+                            },
+                        )
+                    }
+                }
+            }
+            item {
+                SettingsActionRow(
+                    title = stringResource(R.string.modern_settings_clipboard_clear_title),
+                    onClick = { preferences.edit().putString(ENTRIES_KEY, "[]").apply() },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun RetentionRow(label: String, selected: Boolean, onSelect: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .selectable(selected = selected, onClick = onSelect, role = Role.RadioButton)
+            .padding(horizontal = 24.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RadioButton(selected = selected, onClick = null)
+        Text(
+            text = label,
+            modifier = Modifier.padding(start = 16.dp),
+            style = MaterialTheme.typography.bodyLarge,
+        )
+    }
+}

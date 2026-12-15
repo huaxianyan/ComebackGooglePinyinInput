@@ -49,6 +49,7 @@ object QuickBarSetting {
             R.string.modern_settings_quick_bar_one_handed_hint,
         ),
         Entry("access_point_floating", R.string.modern_settings_quick_bar_floating, false),
+    Entry("access_point_clipboard", R.string.modern_settings_quick_bar_clipboard, false),
         Entry("access_point_textediting", R.string.modern_settings_quick_bar_text_editing, true),
         Entry("access_point_settings", R.string.modern_settings_quick_bar_settings, true),
     )
