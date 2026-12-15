@@ -1,14 +1,11 @@
 .class Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$1;
-.super Ljava/lang/Object;
+.super Landroid/content/BroadcastReceiver;
 .source "ClipboardPanelCompat.java"
-
-# interfaces
-.implements Landroid/view/View$OnClickListener;
 
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->refresh(Landroid/content/Context;)V
+    value = Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->installDebugTrigger(Landroid/content/Context;)V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -17,37 +14,24 @@
 .end annotation
 
 
-# instance fields
-.field final synthetic val$entry:Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;
-
-
 # direct methods
-.method constructor <init>(Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;)V
+.method constructor <init>()V
     .locals 0
-    .annotation system Ldalvik/annotation/Signature;
-        value = {
-            "()V"
-        }
-    .end annotation
 
-    .line 120
-    iput-object p1, p0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$1;->val$entry:Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;
-
-    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+    .line 61
+    invoke-direct {p0}, Landroid/content/BroadcastReceiver;-><init>()V
 
     return-void
 .end method
 
 
 # virtual methods
-.method public onClick(Landroid/view/View;)V
+.method public onReceive(Landroid/content/Context;Landroid/content/Intent;)V
     .locals 0
 
-    .line 122
-    iget-object p1, p0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$1;->val$entry:Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;
+    .line 63
+    invoke-static {}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->toggle()Z
 
-    invoke-static {p1}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->access$000(Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;)V
-
-    .line 123
+    .line 64
     return-void
 .end method

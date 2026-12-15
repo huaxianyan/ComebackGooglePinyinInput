@@ -1,8 +1,11 @@
 package com.google.android.inputmethod.pinyin;
 
-import android.app.AlertDialog;
+import android.content.BroadcastReceiver;
 import android.content.Context;
-import android.content.DialogInterface;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.content.pm.ApplicationInfo;
+import android.os.Build;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.inputmethodservice.InputMethodService;
@@ -34,15 +37,41 @@ public final class ClipboardPanelCompat {
     private static View host;
     private static View panel;
     private static LinearLayout listContainer;
+    private static ScrollView listScroll;
     private static TextView emptyView;
     private static boolean masked;
+    private static long menuEntryId;
 
     private ClipboardPanelCompat() {
     }
 
+    private static boolean triggerInstalled;
+
     /** Binds the service instance used to resolve the input connection and window. */
     public static void bind(Context context) {
         if (context instanceof InputMethodService) service = (InputMethodService) context;
+        installDebugTrigger(context);
+    }
+
+    /** Debuggable builds only: lets adb open the panel without going through the bar. */
+    private static void installDebugTrigger(Context context) {
+        if (triggerInstalled || context == null) return;
+        if ((context.getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) == 0) return;
+        triggerInstalled = true;
+        BroadcastReceiver receiver = new BroadcastReceiver() {
+            @Override public void onReceive(Context ignored, Intent intent) {
+                toggle();
+            }
+        };
+        IntentFilter filter = new IntentFilter(
+                "com.google.android.inputmethod.pinyin.DEBUG_CLIPBOARD");
+        Context app = context.getApplicationContext();
+        if (Build.VERSION.SDK_INT >= 33) {
+            app.registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED);
+        } else {
+            app.registerReceiver(receiver, filter);
+        }
+        android.util.Log.i(TAG, "debug trigger installed");
     }
 
     public static boolean toggle() {
@@ -98,6 +127,7 @@ public final class ClipboardPanelCompat {
         panel = null;
         host = null;
         listContainer = null;
+        listScroll = null;
         emptyView = null;
     }
 
@@ -105,9 +135,10 @@ public final class ClipboardPanelCompat {
         if (listContainer == null || emptyView == null) return;
         listContainer.removeAllViews();
         List<ClipboardHistoryCompat.Entry> entries = ClipboardHistoryCompat.snapshot();
-        emptyView.setVisibility(entries.isEmpty() ? View.VISIBLE : View.GONE);
-        int textColor = resolveColor(context, android.R.attr.textColorPrimary, Color.BLACK);
-        int divider = resolveColor(context, android.R.attr.listDivider, Color.GRAY);
+        boolean empty = entries.isEmpty();
+        if (listScroll != null) listScroll.setVisibility(empty ? View.GONE : View.VISIBLE);
+        emptyView.setVisibility(empty ? View.VISIBLE : View.GONE);
+        int textColor = textColor(context, true);
         for (int index = 0; index < entries.size(); index++) {
             final ClipboardHistoryCompat.Entry entry = entries.get(index);
             TextView row = new TextView(context);
@@ -124,12 +155,16 @@ public final class ClipboardPanelCompat {
             });
             row.setOnLongClickListener(new View.OnLongClickListener() {
                 @Override public boolean onLongClick(View view) {
-                    showEntryMenu(view.getContext(), entry);
+                    menuEntryId = entry.id;
+                    refresh(view.getContext());
                     return true;
                 }
             });
             listContainer.addView(row, new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            if (entry.id == menuEntryId) {
+                listContainer.addView(buildActions(context, entry));
+            }
             if (index < entries.size() - 1) {
                 View line = new View(context);
                 line.setBackgroundColor((textColor & 0x00FFFFFF) | 0x33000000);
@@ -148,20 +183,48 @@ public final class ClipboardPanelCompat {
         hide();
     }
 
-    private static void showEntryMenu(Context context, final ClipboardHistoryCompat.Entry entry) {
-        String pin = entry.pinned ? "取消固定" : "固定";
-        new AlertDialog.Builder(context, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setItems(new String[] { pin, "删除" }, new DialogInterface.OnClickListener() {
-                    @Override public void onClick(DialogInterface dialog, int which) {
-                        if (which == 0) {
-                            ClipboardHistoryCompat.togglePin(entry.id);
-                        } else {
-                            ClipboardHistoryCompat.delete(entry.id);
-                        }
-                        refresh(context());
+    private static View buildActions(final Context context, final ClipboardHistoryCompat.Entry entry) {
+        LinearLayout actions = new LinearLayout(context);
+        actions.setOrientation(LinearLayout.HORIZONTAL);
+        actions.setPadding(dp(context, 16), 0, dp(context, 16), dp(context, 8));
+        actions.addView(actionButton(context, entry.pinned ? "取消固定" : "固定",
+                new View.OnClickListener() {
+                    @Override public void onClick(View view) {
+                        menuEntryId = 0;
+                        ClipboardHistoryCompat.togglePin(entry.id);
+                        refresh(view.getContext());
                     }
-                })
-                .show();
+                }));
+        actions.addView(actionButton(context, "删除", new View.OnClickListener() {
+            @Override public void onClick(View view) {
+                menuEntryId = 0;
+                ClipboardHistoryCompat.delete(entry.id);
+                refresh(view.getContext());
+            }
+        }));
+        actions.addView(actionButton(context, "取消", new View.OnClickListener() {
+            @Override public void onClick(View view) {
+                menuEntryId = 0;
+                refresh(view.getContext());
+            }
+        }));
+        return actions;
+    }
+
+    private static TextView actionButton(Context context, String label, View.OnClickListener click) {
+        TextView button = new TextView(context);
+        button.setText(label);
+        button.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        button.setTextColor(accentColor(context));
+        button.setPadding(dp(context, 8), dp(context, 6), dp(context, 16), dp(context, 6));
+        button.setOnClickListener(click);
+        return button;
+    }
+
+    private static int accentColor(Context context) {
+        boolean night = (context.getResources().getConfiguration().uiMode
+                & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        return night ? 0xFF8AB4F8 : 0xFF1A73E8;
     }
 
     private static Context context() {
@@ -183,14 +246,14 @@ public final class ClipboardPanelCompat {
         TextView title = new TextView(context);
         title.setText("剪贴板");
         title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-        title.setTextColor(resolveColor(context, android.R.attr.textColorSecondary, Color.GRAY));
+        title.setTextColor(textColor(context, false));
         header.addView(title, new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
         TextView clear = new TextView(context);
         clear.setText("清空");
         clear.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
-        clear.setTextColor(resolveColor(context, android.R.attr.textColorSecondary, Color.GRAY));
+        clear.setTextColor(textColor(context, false));
         clear.setPadding(dp(context, 12), dp(context, 6), dp(context, 12), dp(context, 6));
         clear.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View view) {
@@ -203,6 +266,7 @@ public final class ClipboardPanelCompat {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         ScrollView scroll = new ScrollView(context);
+        listScroll = scroll;
         listContainer = new LinearLayout(context);
         listContainer.setOrientation(LinearLayout.VERTICAL);
         scroll.addView(listContainer, new ScrollView.LayoutParams(
@@ -213,7 +277,7 @@ public final class ClipboardPanelCompat {
         emptyView = new TextView(context);
         emptyView.setText("暂无剪贴板记录");
         emptyView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-        emptyView.setTextColor(resolveColor(context, android.R.attr.textColorTertiary, Color.GRAY));
+        emptyView.setTextColor(textColor(context, false));
         emptyView.setGravity(Gravity.CENTER);
         root.addView(emptyView, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
@@ -246,14 +310,27 @@ public final class ClipboardPanelCompat {
         return night ? 0xFF1F1F1F : 0xFFF7F7F7;
     }
 
+    private static int textColor(Context context, boolean primary) {
+        boolean night = (context.getResources().getConfiguration().uiMode
+                & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        if (night) return primary ? 0xFFEDEDED : 0xFF9E9E9E;
+        return primary ? 0xFF1F1F1F : 0xFF6B6B6B;
+    }
+
     private static int resolveColor(Context context, int attr, int fallback) {
         TypedValue value = new TypedValue();
-        if (context.getTheme().resolveAttribute(attr, value, true)) {
-            if (value.type >= TypedValue.TYPE_FIRST_COLOR_INT
-                    && value.type <= TypedValue.TYPE_LAST_COLOR_INT) {
-                return value.data;
+        if (!context.getTheme().resolveAttribute(attr, value, true)) return fallback;
+        if (value.type >= TypedValue.TYPE_FIRST_COLOR_INT
+                && value.type <= TypedValue.TYPE_LAST_COLOR_INT) {
+            return value.data;
+        }
+        if (value.resourceId != 0) {
+            try {
+                return context.getResources().getColorStateList(value.resourceId)
+                        .getDefaultColor();
+            } catch (Throwable unusable) {
+                return fallback;
             }
-            if (value.resourceId != 0) return context.getResources().getColor(value.resourceId);
         }
         return fallback;
     }
