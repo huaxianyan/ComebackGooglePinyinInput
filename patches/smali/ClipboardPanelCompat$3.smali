@@ -18,15 +18,11 @@
 
 
 # instance fields
-.field final synthetic val$anchor:Landroid/view/View;
-
-.field final synthetic val$entry:Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;
-
-.field final synthetic val$themed:Landroid/content/Context;
+.field final synthetic val$scrollY:I
 
 
 # direct methods
-.method constructor <init>(Landroid/content/Context;Landroid/view/View;Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;)V
+.method constructor <init>(I)V
     .locals 0
     .annotation system Ldalvik/annotation/Signature;
         value = {
@@ -34,12 +30,8 @@
         }
     .end annotation
 
-    .line 274
-    iput-object p1, p0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$3;->val$themed:Landroid/content/Context;
-
-    iput-object p2, p0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$3;->val$anchor:Landroid/view/View;
-
-    iput-object p3, p0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$3;->val$entry:Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;
+    .line 334
+    iput p1, p0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$3;->val$scrollY:I
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -51,22 +43,24 @@
 .method public run()V
     .locals 3
 
-    .line 276
-    invoke-static {}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->isShowing()Z
+    .line 336
+    invoke-static {}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->access$100()Landroid/widget/ScrollView;
 
-    move-result v0
+    move-result-object v0
 
     if-eqz v0, :cond_0
 
-    iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$3;->val$themed:Landroid/content/Context;
+    invoke-static {}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->access$100()Landroid/widget/ScrollView;
 
-    iget-object v1, p0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$3;->val$anchor:Landroid/view/View;
+    move-result-object v0
 
-    iget-object v2, p0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$3;->val$entry:Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;
+    const/4 v1, 0x0
 
-    invoke-static {v0, v1, v2}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->access$100(Landroid/content/Context;Landroid/view/View;Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;)V
+    iget v2, p0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$3;->val$scrollY:I
 
-    .line 277
+    invoke-virtual {v0, v1, v2}, Landroid/widget/ScrollView;->scrollTo(II)V
+
+    .line 337
     :cond_0
     return-void
 .end method

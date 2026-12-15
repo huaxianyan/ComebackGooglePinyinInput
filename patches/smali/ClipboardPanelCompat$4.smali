@@ -3,12 +3,12 @@
 .source "ClipboardPanelCompat.java"
 
 # interfaces
-.implements Landroid/view/View$OnClickListener;
+.implements Ljava/lang/Runnable;
 
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->rebuildHeader(Landroid/content/Context;)V
+    value = Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->refresh(Landroid/content/Context;)V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -17,11 +17,30 @@
 .end annotation
 
 
-# direct methods
-.method constructor <init>()V
-    .locals 0
+# instance fields
+.field final synthetic val$anchor:Landroid/view/View;
 
-    .line 296
+.field final synthetic val$entry:Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;
+
+.field final synthetic val$themed:Landroid/content/Context;
+
+
+# direct methods
+.method constructor <init>(Landroid/content/Context;Landroid/view/View;Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;)V
+    .locals 0
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()V"
+        }
+    .end annotation
+
+    .line 346
+    iput-object p1, p0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$4;->val$themed:Landroid/content/Context;
+
+    iput-object p2, p0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$4;->val$anchor:Landroid/view/View;
+
+    iput-object p3, p0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$4;->val$entry:Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;
+
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
@@ -29,16 +48,25 @@
 
 
 # virtual methods
-.method public onClick(Landroid/view/View;)V
-    .locals 0
+.method public run()V
+    .locals 3
 
-    .line 298
-    invoke-virtual {p1}, Landroid/view/View;->getContext()Landroid/content/Context;
+    .line 348
+    invoke-static {}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->isShowing()Z
 
-    move-result-object p1
+    move-result v0
 
-    invoke-static {p1}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->access$200(Landroid/content/Context;)V
+    if-eqz v0, :cond_0
 
-    .line 299
+    iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$4;->val$themed:Landroid/content/Context;
+
+    iget-object v1, p0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$4;->val$anchor:Landroid/view/View;
+
+    iget-object v2, p0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$4;->val$entry:Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;
+
+    invoke-static {v0, v1, v2}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->access$200(Landroid/content/Context;Landroid/view/View;Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;)V
+
+    .line 349
+    :cond_0
     return-void
 .end method

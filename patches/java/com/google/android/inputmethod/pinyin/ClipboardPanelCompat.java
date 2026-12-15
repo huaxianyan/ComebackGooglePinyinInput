@@ -73,6 +73,8 @@ public final class ClipboardPanelCompat {
     private static ClipboardHistoryCompat.Entry pendingMenuEntry;
     private static View hiddenAutofillHost;
     private static int hiddenAutofillVisibility;
+    private static View trackedArea;
+    private static View.OnLayoutChangeListener areaLayoutListener;
 
     private ClipboardPanelCompat() {
     }
@@ -127,14 +129,36 @@ public final class ClipboardPanelCompat {
         if (connection == null && !masked) return false;
         removePanel();
         Context themed = themedContext(service);
+        View holder = findKeyboardHolder(area);
+        boolean constrained = holder != null && holder.getVisibility() == View.VISIBLE
+                && holder.getWidth() > 0 && area.getScaleX() == 1f && area.getScaleY() == 1f;
+        FrameLayout.LayoutParams panelParams;
+        if (constrained) {
+            panelParams = new FrameLayout.LayoutParams(holder.getWidth(), holder.getHeight());
+            panelParams.leftMargin = holder.getLeft();
+            panelParams.topMargin = holder.getTop();
+            panelWidth = holder.getWidth();
+        } else {
+            panelParams = new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+            panelWidth = area.getWidth() > 0 ? area.getWidth()
+                    : service.getResources().getDisplayMetrics().widthPixels;
+        }
         View view = buildPanel(themed, area);
         ViewGroup group = (ViewGroup) area;
-        group.addView(view, new ViewGroup.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        group.addView(view, panelParams);
         host = area;
         panel = view;
-        panelWidth = area.getWidth() > 0 ? area.getWidth()
-                : service.getResources().getDisplayMetrics().widthPixels;
+        trackedArea = area;
+        if (areaLayoutListener == null) {
+            areaLayoutListener = new View.OnLayoutChangeListener() {
+                @Override public void onLayoutChange(View v, int l, int t, int r, int b,
+                        int oldL, int oldT, int oldR, int oldB) {
+                    applyContentBounds();
+                }
+            };
+        }
+        area.addOnLayoutChangeListener(areaLayoutListener);
         // Inline autofill chips render in their own Surface, so they float above any view added
         // here; hide their host while the panel covers the keyboard.
         hiddenAutofillHost = findAutofillHost(decor);
@@ -180,6 +204,10 @@ public final class ClipboardPanelCompat {
     }
 
     private static void removePanel() {
+        if (trackedArea != null && areaLayoutListener != null) {
+            trackedArea.removeOnLayoutChangeListener(areaLayoutListener);
+        }
+        trackedArea = null;
         if (panel != null && host != null && panel.getParent() == host) {
             ((ViewGroup) host).removeView(panel);
         }
@@ -205,6 +233,50 @@ public final class ClipboardPanelCompat {
         }
         colorContext = null;
         cachedTextColor = 0;
+    }
+
+    /**
+     * One-handed mode keeps the side rail visible and lays the keyboard content out in
+     * keyboard_holder; the panel must fit that holder instead of covering the rail.
+     */
+    private static View findKeyboardHolder(View area) {
+        if (!(area instanceof ViewGroup)) return null;
+        int id = area.getResources().getIdentifier("keyboard_holder", "id",
+                area.getContext().getPackageName());
+        if (id != 0) {
+            View found = area.findViewById(id);
+            if (found != null && found.getParent() == area) return found;
+        }
+        ViewGroup group = (ViewGroup) area;
+        for (int index = 0; index < group.getChildCount(); index++) {
+            View child = group.getChildAt(index);
+            if (child.getClass().getName().endsWith("KeyboardHolder")) return child;
+        }
+        return null;
+    }
+
+    private static void applyContentBounds() {
+        if (panel == null || host == null || panel.getParent() != host) return;
+        View holder = findKeyboardHolder(host);
+        boolean constrained = holder != null && holder.getVisibility() == View.VISIBLE
+                && holder.getWidth() > 0 && host.getScaleX() == 1f && host.getScaleY() == 1f;
+        int targetLeft = constrained ? holder.getLeft() : 0;
+        int targetTop = constrained ? holder.getTop() : 0;
+        int targetWidth = constrained ? holder.getWidth() : ViewGroup.LayoutParams.MATCH_PARENT;
+        int targetHeight = constrained ? holder.getHeight() : ViewGroup.LayoutParams.MATCH_PARENT;
+        if (!(panel.getLayoutParams() instanceof FrameLayout.LayoutParams)) return;
+        FrameLayout.LayoutParams current = (FrameLayout.LayoutParams) panel.getLayoutParams();
+        if (current.leftMargin == targetLeft && current.topMargin == targetTop
+                && current.width == targetWidth && current.height == targetHeight) return;
+        FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(targetWidth, targetHeight);
+        params.leftMargin = targetLeft;
+        params.topMargin = targetTop;
+        panel.setLayoutParams(params);
+        int newWidth = constrained ? holder.getWidth() : host.getWidth();
+        if (newWidth > 0 && newWidth != panelWidth) {
+            panelWidth = newWidth;
+            refresh(panel.getContext());
+        }
     }
 
     private static View findAutofillHost(View root) {

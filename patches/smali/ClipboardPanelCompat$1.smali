@@ -18,7 +18,7 @@
 .method constructor <init>()V
     .locals 0
 
-    .line 91
+    .line 93
     invoke-direct {p0}, Landroid/content/BroadcastReceiver;-><init>()V
 
     return-void
@@ -29,9 +29,9 @@
 .method public onReceive(Landroid/content/Context;Landroid/content/Intent;)V
     .locals 0
 
-    .line 93
+    .line 95
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->toggle()Z
 
-    .line 94
+    .line 96
     return-void
 .end method
