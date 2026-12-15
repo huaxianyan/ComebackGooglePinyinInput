@@ -87,10 +87,31 @@ public class FloatingRebuild {
 }
 """
 
+I_KEYBOARD_THEME_STUB = """
+package com.google.android.apps.inputmethod.libs.framework.keyboard;
+
+public interface IKeyboardTheme {
+    void applyToContext(android.content.Context context);
+    String getResourceCacheKey();
+    String getViewStyleCacheKey();
+}
+"""
+
+PINYIN_IME_STUB = """
+package com.google.android.inputmethod.pinyin;
+
+public class PinyinIME extends android.inputmethodservice.InputMethodService {
+    protected final com.google.android.apps.inputmethod.libs.framework.keyboard.IKeyboardTheme
+            a() { return null; }
+}
+"""
+
 STUB_FILES = {
     "AccessPointsManager.java": ACCESS_POINTS_STUB,
     "GoogleInputMethodService.java": GOOGLE_INPUT_METHOD_SERVICE_STUB,
     "FloatingRebuild.java": FLOATING_REBUILD_STUB,
+    "IKeyboardTheme.java": I_KEYBOARD_THEME_STUB,
+    "PinyinIME.java": PINYIN_IME_STUB,
 }
 
 

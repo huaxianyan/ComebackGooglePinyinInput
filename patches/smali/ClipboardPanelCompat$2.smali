@@ -8,7 +8,7 @@
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->refresh(Landroid/content/Context;)V
+    value = Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->buildRow(Landroid/content/Context;Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;)Landroid/view/View;
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -30,7 +30,7 @@
         }
     .end annotation
 
-    .line 151
+    .line 212
     iput-object p1, p0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$2;->val$entry:Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -43,11 +43,11 @@
 .method public onClick(Landroid/view/View;)V
     .locals 0
 
-    .line 153
+    .line 214
     iget-object p1, p0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$2;->val$entry:Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;
 
     invoke-static {p1}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->access$000(Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;)V
 
-    .line 154
+    .line 215
     return-void
 .end method

@@ -5,15 +5,18 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.ApplicationInfo;
-import android.os.Build;
-import android.content.res.Configuration;
+import android.util.TypedValue;
+import android.view.ContextThemeWrapper;
 import android.graphics.Color;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
 import android.inputmethodservice.InputMethodService;
+import android.os.Build;
 import android.text.InputType;
 import android.text.TextUtils;
-import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
+import android.view.LayoutInflater;
 import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputConnection;
@@ -21,14 +24,17 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
+import com.google.android.apps.inputmethod.libs.framework.keyboard.IKeyboardTheme;
+
 import java.util.List;
 
 /**
  * Overlay that replaces the keyboard area with the clipboard history list.
  *
  * <p>The panel is added as a child of {@code keyboard_area} so it inherits the card scale and
- * position transform for free. It owns no storage: {@link ClipboardHistoryCompat} does. Every
- * visibility change rebuilds the list from a snapshot.
+ * position transform for free, and it is built from a context themed with the current keyboard
+ * theme so its surface, text and accents follow the active keyboard theme instead of the system
+ * night mode. It owns no storage: {@link ClipboardHistoryCompat} does.
  */
 public final class ClipboardPanelCompat {
     private static final String TAG = "ClipboardPanel";
@@ -41,11 +47,10 @@ public final class ClipboardPanelCompat {
     private static TextView emptyView;
     private static boolean masked;
     private static long menuEntryId;
+    private static boolean triggerInstalled;
 
     private ClipboardPanelCompat() {
     }
-
-    private static boolean triggerInstalled;
 
     /** Binds the service instance used to resolve the input connection and window. */
     public static void bind(Context context) {
@@ -99,15 +104,18 @@ public final class ClipboardPanelCompat {
         masked = isPasswordEditor(service.getCurrentInputEditorInfo());
         if (connection == null && !masked) return false;
         removePanel();
-        View view = buildPanel(area.getContext());
+        Context themed = themedContext(service);
+        View view = buildPanel(themed, area);
         ViewGroup group = (ViewGroup) area;
         group.addView(view, new ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         host = area;
         panel = view;
-        refresh(area.getContext());
+        refresh(themed);
         android.util.Log.i(TAG, "show masked=" + masked + " entries="
-                + ClipboardHistoryCompat.snapshot().size());
+                + ClipboardHistoryCompat.snapshot().size()
+                + " themed=" + (themed != service)
+                + " text=" + Integer.toHexString(textColor(themed)));
         return true;
     }
 
@@ -131,6 +139,23 @@ public final class ClipboardPanelCompat {
         emptyView = null;
     }
 
+    /**
+     * Applies the active keyboard theme to an isolated context. Resolving theme attributes
+     * through the service context itself returns the app theme, not the keyboard theme.
+     */
+    private static Context themedContext(Context context) {
+        if (context instanceof PinyinIME) {
+            IKeyboardTheme keyboardTheme = ((PinyinIME) context).a();
+            if (keyboardTheme != null) {
+                ContextThemeWrapper isolated = new ContextThemeWrapper(context, 0);
+                isolated.getTheme().setTo(context.getTheme());
+                keyboardTheme.applyToContext(isolated);
+                return isolated;
+            }
+        }
+        return context;
+    }
+
     private static void refresh(Context context) {
         if (listContainer == null || emptyView == null) return;
         listContainer.removeAllViews();
@@ -138,40 +163,65 @@ public final class ClipboardPanelCompat {
         boolean empty = entries.isEmpty();
         if (listScroll != null) listScroll.setVisibility(empty ? View.GONE : View.VISIBLE);
         emptyView.setVisibility(empty ? View.VISIBLE : View.GONE);
-        int textColor = textColor(context, true);
         for (int index = 0; index < entries.size(); index++) {
             final ClipboardHistoryCompat.Entry entry = entries.get(index);
-            TextView row = new TextView(context);
-            row.setText(masked ? mask(entry.text) : entry.text);
-            row.setMaxLines(2);
-            row.setEllipsize(TextUtils.TruncateAt.END);
-            row.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
-            row.setTextColor(textColor);
-            row.setPadding(dp(context, 16), dp(context, 12), dp(context, 16), dp(context, 12));
-            row.setOnClickListener(new View.OnClickListener() {
-                @Override public void onClick(View view) {
-                    commit(entry);
-                }
-            });
-            row.setOnLongClickListener(new View.OnLongClickListener() {
-                @Override public boolean onLongClick(View view) {
-                    menuEntryId = entry.id;
-                    refresh(view.getContext());
-                    return true;
-                }
-            });
-            listContainer.addView(row, new LinearLayout.LayoutParams(
+            listContainer.addView(buildRow(context, entry), new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             if (entry.id == menuEntryId) {
-                listContainer.addView(buildActions(context, entry));
+                listContainer.addView(buildActions(context, entry), new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             }
             if (index < entries.size() - 1) {
                 View line = new View(context);
-                line.setBackgroundColor((textColor & 0x00FFFFFF) | 0x33000000);
+                line.setBackgroundColor(separatorColor(context));
                 listContainer.addView(line, new LinearLayout.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, dp(context, 1))));
             }
         }
+    }
+
+    private static View buildRow(final Context context, final ClipboardHistoryCompat.Entry entry) {
+        LinearLayout row = new LinearLayout(context);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(dp(context, 16), dp(context, 12), dp(context, 16), dp(context, 12));
+        TypedValue ripple = new TypedValue();
+        if (context.getTheme().resolveAttribute(
+                android.R.attr.selectableItemBackground, ripple, true) && ripple.resourceId != 0) {
+            row.setBackgroundResource(ripple.resourceId);
+        }
+        View dot = new View(context);
+        if (entry.pinned) {
+            GradientDrawable shape = new GradientDrawable();
+            shape.setShape(GradientDrawable.OVAL);
+            shape.setColor(accentColor(context));
+            dot.setBackground(shape);
+        }
+        LinearLayout.LayoutParams dotParams = new LinearLayout.LayoutParams(
+                dp(context, 6), dp(context, 6));
+        dotParams.setMarginEnd(dp(context, 12));
+        row.addView(dot, dotParams);
+        TextView label = new TextView(context);
+        label.setText(masked ? mask(entry.text) : entry.text);
+        label.setMaxLines(2);
+        label.setEllipsize(TextUtils.TruncateAt.END);
+        label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+        label.setTextColor(textColor(context));
+        row.addView(label, new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        row.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View view) {
+                commit(entry);
+            }
+        });
+        row.setOnLongClickListener(new View.OnLongClickListener() {
+            @Override public boolean onLongClick(View view) {
+                menuEntryId = entry.id;
+                refresh(view.getContext());
+                return true;
+            }
+        });
+        return row;
     }
 
     private static void commit(ClipboardHistoryCompat.Entry entry) {
@@ -216,28 +266,27 @@ public final class ClipboardPanelCompat {
         button.setText(label);
         button.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
         button.setTextColor(accentColor(context));
-        button.setPadding(dp(context, 8), dp(context, 6), dp(context, 16), dp(context, 6));
+        button.setPadding(dp(context, 8), dp(context, 10), dp(context, 16), dp(context, 10));
         button.setOnClickListener(click);
         return button;
     }
 
-    private static int accentColor(Context context) {
-        boolean night = (context.getResources().getConfiguration().uiMode
-                & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
-        return night ? 0xFF8AB4F8 : 0xFF1A73E8;
-    }
-
-    private static Context context() {
-        if (panel != null) return panel.getContext();
-        if (host != null) return host.getContext();
-        return service;
-    }
-
-    private static View buildPanel(Context context) {
+    private static View buildPanel(Context context, View hostArea) {
         LinearLayout root = new LinearLayout(context);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setClickable(true);
-        root.setBackgroundColor(surfaceColor(context));
+        Drawable background = hostArea.getBackground();
+        if (background != null && background.getConstantState() != null) {
+            root.setBackground(background.getConstantState()
+                    .newDrawable(context.getResources()).mutate());
+        } else {
+            Drawable themed = themeDrawable(context, "BgKeyboardArea");
+            if (themed != null) {
+                root.setBackground(themed);
+            } else {
+                root.setBackgroundColor(0xFF1F1F1F);
+            }
+        }
 
         LinearLayout header = new LinearLayout(context);
         header.setOrientation(LinearLayout.HORIZONTAL);
@@ -245,16 +294,16 @@ public final class ClipboardPanelCompat {
         header.setPadding(dp(context, 16), dp(context, 8), dp(context, 8), dp(context, 8));
         TextView title = new TextView(context);
         title.setText("剪贴板");
-        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-        title.setTextColor(textColor(context, false));
+        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        title.setTextColor(secondaryColor(context));
         header.addView(title, new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
         TextView clear = new TextView(context);
         clear.setText("清空");
         clear.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
-        clear.setTextColor(textColor(context, false));
-        clear.setPadding(dp(context, 12), dp(context, 6), dp(context, 12), dp(context, 6));
+        clear.setTextColor(accentColor(context));
+        clear.setPadding(dp(context, 16), dp(context, 10), dp(context, 16), dp(context, 10));
         clear.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View view) {
                 ClipboardHistoryCompat.clear();
@@ -266,6 +315,8 @@ public final class ClipboardPanelCompat {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         ScrollView scroll = new ScrollView(context);
+        scroll.setVerticalScrollBarEnabled(true);
+        scroll.setScrollbarFadingEnabled(false);
         listScroll = scroll;
         listContainer = new LinearLayout(context);
         listContainer.setOrientation(LinearLayout.VERTICAL);
@@ -277,7 +328,7 @@ public final class ClipboardPanelCompat {
         emptyView = new TextView(context);
         emptyView.setText("暂无剪贴板记录");
         emptyView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-        emptyView.setTextColor(textColor(context, false));
+        emptyView.setTextColor(secondaryColor(context));
         emptyView.setGravity(Gravity.CENTER);
         root.addView(emptyView, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
@@ -304,20 +355,55 @@ public final class ClipboardPanelCompat {
                 == InputType.TYPE_NUMBER_VARIATION_PASSWORD;
     }
 
-    private static int surfaceColor(Context context) {
+    private static int textColor(Context context) {
+        Integer candidate = candidateTextColor(context);
+        if (candidate != null) return candidate;
         boolean night = (context.getResources().getConfiguration().uiMode
-                & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
-        return night ? 0xFF1F1F1F : 0xFFF7F7F7;
+                & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+                == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+        return night ? 0xFFEDEDED : 0xFF1F1F1F;
     }
 
-    private static int textColor(Context context, boolean primary) {
-        boolean night = (context.getResources().getConfiguration().uiMode
-                & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
-        if (night) return primary ? 0xFFEDEDED : 0xFF9E9E9E;
-        return primary ? 0xFF1F1F1F : 0xFF6B6B6B;
+    /**
+     * Reads the candidate label color the keyboard theme actually resolves to. Resolving the
+     * theme attribute directly is unreliable outside the header's own candidate inflation path.
+     */
+    private static Integer candidateTextColor(Context context) {
+        int layout = context.getResources().getIdentifier("softkey_candidate", "layout",
+                context.getPackageName());
+        int labelId = context.getResources().getIdentifier("label", "id",
+                context.getPackageName());
+        if (layout == 0 || labelId == 0) return null;
+        try {
+            View candidate = LayoutInflater.from(context).inflate(layout, null, false);
+            View label = candidate.findViewById(labelId);
+            if (label instanceof TextView) return ((TextView) label).getCurrentTextColor();
+        } catch (Throwable unusable) {
+            return null;
+        }
+        return null;
     }
 
-    private static int resolveColor(Context context, int attr, int fallback) {
+    private static int secondaryColor(Context context) {
+        return (textColor(context) & 0x00FFFFFF) | 0x99000000;
+    }
+
+    private static int separatorColor(Context context) {
+        return (textColor(context) & 0x00FFFFFF) | 0x33000000;
+    }
+
+    /**
+     * Same hue as body text: the keyboard theme's dashboard-active colour is the label colour on
+     * a filled active button, which is near-white on light themes and unreadable here.
+     */
+    private static int accentColor(Context context) {
+        return textColor(context);
+    }
+
+    private static int themeColor(Context context, String name, int fallback) {
+        int attr = context.getResources().getIdentifier(name, "attr",
+                context.getPackageName());
+        if (attr == 0) return fallback;
         TypedValue value = new TypedValue();
         if (!context.getTheme().resolveAttribute(attr, value, true)) return fallback;
         if (value.type >= TypedValue.TYPE_FIRST_COLOR_INT
@@ -333,6 +419,21 @@ public final class ClipboardPanelCompat {
             }
         }
         return fallback;
+    }
+
+    private static Drawable themeDrawable(Context context, String name) {
+        int attr = context.getResources().getIdentifier(name, "attr", context.getPackageName());
+        if (attr == 0) return null;
+        TypedValue value = new TypedValue();
+        if (!context.getTheme().resolveAttribute(attr, value, true)) return null;
+        if (value.resourceId != 0) {
+            try {
+                return context.getResources().getDrawable(value.resourceId, context.getTheme());
+            } catch (Throwable unusable) {
+                return null;
+            }
+        }
+        return null;
     }
 
     private static int dp(Context context, int value) {
