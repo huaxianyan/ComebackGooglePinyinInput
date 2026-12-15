@@ -45,6 +45,11 @@
 - 单手模式下面板未缩窄到单手键盘宽度，左侧单手侧栏被面板覆盖。
 - 图片条目不在当前范围内。
 
+## 合并与 CI
+
+- `feat/clipboard-panel` 已合并进 `master`（`a8342aaf`），后续提交 `62cc7cfa` 修正 `verify_target34.py` 门禁：面板的调试广播接收器在 API 33+ 用 `RECEIVER_EXPORTED` 三参注册，旧 API 跳过注册，门禁允许这处带标志的接收器并校验标志与 SDK 判断。
+- 推送 `master` 后 GitHub Actions 构建与全部门禁通过（run 49586738879）。
+
 ## 门禁
 
 - 新增 `scripts/verify_clipboard_safety.py`：钉住只存应用私有存储、无网络或云同步、日志不写内容、敏感来源不入历史、掩码上限 32 且不含 `VISIBLE_PASSWORD`。已加入 CI 门禁数组。
@@ -66,3 +71,5 @@
 - `work/cp1/ez2-top.png`：单条显示明文（眼睛切开态）
 - `work/cp1/ez4-top.png`：删除模式标题栏（返回箭头与文字对齐）
 - `work/cp1/ez5-panel.png`：深色主题下的掩码列表
+- `work/cp1/th3.png`、`work/cp1/th4.png`、`work/cp1/th6.png`：红色、蓝色、动态颜色主题面板
+- `work/cp1/oh1.png`：单手模式下面板
