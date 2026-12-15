@@ -909,6 +909,9 @@ def main() -> int:
             "KeyboardSettingsScreens.kt",
             "HandwritingSettingsScreen.kt",
             "FuzzyPinyinSettingsScreen.kt",
+            "EnhancementSettingsScreen.kt",
+            "ThemeCatalogScreen.kt",
+            "ClipboardSettingsScreen.kt",
             "SettingsComponents.kt",
         )
     }
@@ -920,8 +923,42 @@ def main() -> int:
             "chineseInputSettingsItems(snapshot, actions, navigateTo)",
             "keyboardKeysSettingsItems(",
             "handwritingSettingsItems(",
+            "enhancementSettingsItems(",
+            "SettingsRoute.FloatingKeyboard",
         ),
         "settings route dispatcher",
+    )
+    require(
+        split_sources["SettingsHomeScreen.kt"],
+        ("SettingsRoute.Enhancements", "modern_settings_home_enhancements_title"),
+        "enhancements home entry",
+    )
+    require(
+        split_sources["EnhancementSettingsScreen.kt"],
+        (
+            "SettingsRoute.Clipboard",
+            "SettingsRoute.FloatingKeyboard",
+            "SettingsRoute.QuickBar",
+            "modern_settings_inline_autofill_title",
+            "QuickBarSettingsLinkRow(",
+        ),
+        "enhancements page",
+    )
+    for name in (
+        "ThemeCatalogScreen.kt",
+        "ClipboardSettingsScreen.kt",
+        "KeyboardSettingsScreens.kt",
+        "EnhancementSettingsScreen.kt",
+    ):
+        require(
+            split_sources[name],
+            ("QuickBarSettingsLinkRow(",),
+            name + " quick toolbar settings link",
+        )
+    require(
+        split_sources["SettingsScreen.kt"],
+        ("onOpenQuickBar = { navigateTo(SettingsRoute.QuickBar) }",),
+        "quick toolbar settings jump callback",
     )
     if "SettingsSwitchRow(" in split_sources["SettingsScreen.kt"]:
         raise RuntimeError("top-level SettingsScreen must not own page controls")
@@ -936,6 +973,7 @@ def main() -> int:
             "onCheckedChange = null",
             "fun EnumeratedListSetting(",
             "fun DiscreteSettingsSlider(",
+            "fun QuickBarSettingsLinkRow(",
         ),
         "shared settings components",
     )

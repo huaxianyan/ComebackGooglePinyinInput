@@ -70,4 +70,30 @@ class SettingsNavigationTest {
         val theme = SettingsRouteStack.push(appearance, SettingsRoute.ThemeCatalog)
         assertEquals(appearance, SettingsRouteStack.pop(theme))
     }
+
+    @Test
+    fun quickBarJumpReturnsToOriginPage() {
+        val enhancementPath = SettingsRouteStack.push(
+            SettingsRouteStack.initialPath,
+            SettingsRoute.Enhancements,
+        )
+        val appearance = SettingsRouteStack.push(
+            SettingsRouteStack.push(
+                SettingsRouteStack.initialPath,
+                SettingsRoute.Keyboard,
+            ),
+            SettingsRoute.KeyboardAppearance,
+        )
+        val origins = listOf(
+            SettingsRouteStack.push(enhancementPath, SettingsRoute.Clipboard),
+            SettingsRouteStack.push(enhancementPath, SettingsRoute.FloatingKeyboard),
+            SettingsRouteStack.push(appearance, SettingsRoute.ThemeCatalog),
+            appearance,
+        )
+        origins.forEach { origin ->
+            val quickBar = SettingsRouteStack.push(origin, SettingsRoute.QuickBar)
+            assertEquals(SettingsRoute.QuickBar, SettingsRouteStack.current(quickBar))
+            assertEquals(origin, SettingsRouteStack.pop(quickBar))
+        }
+    }
 }

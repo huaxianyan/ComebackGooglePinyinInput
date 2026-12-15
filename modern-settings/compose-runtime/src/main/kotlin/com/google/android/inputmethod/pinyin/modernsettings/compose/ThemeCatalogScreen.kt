@@ -77,6 +77,7 @@ import androidx.compose.ui.unit.dp
 internal fun ThemeCatalogScreen(
     snapshot: SettingsSnapshot,
     onNavigateBack: () -> Unit,
+    onOpenQuickBar: () -> Unit,
     onApplyTheme: (String) -> Unit,
     onAssignThemeSlotFollowingSystem: (ThemeSelectionSlot, String) -> Unit,
     onFollowSystemEnabledChange: (Boolean) -> Unit,
@@ -282,6 +283,9 @@ internal fun ThemeCatalogScreen(
                         subject = ThemePreviewSubject(entry.value, userMade = true)
                     },
                 )
+            }
+            item(key = "quick_bar_settings", span = { GridItemSpan(maxLineSpan) }) {
+                QuickBarSettingsLinkRow(onClick = onOpenQuickBar)
             }
         }
     }

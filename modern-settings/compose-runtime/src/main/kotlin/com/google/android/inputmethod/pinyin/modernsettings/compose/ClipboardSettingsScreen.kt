@@ -46,7 +46,7 @@ private const val DEFAULT_RETENTION_MS = 3_600_000L
 private const val DEFAULT_CAPACITY = 50
 
 @Composable
-internal fun ClipboardSettingsScreen(onNavigateBack: () -> Unit) {
+internal fun ClipboardSettingsScreen(onNavigateBack: () -> Unit, onOpenQuickBar: () -> Unit) {
     val context = LocalContext.current
     val preferences = remember {
         context.getSharedPreferences(CLIPBOARD_PREFERENCES, Context.MODE_PRIVATE)
@@ -153,6 +153,9 @@ internal fun ClipboardSettingsScreen(onNavigateBack: () -> Unit) {
                     title = stringResource(R.string.modern_settings_clipboard_clear_title),
                     onClick = { confirmClear = true },
                 )
+            }
+            item {
+                QuickBarSettingsLinkRow(onClick = onOpenQuickBar)
             }
         }
     }

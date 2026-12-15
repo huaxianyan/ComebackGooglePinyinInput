@@ -123,42 +123,7 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.keyboardAppearanceSe
         }
     }
     item {
-        // Independent of one-handed mode: that switch is hidden on devices whose capability
-        // probe says no, and the card must stay reachable there too.
-        SettingsSwitchRow(
-            title = stringResource(R.string.modern_settings_floating_keyboard_title),
-            supporting = stringResource(R.string.modern_settings_floating_keyboard_summary),
-            checked = snapshot.floatingKeyboardEnabled,
-            onCheckedChange = actions.onFloatingKeyboardEnabledChange,
-        )
-    }
-    item {
-        // Landscape reuses the portrait width. Portrait keeps the stock width either way, so this
-        // only changes what landscape looks like.
-        SettingsSwitchRow(
-            title = stringResource(R.string.modern_settings_follows_portrait_title),
-            supporting = stringResource(R.string.modern_settings_follows_portrait_summary),
-            checked = snapshot.followsPortraitInLandscape,
-            enabled = snapshot.floatingKeyboardEnabled,
-            onCheckedChange = actions.onFollowsPortraitInLandscapeChange,
-        )
-    }
-    item {
-        // A way back from a card dragged or scaled into a state that is hard to recover by hand.
-        // Only geometry is forgotten, so the switches above keep their settings.
-        SettingsActionRow(
-            title = stringResource(R.string.modern_settings_floating_keyboard_reset_title),
-            supporting = stringResource(R.string.modern_settings_floating_keyboard_reset_summary),
-            enabled = snapshot.floatingKeyboardEnabled,
-            onClick = actions.onFloatingKeyboardReset,
-        )
-    }
-    item {
-        SettingsNavigationRow(
-            title = stringResource(R.string.modern_settings_quick_bar_title),
-            supporting = stringResource(R.string.modern_settings_quick_bar_summary),
-            onClick = { navigateTo(SettingsRoute.QuickBar) },
-        )
+        QuickBarSettingsLinkRow(onClick = { navigateTo(SettingsRoute.QuickBar) })
     }
     item {
         DiscreteSettingsSlider(
@@ -223,20 +188,6 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.keyboardKeysSettings
                     BooleanSettingContracts.showSimplifiedTraditionalHeaderToggle,
                     it,
                 )
-            },
-        )
-    }
-    item {
-        SettingsSwitchRow(
-            title = stringResource(
-                R.string.modern_settings_inline_autofill_title,
-            ),
-            supporting = stringResource(
-                R.string.modern_settings_inline_autofill_summary,
-            ),
-            checked = snapshot.inlineAutofill.value,
-            onCheckedChange = {
-                actions.onBooleanChange(BooleanSettingContracts.inlineAutofill, it)
             },
         )
     }

@@ -30,6 +30,10 @@ KEYBOARD_SETTINGS_SCREEN = (
     ROOT / "modern-settings/compose-runtime/src/main/kotlin/com/google/android/inputmethod/"
     "pinyin/modernsettings/compose/KeyboardSettingsScreens.kt"
 )
+ENHANCEMENT_SETTINGS_SCREEN = (
+    ROOT / "modern-settings/compose-runtime/src/main/kotlin/com/google/android/inputmethod/"
+    "pinyin/modernsettings/compose/EnhancementSettingsScreen.kt"
+)
 APPLY_PATCHES = ROOT / "scripts/apply_patches.py"
 
 FORBIDDEN_STORAGE = (
@@ -165,12 +169,17 @@ def main() -> int:
     settings = read(SETTINGS_SCREEN)
     input_settings = read(INPUT_SETTINGS_SCREEN)
     keyboard_settings = read(KEYBOARD_SETTINGS_SCREEN)
+    enhancement_settings = read(ENHANCEMENT_SETTINGS_SCREEN)
     apply_patches = read(APPLY_PATCHES)
-    if "SettingsRoute.Clipboard" not in input_settings:
-        problems.append("Clipboard settings must be reachable from the input settings page")
+    problems = []
+    if "SettingsRoute.Clipboard" in input_settings:
+        problems.append("Clipboard settings must live under enhancements, not input settings")
+    if "SettingsRoute.Clipboard" not in enhancement_settings:
+        problems.append("Clipboard settings must be reachable from the enhancements page")
     if "SettingsRoute.Clipboard" in keyboard_settings:
         problems.append("Clipboard settings must not live under appearance and layout")
-    problems = []
+    if "QuickBarSettingsLinkRow(" not in settings:
+        problems.append("Clipboard settings must link directly to quick toolbar settings")
     problems += check_local_only(
         history,
         panel,

@@ -17,6 +17,8 @@ internal enum class SettingsRoute {
     KeyboardKeys,
     KeyboardFeedback,
     Handwriting,
+    Enhancements,
+    FloatingKeyboard,
     Dictionary,
     Other,
     Transfer,

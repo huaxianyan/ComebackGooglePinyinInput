@@ -199,7 +199,19 @@ private fun SettingsRoutePage(
         return
     }
     if (route == SettingsRoute.Clipboard) {
-        ClipboardSettingsScreen(onNavigateBack = navigateBack)
+        ClipboardSettingsScreen(
+            onNavigateBack = navigateBack,
+            onOpenQuickBar = { navigateTo(SettingsRoute.QuickBar) },
+        )
+        return
+    }
+    if (route == SettingsRoute.FloatingKeyboard) {
+        FloatingKeyboardSettingsScreen(
+            snapshot = snapshot,
+            actions = actions,
+            onNavigateBack = navigateBack,
+            onOpenQuickBar = { navigateTo(SettingsRoute.QuickBar) },
+        )
         return
     }
     if (route == SettingsRoute.FuzzyPinyin) {
@@ -214,6 +226,7 @@ private fun SettingsRoutePage(
         ThemeCatalogScreen(
             snapshot = snapshot,
             onNavigateBack = navigateBack,
+            onOpenQuickBar = { navigateTo(SettingsRoute.QuickBar) },
             onApplyTheme = actions.onApplyTheme,
             onAssignThemeSlotFollowingSystem = actions.onAssignThemeSlotFollowingSystem,
             onFollowSystemEnabledChange = actions.onSystemAutoThemeEnabledChange,
@@ -279,6 +292,12 @@ private fun SettingsRoutePage(
                 SettingsRoute.Handwriting -> handwritingSettingsItems(
                     snapshot, actions, millisecondsText,
                 )
+                SettingsRoute.Enhancements -> enhancementSettingsItems(
+                    snapshot, actions, navigateTo,
+                )
+                SettingsRoute.FloatingKeyboard -> error(
+                    "Floating keyboard uses its dedicated screen",
+                )
                 SettingsRoute.Dictionary -> {
                     dictionarySettingsItems(dictionarySnapshot, dictionaryHealth, actions, rimeSync.settings)
                     rimeSyncSettingsItems(
@@ -324,6 +343,8 @@ private fun routeTitle(route: SettingsRoute): String = when (route) {
     SettingsRoute.KeyboardKeys -> stringResource(R.string.modern_settings_keyboard_keys_title)
     SettingsRoute.KeyboardFeedback -> stringResource(R.string.modern_settings_section_key_feedback)
     SettingsRoute.Handwriting -> stringResource(R.string.modern_settings_section_handwriting)
+    SettingsRoute.Enhancements -> stringResource(R.string.modern_settings_home_enhancements_title)
+    SettingsRoute.FloatingKeyboard -> stringResource(R.string.modern_settings_floating_keyboard_title)
     SettingsRoute.Dictionary -> stringResource(R.string.modern_settings_home_dictionary_title)
     SettingsRoute.Other -> stringResource(R.string.modern_settings_home_other_title)
     SettingsRoute.About -> legacyString(

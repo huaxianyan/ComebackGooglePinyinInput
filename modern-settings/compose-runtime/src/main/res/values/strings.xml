@@ -5,10 +5,12 @@
     <string name="modern_settings_home_input_summary">Pinyin, English, glide typing, and correction</string>
     <string name="modern_settings_home_keyboard_title">Keyboard</string>
     <string name="modern_settings_home_keyboard_summary">Appearance, layout, keys, feedback, and handwriting</string>
+    <string name="modern_settings_home_enhancements_title">Enhancements</string>
+    <string name="modern_settings_home_enhancements_summary">Clipboard, floating keyboard, toolbar shortcuts, and autofill</string>
     <string name="modern_settings_home_dictionary_title">Dictionary and backup</string>
     <string name="modern_settings_home_dictionary_summary">User dictionary, health, backup, and import</string>
     <string name="modern_settings_home_other_title">Other</string>
-    <string name="modern_settings_home_other_summary">Launcher icon, about, and legal information</string>
+    <string name="modern_settings_home_other_summary">Settings backup, launcher icon, about, and legal information</string>
     <string name="modern_settings_launcher_icon_title">Show app icon</string>
     <string name="modern_settings_launcher_icon_summary">Show the app icon in the launcher</string>
     <string name="modern_settings_about_title">About</string>
@@ -193,6 +195,7 @@
     <string name="modern_settings_quick_bar_text_editing">Text editing</string>
     <string name="modern_settings_quick_bar_floating">Floating keyboard</string>
     <string name="modern_settings_quick_bar_clipboard">Clipboard</string>
+    <string name="modern_settings_quick_bar_settings_link">Quick toolbar settings</string>
     <string name="modern_settings_clipboard_title">Clipboard</string>
     <string name="modern_settings_clipboard_enabled_title">Record clipboard history</string>
     <string name="modern_settings_clipboard_retention_title">Keep history for</string>

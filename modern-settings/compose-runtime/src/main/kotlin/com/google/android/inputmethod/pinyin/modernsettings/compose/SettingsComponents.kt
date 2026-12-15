@@ -97,6 +97,15 @@ internal fun SettingsNavigationRow(
 }
 
 @Composable
+internal fun QuickBarSettingsLinkRow(onClick: () -> Unit) {
+    SettingsNavigationRow(
+        title = stringResource(R.string.modern_settings_quick_bar_settings_link),
+        supporting = stringResource(R.string.modern_settings_quick_bar_summary),
+        onClick = onClick,
+    )
+}
+
+@Composable
 internal fun LongPressDelaySetting(
     title: String,
     state: DefaultableSetting<Int>,

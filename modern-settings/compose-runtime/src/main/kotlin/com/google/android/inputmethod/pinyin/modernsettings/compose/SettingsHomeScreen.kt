@@ -75,6 +75,13 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.homeSettingsItems(
         }
         item {
             SettingsNavigationRow(
+                title = stringResource(R.string.modern_settings_home_enhancements_title),
+                supporting = stringResource(R.string.modern_settings_home_enhancements_summary),
+                onClick = { navigateTo(SettingsRoute.Enhancements) },
+            )
+        }
+        item {
+            SettingsNavigationRow(
                 title = stringResource(R.string.modern_settings_home_dictionary_title),
                 supporting = stringResource(R.string.modern_settings_home_dictionary_summary),
                 onClick = { navigateTo(SettingsRoute.Dictionary) },
