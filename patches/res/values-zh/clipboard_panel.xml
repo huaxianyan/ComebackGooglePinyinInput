@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="clipboard_panel_title">剪贴板</string>
+    <string name="clipboard_panel_selected_count">已选 %1$d 项</string>
+    <string name="clipboard_panel_clear_all">全部清空</string>
+    <string name="clipboard_panel_done">确定</string>
+    <string name="clipboard_panel_clear_confirm_title">清空全部历史记录？</string>
+    <string name="clipboard_panel_clear_confirm_message">包括已固定的条目，清空后无法恢复。</string>
+    <string name="clipboard_panel_cancel">取消</string>
+    <string name="clipboard_panel_clear">清空</string>
+    <string name="clipboard_panel_section_pinned">已固定</string>
+    <string name="clipboard_panel_section_recent">最近</string>
+    <string name="clipboard_panel_sensitive_content_desc">粘贴敏感剪贴板内容</string>
+    <string name="clipboard_panel_hide_revealed">隐藏明文</string>
+    <string name="clipboard_panel_show_revealed">显示明文</string>
+    <string name="clipboard_panel_empty_hint">复制的文字会显示在这里</string>
+</resources>

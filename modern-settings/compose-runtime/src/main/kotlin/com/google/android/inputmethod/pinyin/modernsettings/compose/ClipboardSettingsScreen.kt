@@ -47,7 +47,11 @@ internal fun ClipboardSettingsScreen(onNavigateBack: () -> Unit, onOpenQuickBar:
         mutableStateOf(preferences.getBoolean(ENABLED_KEY, true))
     }
     var retention by remember {
-        mutableLongStateOf(preferences.getLong(RETENTION_KEY, DEFAULT_RETENTION_MS))
+        mutableLongStateOf(
+            normalizeClipboardRetention(
+                preferences.getLong(RETENTION_KEY, DEFAULT_RETENTION_MS),
+            ),
+        )
     }
     var capacity by remember {
         mutableIntStateOf(preferences.getInt(CAPACITY_KEY, DEFAULT_CAPACITY))

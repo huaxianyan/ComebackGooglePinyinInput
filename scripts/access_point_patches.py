@@ -201,6 +201,7 @@ def apply_clipboard_access_point(decoded: Path) -> None:
     values = decoded / "res/values"
 
     _add_clipboard_strings(values / "strings.xml")
+    _add_clipboard_localized_strings(decoded)
     _add_clipboard_style(values / "styles.xml")
     _add_clipboard_to_init_array(values / "arrays.xml")
     _add_clipboard_drawable(decoded)
@@ -217,10 +218,32 @@ def _add_clipboard_strings(path: Path) -> None:
     addition = (
         anchor
         + f'    <string name="{CLIPBOARD_STRING_ID}">access_point_clipboard</string>' + NL
-        + f'    <string name="{CLIPBOARD_STRING_LABEL}">剪贴板</string>' + NL
-        + f'    <string name="{CLIPBOARD_STRING_DESC}">剪贴板</string>' + NL
+        + f'    <string name="{CLIPBOARD_STRING_LABEL}">Clipboard</string>' + NL
+        + f'    <string name="{CLIPBOARD_STRING_DESC}">Clipboard</string>' + NL
     )
     path.write_text(source.replace(anchor, addition, 1), encoding="utf-8")
+
+
+def _add_clipboard_localized_strings(decoded: Path) -> None:
+    locales = (
+        ("values-zh", "剪贴板", "剪贴板"),
+        ("values-zh-rCN", "剪贴板", "剪贴板"),
+        ("values-zh-rTW", "剪貼簿", "剪貼簿"),
+        ("values-zh-rHK", "剪貼簿", "剪貼簿"),
+    )
+    for qualifier, label, description in locales:
+        path = decoded / "res" / qualifier / "strings.xml"
+        if not path.exists():
+            continue
+        source = path.read_text(encoding="utf-8")
+        if f'name="{CLIPBOARD_STRING_LABEL}"' in source:
+            continue
+        addition = (
+            f'    <string name="{CLIPBOARD_STRING_LABEL}">{label}</string>' + NL
+            + f'    <string name="{CLIPBOARD_STRING_DESC}">{description}</string>' + NL
+            + "</resources>"
+        )
+        path.write_text(source.replace("</resources>", addition, 1), encoding="utf-8")
 
 
 def _add_clipboard_style(path: Path) -> None:

@@ -34,6 +34,10 @@ ENHANCEMENT_SETTINGS_SCREEN = (
     ROOT / "modern-settings/compose-runtime/src/main/kotlin/com/google/android/inputmethod/"
     "pinyin/modernsettings/compose/EnhancementSettingsScreen.kt"
 )
+PRUNER = (
+    ROOT / "modern-settings/compose-runtime/src/main/kotlin/com/google/android/inputmethod/"
+    "pinyin/modernsettings/compose/ClipboardHistoryPruner.kt"
+)
 APPLY_PATCHES = ROOT / "scripts/apply_patches.py"
 
 FORBIDDEN_STORAGE = (
@@ -164,8 +168,56 @@ def check_sensitive_rules(
         problems.append("ClipboardPanelCompat revealed entries no longer follow the hide rule")
     if "commitText(entry.text" not in panel:
         problems.append("ClipboardPanelCompat no longer submits the original payload")
-    if "粘贴敏感剪贴板内容" not in panel:
+    if "clipboard_panel_sensitive_content_desc" not in panel:
         problems.append("ClipboardPanelCompat lost the generic content description for masked cards")
+    if re.search(r"[\u4e00-\u9fff]", panel):
+        problems.append("ClipboardPanelCompat hardcodes Chinese copy instead of resources")
+    panel_keys = (
+        "clipboard_panel_title",
+        "clipboard_panel_selected_count",
+        "clipboard_panel_clear_all",
+        "clipboard_panel_done",
+        "clipboard_panel_clear_confirm_title",
+        "clipboard_panel_clear_confirm_message",
+        "clipboard_panel_cancel",
+        "clipboard_panel_clear",
+        "clipboard_panel_section_pinned",
+        "clipboard_panel_section_recent",
+        "clipboard_panel_sensitive_content_desc",
+        "clipboard_panel_hide_revealed",
+        "clipboard_panel_show_revealed",
+        "clipboard_panel_empty_hint",
+    )
+    resource_root = ROOT / "patches/res"
+    for locale in ("values", "values-zh", "values-zh-rTW", "values-zh-rHK"):
+        path = resource_root / locale / "clipboard_panel.xml"
+        if not path.is_file():
+            problems.append(f"ClipboardPanel resources missing: {locale}")
+            continue
+        text = read(path)
+        for key in panel_keys:
+            if f'name="{key}"' not in text:
+                problems.append(f"ClipboardPanel resources missing {key} in {locale}")
+        if locale == "values" and re.search(r"[\u4e00-\u9fff]", text):
+            problems.append("default ClipboardPanel resources must be English")
+    if "WeakReference<InputMethodService>" not in panel:
+        problems.append("ClipboardPanelCompat must not keep a static strong service reference")
+    if "private static InputMethodService service;" in panel:
+        problems.append("ClipboardPanelCompat still holds a static strong service field")
+    java_text = re.search(r"MAX_TEXT_LENGTH\s*=\s*(\d+)", history)
+    java_total = re.search(r"MAX_TOTAL_TEXT_LENGTH\s*=\s*(\d+)", history)
+    if not java_text or not java_total:
+        problems.append("ClipboardHistoryCompat lost its text-length or total-length cap")
+    else:
+        pruner = read(PRUNER)
+        kotlin_text = re.search(r"MAX_CLIPBOARD_TEXT_LENGTH\s*=\s*(\d+)", pruner)
+        kotlin_total = re.search(r"MAX_CLIPBOARD_TOTAL_TEXT_LENGTH\s*=\s*(\d+)", pruner)
+        if not kotlin_text or kotlin_text.group(1) != java_text.group(1):
+            problems.append("clipboard text length cap drifts between Java and Kotlin")
+        if not kotlin_total or kotlin_total.group(1) != java_total.group(1):
+            problems.append("clipboard total text cap drifts between Java and Kotlin")
+        if "normalizeClipboardRetention(" not in pruner or "normalizeRetention(" not in history:
+            problems.append("clipboard retention values are not normalized in both layers")
 
     if not re.search(r"MAX_MASK_CODE_UNITS\s*=\s*32", sensitive):
         problems.append("SensitiveClipboardCompat mask is no longer bounded to 32 code units")

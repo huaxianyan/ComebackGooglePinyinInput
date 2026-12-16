@@ -32,6 +32,8 @@ public final class ClipboardHistoryCompat {
     private static final long DEFAULT_RETENTION_MS = 60 * 60 * 1000L;
     /** Matches ClipboardSettingsScreen.DEFAULT_CAPACITY. */
     private static final int DEFAULT_CAPACITY = 50;
+    private static final int MAX_TEXT_LENGTH = 4096;
+    private static final int MAX_TOTAL_TEXT_LENGTH = 65536;
 
     private static volatile ClipboardHistoryCompat current;
 
@@ -117,6 +119,14 @@ public final class ClipboardHistoryCompat {
     private static int normalizeCapacity(int value) {
         if (value == 20 || value == 50 || value == 100 || value == 200) return value;
         return DEFAULT_CAPACITY;
+    }
+
+    private static long normalizeRetention(long value) {
+        if (value == 0L || value == 3_600_000L || value == 21_600_000L
+                || value == 86_400_000L) {
+            return value;
+        }
+        return DEFAULT_RETENTION_MS;
     }
 
     private void syncListener() {
@@ -206,6 +216,7 @@ public final class ClipboardHistoryCompat {
             android.util.Log.i(TAG, "capture skip sensitive length=" + value.length());
             return;
         }
+        if (value.length() > MAX_TEXT_LENGTH) value = value.substring(0, MAX_TEXT_LENGTH);
         long now = System.currentTimeMillis();
         synchronized (this) {
             for (int index = 0; index < entries.size(); index++) {
@@ -232,8 +243,18 @@ public final class ClipboardHistoryCompat {
     }
 
     private boolean prune(long now) {
-        long retention = preferences.getLong(KEY_RETENTION, DEFAULT_RETENTION_MS);
+        long retention = normalizeRetention(
+                preferences.getLong(KEY_RETENTION, DEFAULT_RETENTION_MS));
         boolean changed = false;
+        for (int index = 0; index < entries.size(); index++) {
+            Entry entry = entries.get(index);
+            if (entry.text.length() > MAX_TEXT_LENGTH) {
+                entries.set(index, new Entry(entry.id,
+                        entry.text.substring(0, MAX_TEXT_LENGTH), entry.time,
+                        entry.pinned, entry.sensitive));
+                changed = true;
+            }
+        }
         if (retention > 0) {
             for (int index = entries.size() - 1; index >= 0; index--) {
                 Entry entry = entries.get(index);
@@ -250,6 +271,17 @@ public final class ClipboardHistoryCompat {
                     entries.remove(index);
                     changed = true;
                 }
+            }
+        }
+        long total = 0;
+        for (Entry entry : entries) total += entry.text.length();
+        for (int index = entries.size() - 1;
+                index >= 0 && total > MAX_TOTAL_TEXT_LENGTH; index--) {
+            Entry entry = entries.get(index);
+            if (!entry.pinned) {
+                total -= entry.text.length();
+                entries.remove(index);
+                changed = true;
             }
         }
         if (changed) save();

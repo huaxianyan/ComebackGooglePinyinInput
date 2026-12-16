@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="clipboard_panel_title">Clipboard</string>
+    <string name="clipboard_panel_selected_count">%1$d selected</string>
+    <string name="clipboard_panel_clear_all">Clear all</string>
+    <string name="clipboard_panel_done">Done</string>
+    <string name="clipboard_panel_clear_confirm_title">Clear all history?</string>
+    <string name="clipboard_panel_clear_confirm_message">Pinned items are included. This cannot be undone.</string>
+    <string name="clipboard_panel_cancel">Cancel</string>
+    <string name="clipboard_panel_clear">Clear</string>
+    <string name="clipboard_panel_section_pinned">Pinned</string>
+    <string name="clipboard_panel_section_recent">Recent</string>
+    <string name="clipboard_panel_sensitive_content_desc">Paste sensitive clipboard content</string>
+    <string name="clipboard_panel_hide_revealed">Hide text</string>
+    <string name="clipboard_panel_show_revealed">Show text</string>
+    <string name="clipboard_panel_empty_hint">Copied text will appear here</string>
+</resources>

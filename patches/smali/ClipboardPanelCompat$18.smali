@@ -30,7 +30,7 @@
         }
     .end annotation
 
-    .line 872
+    .line 899
     iput-object p1, p0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$18;->val$entry:Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -43,25 +43,25 @@
 .method public onClick(Landroid/view/View;)V
     .locals 2
 
-    .line 874
+    .line 901
     const-wide/16 v0, 0x0
 
     invoke-static {v0, v1}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->access$802(J)J
 
-    .line 875
+    .line 902
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$18;->val$entry:Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;
 
     iget-wide v0, v0, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;->id:J
 
     invoke-static {v0, v1}, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->delete(J)V
 
-    .line 876
+    .line 903
     invoke-virtual {p1}, Landroid/view/View;->getContext()Landroid/content/Context;
 
     move-result-object p1
 
     invoke-static {p1}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->access$700(Landroid/content/Context;)V
 
-    .line 877
+    .line 904
     return-void
 .end method

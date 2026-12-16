@@ -118,6 +118,7 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.keyboardAppearanceSe
                 selectedIndex = snapshot.oneHandedModeIndex,
                 selectedLabel = snapshot.oneHandedModeLabel,
                 labels = snapshot.oneHandedModeLabels,
+                note = stringResource(R.string.modern_settings_one_handed_mode_summary),
                 onSelect = actions.onOneHandedModeChange,
             )
         }

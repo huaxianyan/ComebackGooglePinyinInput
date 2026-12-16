@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="clipboard_panel_title">剪貼簿</string>
+    <string name="clipboard_panel_selected_count">已選 %1$d 項</string>
+    <string name="clipboard_panel_clear_all">全部清除</string>
+    <string name="clipboard_panel_done">確定</string>
+    <string name="clipboard_panel_clear_confirm_title">清除全部歷史記錄？</string>
+    <string name="clipboard_panel_clear_confirm_message">包括已固定的條目，清除後無法復原。</string>
+    <string name="clipboard_panel_cancel">取消</string>
+    <string name="clipboard_panel_clear">清除</string>
+    <string name="clipboard_panel_section_pinned">已固定</string>
+    <string name="clipboard_panel_section_recent">最近</string>
+    <string name="clipboard_panel_sensitive_content_desc">貼上敏感剪貼簿內容</string>
+    <string name="clipboard_panel_hide_revealed">隱藏明文</string>
+    <string name="clipboard_panel_show_revealed">顯示明文</string>
+    <string name="clipboard_panel_empty_hint">複製的文字會顯示在這裡</string>
+</resources>

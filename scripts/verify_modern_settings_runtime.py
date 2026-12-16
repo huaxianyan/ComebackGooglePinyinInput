@@ -947,7 +947,10 @@ def main() -> int:
             "SettingsRoute.FloatingKeyboard",
             "SettingsRoute.QuickBar",
             "modern_settings_inline_autofill_title",
-            "QuickBarSettingsLinkRow(onClick = onOpenQuickBar)",
+            "Build.VERSION.SDK_INT >= Build.VERSION_CODES.R",
+            "QuickBarSettingsLinkRow(",
+            "onOpenQuickBar",
+            "modern_settings_floating_keyboard_settings_title",
         ),
         "enhancements page",
     )
@@ -958,13 +961,24 @@ def main() -> int:
     ):
         require(
             split_sources[name],
-            ("QuickBarSettingsLinkRow(onClick = onOpenQuickBar)",),
+            ("QuickBarSettingsLinkRow(", "onOpenQuickBar"),
             name + " quick toolbar settings link",
         )
+    theme = split_sources["ThemeCatalogScreen.kt"]
+    if theme.index("QuickBarSettingsLinkRow(") > theme.index("themeSection("):
+        raise RuntimeError("theme quick toolbar settings link must precede theme sections")
+    require(
+        theme,
+        ("Modifier.offset(x = (-16).dp)",),
+        "theme quick toolbar settings link alignment",
+    )
     require(
         split_sources["KeyboardSettingsScreens.kt"],
-        ("QuickBarSettingsLinkRow(onClick = { navigateTo(SettingsRoute.QuickBar) })",),
-        "appearance quick toolbar settings link",
+        (
+            "QuickBarSettingsLinkRow(onClick = { navigateTo(SettingsRoute.QuickBar) })",
+            "modern_settings_one_handed_mode_summary",
+        ),
+        "appearance quick toolbar settings link and one-handed note",
     )
     require(
         split_sources["SettingsScreen.kt"],
@@ -994,6 +1008,9 @@ def main() -> int:
             "fun EnumeratedListSetting(",
             "fun DiscreteSettingsSlider(",
             "fun QuickBarSettingsLinkRow(",
+            "ArrowDropDown",
+            "note: String? = null",
+            "modern_settings_cancel",
         ),
         "shared settings components",
     )
@@ -1274,6 +1291,22 @@ def main() -> int:
             "pushingCurrentRouteTwiceDoesNotStack",
         ),
         "settings navigation tests",
+    )
+
+    pruner_test = next(
+        (project / "compose-runtime/src/test/kotlin").rglob("ClipboardHistoryPrunerTest.kt")
+    ).read_text(encoding="utf-8")
+    require(
+        pruner_test,
+        (
+            "expiredEntriesExpireWhilePinnedEntriesStay",
+            "capacityEvictsOldestUnpinnedOnly",
+            "longTextIsTruncatedToLimit",
+            "totalTextBudgetEvictsOldestUnpinned",
+            "malformedJsonIsLeftUntouched",
+            "invalidEntriesAndRetentionFallbackAreHandled",
+        ),
+        "clipboard history pruner tests",
     )
 
     adjustment_test = next(

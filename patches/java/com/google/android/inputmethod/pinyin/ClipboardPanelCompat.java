@@ -51,7 +51,7 @@ import java.util.Set;
 public final class ClipboardPanelCompat {
     private static final String TAG = "ClipboardPanel";
 
-    private static InputMethodService service;
+    private static java.lang.ref.WeakReference<InputMethodService> serviceRef;
     private static View host;
     private static View panel;
     private static FrameLayout overlay;
@@ -82,7 +82,9 @@ public final class ClipboardPanelCompat {
 
     /** Binds the service instance used to resolve the input connection and window. */
     public static void bind(Context context) {
-        if (context instanceof InputMethodService) service = (InputMethodService) context;
+        if (context instanceof InputMethodService) {
+            serviceRef = new java.lang.ref.WeakReference<>((InputMethodService) context);
+        }
         installDebugTrigger(context);
     }
 
@@ -118,8 +120,22 @@ public final class ClipboardPanelCompat {
                 && host.isAttachedToWindow();
     }
 
+    private static InputMethodService service() {
+        return serviceRef == null ? null : serviceRef.get();
+    }
+
+    private static String text(Context context, String key) {
+        int id = context.getResources().getIdentifier(key, "string", context.getPackageName());
+        return id != 0 ? context.getString(id) : key;
+    }
+
+    private static String formatted(Context context, String key, int value) {
+        int id = context.getResources().getIdentifier(key, "string", context.getPackageName());
+        return id != 0 ? context.getString(id, value) : key;
+    }
+
     public static void onEditorChanged(EditorInfo info) {
-        if (service == null) return;
+        if (service() == null) return;
         if (isShowing()) {
             hide();
             return;
@@ -132,6 +148,7 @@ public final class ClipboardPanelCompat {
     }
 
     public static boolean show() {
+        InputMethodService service = service();
         if (service == null) return false;
         android.app.Dialog dialog = service.getWindow();
         if (dialog == null || dialog.getWindow() == null) return false;
@@ -339,6 +356,7 @@ public final class ClipboardPanelCompat {
 
     private static void refresh(Context context) {
         if (listContainer == null || header == null || emptyView == null) return;
+        InputMethodService service = service();
         if (service != null) {
             boolean nextMasked = SensitiveClipboardCompat.isPasswordEditor(
                     service.getCurrentInputEditorInfo());
@@ -413,13 +431,15 @@ public final class ClipboardPanelCompat {
                 }
             });
             titleRow.addView(back, new LinearLayout.LayoutParams(dp(context, 40), dp(context, 40)));
-            titleRow.addView(headerTitle(context, "已选 " + selected.size() + " 项"));
+            titleRow.addView(headerTitle(context,
+                    formatted(context, "clipboard_panel_selected_count", selected.size())));
 
             LinearLayout actions = new LinearLayout(context);
             actions.setOrientation(LinearLayout.HORIZONTAL);
             actions.setGravity(Gravity.CENTER_VERTICAL);
 
-            TextView clear = headerText(context, "全部清空", secondaryColor(context));
+            TextView clear = headerText(context, text(context, "clipboard_panel_clear_all"),
+                    secondaryColor(context));
             clear.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View view) {
                     showClearConfirm(view.getContext());
@@ -427,7 +447,8 @@ public final class ClipboardPanelCompat {
             });
             actions.addView(clear);
 
-            final TextView ok = headerText(context, "确定", textColor(context));
+            final TextView ok = headerText(context, text(context, "clipboard_panel_done"),
+                    textColor(context));
             ok.setEnabled(!selected.isEmpty());
             ok.setAlpha(selected.isEmpty() ? 0.5f : 1f);
             ok.setOnClickListener(new View.OnClickListener() {
@@ -454,7 +475,7 @@ public final class ClipboardPanelCompat {
                 dp(context, 20), dp(context, 20));
         brandParams.setMarginEnd(dp(context, 10));
         titleRow.addView(brand, brandParams);
-        titleRow.addView(headerTitle(context, "剪贴板"));
+        titleRow.addView(headerTitle(context, text(context, "clipboard_panel_title")));
 
         ImageButton trash = iconButton(context, "ic_clipboard_panel_trash",
                 secondaryColor(context), 40, 10);
@@ -590,14 +611,14 @@ public final class ClipboardPanelCompat {
         card.setElevation(dp(context, 6));
 
         TextView title = new TextView(context);
-        title.setText("清空全部历史记录？");
+        title.setText(text(context, "clipboard_panel_clear_confirm_title"));
         title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
         title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         title.setTextColor(textColor(context));
         card.addView(title);
 
         TextView body = new TextView(context);
-        body.setText("包括已固定的条目，清空后无法恢复。");
+        body.setText(text(context, "clipboard_panel_clear_confirm_message"));
         body.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
         body.setTextColor(secondaryColor(context));
         body.setPadding(0, dp(context, 6), 0, dp(context, 8));
@@ -606,7 +627,8 @@ public final class ClipboardPanelCompat {
         LinearLayout actions = new LinearLayout(context);
         actions.setOrientation(LinearLayout.HORIZONTAL);
         actions.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
-        TextView cancel = headerText(context, "取消", secondaryColor(context));
+        TextView cancel = headerText(context, text(context, "clipboard_panel_cancel"),
+                secondaryColor(context));
         cancel.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View view) {
                 confirmingClear = false;
@@ -614,7 +636,8 @@ public final class ClipboardPanelCompat {
             }
         });
         actions.addView(cancel);
-        TextView confirm = headerText(context, "清空", textColor(context));
+        TextView confirm = headerText(context, text(context, "clipboard_panel_clear"),
+                textColor(context));
         confirm.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View view) {
                 confirmingClear = false;
@@ -649,8 +672,8 @@ public final class ClipboardPanelCompat {
             if (entry.pinned) pinned.add(entry);
             else recent.add(entry);
         }
-        addSection(context, "已固定", pinned, true);
-        addSection(context, "最近", recent, false);
+        addSection(context, text(context, "clipboard_panel_section_pinned"), pinned, true);
+        addSection(context, text(context, "clipboard_panel_section_recent"), recent, false);
     }
 
     private static void addSection(final Context context, String label,
@@ -743,7 +766,9 @@ public final class ClipboardPanelCompat {
         label.setGravity(Gravity.CENTER_VERTICAL);
         card.addView(label, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        if (hideText && !isRevealed) card.setContentDescription("粘贴敏感剪贴板内容");
+        if (hideText && !isRevealed) {
+            card.setContentDescription(text(context, "clipboard_panel_sensitive_content_desc"));
+        }
 
         if (deleteMode) {
             FrameLayout box = new FrameLayout(context);
@@ -781,7 +806,8 @@ public final class ClipboardPanelCompat {
             ImageButton eye = iconButton(context,
                     isRevealed ? "ic_clipboard_panel_eye_off" : "ic_clipboard_panel_eye",
                     secondaryColor(context), 36, 8);
-            eye.setContentDescription(isRevealed ? "隐藏明文" : "显示明文");
+            eye.setContentDescription(text(context, isRevealed
+                    ? "clipboard_panel_hide_revealed" : "clipboard_panel_show_revealed"));
             eye.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View view) {
                     if (!revealed.remove(entry.id)) revealed.add(entry.id);
@@ -835,6 +861,7 @@ public final class ClipboardPanelCompat {
     }
 
     private static void commit(ClipboardHistoryCompat.Entry entry) {
+        InputMethodService service = service();
         if (service == null) return;
         InputConnection connection = service.getCurrentInputConnection();
         if (connection == null) return;
@@ -997,7 +1024,7 @@ public final class ClipboardPanelCompat {
         box.addView(ring, new LinearLayout.LayoutParams(dp(context, 56), dp(context, 56)));
 
         TextView hint = new TextView(context);
-        hint.setText("复制的文字会显示在这里");
+        hint.setText(text(context, "clipboard_panel_empty_hint"));
         hint.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
         hint.setTextColor(secondaryColor(context));
         LinearLayout.LayoutParams hintParams = new LinearLayout.LayoutParams(

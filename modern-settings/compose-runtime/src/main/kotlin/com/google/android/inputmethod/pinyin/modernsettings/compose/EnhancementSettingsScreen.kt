@@ -1,5 +1,6 @@
 package com.google.android.inputmethod.pinyin.modernsettings.compose
 
+import android.os.Build
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
@@ -39,15 +40,17 @@ internal fun LazyListScope.enhancementSettingsItems(
             onClick = { navigateTo(SettingsRoute.QuickBar) },
         )
     }
-    item {
-        SettingsSwitchRow(
-            title = stringResource(R.string.modern_settings_inline_autofill_title),
-            supporting = stringResource(R.string.modern_settings_inline_autofill_summary),
-            checked = snapshot.inlineAutofill.value,
-            onCheckedChange = {
-                actions.onBooleanChange(BooleanSettingContracts.inlineAutofill, it)
-            },
-        )
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        item {
+            SettingsSwitchRow(
+                title = stringResource(R.string.modern_settings_inline_autofill_title),
+                supporting = stringResource(R.string.modern_settings_inline_autofill_summary),
+                checked = snapshot.inlineAutofill.value,
+                onCheckedChange = {
+                    actions.onBooleanChange(BooleanSettingContracts.inlineAutofill, it)
+                },
+            )
+        }
     }
 }
 
@@ -61,7 +64,7 @@ internal fun FloatingKeyboardSettingsScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.modern_settings_floating_keyboard_title)) },
+                title = { Text(stringResource(R.string.modern_settings_floating_keyboard_settings_title)) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(

@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
@@ -180,6 +181,12 @@ internal fun ThemeCatalogScreen(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            item(key = "quick_bar_settings", span = { GridItemSpan(maxLineSpan) }) {
+                QuickBarSettingsLinkRow(
+                    onClick = onOpenQuickBar,
+                    modifier = Modifier.offset(x = (-16).dp),
+                )
+            }
             themeSection(R.string.modern_settings_theme_catalog_section_default)
             if (snapshot.capabilities.dynamicColorVisible) {
                 item(key = "theme_mode_dynamic") {
@@ -283,9 +290,6 @@ internal fun ThemeCatalogScreen(
                         subject = ThemePreviewSubject(entry.value, userMade = true)
                     },
                 )
-            }
-            item(key = "quick_bar_settings", span = { GridItemSpan(maxLineSpan) }) {
-                QuickBarSettingsLinkRow(onClick = onOpenQuickBar)
             }
         }
     }

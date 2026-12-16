@@ -25,7 +25,7 @@
 .method constructor <init>(Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;)V
     .locals 0
 
-    .line 47
+    .line 49
     iput-object p1, p0, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$1;->this$0:Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -38,11 +38,11 @@
 .method public onPrimaryClipChanged()V
     .locals 1
 
-    .line 49
+    .line 51
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$1;->this$0:Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;
 
     invoke-static {v0}, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->access$000(Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;)V
 
-    .line 50
+    .line 52
     return-void
 .end method

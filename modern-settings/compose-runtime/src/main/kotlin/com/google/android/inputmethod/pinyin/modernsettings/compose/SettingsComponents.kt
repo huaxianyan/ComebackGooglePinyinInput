@@ -24,6 +24,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -62,6 +63,7 @@ internal fun SettingsNavigationRow(
     title: String,
     supporting: String? = null,
     enabled: Boolean = true,
+    modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
     val color = if (enabled) MaterialTheme.colorScheme.onSurface
@@ -92,15 +94,19 @@ internal fun SettingsNavigationRow(
                 tint = color,
             )
         },
-        modifier = Modifier.clickable(enabled = enabled, onClick = onClick),
+        modifier = modifier.clickable(enabled = enabled, onClick = onClick),
     )
 }
 
 @Composable
-internal fun QuickBarSettingsLinkRow(onClick: () -> Unit) {
+internal fun QuickBarSettingsLinkRow(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     SettingsNavigationRow(
         title = stringResource(R.string.modern_settings_quick_bar_settings_link),
         supporting = stringResource(R.string.modern_settings_quick_bar_summary),
+        modifier = modifier,
         onClick = onClick,
     )
 }
@@ -179,6 +185,7 @@ internal fun EnumeratedListSetting(
     selectedLabel: String,
     labels: List<String>,
     enabled: Boolean = true,
+    note: String? = null,
     onSelect: (Int) -> Unit,
 ) {
     require(selectedIndex in labels.indices)
@@ -191,11 +198,28 @@ internal fun EnumeratedListSetting(
             Text(title, modifier = Modifier.padding(start = 8.dp), color = contentColor)
         },
         supportingContent = {
-            Text(
-                selectedLabel,
-                modifier = Modifier.padding(start = 8.dp),
-                color = if (enabled) MaterialTheme.colorScheme.onSurfaceVariant
-                else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f),
+            Column {
+                Text(
+                    selectedLabel,
+                    modifier = Modifier.padding(start = 8.dp),
+                    color = if (enabled) MaterialTheme.colorScheme.onSurfaceVariant
+                    else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f),
+                )
+                note?.let { text ->
+                    Text(
+                        text,
+                        modifier = Modifier.padding(start = 8.dp),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+            }
+        },
+        trailingContent = {
+            Icon(
+                imageVector = Icons.Filled.ArrowDropDown,
+                contentDescription = null,
+                tint = contentColor,
             )
         },
         modifier = Modifier.clickable(enabled = enabled) { dialogVisible = true },
@@ -242,7 +266,7 @@ internal fun EnumeratedListSetting(
             confirmButton = {},
             dismissButton = {
                 TextButton(onClick = { dialogVisible = false }) {
-                    Text(stringResource(android.R.string.cancel))
+                    Text(stringResource(R.string.modern_settings_cancel))
                 }
             },
         )
@@ -335,6 +359,7 @@ internal fun DiscreteSettingsSlider(
     dependencyEnabled: Boolean = true,
     editable: Boolean = false,
     onValueCommit: (Int) -> Unit = {},
+    supporting: String? = null,
 ) {
     var displayedValue by remember(value) { mutableFloatStateOf(value) }
     val interactionEnabled = editable && dependencyEnabled
@@ -365,6 +390,15 @@ internal fun DiscreteSettingsSlider(
                 displayedValueText,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.labelLarge,
+            )
+        }
+        supporting?.let { text ->
+            Text(
+                text = text,
+                color = if (dependencyEnabled) MaterialTheme.colorScheme.onSurfaceVariant
+                else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f),
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.padding(top = 4.dp),
             )
         }
         Slider(

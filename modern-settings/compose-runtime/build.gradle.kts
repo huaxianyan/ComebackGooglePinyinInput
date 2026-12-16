@@ -33,4 +33,5 @@ dependencies {
     implementation("androidx.compose.ui:ui-tooling-preview")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.jetbrains.kotlin:kotlin-test-junit:2.2.10")
+    testImplementation("org.json:json:20180813")
 }
