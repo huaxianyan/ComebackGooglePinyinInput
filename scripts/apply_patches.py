@@ -2609,7 +2609,8 @@ def apply(
     replace_once(
         manifest,
         "    <application ",
-        '    <application android:fullBackupContent="@xml/clipboard_backup_rules" '
+        '    <application android:localeConfig="@xml/locales_config" '
+        'android:fullBackupContent="@xml/clipboard_backup_rules" '
         'android:dataExtractionRules="@xml/clipboard_data_extraction_rules" ',
     )
     replace_once(

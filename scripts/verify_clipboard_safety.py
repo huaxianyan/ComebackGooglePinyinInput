@@ -204,6 +204,8 @@ def check_sensitive_rules(
         problems.append("ClipboardPanelCompat must not keep a static strong service reference")
     if "private static InputMethodService service;" in panel:
         problems.append("ClipboardPanelCompat still holds a static strong service field")
+    if "getApplicationLocales()" not in panel or "createConfigurationContext(config)" not in panel:
+        problems.append("ClipboardPanelCompat does not apply the app language override")
     java_text = re.search(r"MAX_TEXT_LENGTH\s*=\s*(\d+)", history)
     java_total = re.search(r"MAX_TOTAL_TEXT_LENGTH\s*=\s*(\d+)", history)
     if not java_text or not java_total:

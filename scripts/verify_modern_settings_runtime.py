@@ -2177,6 +2177,28 @@ def main() -> int:
                 f"expected one Compose activity in secondary DEX, found {compose_activities}"
             )
 
+    repo_root = project.resolve().parent
+    locale_config = repo_root / "patches/res/xml/locales_config.xml"
+    if not locale_config.is_file():
+        raise RuntimeError("app locale config is missing")
+    locale_text = locale_config.read_text(encoding="utf-8")
+    require(
+        locale_text,
+        (
+            'android:name="en"',
+            'android:name="zh-CN"',
+            'android:name="zh-TW"',
+            'android:name="zh-HK"',
+        ),
+        "app locale config",
+    )
+    manifest_patch = (repo_root / "scripts/apply_patches.py").read_text(encoding="utf-8")
+    require(
+        manifest_patch,
+        ('android:localeConfig="@xml/locales_config"',),
+        "manifest localeConfig attribute",
+    )
+
     print("official Compose Material 3 settings runtime verified")
     return 0
 

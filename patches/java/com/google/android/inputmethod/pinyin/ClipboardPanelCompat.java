@@ -125,13 +125,17 @@ public final class ClipboardPanelCompat {
     }
 
     private static String text(Context context, String key) {
-        int id = context.getResources().getIdentifier(key, "string", context.getPackageName());
-        return id != 0 ? context.getString(id) : key;
+        Context localized = localizedContext(context);
+        int id = localized.getResources().getIdentifier(key, "string",
+                localized.getPackageName());
+        return id != 0 ? localized.getString(id) : key;
     }
 
     private static String formatted(Context context, String key, int value) {
-        int id = context.getResources().getIdentifier(key, "string", context.getPackageName());
-        return id != 0 ? context.getString(id, value) : key;
+        Context localized = localizedContext(context);
+        int id = localized.getResources().getIdentifier(key, "string",
+                localized.getPackageName());
+        return id != 0 ? localized.getString(id, value) : key;
     }
 
     public static void onEditorChanged(EditorInfo info) {
@@ -335,6 +339,19 @@ public final class ClipboardPanelCompat {
             if (nested != null) return nested;
         }
         return null;
+    }
+
+    private static Context localizedContext(Context context) {
+        if (Build.VERSION.SDK_INT < 33 || context == null) return context;
+        android.app.LocaleManager manager =
+                context.getSystemService(android.app.LocaleManager.class);
+        if (manager == null) return context;
+        android.os.LocaleList locales = manager.getApplicationLocales();
+        if (locales.isEmpty()) return context;
+        android.content.res.Configuration config =
+                new android.content.res.Configuration(context.getResources().getConfiguration());
+        config.setLocales(locales);
+        return context.createConfigurationContext(config);
     }
 
     /**
