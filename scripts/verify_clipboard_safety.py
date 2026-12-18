@@ -218,8 +218,11 @@ def check_sensitive_rules(
             problems.append("clipboard text length cap drifts between Java and Kotlin")
         if not kotlin_total or kotlin_total.group(1) != java_total.group(1):
             problems.append("clipboard total text cap drifts between Java and Kotlin")
-        if "normalizeClipboardRetention(" not in pruner or "normalizeRetention(" not in history:
-            problems.append("clipboard retention values are not normalized in both layers")
+    if "normalizeClipboardRetention(" not in pruner or "normalizeRetention(" not in history:
+        problems.append("clipboard retention values are not normalized in both layers")
+    for fragment in ("UserManager", "isUserUnlocked()", "ACTION_USER_UNLOCKED"):
+        if fragment not in history:
+            problems.append(f"clipboard history lacks Direct Boot guard: {fragment}")
 
     if not re.search(r"MAX_MASK_CODE_UNITS\s*=\s*32", sensitive):
         problems.append("SensitiveClipboardCompat mask is no longer bounded to 32 code units")

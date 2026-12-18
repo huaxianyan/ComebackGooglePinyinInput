@@ -1,10 +1,14 @@
 package com.google.android.inputmethod.pinyin;
 
+import android.content.BroadcastReceiver;
 import android.content.ClipData;
 import android.content.ClipDescription;
 import android.content.ClipboardManager;
 import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.SharedPreferences;
+import android.os.Build;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -27,6 +31,7 @@ public final class ClipboardHistoryCompat {
     private static final String KEY_ENABLED = "enabled";
     private static final String KEY_CAPACITY = "capacity";
     private static final String TAG = "ClipboardHistory";
+    private static boolean unlockReceiverPending;
 
     /** Matches ClipboardSettingsScreen.DEFAULT_RETENTION_MS; 0 means keep until cleared. */
     private static final long DEFAULT_RETENTION_MS = 60 * 60 * 1000L;
@@ -145,6 +150,14 @@ public final class ClipboardHistoryCompat {
         if (context == null) return;
         synchronized (ClipboardHistoryCompat.class) {
             if (current != null) return;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                android.os.UserManager users =
+                        context.getSystemService(android.os.UserManager.class);
+                if (users != null && !users.isUserUnlocked()) {
+                    deferUntilUnlocked(context);
+                    return;
+                }
+            }
             ClipboardHistoryCompat instance = new ClipboardHistoryCompat(context);
             instance.syncListener();
             instance.prune(System.currentTimeMillis());
@@ -152,6 +165,35 @@ public final class ClipboardHistoryCompat {
             android.util.Log.i(TAG, "installed entries=" + instance.entries.size()
                     + " enabled=" + instance.enabled);
         }
+    }
+
+    private static void deferUntilUnlocked(Context context) {
+        if (unlockReceiverPending) return;
+        Context app = context.getApplicationContext();
+        if (app == null) app = context;
+        final Context receiverContext = app;
+        BroadcastReceiver receiver = new BroadcastReceiver() {
+            @Override public void onReceive(Context received, Intent intent) {
+                if (!Intent.ACTION_USER_UNLOCKED.equals(intent.getAction())) return;
+                try {
+                    receiverContext.unregisterReceiver(this);
+                } catch (IllegalArgumentException ignored) {
+                    // Already unregistered after a repeated unlock broadcast.
+                }
+                synchronized (ClipboardHistoryCompat.class) {
+                    unlockReceiverPending = false;
+                }
+                install(receiverContext);
+            }
+        };
+        IntentFilter filter = new IntentFilter(Intent.ACTION_USER_UNLOCKED);
+        if (Build.VERSION.SDK_INT >= 33) {
+            receiverContext.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED);
+        } else {
+            receiverContext.registerReceiver(receiver, filter);
+        }
+        unlockReceiverPending = true;
+        android.util.Log.i(TAG, "deferred until user unlock");
     }
 
     public static List<Entry> snapshot() {

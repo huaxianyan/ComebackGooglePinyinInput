@@ -30,24 +30,24 @@
 .method constructor <init>(JLjava/lang/String;JZZ)V
     .locals 0
 
-    .line 63
+    .line 68
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    .line 64
+    .line 69
     iput-wide p1, p0, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;->id:J
 
-    .line 65
+    .line 70
     iput-object p3, p0, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;->text:Ljava/lang/String;
 
-    .line 66
+    .line 71
     iput-wide p4, p0, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;->time:J
 
-    .line 67
+    .line 72
     iput-boolean p6, p0, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;->pinned:Z
 
-    .line 68
+    .line 73
     iput-boolean p7, p0, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;->sensitive:Z
 
-    .line 69
+    .line 74
     return-void
 .end method
