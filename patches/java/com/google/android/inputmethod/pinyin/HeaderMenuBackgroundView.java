@@ -2,6 +2,7 @@ package com.google.android.inputmethod.pinyin;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.graphics.Canvas;
 import android.preference.PreferenceManager;
 import android.util.AttributeSet;
 import android.widget.ImageView;
@@ -35,6 +36,18 @@ public final class HeaderMenuBackgroundView extends ImageView
             setAlpha(1.0f);
             return;
         }
+        preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
+        preferences.registerOnSharedPreferenceChangeListener(this);
+        updateOpacity();
+    }
+
+    @Override protected void onDraw(Canvas canvas) {
+        ensurePreferencesBound();
+        super.onDraw(canvas);
+    }
+
+    private void ensurePreferencesBound() {
+        if (preferences != null || isUserLocked(getContext())) return;
         preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
         preferences.registerOnSharedPreferenceChangeListener(this);
         updateOpacity();

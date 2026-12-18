@@ -79,9 +79,12 @@ JOBS = [
     {
         "name": "simplified-traditional-toggle",
         "generator": "generate_simplified_traditional_toggle_smali.py",
-        "sources": [PKG / "SimplifiedTraditionalToggleKeyView.java"],
+        "sources": [
+            PKG / "SimplifiedTraditionalToggleKeyView.java",
+            PKG / "HeaderMenuBackgroundView.java",
+        ],
         "output_dir": OUT,
-        "classes": ["SimplifiedTraditionalToggleKeyView"],
+        "classes": ["SimplifiedTraditionalToggleKeyView", "HeaderMenuBackgroundView"],
     },
     {
         "name": "inline-autofill",

@@ -92,6 +92,7 @@ public final class SimplifiedTraditionalToggleKeyView extends SoftKeyView
 
     @Override
     public boolean onPreDraw() {
+        ensurePreferencesBound();
         syncEditEntry();
         if (preferenceHidden) return true;
         int measuredWidth = getMeasuredWidth();
@@ -111,6 +112,13 @@ public final class SimplifiedTraditionalToggleKeyView extends SoftKeyView
     @Override
     public void setVisibility(int visibility) {
         super.setVisibility(preferenceHidden || geometryHidden ? View.GONE : visibility);
+    }
+
+    private void ensurePreferencesBound() {
+        if (preferences != null || isUserLocked(getContext())) return;
+        preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
+        preferences.registerOnSharedPreferenceChangeListener(this);
+        updatePreferenceVisibility();
     }
 
     private void updatePreferenceVisibility() {

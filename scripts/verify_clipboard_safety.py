@@ -261,6 +261,13 @@ def check_sensitive_rules(
         for fragment in ("isUserLocked(", "isUserUnlocked()"):
             if fragment not in text:
                 problems.append(f"{extra.name} lacks Direct Boot guard: {fragment}")
+    for view_name in ("SimplifiedTraditionalToggleKeyView.java", "HeaderMenuBackgroundView.java"):
+        if "ensurePreferencesBound" not in read(BASE / view_name):
+            problems.append(f"{view_name} lacks post-unlock preference rebinding")
+    if "syncPreference" not in read(ROOT / "patches/smali/pairauto/PairedPunctuationProcessor.smali"):
+        problems.append("paired punctuation processor lacks post-unlock preference reload")
+    if "isUserUnlocked()" not in read(BASE / "InlineAutofillCompat.java"):
+        problems.append("inline autofill lacks Direct Boot guard")
     for extra in (
         ROOT / "patches/smali/pairauto/PairedPunctuationProcessor.smali",
         ROOT / "patches/smali/pairauto/PairedPunctuationHook.smali",

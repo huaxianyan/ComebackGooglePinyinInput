@@ -85,6 +85,11 @@ public final class InlineAutofillCompat {
     }
 
     private static boolean isEnabled(Context context) {
+        if (android.os.Build.VERSION.SDK_INT >= 24) {
+            android.os.UserManager users =
+                    context.getSystemService(android.os.UserManager.class);
+            if (users != null && !users.isUserUnlocked()) return false;
+        }
         try {
             return context.getSharedPreferences(
                     context.getPackageName() + "_preferences", Context.MODE_PRIVATE)

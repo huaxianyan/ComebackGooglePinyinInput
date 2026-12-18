@@ -19,6 +19,10 @@
 # instance fields
 .field private a:Z
 
+.field private c:Landroid/content/Context;
+
+.field private d:Z
+
 .field private a:Lcom/google/android/apps/inputmethod/libs/framework/core/IImeActionDelegate;
 
 .field private a:Lcom/google/android/apps/inputmethod/libs/framework/core/IImeContextDelegate;
@@ -461,6 +465,8 @@
 .method public doProcess(Lcom/google/android/apps/inputmethod/libs/framework/ime/ProcessMessage;)Z
     .locals 9
 
+    invoke-direct {p0}, Lcom/google/android/inputmethod/pinyin/pairauto/PairedPunctuationProcessor;->syncPreference()V
+
     const/4 v6, 0x0
 
     iget-boolean v0, p0, Lcom/google/android/inputmethod/pinyin/pairauto/PairedPunctuationProcessor;->a:Z
@@ -723,6 +729,12 @@
 
     iput-object p2, p0, Lcom/google/android/inputmethod/pinyin/pairauto/PairedPunctuationProcessor;->a:Lcom/google/android/apps/inputmethod/libs/framework/ime/IImeProcessorDelegate;
 
+    iput-object p1, p0, Lcom/google/android/inputmethod/pinyin/pairauto/PairedPunctuationProcessor;->c:Landroid/content/Context;
+
+    const/4 v0, 0x0
+
+    iput-boolean v0, p0, Lcom/google/android/inputmethod/pinyin/pairauto/PairedPunctuationProcessor;->d:Z
+
     if-nez p1, :cond_context
 
     const/4 v0, 0x0
@@ -742,6 +754,10 @@
 
     iput-boolean v0, p0, Lcom/google/android/inputmethod/pinyin/pairauto/PairedPunctuationProcessor;->a:Z
 
+    const/4 v0, 0x1
+
+    iput-boolean v0, p0, Lcom/google/android/inputmethod/pinyin/pairauto/PairedPunctuationProcessor;->d:Z
+
     return-void
 
     :db_unlocked
@@ -759,6 +775,66 @@
 
     iput-boolean v0, p0, Lcom/google/android/inputmethod/pinyin/pairauto/PairedPunctuationProcessor;->a:Z
 
+    const/4 v0, 0x0
+
+    iput-boolean v0, p0, Lcom/google/android/inputmethod/pinyin/pairauto/PairedPunctuationProcessor;->d:Z
+
+    return-void
+.end method
+
+.method private syncPreference()V
+    .locals 4
+
+    iget-boolean v0, p0, Lcom/google/android/inputmethod/pinyin/pairauto/PairedPunctuationProcessor;->d:Z
+
+    if-eqz v0, :done
+
+    iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/pairauto/PairedPunctuationProcessor;->c:Landroid/content/Context;
+
+    if-nez v0, :done
+
+    sget v1, Landroid/os/Build$VERSION;->SDK_INT:I
+
+    const/16 v2, 0x18
+
+    if-lt v1, v2, :unlocked
+
+    const-class v1, Landroid/os/UserManager;
+
+    invoke-virtual {v0, v1}, Landroid/content/Context;->getSystemService(Ljava/lang/Class;)Ljava/lang/Object;
+
+    move-result-object v1
+
+    check-cast v1, Landroid/os/UserManager;
+
+    if-nez v1, :unlocked
+
+    invoke-virtual {v1}, Landroid/os/UserManager;->isUserUnlocked()Z
+
+    move-result v1
+
+    if-eqz v1, :done
+
+    :unlocked
+    invoke-static {v0}, Landroid/preference/PreferenceManager;->getDefaultSharedPreferences(Landroid/content/Context;)Landroid/content/SharedPreferences;
+
+    move-result-object v0
+
+    const-string v1, "enable_paired_punctuation_completion"
+
+    const/4 v2, 0x1
+
+    invoke-interface {v0, v1, v2}, Landroid/content/SharedPreferences;->getBoolean(Ljava/lang/String;Z)Z
+
+    move-result v0
+
+    iput-boolean v0, p0, Lcom/google/android/inputmethod/pinyin/pairauto/PairedPunctuationProcessor;->a:Z
+
+    const/4 v0, 0x0
+
+    iput-boolean v0, p0, Lcom/google/android/inputmethod/pinyin/pairauto/PairedPunctuationProcessor;->d:Z
+
+    :done
     return-void
 .end method
 

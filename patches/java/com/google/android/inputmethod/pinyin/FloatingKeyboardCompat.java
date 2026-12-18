@@ -341,8 +341,13 @@ public final class FloatingKeyboardCompat {
         // and the settings toggle only get a Context, but a rebuild must reach c() on the
         // service, and the next insets callback that would carry it may be seconds away.
         lastService = new WeakReference<>((GoogleInputMethodService) service);
-        cardEnabled = isEnabled(service);
-        cardEnabledKnown = true;
+        if (isUserLocked(service)) {
+            cardEnabled = false;
+            cardEnabledKnown = false;
+        } else {
+            cardEnabled = isEnabled(service);
+            cardEnabledKnown = true;
+        }
         syncInputViewMode(service);
         if (!cardEnabled) {
             resetScale(service);

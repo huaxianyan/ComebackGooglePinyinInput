@@ -584,7 +584,7 @@ public final class SystemAutoThemeCompat {
      */
     public static boolean applyOnKeyboardShown(Context context) {
         if (isUserLocked(context)) return false;
-        if (!isDynamicEnabled(context)) {
+        if (!isDynamicEnabled(context) && !isEnabled(context)) {
             return false;
         }
         ensureInitialized(context);

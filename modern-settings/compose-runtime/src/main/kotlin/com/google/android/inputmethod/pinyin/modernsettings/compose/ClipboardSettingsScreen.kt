@@ -53,8 +53,12 @@ internal fun ClipboardSettingsScreen(onNavigateBack: () -> Unit, onOpenQuickBar:
             ),
         )
     }
+    val capacityValues = listOf(20, 50, 100, 200)
     var capacity by remember {
-        mutableIntStateOf(preferences.getInt(CAPACITY_KEY, DEFAULT_CAPACITY))
+        mutableIntStateOf(
+            preferences.getInt(CAPACITY_KEY, DEFAULT_CAPACITY)
+                .takeIf { it in capacityValues } ?: DEFAULT_CAPACITY,
+        )
     }
     var confirmClear by rememberSaveable { mutableStateOf(false) }
     val retentionValues = listOf(3_600_000L, 21_600_000L, 86_400_000L, 0L)
@@ -65,7 +69,6 @@ internal fun ClipboardSettingsScreen(onNavigateBack: () -> Unit, onOpenQuickBar:
         stringResource(R.string.modern_settings_clipboard_retention_forever),
     )
     val retentionIndex = retentionValues.indexOf(retention).takeIf { it >= 0 } ?: 0
-    val capacityValues = listOf(20, 50, 100, 200)
     val capacityLabels = listOf(
         stringResource(R.string.modern_settings_clipboard_capacity_20),
         stringResource(R.string.modern_settings_clipboard_capacity_50),

@@ -43,7 +43,7 @@
         }
     .end annotation
 
-    .line 265
+    .line 270
     iput p1, p0, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat$1;->val$callbackGeneration:I
 
     iput-object p2, p0, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat$1;->val$moduleReference:Ljava/lang/ref/WeakReference;
@@ -60,7 +60,7 @@
 .method public accept(Landroid/widget/inline/InlineContentView;)V
     .locals 3
 
-    .line 268
+    .line 273
     iget v0, p0, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat$1;->val$callbackGeneration:I
 
     iget-object v1, p0, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat$1;->val$moduleReference:Ljava/lang/ref/WeakReference;
@@ -75,14 +75,14 @@
 
     invoke-static {v0, v1, v2, p1}, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat;->access$000(ILcom/google/android/inputmethod/pinyin/headerplatform/InlineAutofillHeaderModule;ILandroid/view/View;)V
 
-    .line 269
+    .line 274
     return-void
 .end method
 
 .method public bridge synthetic accept(Ljava/lang/Object;)V
     .locals 0
 
-    .line 265
+    .line 270
     check-cast p1, Landroid/widget/inline/InlineContentView;
 
     invoke-virtual {p0, p1}, Lcom/google/android/inputmethod/pinyin/InlineAutofillCompat$1;->accept(Landroid/widget/inline/InlineContentView;)V

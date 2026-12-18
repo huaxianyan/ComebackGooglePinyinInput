@@ -1526,6 +1526,12 @@
 
     if-nez v0, :cond_1
 
+    invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/SystemAutoThemeCompat;->isEnabled(Landroid/content/Context;)Z
+
+    move-result v0
+
+    if-nez v0, :cond_1
+
     .line 588
     return v1
 
