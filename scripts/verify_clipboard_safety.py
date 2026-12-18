@@ -168,6 +168,33 @@ def check_sensitive_rules(
         problems.append("ClipboardPanelCompat revealed entries no longer follow the hide rule")
     if "commitText(entry.text" not in panel:
         problems.append("ClipboardPanelCompat no longer submits the original payload")
+    for fragment in (
+        "enable_sound_on_keypress",
+        "enable_vibrate_on_keypress",
+        '"sound_volume"',
+        '"vibration_duration"',
+        "AudioManager.FX_KEY_CLICK",
+        "vibrator.vibrate((long) duration)",
+        "setSoundEffectsEnabled(false)",
+        "setHapticFeedbackEnabled(false)",
+    ):
+        if fragment not in panel:
+            problems.append(f"ClipboardPanelCompat lost native key feedback contract: {fragment}")
+    if panel.count("bindClick(") < 12 or "new FeedbackClickListener(" not in panel:
+        problems.append("ClipboardPanelCompat clickables must use the feedback listener wrapper")
+    if ".setOnClickListener(new View.OnClickListener" in panel:
+        problems.append("ClipboardPanelCompat has a click listener outside the feedback wrapper")
+    if ".setOnLongClickListener(new View.OnLongClickListener" in panel:
+        problems.append("ClipboardPanelCompat has a long-click listener outside the feedback wrapper")
+    for fragment in (
+        "trashParams.gravity = Gravity.END | Gravity.CENTER_VERTICAL",
+        "trashParams.rightMargin = dp(context, 6 + 44)",
+        "closeParams.gravity = Gravity.END | Gravity.CENTER_VERTICAL",
+        "closeParams.rightMargin = dp(context, 6)",
+        "if (ClipboardHistoryCompat.snapshot().isEmpty()) return;",
+    ):
+        if fragment not in panel:
+            problems.append(f"ClipboardPanelCompat header layout or empty trash guard regressed: {fragment}")
     if "clipboard_panel_sensitive_content_desc" not in panel:
         problems.append("ClipboardPanelCompat lost the generic content description for masked cards")
     if re.search(r"[\u4e00-\u9fff]", panel):

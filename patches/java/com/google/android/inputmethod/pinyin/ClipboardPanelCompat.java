@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.SharedPreferences;
 import android.content.pm.ApplicationInfo;
 import android.content.res.ColorStateList;
 import android.content.res.Resources;
@@ -15,12 +16,16 @@ import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
 import android.inputmethodservice.InputMethodService;
+import android.media.AudioManager;
 import android.os.Build;
+import android.os.UserManager;
+import android.os.Vibrator;
 import android.text.InputType;
 import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.ContextThemeWrapper;
 import android.view.Gravity;
+import android.view.HapticFeedbackConstants;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -39,6 +44,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 /**
  * Overlay that replaces the keyboard area with the clipboard history grid.
@@ -442,7 +448,7 @@ public final class ClipboardPanelCompat {
         if (deleteMode) {
             ImageButton back = iconButton(context, "ic_clipboard_panel_back",
                     textColor(context), 40, 10);
-            back.setOnClickListener(new View.OnClickListener() {
+            bindClick(back, new View.OnClickListener() {
                 @Override public void onClick(View view) {
                     exitDeleteMode(view.getContext());
                 }
@@ -457,7 +463,7 @@ public final class ClipboardPanelCompat {
 
             TextView clear = headerText(context, text(context, "clipboard_panel_clear_all"),
                     secondaryColor(context));
-            clear.setOnClickListener(new View.OnClickListener() {
+            bindClick(clear, new View.OnClickListener() {
                 @Override public void onClick(View view) {
                     showClearConfirm(view.getContext());
                 }
@@ -468,7 +474,7 @@ public final class ClipboardPanelCompat {
                     textColor(context));
             ok.setEnabled(!selected.isEmpty());
             ok.setAlpha(selected.isEmpty() ? 0.5f : 1f);
-            ok.setOnClickListener(new View.OnClickListener() {
+            bindClick(ok, new View.OnClickListener() {
                 @Override public void onClick(View view) {
                     if (selected.isEmpty()) return;
                     for (Long id : new ArrayList<>(selected)) ClipboardHistoryCompat.delete(id);
@@ -496,25 +502,203 @@ public final class ClipboardPanelCompat {
 
         ImageButton trash = iconButton(context, "ic_clipboard_panel_trash",
                 secondaryColor(context), 40, 10);
-        trash.setOnClickListener(new View.OnClickListener() {
+        bindClick(trash, new View.OnClickListener() {
             @Override public void onClick(View view) {
+                if (ClipboardHistoryCompat.snapshot().isEmpty()) return;
                 deleteMode = true;
                 selected.clear();
                 menuEntryId = 0;
                 refresh(view.getContext());
             }
         });
-        header.addView(trash, new FrameLayout.LayoutParams(dp(context, 40), dp(context, 40)));
+        FrameLayout.LayoutParams trashParams = new FrameLayout.LayoutParams(
+                dp(context, 40), dp(context, 40));
+        trashParams.gravity = Gravity.END | Gravity.CENTER_VERTICAL;
+        trashParams.rightMargin = dp(context, 6 + 44);
+        header.addView(trash, trashParams);
 
         ImageButton close = iconButton(context, "ic_clipboard_panel_close",
                 textColor(context), 40, 10);
-        close.setOnClickListener(new View.OnClickListener() {
+        bindClick(close, new View.OnClickListener() {
             @Override public void onClick(View view) {
                 hide();
             }
         });
-        header.addView(close, new FrameLayout.LayoutParams(dp(context, 40), dp(context, 40)));
+        FrameLayout.LayoutParams closeParams = new FrameLayout.LayoutParams(
+                dp(context, 40), dp(context, 40));
+        closeParams.gravity = Gravity.END | Gravity.CENTER_VERTICAL;
+        closeParams.rightMargin = dp(context, 6);
+        header.addView(close, closeParams);
         alignHeaderTrailing(close, trash);
+    }
+
+    private static void bindClick(View view, View.OnClickListener listener) {
+        view.setSoundEffectsEnabled(false);
+        view.setHapticFeedbackEnabled(false);
+        view.setOnClickListener(new FeedbackClickListener(listener));
+    }
+
+    private static void bindLongClick(View view, View.OnLongClickListener listener) {
+        view.setSoundEffectsEnabled(false);
+        view.setHapticFeedbackEnabled(false);
+        view.setOnLongClickListener(new FeedbackLongClickListener(listener));
+    }
+
+    private static final class FeedbackClickListener implements View.OnClickListener {
+        private final View.OnClickListener delegate;
+
+        private FeedbackClickListener(View.OnClickListener delegate) {
+            this.delegate = delegate;
+        }
+
+        @Override public void onClick(View view) {
+            playKeyFeedback(view);
+            delegate.onClick(view);
+        }
+    }
+
+    private static final class FeedbackLongClickListener implements View.OnLongClickListener {
+        private final View.OnLongClickListener delegate;
+
+        private FeedbackLongClickListener(View.OnLongClickListener delegate) {
+            this.delegate = delegate;
+        }
+
+        @Override public boolean onLongClick(View view) {
+            playKeyFeedback(view);
+            return delegate.onLongClick(view);
+        }
+    }
+
+    @SuppressWarnings("deprecation")
+    private static void playKeyFeedback(View view) {
+        Context context = view.getContext();
+        SharedPreferences prefs = null;
+        if (!isUserLocked(context)) {
+            prefs = context.getSharedPreferences(
+                    context.getPackageName() + "_preferences", Context.MODE_PRIVATE);
+        }
+        if (getBoolean(prefs, "enable_sound_on_keypress", false)) {
+            AudioManager audio = (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
+            if (audio != null) {
+                audio.playSoundEffect(AudioManager.FX_KEY_CLICK, soundVolume(context, prefs));
+            }
+        }
+        if (!getBoolean(prefs, "enable_vibrate_on_keypress", true)) return;
+        int defaultDuration = defaultVibrationDuration(context);
+        int duration = vibrationDuration(context, prefs, defaultDuration);
+        boolean differs = duration != defaultDuration;
+        if (Build.VERSION.SDK_INT < 26 && !differs) return;
+        Vibrator vibrator = (Vibrator) context.getSystemService(Context.VIBRATOR_SERVICE);
+        if (vibrator == null) {
+            performSystemTap(view);
+            return;
+        }
+        if (defaultDuration == -1 && !differs) {
+            performSystemTap(view);
+        } else if (duration > 0) {
+            vibrator.vibrate((long) duration);
+        }
+    }
+
+    private static void performSystemTap(View view) {
+        view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP,
+                HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING);
+    }
+
+    private static boolean getBoolean(SharedPreferences prefs, String key, boolean fallback) {
+        if (prefs == null) return fallback;
+        try {
+            return prefs.getBoolean(key, fallback);
+        } catch (RuntimeException invalid) {
+            return fallback;
+        }
+    }
+
+    private static float soundVolume(Context context, SharedPreferences prefs) {
+        float fallback = defaultSoundVolume(context);
+        if (prefs == null || !prefs.contains("sound_volume")) return fallback;
+        try {
+            return prefs.getFloat("sound_volume", fallback);
+        } catch (RuntimeException invalid) {
+            return fallback;
+        }
+    }
+
+    private static int vibrationDuration(Context context, SharedPreferences prefs,
+            int fallback) {
+        if (prefs == null || !prefs.contains("vibration_duration")) return fallback;
+        try {
+            String raw = prefs.getString("vibration_duration", null);
+            if (raw == null) return fallback;
+            int encoded = Integer.parseInt(raw.trim());
+            return encoded == 0 ? 0 : encoded - 1;
+        } catch (RuntimeException invalid) {
+            return fallback;
+        }
+    }
+
+    private static float defaultSoundVolume(Context context) {
+        String raw = deviceOverride(context, "pref_def_value_sound_volume_on_keypress");
+        if (raw == null) return -1f;
+        try {
+            return Float.parseFloat(raw.trim());
+        } catch (NumberFormatException invalid) {
+            return -1f;
+        }
+    }
+
+    private static int defaultVibrationDuration(Context context) {
+        String raw = deviceOverride(
+                context, "pref_def_value_per_device_vibration_duration_on_keypress");
+        if (raw == null) return -1;
+        try {
+            return Integer.parseInt(raw.trim());
+        } catch (NumberFormatException invalid) {
+            return -1;
+        }
+    }
+
+    private static String deviceOverride(Context context, String arrayName) {
+        Resources resources = context.getResources();
+        int id = resources.getIdentifier(arrayName, "array", context.getPackageName());
+        if (id == 0) return null;
+        String unconditional = null;
+        for (String entry : resources.getStringArray(id)) {
+            int comma = entry.indexOf(',');
+            if (comma < 0) continue;
+            String condition = entry.substring(0, comma);
+            String value = entry.substring(comma + 1);
+            if (condition.isEmpty()) {
+                if (unconditional == null) unconditional = value;
+                continue;
+            }
+            if (matchesConditions(condition)) return value;
+        }
+        return unconditional;
+    }
+
+    private static boolean matchesConditions(String condition) {
+        for (String clause : condition.split(":")) {
+            int equals = clause.indexOf('=');
+            if (equals < 0) return false;
+            String field = clause.substring(0, equals);
+            String pattern = clause.substring(equals + 1);
+            String actual;
+            if ("HARDWARE".equals(field)) actual = Build.HARDWARE;
+            else if ("MODEL".equals(field)) actual = Build.MODEL;
+            else if ("BRAND".equals(field)) actual = Build.BRAND;
+            else if ("MANUFACTURER".equals(field)) actual = Build.MANUFACTURER;
+            else return false;
+            if (actual == null || !Pattern.matches(pattern, actual)) return false;
+        }
+        return true;
+    }
+
+    private static boolean isUserLocked(Context context) {
+        if (Build.VERSION.SDK_INT < 24) return false;
+        UserManager users = context.getSystemService(UserManager.class);
+        return users != null && !users.isUserUnlocked();
     }
 
     /**
@@ -608,7 +792,7 @@ public final class ClipboardPanelCompat {
         View scrim = new View(context);
         scrim.setBackgroundColor(0x66000000);
         scrim.setClickable(true);
-        scrim.setOnClickListener(new View.OnClickListener() {
+        bindClick(scrim, new View.OnClickListener() {
             @Override public void onClick(View view) {
                 confirmingClear = false;
                 refresh(view.getContext());
@@ -646,7 +830,7 @@ public final class ClipboardPanelCompat {
         actions.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
         TextView cancel = headerText(context, text(context, "clipboard_panel_cancel"),
                 secondaryColor(context));
-        cancel.setOnClickListener(new View.OnClickListener() {
+        bindClick(cancel, new View.OnClickListener() {
             @Override public void onClick(View view) {
                 confirmingClear = false;
                 refresh(view.getContext());
@@ -655,7 +839,7 @@ public final class ClipboardPanelCompat {
         actions.addView(cancel);
         TextView confirm = headerText(context, text(context, "clipboard_panel_clear"),
                 textColor(context));
-        confirm.setOnClickListener(new View.OnClickListener() {
+        bindClick(confirm, new View.OnClickListener() {
             @Override public void onClick(View view) {
                 confirmingClear = false;
                 ClipboardHistoryCompat.clear();
@@ -825,7 +1009,7 @@ public final class ClipboardPanelCompat {
                     secondaryColor(context), 36, 8);
             eye.setContentDescription(text(context, isRevealed
                     ? "clipboard_panel_hide_revealed" : "clipboard_panel_show_revealed"));
-            eye.setOnClickListener(new View.OnClickListener() {
+            bindClick(eye, new View.OnClickListener() {
                 @Override public void onClick(View view) {
                     if (!revealed.remove(entry.id)) revealed.add(entry.id);
                     refresh(view.getContext());
@@ -846,7 +1030,7 @@ public final class ClipboardPanelCompat {
             card.addView(pin, pinParams);
         }
 
-        card.setOnClickListener(new View.OnClickListener() {
+        bindClick(card, new View.OnClickListener() {
             @Override public void onClick(View view) {
                 if (deleteMode) {
                     if (!selected.remove(entry.id)) selected.add(entry.id);
@@ -862,7 +1046,7 @@ public final class ClipboardPanelCompat {
             }
         });
         if (!deleteMode) {
-            card.setOnLongClickListener(new View.OnLongClickListener() {
+            bindLongClick(card, new View.OnLongClickListener() {
                 @Override public boolean onLongClick(View view) {
                     menuEntryId = entry.id;
                     refresh(view.getContext());
@@ -902,7 +1086,7 @@ public final class ClipboardPanelCompat {
 
         ImageButton pinButton = iconButton(context, "ic_clipboard_panel_pin",
                 textColor(context), 36, 8);
-        pinButton.setOnClickListener(new View.OnClickListener() {
+        bindClick(pinButton, new View.OnClickListener() {
             @Override public void onClick(View view) {
                 menuEntryId = 0;
                 ClipboardHistoryCompat.togglePin(entry.id);
@@ -913,7 +1097,7 @@ public final class ClipboardPanelCompat {
 
         ImageButton trashButton = iconButton(context, "ic_clipboard_panel_trash",
                 textColor(context), 36, 8);
-        trashButton.setOnClickListener(new View.OnClickListener() {
+        bindClick(trashButton, new View.OnClickListener() {
             @Override public void onClick(View view) {
                 menuEntryId = 0;
                 ClipboardHistoryCompat.delete(entry.id);
@@ -924,7 +1108,7 @@ public final class ClipboardPanelCompat {
 
         ImageButton closeButton = iconButton(context, "ic_clipboard_panel_close",
                 textColor(context), 36, 8);
-        closeButton.setOnClickListener(new View.OnClickListener() {
+        bindClick(closeButton, new View.OnClickListener() {
             @Override public void onClick(View view) {
                 menuEntryId = 0;
                 refresh(view.getContext());
@@ -978,7 +1162,7 @@ public final class ClipboardPanelCompat {
             }
         }
         surfaceColor = sampleSurface(root.getBackground(), 0xFF1F1F1F);
-        root.setOnClickListener(new View.OnClickListener() {
+        bindClick(root, new View.OnClickListener() {
             @Override public void onClick(View view) {
                 if (menuEntryId != 0 && !deleteMode) {
                     menuEntryId = 0;

@@ -21,7 +21,7 @@
 .method constructor <init>()V
     .locals 0
 
-    .line 511
+    .line 522
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
@@ -32,9 +32,9 @@
 .method public onClick(Landroid/view/View;)V
     .locals 0
 
-    .line 513
+    .line 524
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->hide()Z
 
-    .line 514
+    .line 525
     return-void
 .end method
