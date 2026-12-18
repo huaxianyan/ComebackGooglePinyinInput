@@ -38,9 +38,62 @@
     return-object v0
 .end method
 
+.method private static isUserLocked(Landroid/content/Context;)Z
+    .locals 3
+
+    if-eqz p0, :unlocked
+
+    sget v0, Landroid/os/Build$VERSION;->SDK_INT:I
+
+    const/16 v1, 0x18
+
+    if-lt v0, v1, :unlocked
+
+    const-class v0, Landroid/os/UserManager;
+
+    invoke-virtual {p0, v0}, Landroid/content/Context;->getSystemService(Ljava/lang/Class;)Ljava/lang/Object;
+
+    move-result-object v0
+
+    check-cast v0, Landroid/os/UserManager;
+
+    if-eqz v0, :unlocked
+
+    invoke-virtual {v0}, Landroid/os/UserManager;->isUserUnlocked()Z
+
+    move-result v0
+
+    if-eqz v0, :locked
+
+    const/4 v0, 0x0
+
+    return v0
+
+    :unlocked
+    const/4 v0, 0x0
+
+    return v0
+
+    :locked
+    const/4 v0, 0x1
+
+    return v0
+.end method
+
 .method public static isComplete(Landroid/content/Context;)Z
     .locals 4
 
+    invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/firstrun/FirstRunStateCompat;->isUserLocked(Landroid/content/Context;)Z
+
+    move-result v0
+
+    if-eqz v0, :user_unlocked
+
+    const/4 v0, 0x0
+
+    return v0
+
+    :user_unlocked
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/firstrun/FirstRunStateCompat;->prefs(Landroid/content/Context;)Landroid/content/SharedPreferences;
 
     move-result-object v0
@@ -116,6 +169,17 @@
 .method public static declared-synchronized claimGuideLaunch(Landroid/content/Context;)Z
     .locals 1
 
+    invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/firstrun/FirstRunStateCompat;->isUserLocked(Landroid/content/Context;)Z
+
+    move-result v0
+
+    if-eqz v0, :unlocked
+
+    const/4 v0, 0x0
+
+    return v0
+
+    :unlocked
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/firstrun/FirstRunStateCompat;->isComplete(Landroid/content/Context;)Z
 
     move-result v0
@@ -168,6 +232,15 @@
 .method public static complete(Landroid/content/Context;)V
     .locals 3
 
+    invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/firstrun/FirstRunStateCompat;->isUserLocked(Landroid/content/Context;)Z
+
+    move-result v0
+
+    if-eqz v0, :unlocked
+
+    return-void
+
+    :unlocked
     # This file is not registered with BackupAgent. Commit synchronously before
     # the guide task is removed so IME startup cannot enqueue the guide again.
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/firstrun/FirstRunStateCompat;->prefs(Landroid/content/Context;)Landroid/content/SharedPreferences;
@@ -226,6 +299,15 @@
 .method public static clearRestoredSetupState(Landroid/content/Context;)V
     .locals 2
 
+    invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/firstrun/FirstRunStateCompat;->isUserLocked(Landroid/content/Context;)Z
+
+    move-result v0
+
+    if-eqz v0, :unlocked
+
+    return-void
+
+    :unlocked
     # HAD_FIRST_RUN and USER_SELECTED_KEYBOARD describe installation-local
     # setup, not portable user settings. Other preferences remain restored.
     invoke-static {p0}, Landroid/preference/PreferenceManager;->getDefaultSharedPreferences(Landroid/content/Context;)Landroid/content/SharedPreferences;
@@ -286,6 +368,15 @@
 .method public static prepareIncompleteGuideLaunch(Landroid/content/Context;)V
     .locals 2
 
+    invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/firstrun/FirstRunStateCompat;->isUserLocked(Landroid/content/Context;)Z
+
+    move-result v0
+
+    if-eqz v0, :unlocked
+
+    return-void
+
+    :unlocked
     # Lapy.onCreate() writes HAD_FIRST_RUN before the user completes the guide.
     # Once one-time migration has classified this installation as new, remove
     # that transient legacy marker before each launch attempt so Back remains
@@ -312,6 +403,17 @@
 .method public static shouldForceDashboard(Landroid/content/Context;)Z
     .locals 3
 
+    invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/firstrun/FirstRunStateCompat;->isUserLocked(Landroid/content/Context;)Z
+
+    move-result v0
+
+    if-eqz v0, :user_unlocked
+
+    const/4 v0, 0x0
+
+    return v0
+
+    :user_unlocked
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/firstrun/FirstRunStateCompat;->prefs(Landroid/content/Context;)Landroid/content/SharedPreferences;
 
     move-result-object v0
@@ -354,6 +456,15 @@
 .method public static markDashboardHandled(Landroid/content/Context;)V
     .locals 2
 
+    invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/firstrun/FirstRunStateCompat;->isUserLocked(Landroid/content/Context;)Z
+
+    move-result v0
+
+    if-eqz v0, :user_unlocked
+
+    return-void
+
+    :user_unlocked
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/firstrun/FirstRunStateCompat;->prefs(Landroid/content/Context;)Landroid/content/SharedPreferences;
 
     move-result-object v0

@@ -24,7 +24,7 @@
 .method constructor <init>(Ljava/lang/String;Landroid/net/Uri;)V
     .locals 0
 
-    .line 447
+    .line 455
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     iput-object p1, p0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$BackupEntry;->name:Ljava/lang/String;
@@ -39,7 +39,7 @@
 .method public getName()Ljava/lang/String;
     .locals 1
 
-    .line 448
+    .line 456
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$BackupEntry;->name:Ljava/lang/String;
 
     return-object v0
@@ -48,7 +48,7 @@
 .method public getUri()Landroid/net/Uri;
     .locals 1
 
-    .line 449
+    .line 457
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$BackupEntry;->uri:Landroid/net/Uri;
 
     return-object v0

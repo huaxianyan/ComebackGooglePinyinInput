@@ -139,6 +139,9 @@ def build_fixture(work: Path, tools: Path, java: Path, android: Path, args) -> P
   <uses-sdk android:minSdkVersion="23" android:targetSdkVersion="36" />
   <application android:label="Floating Card Fixture">
     <activity android:name="{ACTIVITY}" android:exported="true"
+              android:directBootAware="true"
+              android:showWhenLocked="true"
+              android:turnScreenOn="true"
               android:launchMode="singleTop"
               android:windowSoftInputMode="stateAlwaysVisible|adjustResize" />
   </application>

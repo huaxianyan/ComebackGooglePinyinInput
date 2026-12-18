@@ -44,6 +44,15 @@ public final class SimplifiedTraditionalToggleKeyView extends SoftKeyView
         super(context, attrs, defStyleAttr);
     }
 
+    private static boolean isUserLocked(Context context) {
+        if (context == null || android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.N) {
+            return false;
+        }
+        android.os.UserManager users =
+                context.getSystemService(android.os.UserManager.class);
+        return users != null && !users.isUserUnlocked();
+    }
+
     /** Same metadata opacity as the native Header icon, after native color binding. */
     /** Tag of the floating edit entry inserted into this key's slot group at runtime. */
     private static final String EDIT_ENTRY_TAG = "floating_edit_entry";
@@ -55,9 +64,13 @@ public final class SimplifiedTraditionalToggleKeyView extends SoftKeyView
     @Override
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
+        getViewTreeObserver().addOnPreDrawListener(this);
+        if (isUserLocked(getContext())) {
+            updatePreferenceVisibility();
+            return;
+        }
         preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
         preferences.registerOnSharedPreferenceChangeListener(this);
-        getViewTreeObserver().addOnPreDrawListener(this);
         updatePreferenceVisibility();
     }
 

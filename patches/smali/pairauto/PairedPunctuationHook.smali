@@ -40,6 +40,45 @@
 .field public static a:Landroid/content/Context;
 
 
+.method public static isUserLocked(Landroid/content/Context;)Z
+    .locals 3
+
+    if-eqz p0, :db_unlocked
+
+    sget v0, Landroid/os/Build$VERSION;->SDK_INT:I
+
+    const/16 v1, 0x18
+
+    if-lt v0, v1, :db_unlocked
+
+    const-class v0, Landroid/os/UserManager;
+
+    invoke-virtual {p0, v0}, Landroid/content/Context;->getSystemService(Ljava/lang/Class;)Ljava/lang/Object;
+
+    move-result-object v0
+
+    check-cast v0, Landroid/os/UserManager;
+
+    if-eqz v0, :db_unlocked
+
+    invoke-virtual {v0}, Landroid/os/UserManager;->isUserUnlocked()Z
+
+    move-result v0
+
+    if-eqz v0, :db_locked
+
+    :db_unlocked
+    const/4 v0, 0x0
+
+    return v0
+
+    :db_locked
+    const/4 v0, 0x1
+
+    return v0
+.end method
+
+
 # Stores the context the IME received from the framework. Called from the
 # initialize() override of every English IME that uses this hook.
 .method public static a(Landroid/content/Context;)V
@@ -65,6 +104,17 @@
 
     if-eqz v0, :no
 
+    invoke-static {v0}, Lcom/google/android/inputmethod/pinyin/pairauto/PairedPunctuationHook;->isUserLocked(Landroid/content/Context;)Z
+
+    move-result v1
+
+    if-eqz v1, :db_not_locked
+
+    const/4 v0, 0x0
+
+    return-object v0
+
+    :db_not_locked
     invoke-static {v0}, Landroid/preference/PreferenceManager;->getDefaultSharedPreferences(Landroid/content/Context;)Landroid/content/SharedPreferences;
 
     move-result-object v0
@@ -114,6 +164,15 @@
     :context_ready
     if-eqz p0, :done
 
+    invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/pairauto/PairedPunctuationHook;->isUserLocked(Landroid/content/Context;)Z
+
+    move-result v2
+
+    if-eqz v2, :db_not_locked
+
+    return v0
+
+    :db_not_locked
     if-eqz p1, :done
 
     if-eqz p2, :done

@@ -20,8 +20,21 @@ public final class HeaderMenuBackgroundView extends ImageView
                 "pref_key_enable_key_border", "string", context.getPackageName()));
     }
 
+    private static boolean isUserLocked(Context context) {
+        if (context == null || android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.N) {
+            return false;
+        }
+        android.os.UserManager users =
+                context.getSystemService(android.os.UserManager.class);
+        return users != null && !users.isUserUnlocked();
+    }
+
     @Override protected void onAttachedToWindow() {
         super.onAttachedToWindow();
+        if (isUserLocked(getContext())) {
+            setAlpha(1.0f);
+            return;
+        }
         preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
         preferences.registerOnSharedPreferenceChangeListener(this);
         updateOpacity();
@@ -40,6 +53,10 @@ public final class HeaderMenuBackgroundView extends ImageView
     }
 
     private void updateOpacity() {
+        if (preferences == null) {
+            setAlpha(1.0f);
+            return;
+        }
         setAlpha(preferences.getBoolean(borderKey, false) ? borderedAlpha : 1.0f);
     }
 }

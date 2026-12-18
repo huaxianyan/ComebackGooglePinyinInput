@@ -220,10 +220,12 @@ public final class SystemAutoThemeCompat {
     private SystemAutoThemeCompat() {}
 
     public static boolean isEnabled(Context context) {
+        if (isUserLocked(context)) return false;
         return preferences(context).getBoolean(AUTO_THEME_KEY, false);
     }
 
     public static void setEnabled(Context context, boolean enabled) {
+        if (isUserLocked(context)) return;
         ensureInitialized(context);
         SharedPreferences.Editor editor = preferences(context).edit();
         if (enabled) {
@@ -242,6 +244,7 @@ public final class SystemAutoThemeCompat {
     }
 
     public static boolean isDynamicEnabled(Context context) {
+        if (isUserLocked(context)) return false;
         return supportsDynamicColor()
                 && preferences(context).getBoolean(DYNAMIC_THEME_KEY, false);
     }
@@ -255,6 +258,7 @@ public final class SystemAutoThemeCompat {
      * follow-system or fixed choice is restored untouched.</p>
      */
     public static void setDynamicEnabled(Context context, boolean enabled) {
+        if (isUserLocked(context)) return;
         ensureInitialized(context);
         SharedPreferences.Editor editor = preferences(context).edit();
         if (enabled) {
@@ -544,11 +548,13 @@ public final class SystemAutoThemeCompat {
 
     /** IME process startup materializes the configured slot. */
     public static boolean applyOnCreate(Context context) {
+        if (isUserLocked(context)) return false;
         ensureInitialized(context);
         return applyConfiguredTheme(context, context.getResources().getConfiguration());
     }
 
     public static boolean applyIfEnabled(Context context, Configuration configuration) {
+        if (isUserLocked(context)) return false;
         debugLog(context, "configuration uiMode=" + configuration.uiMode);
         ensureInitialized(context);
         // The generated palette follows the same light and dark switch, so it
@@ -577,6 +583,7 @@ public final class SystemAutoThemeCompat {
      * lookups and writes nothing.</p>
      */
     public static boolean applyOnKeyboardShown(Context context) {
+        if (isUserLocked(context)) return false;
         if (!isDynamicEnabled(context)) {
             return false;
         }
@@ -590,6 +597,7 @@ public final class SystemAutoThemeCompat {
     }
 
     private static boolean applyConfiguredTheme(Context context, Configuration configuration) {
+        if (isUserLocked(context)) return false;
         if (isDynamicEnabled(context)) {
             boolean dark = isDark(configuration);
             int sync = syncDynamicTheme(context, dark);
@@ -1211,6 +1219,7 @@ public final class SystemAutoThemeCompat {
      * choice the user made, and initialization must not overwrite it.</p>
      */
     private static synchronized void ensureInitialized(Context context) {
+        if (isUserLocked(context)) return;
         SharedPreferences preferences = preferences(context);
         if (hasEverySlotKey(preferences)) {
             return;
@@ -1311,6 +1320,13 @@ public final class SystemAutoThemeCompat {
         if ((context.getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
             Log.d(DIAGNOSTIC_TAG, message);
         }
+    }
+
+    private static boolean isUserLocked(Context context) {
+        if (context == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.N) return false;
+        android.os.UserManager users =
+                context.getSystemService(android.os.UserManager.class);
+        return users != null && !users.isUserUnlocked();
     }
 
     private static SharedPreferences preferences(Context context) {

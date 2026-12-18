@@ -57,33 +57,89 @@
     return-void
 .end method
 
-.method private updateOpacity()V
+.method private static isUserLocked(Landroid/content/Context;)Z
     .locals 3
 
-    .line 43
-    iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/HeaderMenuBackgroundView;->preferences:Landroid/content/SharedPreferences;
+    .line 24
+    const/4 v0, 0x0
 
-    iget-object v1, p0, Lcom/google/android/inputmethod/pinyin/HeaderMenuBackgroundView;->borderKey:Ljava/lang/String;
+    if-eqz p0, :cond_2
 
-    const/4 v2, 0x0
+    sget v1, Landroid/os/Build$VERSION;->SDK_INT:I
 
-    invoke-interface {v0, v1, v2}, Landroid/content/SharedPreferences;->getBoolean(Ljava/lang/String;Z)Z
+    const/16 v2, 0x18
 
-    move-result v0
-
-    if-eqz v0, :cond_0
-
-    iget v0, p0, Lcom/google/android/inputmethod/pinyin/HeaderMenuBackgroundView;->borderedAlpha:F
+    if-ge v1, v2, :cond_0
 
     goto :goto_0
 
+    .line 27
     :cond_0
-    const/high16 v0, 0x3f800000    # 1.0f
+    const-class v1, Landroid/os/UserManager;
 
+    .line 28
+    invoke-virtual {p0, v1}, Landroid/content/Context;->getSystemService(Ljava/lang/Class;)Ljava/lang/Object;
+
+    move-result-object p0
+
+    check-cast p0, Landroid/os/UserManager;
+
+    .line 29
+    if-eqz p0, :cond_1
+
+    invoke-virtual {p0}, Landroid/os/UserManager;->isUserUnlocked()Z
+
+    move-result p0
+
+    if-nez p0, :cond_1
+
+    const/4 v0, 0x1
+
+    :cond_1
+    return v0
+
+    .line 25
+    :cond_2
     :goto_0
-    invoke-virtual {p0, v0}, Lcom/google/android/inputmethod/pinyin/HeaderMenuBackgroundView;->setAlpha(F)V
+    return v0
+.end method
 
-    .line 44
+.method private updateOpacity()V
+    .locals 4
+
+    .line 56
+    iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/HeaderMenuBackgroundView;->preferences:Landroid/content/SharedPreferences;
+
+    const/high16 v1, 0x3f800000    # 1.0f
+
+    if-nez v0, :cond_0
+
+    .line 57
+    invoke-virtual {p0, v1}, Lcom/google/android/inputmethod/pinyin/HeaderMenuBackgroundView;->setAlpha(F)V
+
+    .line 58
+    return-void
+
+    .line 60
+    :cond_0
+    iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/HeaderMenuBackgroundView;->preferences:Landroid/content/SharedPreferences;
+
+    iget-object v2, p0, Lcom/google/android/inputmethod/pinyin/HeaderMenuBackgroundView;->borderKey:Ljava/lang/String;
+
+    const/4 v3, 0x0
+
+    invoke-interface {v0, v2, v3}, Landroid/content/SharedPreferences;->getBoolean(Ljava/lang/String;Z)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_1
+
+    iget v1, p0, Lcom/google/android/inputmethod/pinyin/HeaderMenuBackgroundView;->borderedAlpha:F
+
+    :cond_1
+    invoke-virtual {p0, v1}, Lcom/google/android/inputmethod/pinyin/HeaderMenuBackgroundView;->setAlpha(F)V
+
+    .line 61
     return-void
 .end method
 
@@ -92,10 +148,30 @@
 .method protected onAttachedToWindow()V
     .locals 1
 
-    .line 24
+    .line 33
     invoke-super {p0}, Landroid/widget/ImageView;->onAttachedToWindow()V
 
-    .line 25
+    .line 34
+    invoke-virtual {p0}, Lcom/google/android/inputmethod/pinyin/HeaderMenuBackgroundView;->getContext()Landroid/content/Context;
+
+    move-result-object v0
+
+    invoke-static {v0}, Lcom/google/android/inputmethod/pinyin/HeaderMenuBackgroundView;->isUserLocked(Landroid/content/Context;)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_0
+
+    .line 35
+    const/high16 v0, 0x3f800000    # 1.0f
+
+    invoke-virtual {p0, v0}, Lcom/google/android/inputmethod/pinyin/HeaderMenuBackgroundView;->setAlpha(F)V
+
+    .line 36
+    return-void
+
+    .line 38
+    :cond_0
     invoke-virtual {p0}, Lcom/google/android/inputmethod/pinyin/HeaderMenuBackgroundView;->getContext()Landroid/content/Context;
 
     move-result-object v0
@@ -106,48 +182,48 @@
 
     iput-object v0, p0, Lcom/google/android/inputmethod/pinyin/HeaderMenuBackgroundView;->preferences:Landroid/content/SharedPreferences;
 
-    .line 26
+    .line 39
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/HeaderMenuBackgroundView;->preferences:Landroid/content/SharedPreferences;
 
     invoke-interface {v0, p0}, Landroid/content/SharedPreferences;->registerOnSharedPreferenceChangeListener(Landroid/content/SharedPreferences$OnSharedPreferenceChangeListener;)V
 
-    .line 27
+    .line 40
     invoke-direct {p0}, Lcom/google/android/inputmethod/pinyin/HeaderMenuBackgroundView;->updateOpacity()V
 
-    .line 28
+    .line 41
     return-void
 .end method
 
 .method protected onDetachedFromWindow()V
     .locals 1
 
-    .line 31
+    .line 44
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/HeaderMenuBackgroundView;->preferences:Landroid/content/SharedPreferences;
 
     if-eqz v0, :cond_0
 
-    .line 32
+    .line 45
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/HeaderMenuBackgroundView;->preferences:Landroid/content/SharedPreferences;
 
     invoke-interface {v0, p0}, Landroid/content/SharedPreferences;->unregisterOnSharedPreferenceChangeListener(Landroid/content/SharedPreferences$OnSharedPreferenceChangeListener;)V
 
-    .line 33
+    .line 46
     const/4 v0, 0x0
 
     iput-object v0, p0, Lcom/google/android/inputmethod/pinyin/HeaderMenuBackgroundView;->preferences:Landroid/content/SharedPreferences;
 
-    .line 35
+    .line 48
     :cond_0
     invoke-super {p0}, Landroid/widget/ImageView;->onDetachedFromWindow()V
 
-    .line 36
+    .line 49
     return-void
 .end method
 
 .method public onSharedPreferenceChanged(Landroid/content/SharedPreferences;Ljava/lang/String;)V
     .locals 0
 
-    .line 39
+    .line 52
     iget-object p1, p0, Lcom/google/android/inputmethod/pinyin/HeaderMenuBackgroundView;->borderKey:Ljava/lang/String;
 
     invoke-virtual {p1, p2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -158,7 +234,7 @@
 
     invoke-direct {p0}, Lcom/google/android/inputmethod/pinyin/HeaderMenuBackgroundView;->updateOpacity()V
 
-    .line 40
+    .line 53
     :cond_0
     return-void
 .end method

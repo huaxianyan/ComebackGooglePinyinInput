@@ -70,6 +70,13 @@ public final class DictionaryAutoBackupCompat {
 
     private DictionaryAutoBackupCompat() {}
 
+    private static boolean isUserLocked(Context context) {
+        if (context == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.N) return false;
+        android.os.UserManager users =
+                context.getSystemService(android.os.UserManager.class);
+        return users != null && !users.isUserUnlocked();
+    }
+
     static SharedPreferences prefs(Context context) {
         return context.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
@@ -111,6 +118,7 @@ public final class DictionaryAutoBackupCompat {
     public static void request(Context source, boolean force) {
         if (source == null) return;
         final Context context = source.getApplicationContext();
+        if (context == null || isUserLocked(context)) return;
         final SharedPreferences preferences = prefs(context);
         final long now = System.currentTimeMillis();
         final Uri tree;

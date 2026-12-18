@@ -30,8 +30,8 @@
 - 夹具复制 5000 字符后，历史文件实际保存为 4096 字符；面板打开日志为 `entries=1`，点击卡片能将「设备验证短文本」写入夹具字段并关闭面板，弱引用服务路径生效。
 - 应用语言设置已实测：系统语言保持简体中文时，将测试包应用语言切到 `en-US` 与 `zh-TW` 后，面板标题、分区和卡片文字分别显示「Clipboard / Recent」与「剪貼簿 / 最近」，文字配色保持正常深色。
 - 无用户反馈期间的补充自测全部通过：异常保留时长回退 1 小时且固定项豁免；容量 20 淘汰最旧未固定项；正文总量 65536 字符预算淘汰到 16 条；损坏 JSON 后新复制可恢复有效历史；来源标记敏感剪贴日志确认跳过且不入历史；密码目标面板日志确认 `masked=true`；进程被杀并冷启动后历史仍保留；崩溃日志缓冲无记录。
-- Direct Boot 保护已补：`ClipboardHistoryCompat.install()` 在 Android N+ 先检查 `UserManager.isUserUnlocked()`；未解锁时只注册 `ACTION_USER_UNLOCKED` 接收器并等解锁后重试，不访问凭据加密偏好。
-- Direct Boot 真机测试进行中：测试包已安装并设为当前输入法，夹具已保存解锁前历史 `reboot-history`，系统报告锁屏凭据已启用；下一步需要重启后在首次解锁前检查服务与崩溃日志，再人工解锁验证历史恢复。
+- Direct Boot 保护已补：`ClipboardHistoryCompat.install()` 未解锁时只注册 `ACTION_USER_UNLOCKED` 接收器并解锁后重试；`FloatingKeyboardCompat` 偏好使用空回退；`SystemAutoThemeCompat`、`DictionarySafetyGuard`、`DictionaryAutoBackupCompat`、`FirstRunStateCompat` 入口均在未解锁时短路；`SimplifiedTraditionalToggleKeyView`、`HeaderMenuBackgroundView`、`PairedPunctuationProcessor`、`PairedPunctuationHook`、`EnglishT9MultiTapIme` 在锁屏键盘显示与按键路径不访问凭据加密偏好。
+- Direct Boot 真机验证通过：使用 `directBootAware` 测试夹具重启进入 `RUNNING_LOCKED` 后拉起测试输入法，截图确认中文九键键盘正常显示；进程存活、`mInputShown=true`、崩溃缓冲为 0，日志为 `deferred until user unlock` 与 `debug trigger installed`。输入 PIN 解锁后面板日志为 `show masked=false entries=1 themed=true`，解锁前保存的 `db9-history` 恢复且无崩溃。
 - 验证完成后已恢复正式输入法为默认，卸载测试包与夹具，清理设备临时文件以及本机临时签名和构建目录。
 
 ## 仍待确认或后续
@@ -40,4 +40,5 @@
 - 用户版本规则已记入 `DECISIONS.md`：未说「正式构建」的构建均为非正式测试构建，沿用版本号；正式构建未指定时默认小版本号加 1，中版本号由用户说明，大版本号由用户要求。
 - 非发布 `workflow_dispatch` 仍会校验当前版本 release notes，下次升版本前需同步补文档。
 - 系统备份/迁移排除目前只有静态门禁，未在真机系统备份通道复测。
-- `directBootAware` 下锁屏解锁前访问凭据加密偏好与 `KEY_ENTRIES` 非空外部写入仍是未验证边界。
+- `directBootAware` 键盘显示与解锁后历史恢复已实测；`KEY_ENTRIES` 非空外部写入路径仍未单独构造测试。
+- 三路审查的非阻断遗留：`AccessPointsOrder`、`InlineAutofillCompat` 仍依赖 try/catch 而非显式解锁守卫；`DictionaryOperationsCompat.java` 与手写 Smali 存在内容漂移风险；`SensitiveClipboardCompat` 仍是手写 Smali；部分生成器对新增匿名内部类的覆盖不完整（本轮未新增匿名类）。

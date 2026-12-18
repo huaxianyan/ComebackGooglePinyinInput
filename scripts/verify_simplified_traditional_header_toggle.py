@@ -37,6 +37,7 @@ def verify_sources() -> None:
     )).read_text(encoding="utf-8")
     require_all(view, (
         "PreferenceManager.getDefaultSharedPreferences(getContext())",
+        "isUserUnlocked()",
         "registerOnSharedPreferenceChangeListener(this)",
         "unregisterOnSharedPreferenceChangeListener(this)",
         "preferences.getBoolean(PREFERENCE_KEY, true)",
@@ -72,6 +73,7 @@ def verify_sources() -> None:
     require_all(smali, (
         f'.field public static final PREFERENCE_KEY:Ljava/lang/String; = "{PREF_KEY}"',
         "PreferenceManager;->getDefaultSharedPreferences",
+        "UserManager;->isUserUnlocked()Z",
         "SharedPreferences;->registerOnSharedPreferenceChangeListener",
         "SharedPreferences;->unregisterOnSharedPreferenceChangeListener",
         "SharedPreferences;->getBoolean(Ljava/lang/String;Z)Z",

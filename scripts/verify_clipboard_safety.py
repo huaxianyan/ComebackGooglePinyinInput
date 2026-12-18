@@ -223,6 +223,58 @@ def check_sensitive_rules(
     for fragment in ("UserManager", "isUserUnlocked()", "ACTION_USER_UNLOCKED"):
         if fragment not in history:
             problems.append(f"clipboard history lacks Direct Boot guard: {fragment}")
+    floating = read(BASE / "FloatingKeyboardCompat.java")
+    for fragment in ("isUserLocked(", "isUserUnlocked()", "LOCKED_PREFERENCES"):
+        if fragment not in floating:
+            problems.append(f"floating keyboard lacks Direct Boot preferences fallback: {fragment}")
+    theme = read(BASE / "SystemAutoThemeCompat.java")
+    for fragment in ("isUserLocked(", "isUserUnlocked()"):
+        if fragment not in theme:
+            problems.append(f"system auto theme lacks Direct Boot guard: {fragment}")
+    if "LOCKED_PREFERENCES" in theme:
+        problems.append("system auto theme keeps anonymous fallback classes that the Smali generator does not package")
+    guard = read(BASE / "dictsafety/DictionarySafetyGuard.java")
+    if "isUserUnlocked()" not in guard:
+        problems.append("dictionary safety request lacks Direct Boot guard")
+    first_run = read(ROOT / "patches/smali/FirstRunStateCompat.smali")
+    for fragment in ("isUserLocked", "isUserUnlocked"):
+        if fragment not in first_run:
+            problems.append(f"first run state lacks Direct Boot guard: {fragment}")
+    for fragment in (
+        "if-eqz p0, :unlocked",
+        "if-eqz v0, :unlocked",
+        "if-lt v0, v1, :unlocked",
+        ":unlocked\n    const/4 v0, 0x0",
+        ":locked\n    const/4 v0, 0x1",
+    ):
+        if fragment not in first_run:
+            problems.append(f"first run isUserLocked branch is unsafe: missing {fragment}")
+    for bad in ("if-nez p0, :unlocked", "if-nez v0, :unlocked"):
+        if bad in first_run:
+            problems.append(f"first run isUserLocked branch is inverted: {bad}")
+    for extra in (
+        BASE / "SimplifiedTraditionalToggleKeyView.java",
+        BASE / "HeaderMenuBackgroundView.java",
+        BASE / "DictionaryAutoBackupCompat.java",
+    ):
+        text = read(extra)
+        for fragment in ("isUserLocked(", "isUserUnlocked()"):
+            if fragment not in text:
+                problems.append(f"{extra.name} lacks Direct Boot guard: {fragment}")
+    for extra in (
+        ROOT / "patches/smali/pairauto/PairedPunctuationProcessor.smali",
+        ROOT / "patches/smali/pairauto/PairedPunctuationHook.smali",
+        ROOT / "patches/smali/EnglishT9MultiTapIme.smali",
+    ):
+        text = read(extra)
+        required = (
+            ("isUserLocked", "isUserUnlocked()")
+            if extra.name == "PairedPunctuationHook.smali"
+            else ("isUserLocked",)
+        )
+        for fragment in required:
+            if fragment not in text:
+                problems.append(f"{extra.name} lacks Direct Boot guard: {fragment}")
 
     if not re.search(r"MAX_MASK_CODE_UNITS\s*=\s*32", sensitive):
         problems.append("SensitiveClipboardCompat mask is no longer bounded to 32 code units")

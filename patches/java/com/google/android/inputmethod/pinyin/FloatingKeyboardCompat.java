@@ -43,6 +43,46 @@ public final class FloatingKeyboardCompat {
     private static final String TAG = "FloatingKeyboard";
 
     private static final String PREFERENCES = "floating_keyboard_preferences";
+    private static final SharedPreferences LOCKED_PREFERENCES = new SharedPreferences() {
+        @Override public java.util.Map<String, ?> getAll() { return new java.util.HashMap<>(); }
+        @Override public String getString(String key, String defValue) { return defValue; }
+        @Override public java.util.Set<String> getStringSet(
+                String key, java.util.Set<String> defValues) { return defValues; }
+        @Override public int getInt(String key, int defValue) { return defValue; }
+        @Override public long getLong(String key, long defValue) { return defValue; }
+        @Override public float getFloat(String key, float defValue) { return defValue; }
+        @Override public boolean getBoolean(String key, boolean defValue) { return defValue; }
+        @Override public boolean contains(String key) { return false; }
+        @Override public Editor edit() { return LOCKED_EDITOR; }
+        @Override public void registerOnSharedPreferenceChangeListener(
+                OnSharedPreferenceChangeListener listener) {}
+        @Override public void unregisterOnSharedPreferenceChangeListener(
+                OnSharedPreferenceChangeListener listener) {}
+    };
+    private static final SharedPreferences.Editor LOCKED_EDITOR =
+            new SharedPreferences.Editor() {
+                @Override public SharedPreferences.Editor putString(String key, String value) {
+                    return this;
+                }
+                @Override public SharedPreferences.Editor putStringSet(
+                        String key, java.util.Set<String> values) { return this; }
+                @Override public SharedPreferences.Editor putInt(String key, int value) {
+                    return this;
+                }
+                @Override public SharedPreferences.Editor putLong(String key, long value) {
+                    return this;
+                }
+                @Override public SharedPreferences.Editor putFloat(String key, float value) {
+                    return this;
+                }
+                @Override public SharedPreferences.Editor putBoolean(String key, boolean value) {
+                    return this;
+                }
+                @Override public SharedPreferences.Editor remove(String key) { return this; }
+                @Override public SharedPreferences.Editor clear() { return this; }
+                @Override public boolean commit() { return true; }
+                @Override public void apply() {}
+            };
     private static final String KEY_ENABLED = "enabled";
     private static final String KEY_SCALE = "scale";
     private static final String KEY_FOLLOW_PORTRAIT = "follow_portrait_in_landscape";
@@ -213,6 +253,7 @@ public final class FloatingKeyboardCompat {
      * a frame. {@link #setEnabled} is the only writer, so the two cannot drift apart.
      */
     private static boolean isCardEnabled(Context context) {
+        if (isUserLocked(context)) return false;
         if (!cardEnabledKnown) {
             cardEnabled = isEnabled(context);
             cardEnabledKnown = true;
@@ -221,6 +262,7 @@ public final class FloatingKeyboardCompat {
     }
 
     public static void setEnabled(Context context, boolean enabled) {
+        if (isUserLocked(context)) return;
         preferences(context).edit().putBoolean(KEY_ENABLED, enabled).apply();
         cardEnabled = enabled;
         cardEnabledKnown = true;
@@ -254,7 +296,15 @@ public final class FloatingKeyboardCompat {
         appliedScale = -1f;
     }
 
+    private static boolean isUserLocked(Context context) {
+        if (context == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.N) return false;
+        android.os.UserManager users =
+                context.getSystemService(android.os.UserManager.class);
+        return users != null && !users.isUserUnlocked();
+    }
+
     private static SharedPreferences preferences(Context context) {
+        if (isUserLocked(context)) return LOCKED_PREFERENCES;
         return context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE);
     }
 

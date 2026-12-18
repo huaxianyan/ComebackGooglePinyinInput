@@ -732,6 +732,19 @@
     return-void
 
     :cond_context
+    invoke-static {p1}, Lcom/google/android/inputmethod/pinyin/pairauto/PairedPunctuationHook;->isUserLocked(Landroid/content/Context;)Z
+
+    move-result v0
+
+    if-eqz v0, :db_unlocked
+
+    const/4 v0, 0x0
+
+    iput-boolean v0, p0, Lcom/google/android/inputmethod/pinyin/pairauto/PairedPunctuationProcessor;->a:Z
+
+    return-void
+
+    :db_unlocked
     invoke-static {p1}, Landroid/preference/PreferenceManager;->getDefaultSharedPreferences(Landroid/content/Context;)Landroid/content/SharedPreferences;
 
     move-result-object v0

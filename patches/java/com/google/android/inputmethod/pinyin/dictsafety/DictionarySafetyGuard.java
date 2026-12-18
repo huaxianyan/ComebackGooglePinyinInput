@@ -172,6 +172,11 @@ public final class DictionarySafetyGuard {
         if (context == null) return;
         final Context app = context.getApplicationContext();
         if (app == null) return;
+        if (android.os.Build.VERSION.SDK_INT >= 24) {
+            android.os.UserManager users =
+                    app.getSystemService(android.os.UserManager.class);
+            if (users != null && !users.isUserUnlocked()) return;
+        }
         long now = System.currentTimeMillis();
         app.getSharedPreferences(DictionarySafetyKind.CHINESE.preferencesName,
                 Context.MODE_PRIVATE).edit()

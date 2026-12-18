@@ -3,12 +3,12 @@
 .source "FloatingKeyboardCompat.java"
 
 # interfaces
-.implements Ljava/lang/Runnable;
+.implements Landroid/content/SharedPreferences$Editor;
 
 
 # annotations
-.annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->scheduleHandle(Landroid/view/View;Landroid/view/View;F)V
+.annotation system Ldalvik/annotation/EnclosingClass;
+    value = Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -17,30 +17,11 @@
 .end annotation
 
 
-# instance fields
-.field final synthetic val$area:Landroid/view/View;
-
-.field final synthetic val$decor:Landroid/view/View;
-
-.field final synthetic val$factor:F
-
-
 # direct methods
-.method constructor <init>(Landroid/view/View;Landroid/view/View;F)V
+.method constructor <init>()V
     .locals 0
-    .annotation system Ldalvik/annotation/Signature;
-        value = {
-            "()V"
-        }
-    .end annotation
 
-    .line 393
-    iput-object p1, p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$2;->val$decor:Landroid/view/View;
-
-    iput-object p2, p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$2;->val$area:Landroid/view/View;
-
-    iput p3, p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$2;->val$factor:F
-
+    .line 63
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
@@ -48,65 +29,84 @@
 
 
 # virtual methods
-.method public run()V
-    .locals 3
+.method public apply()V
+    .locals 0
 
-    .line 396
-    iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$2;->val$decor:Landroid/view/View;
-
-    invoke-virtual {v0}, Landroid/view/View;->getContext()Landroid/content/Context;
-
-    move-result-object v0
-
-    invoke-static {v0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->isEnabled(Landroid/content/Context;)Z
-
-    move-result v0
-
-    if-nez v0, :cond_0
-
-    .line 397
-    invoke-static {}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->access$300()V
-
-    .line 398
+    .line 84
     return-void
+.end method
 
-    .line 402
-    :cond_0
-    iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$2;->val$area:Landroid/view/View;
+.method public clear()Landroid/content/SharedPreferences$Editor;
+    .locals 0
 
-    invoke-virtual {v0}, Landroid/view/View;->isAttachedToWindow()Z
+    .line 82
+    return-object p0
+.end method
 
-    move-result v0
+.method public commit()Z
+    .locals 1
 
-    if-eqz v0, :cond_2
+    .line 83
+    const/4 v0, 0x1
 
-    iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$2;->val$decor:Landroid/view/View;
+    return v0
+.end method
 
-    invoke-static {v0}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->access$400(Landroid/view/View;)Landroid/view/View;
+.method public putBoolean(Ljava/lang/String;Z)Landroid/content/SharedPreferences$Editor;
+    .locals 0
 
-    move-result-object v0
+    .line 79
+    return-object p0
+.end method
 
-    iget-object v1, p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$2;->val$area:Landroid/view/View;
+.method public putFloat(Ljava/lang/String;F)Landroid/content/SharedPreferences$Editor;
+    .locals 0
 
-    if-eq v0, v1, :cond_1
+    .line 76
+    return-object p0
+.end method
 
-    goto :goto_0
+.method public putInt(Ljava/lang/String;I)Landroid/content/SharedPreferences$Editor;
+    .locals 0
 
-    .line 403
-    :cond_1
-    iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$2;->val$decor:Landroid/view/View;
+    .line 70
+    return-object p0
+.end method
 
-    iget-object v1, p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$2;->val$area:Landroid/view/View;
+.method public putLong(Ljava/lang/String;J)Landroid/content/SharedPreferences$Editor;
+    .locals 0
 
-    iget v2, p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$2;->val$factor:F
+    .line 73
+    return-object p0
+.end method
 
-    invoke-static {v0, v1, v2}, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat;->access$500(Landroid/view/View;Landroid/view/View;F)V
+.method public putString(Ljava/lang/String;Ljava/lang/String;)Landroid/content/SharedPreferences$Editor;
+    .locals 0
 
-    .line 404
-    return-void
+    .line 65
+    return-object p0
+.end method
 
-    .line 402
-    :cond_2
-    :goto_0
-    return-void
+.method public putStringSet(Ljava/lang/String;Ljava/util/Set;)Landroid/content/SharedPreferences$Editor;
+    .locals 0
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(",
+            "Ljava/lang/String;",
+            "Ljava/util/Set<",
+            "Ljava/lang/String;",
+            ">;)",
+            "Landroid/content/SharedPreferences$Editor;"
+        }
+    .end annotation
+
+    .line 68
+    return-object p0
+.end method
+
+.method public remove(Ljava/lang/String;)Landroid/content/SharedPreferences$Editor;
+    .locals 0
+
+    .line 81
+    return-object p0
 .end method
