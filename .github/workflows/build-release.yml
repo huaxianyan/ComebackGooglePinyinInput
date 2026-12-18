@@ -111,8 +111,8 @@ jobs:
             throw "Invalid VERSION_NAME: $($properties.VERSION_NAME)"
           }
           $versionCode = 0L
-          if (-not [long]::TryParse($properties.VERSION_CODE, [ref]$versionCode) -or $versionCode -le 4520430) {
-            throw "VERSION_CODE must be numeric and greater than the previous release code 4520430"
+          if (-not [long]::TryParse($properties.VERSION_CODE, [ref]$versionCode) -or $versionCode -le 4520432) {
+            throw "VERSION_CODE must be numeric and greater than the previous release code 4520432"
           }
           if ($env:GITHUB_REF -like 'refs/tags/*') {
             $expectedTag = "v$($properties.VERSION_NAME)"
