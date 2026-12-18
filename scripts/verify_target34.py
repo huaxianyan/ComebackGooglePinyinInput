@@ -17,6 +17,7 @@ FLAGS_REGISTER = (
     "Landroid/content/IntentFilter;I)Landroid/content/Intent;"
 )
 CLIPBOARD_PANEL = "com/google/android/inputmethod/pinyin/ClipboardPanelCompat.smali"
+CLIPBOARD_HISTORY = "com/google/android/inputmethod/pinyin/ClipboardHistoryCompat.smali"
 EXPECTED_TWO_ARG_COUNTS = {
     "acz.smali": 2,  # ACTION_POWER_CONNECTED and sticky BATTERY_CHANGED
     "anw.smali": 1,  # USER_UNLOCKED
@@ -26,6 +27,7 @@ EXPECTED_TWO_ARG_COUNTS = {
     "com/google/firebase/iid/FirebaseInstanceIdService.smali": 1,
     "com/google/android/apps/inputmethod/libs/framework/core/GoogleInputMethodService.smali": 2,
     "qn.smali": 1,  # locale/time system broadcasts
+    CLIPBOARD_HISTORY: 1,  # USER_UNLOCKED fallback
 }
 
 
@@ -56,10 +58,10 @@ def main() -> None:
             "Unexpected two-argument dynamic receiver sites. "
             f"Expected {EXPECTED_TWO_ARG_COUNTS}, got {actual_two_arg}"
         )
-    if sorted(flags_sites) != sorted(["btp.smali", CLIPBOARD_PANEL]):
+    if sorted(flags_sites) != sorted(["btp.smali", CLIPBOARD_PANEL, CLIPBOARD_HISTORY]):
         raise RuntimeError(
-            "Expected flagged dynamic receivers only in btp.smali and "
-            f"ClipboardPanelCompat.smali; got {flags_sites}"
+            "Expected flagged dynamic receivers only in btp.smali, "
+            f"ClipboardPanelCompat.smali and ClipboardHistoryCompat.smali; got {flags_sites}"
         )
 
     btp = (smali / "btp.smali").read_text(encoding="utf-8")
@@ -124,6 +126,22 @@ def main() -> None:
         raise RuntimeError(
             "Clipboard debug receiver flags register is not a known 0x2 constant: "
             + ", ".join(parts)
+        )
+
+    history = (smali / CLIPBOARD_HISTORY).read_text(encoding="utf-8")
+    history_gate = re.search(
+        r"const/16 v\d+, 0x21[\s\S]{0,160}?if-lt [^\n]+?:(\S+)[\s\S]{0,360}?"
+        r"const/4 v\d+, 0x4[\s\S]{0,180}?"
+        r"->registerReceiver\(Landroid/content/BroadcastReceiver;"
+        r"Landroid/content/IntentFilter;I\)Landroid/content/Intent;"
+        r"[\s\S]{0,160}?:\1\s+invoke-virtual[^\n]*->registerReceiver\("
+        r"Landroid/content/BroadcastReceiver;Landroid/content/IntentFilter;\)",
+        history,
+    )
+    if history_gate is None or "android.intent.action.USER_UNLOCKED" not in history:
+        raise RuntimeError(
+            "Clipboard history unlock receiver must use NOT_EXPORTED on API 33+ "
+            "with a guarded two-argument legacy fallback"
         )
 
     # The only raw DexFile.loadDex call is the bundled legacy multidex
