@@ -46,6 +46,7 @@ SMALI_PREFIXES = [
     "ClipboardHistoryCompat",
     "ClipboardPanelCompat",
     "ClipboardAccessPointHandler",
+    "SensitiveClipboardCompat",
 ]
 
 # Only the contract the handler implements: enough for javac, never packaged.
@@ -190,15 +191,26 @@ def main() -> int:
         )
         generated_dir = decoded / "smali" / PACKAGE_DIR
         written = 0
+        recognized = set()
         for generated in sorted(generated_dir.glob("*.smali")):
             if not any(
                 generated.stem == prefix or generated.stem.startswith(prefix + "$")
                 for prefix in SMALI_PREFIXES
             ):
                 continue
+            recognized.add(generated.name)
             (OUTPUT_DIR / generated.name).write_bytes(generated.read_bytes())
             print(f"Generated {OUTPUT_DIR / generated.name}")
             written += 1
+        for stale in sorted(OUTPUT_DIR.glob("*.smali")):
+            if not any(
+                stale.stem == prefix or stale.stem.startswith(prefix + "$")
+                for prefix in SMALI_PREFIXES
+            ):
+                continue
+            if stale.name not in recognized:
+                stale.unlink()
+                print(f"Removed {stale}")
         if written == 0:
             raise FileNotFoundError(generated_dir)
     return 0

@@ -11,7 +11,7 @@
 
 # direct methods
 .method private constructor <init>()V
-    .registers 1
+    .locals 0
 
     .line 17
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -20,10 +20,10 @@
 .end method
 
 .method public static isPasswordEditor(Landroid/view/inputmethod/EditorInfo;)Z
-    .registers 1
+    .locals 0
 
     .line 33
-    if-nez p0, :cond_4
+    if-nez p0, :cond_0
 
     .line 34
     const/4 p0, 0x0
@@ -31,7 +31,7 @@
     return p0
 
     .line 36
-    :cond_4
+    :cond_0
     iget p0, p0, Landroid/view/inputmethod/EditorInfo;->inputType:I
 
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/SensitiveClipboardCompat;->isPasswordInputType(I)Z
@@ -42,7 +42,7 @@
 .end method
 
 .method public static isPasswordInputType(I)Z
-    .registers 5
+    .locals 4
 
     .line 41
     and-int/lit8 v0, p0, 0xf
@@ -55,63 +55,63 @@
 
     const/4 v2, 0x1
 
-    if-ne v0, v2, :cond_12
+    if-ne v0, v2, :cond_2
 
     .line 44
     const/16 v0, 0x80
 
-    if-eq p0, v0, :cond_10
+    if-eq p0, v0, :cond_0
 
     const/16 v0, 0xe0
 
-    if-ne p0, v0, :cond_11
+    if-ne p0, v0, :cond_1
 
-    :cond_10
+    :cond_0
     const/4 v1, 0x1
 
-    :cond_11
+    :cond_1
     return v1
 
     .line 46
-    :cond_12
+    :cond_2
     const/4 v3, 0x2
 
-    if-ne v0, v3, :cond_1a
+    if-ne v0, v3, :cond_3
 
     const/16 v0, 0x10
 
-    if-ne p0, v0, :cond_1a
+    if-ne p0, v0, :cond_3
 
     const/4 v1, 0x1
 
-    :cond_1a
+    :cond_3
     return v1
 .end method
 
 .method public static isSourceSensitive(Landroid/content/ClipDescription;)Z
-    .registers 4
+    .locals 3
 
     .line 24
     const/4 v0, 0x0
 
-    if-eqz p0, :cond_1a
+    if-eqz p0, :cond_2
 
     sget v1, Landroid/os/Build$VERSION;->SDK_INT:I
 
     const/16 v2, 0x18
 
-    if-ge v1, v2, :cond_a
+    if-ge v1, v2, :cond_0
 
-    goto :goto_1a
+    goto :goto_0
 
     .line 27
-    :cond_a
+    :cond_0
     invoke-virtual {p0}, Landroid/content/ClipDescription;->getExtras()Landroid/os/PersistableBundle;
 
     move-result-object p0
 
     .line 28
-    if-eqz p0, :cond_19
+    if-eqz p0, :cond_1
 
     const-string v1, "android.content.extra.IS_SENSITIVE"
 
@@ -119,21 +119,21 @@
 
     move-result p0
 
-    if-eqz p0, :cond_19
+    if-eqz p0, :cond_1
 
     const/4 v0, 0x1
 
-    :cond_19
+    :cond_1
     return v0
 
     .line 25
-    :cond_1a
-    :goto_1a
+    :cond_2
+    :goto_0
     return v0
 .end method
 
 .method public static makeOpaqueKey(Ljava/lang/String;J)Ljava/lang/String;
-    .registers 8
+    .locals 5
 
     .line 63
     :try_start_0
@@ -166,10 +166,10 @@
     .line 66
     const/4 v2, 0x0
 
-    :goto_19
+    :goto_0
     array-length v3, v0
 
-    if-ge v2, v3, :cond_33
+    if-ge v2, v3, :cond_1
 
     .line 67
     aget-byte v3, v0, v2
@@ -179,7 +179,7 @@
     .line 68
     const/16 v4, 0x10
 
-    if-ge v3, v4, :cond_29
+    if-ge v3, v4, :cond_0
 
     .line 69
     const/16 v4, 0x30
@@ -187,7 +187,7 @@
     invoke-virtual {v1, v4}, Ljava/lang/StringBuilder;->append(C)Ljava/lang/StringBuilder;
 
     .line 71
-    :cond_29
+    :cond_0
     invoke-static {v3}, Ljava/lang/Integer;->toHexString(I)Ljava/lang/String;
 
     move-result-object v3
@@ -197,21 +197,21 @@
     .line 66
     add-int/lit8 v2, v2, 0x1
 
-    goto :goto_19
+    goto :goto_0
 
     .line 73
-    :cond_33
+    :cond_1
     invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
     move-result-object v0
-    :try_end_37
-    .catch Ljava/security/NoSuchAlgorithmException; {:try_start_0 .. :try_end_37} :catch_42
-    .catch Ljava/io/UnsupportedEncodingException; {:try_start_0 .. :try_end_37} :catch_38
+    :try_end_0
+    .catch Ljava/security/NoSuchAlgorithmException; {:try_start_0 .. :try_end_0} :catch_1
+    .catch Ljava/io/UnsupportedEncodingException; {:try_start_0 .. :try_end_0} :catch_0
 
-    goto :goto_4b
+    goto :goto_1
 
     .line 76
-    :catch_38
+    :catch_0
     move-exception v0
 
     .line 77
@@ -223,10 +223,10 @@
 
     move-result-object v0
 
-    goto :goto_4c
+    goto :goto_2
 
     .line 74
-    :catch_42
+    :catch_1
     move-exception v0
 
     .line 75
@@ -239,11 +239,11 @@
     move-result-object v0
 
     .line 78
-    :goto_4b
+    :goto_1
     nop
 
     .line 79
-    :goto_4c
+    :goto_2
     new-instance v1, Ljava/lang/StringBuilder;
 
     invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
@@ -282,23 +282,23 @@
 .end method
 
 .method public static mask(Ljava/lang/String;)Ljava/lang/String;
-    .registers 4
+    .locals 3
 
     .line 51
     const/4 v0, 0x0
 
-    if-nez p0, :cond_5
+    if-nez p0, :cond_0
 
     const/4 p0, 0x0
 
-    goto :goto_9
+    goto :goto_0
 
-    :cond_5
+    :cond_0
     invoke-virtual {p0}, Ljava/lang/String;->length()I
 
     move-result p0
 
-    :goto_9
+    :goto_0
     const/16 v1, 0x20
 
     invoke-static {p0, v1}, Ljava/lang/Math;->min(II)I
@@ -313,8 +313,8 @@
     .line 53
     nop
 
-    :goto_15
-    if-ge v0, p0, :cond_1f
+    :goto_1
+    if-ge v0, p0, :cond_1
 
     .line 54
     const/16 v2, 0x2022
@@ -324,10 +324,10 @@
     .line 53
     add-int/lit8 v0, v0, 0x1
 
-    goto :goto_15
+    goto :goto_1
 
     .line 56
-    :cond_1f
+    :cond_1
     invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
     move-result-object p0

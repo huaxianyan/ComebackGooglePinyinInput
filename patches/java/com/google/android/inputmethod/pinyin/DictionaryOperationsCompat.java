@@ -83,21 +83,24 @@ public final class DictionaryOperationsCompat {
       Object delegate = Proxy.newProxyInstance(
           delegateType.getClassLoader(),
           new Class<?>[] {delegateType},
-          (proxy, method, arguments) -> {
-            if ("onSyncStatusUpdated".equals(method.getName())) {
-              int event = (Integer) arguments[0];
-              boolean success = (Boolean) arguments[1];
-              if (event == 3) notifyClearStarted();
-              if (event == 4) {
-                try {
-                  controllerType.getMethod("onDestroy").invoke(activeController);
-                } catch (Exception ignored) {
-                  // Completion still must release bridge state and reach the UI.
+          new java.lang.reflect.InvocationHandler() {
+            @Override public Object invoke(
+                Object proxy, java.lang.reflect.Method method, Object[] arguments) {
+              if ("onSyncStatusUpdated".equals(method.getName())) {
+                int event = (Integer) arguments[0];
+                boolean success = (Boolean) arguments[1];
+                if (event == 3) notifyClearStarted();
+                if (event == 4) {
+                  try {
+                    controllerType.getMethod("onDestroy").invoke(activeController);
+                  } catch (Exception ignored) {
+                    // Completion still must release bridge state and reach the UI.
+                  }
+                  notifyClearFinished(activeController, success);
                 }
-                notifyClearFinished(activeController, success);
               }
+              return null;
             }
-            return null;
           });
       controllerType.getMethod("onCreate", delegateType).invoke(controller, delegate);
       clearController = controller;

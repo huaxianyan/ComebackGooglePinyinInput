@@ -254,7 +254,7 @@ jobs:
             --build-tools "$env:ANDROID_SDK_ROOT\build-tools\36.0.0" `
             --apktool work/tools/apktool.jar
           git add -A -- patches/smali
-          git diff --cached --exit-code -- patches/smali/LocalBackupImportActivity.smali
+          git diff --cached --exit-code -- patches/smali/LocalBackupImportActivity.smali ':(glob)patches/smali/DictionaryOperationsCompat*.smali'
           if ($LASTEXITCODE -ne 0) { throw "Generated dictionary patch Smali is stale" }
 
       - name: Verify comment language

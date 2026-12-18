@@ -39,6 +39,7 @@
 - 发布计划：先等测试剪贴板功能的用户反馈；没有大问题将按 2.2.0 版本准备正式发布（2026-12-16 用户说明）。
 - 用户版本规则已记入 `DECISIONS.md`：未说「正式构建」的构建均为非正式测试构建，沿用版本号；正式构建未指定时默认小版本号加 1，中版本号由用户说明，大版本号由用户要求。
 - 非发布 `workflow_dispatch` 仍会校验当前版本 release notes，下次升版本前需同步补文档。
-- 系统备份/迁移排除目前只有静态门禁，未在真机系统备份通道复测。
+- 系统备份/迁移排除只保留静态门禁，不作为发布阻碍；仅在用户反馈相关问题时再研究（2026-12-18 记入 `DECISIONS.md`）。
 - `directBootAware` 键盘显示与解锁后历史恢复已实测；`KEY_ENTRIES` 非空外部写入路径仍未单独构造测试。
-- 三路审查的非阻断遗留：`AccessPointsOrder`、`InlineAutofillCompat` 仍依赖 try/catch 而非显式解锁守卫；`DictionaryOperationsCompat.java` 与手写 Smali 存在内容漂移风险；`SensitiveClipboardCompat` 仍是手写 Smali；部分生成器对新增匿名内部类的覆盖不完整（本轮未新增匿名类）。
+- 审查发现的源码/Smali 漂移已处理：`DictionaryOperationsCompat`、`SensitiveClipboardCompat` 都纳入生成器并由 Java 源重新生成，旧 `DictionaryOperationsCompat$ControllerDelegate.smali` 已清理；`verify_generated_sources.py` 与字典补丁 CI diff 已覆盖新产物。
+- 其余非阻断遗留：`AccessPointsOrder`、`InlineAutofillCompat` 仍依赖 try/catch 而非显式解锁守卫；部分生成器对新增匿名内部类的覆盖仍不完整（本轮相关类未引入匿名类）。

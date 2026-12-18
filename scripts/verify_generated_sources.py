@@ -33,6 +33,7 @@ JOBS = [
             PKG / "ClipboardHistoryCompat.java",
             PKG / "ClipboardPanelCompat.java",
             PKG / "ClipboardAccessPointHandler.java",
+            PKG / "SensitiveClipboardCompat.java",
         ],
         "output_dir": OUT,
         "classes": [
@@ -46,6 +47,7 @@ JOBS = [
             "ClipboardHistoryCompat",
             "ClipboardPanelCompat",
             "ClipboardAccessPointHandler",
+            "SensitiveClipboardCompat",
         ],
     },
     {
@@ -98,12 +100,14 @@ JOBS = [
             PKG / "DictionaryAutoBackupCompat.java",
             PKG / "DictionaryAutoBackupSettingsCompat.java",
             PKG / "LocalBackupImportActivity.java",
+            PKG / "DictionaryOperationsCompat.java",
         ],
         "output_dir": OUT,
         "classes": [
             "DictionaryAutoBackupCompat",
             "DictionaryAutoBackupSettingsCompat",
             "LocalBackupImportActivity",
+            "DictionaryOperationsCompat",
         ],
     },
 ]

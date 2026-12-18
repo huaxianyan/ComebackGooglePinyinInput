@@ -27,6 +27,7 @@ TARGETS = (
     "DictionaryAutoBackupCompat",
     "DictionaryAutoBackupSettingsCompat",
     "LocalBackupImportActivity",
+    "DictionaryOperationsCompat",
 )
 
 TASK_LISTENER_STUB = """
