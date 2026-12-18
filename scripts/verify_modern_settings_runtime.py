@@ -2095,17 +2095,19 @@ def main() -> int:
         operations_helper = decoded / (
             "smali/com/google/android/inputmethod/pinyin/DictionaryOperationsCompat.smali"
         )
-        operations_delegate = decoded / (
+        operations_handler = decoded / (
             "smali/com/google/android/inputmethod/pinyin/"
-            "DictionaryOperationsCompat$ControllerDelegate.smali"
+            "DictionaryOperationsCompat$1.smali"
         )
         require(
             operations_helper.read_text(encoding="utf-8"),
             (
-                'const-string v0, "android.permission.READ_CONTACTS"',
-                'const-string v1, "import_user_contacts"',
-                "new-instance v1, Lbdz;",
-                "Lbdz;->startClearUserDict()V",
+                '"android.permission.READ_CONTACTS"',
+                '"import_user_contacts"',
+                '"startClearUserDict"',
+                "new-instance",
+                "Lcom/google/android/inputmethod/pinyin/DictionaryOperationsCompat$1;",
+                '"bdz"',
                 "clearInProgress:Z",
                 "pendingClearResult:Ljava/lang/Boolean;",
                 "Ljava/lang/Boolean;->valueOf(Z)Ljava/lang/Boolean;",
@@ -2113,12 +2115,15 @@ def main() -> int:
             "primary-DEX contact and clear bridge",
         )
         require(
-            operations_delegate.read_text(encoding="utf-8"),
+            operations_handler.read_text(encoding="utf-8"),
             (
-                "IDictionarySyncControllerDelegate;",
-                "DictionaryOperationsCompat;->notifyClearFinished(Lbdz;Z)V",
+                "Ljava/lang/reflect/InvocationHandler;",
+                '"onSyncStatusUpdated"',
+                '"onDestroy"',
+                "DictionaryOperationsCompat;->notifyClearStarted()V",
+                "DictionaryOperationsCompat;->notifyClearFinished(Ljava/lang/Object;Z)V",
             ),
-            "primary-DEX clear controller delegate",
+            "primary-DEX clear controller proxy handler",
         )
         legacy_dictionary_fragment = decoded / (
             "smali/com/google/android/apps/inputmethod/pinyin/preference/"
