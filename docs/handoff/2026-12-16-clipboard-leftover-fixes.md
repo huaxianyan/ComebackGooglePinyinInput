@@ -49,4 +49,4 @@
 - 三路只读审查定位的解锁后恢复缺口已修：`SimplifiedTraditionalToggleKeyView` 在 `onPreDraw`、`HeaderMenuBackgroundView` 在 `onDraw` 解锁后惰性绑定偏好并刷新；`SystemAutoThemeCompat.applyOnKeyboardShown` 对普通自动明暗模式也恢复；`PairedPunctuationProcessor` 记录锁屏初始化时的上下文，解锁后首次 `doProcess` 惰性重读配对补全开关。
 - 同步修复：`FloatingKeyboardCompat.applyInsets` 锁屏阶段不写 `cardEnabledKnown` 缓存；`InlineAutofillCompat.isEnabled` 未解锁直接返回 false；剪贴板容量设置对 20/50/100/200 之外的异常值显示前归一化到 50。
 - 重新生成对应 Smali 并补门禁：`verify_clipboard_safety.py` 检查解锁后偏好重绑定、配对补全惰性重读与内联填充守卫；`verify_generated_sources.py` 的简繁开关任务补入 `HeaderMenuBackgroundView.java` 与新产物。全部静态门禁、中文/注释语言检查、Compose 单测、剪贴板专项与词典安全测试通过；隔离测试包完整构建成功并确认新逻辑进入产物，随后清理临时目录。
-- 发布准备尚未执行（等用户明确要求）：`version.properties` 仍为 2.1.14 / 4520432；2.2.0 应在正式准备时升为 4520433，补 `CHANGELOG.md`、`docs/releases/v2.2.0.md`、README，更新 CI 版本码下限，再做正式构建、tag 与 Release。
+- 发布已完成：2026-12-18 将 `version.properties` 升为 2.2.0 / 4520433，补齐 `CHANGELOG.md`、`docs/releases/v2.2.0.md`、README 与校验文件格式，并将 CI 版本码下限更新为 4520432。master 正式构建 run `50310623614` 与 Tag 发布 run `50311897821` 均通过，Tag `v2.2.0` 发布成功。详见 [2.2.0 发布记录](./2026-12-18-release-2.2.0.md)。
