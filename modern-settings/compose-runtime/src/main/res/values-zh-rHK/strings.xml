@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="modern_settings_show_simplified_traditional_header_toggle_title">顯示簡繁切換按鈕</string>
-    <string name="modern_settings_show_simplified_traditional_header_toggle_summary">在語音輸入或收起鍵左側顯示快速切換按鈕</string>
     <string name="modern_settings_inline_autofill_title">內聯自動填入</string>
     <string name="modern_settings_inline_autofill_summary">在鍵盤上方顯示密碼管理員和自動填入建議</string>
     <string name="modern_settings_english_t9_multitap_enabled_title">復古 9 鍵</string>
@@ -51,6 +49,23 @@
     <string name="modern_settings_quick_bar_title">快捷工具列</string>
     <string name="modern_settings_quick_bar_summary">顯示哪些入口，以及先後順序</string>
     <string name="modern_settings_quick_bar_settings_link">快捷工具列設定</string>
+    <string name="modern_settings_quick_bar_simplified_traditional">簡繁切換</string>
+    <string name="modern_settings_quick_bar_pin">置頂 %1$s</string>
+    <string name="modern_settings_quick_bar_unpin">取消置頂 %1$s</string>
+    <string name="modern_settings_quick_bar_pin_dialog_title">置頂第二個入口？</string>
+    <string name="modern_settings_quick_bar_pin_dialog_message">開啟懸浮鍵盤且鍵盤頂部寬度不足時，編輯按鈕會暫時替換排在後面的置頂項，關閉懸浮鍵盤或寬度足夠後恢復顯示。</string>
+    <string name="modern_settings_quick_bar_pin_confirm">置頂</string>
+    <string name="modern_settings_quick_bar_pin_cancel">取消</string>
+    <string name="modern_settings_quick_bar_theme">主題</string>
+    <string name="modern_settings_quick_bar_one_handed">單手模式</string>
+    <string name="modern_settings_quick_bar_one_handed_hint">懸浮鍵盤開啟時不顯示，不受這裡的開關影響</string>
+    <string name="modern_settings_quick_bar_settings">設定</string>
+    <string name="modern_settings_quick_bar_text_editing">文字編輯</string>
+    <string name="modern_settings_quick_bar_floating">懸浮鍵盤</string>
+    <string name="modern_settings_quick_bar_clipboard">剪貼簿</string>
+    <string name="modern_settings_quick_bar_limit">最多同時開啟 %1$d 個</string>
+    <string name="modern_settings_quick_bar_move_up">將 %1$s 上移</string>
+    <string name="modern_settings_quick_bar_move_down">將 %1$s 下移</string>
     <string name="modern_settings_clipboard_title">剪貼簿</string>
     <string name="modern_settings_clipboard_enabled_title">記錄剪貼簿歷史</string>
     <string name="modern_settings_clipboard_retention_title">保留時間</string>

@@ -197,6 +197,7 @@
     <string name="modern_settings_quick_bar_text_editing">Text editing</string>
     <string name="modern_settings_quick_bar_floating">Floating keyboard</string>
     <string name="modern_settings_quick_bar_clipboard">Clipboard</string>
+    <string name="modern_settings_quick_bar_simplified_traditional">Simplified/Traditional Chinese</string>
     <string name="modern_settings_quick_bar_settings_link">Toolbar shortcut settings</string>
     <string name="modern_settings_clipboard_title">Clipboard</string>
     <string name="modern_settings_clipboard_enabled_title">Record clipboard history</string>
@@ -217,6 +218,12 @@
     <string name="modern_settings_quick_bar_limit">Up to %1$d at a time</string>
     <string name="modern_settings_quick_bar_move_up">Move %1$s up</string>
     <string name="modern_settings_quick_bar_move_down">Move %1$s down</string>
+    <string name="modern_settings_quick_bar_pin">Pin %1$s</string>
+    <string name="modern_settings_quick_bar_unpin">Unpin %1$s</string>
+    <string name="modern_settings_quick_bar_pin_dialog_title">Pin second entry?</string>
+    <string name="modern_settings_quick_bar_pin_dialog_message">When the floating keyboard is on and the top bar is too narrow, the edit button temporarily replaces the lower-priority pinned entry. It returns after the floating keyboard is turned off or there is enough room.</string>
+    <string name="modern_settings_quick_bar_pin_confirm">Pin</string>
+    <string name="modern_settings_quick_bar_pin_cancel">Cancel</string>
     <string name="modern_settings_popup_on_keypress_title">Popup on keypress</string>
     <string name="modern_settings_voice_input_title">Show voice input button</string>
     <string name="modern_settings_paired_punctuation_title">Auto-close paired symbols</string>
@@ -272,8 +279,6 @@
     <string name="modern_settings_gesture_auto_commit_title">Auto commit glide input</string>
     <string name="modern_settings_gesture_auto_commit_summary">Commit the current composing text before the next glide input</string>
     <string name="modern_settings_requires_gesture_input">Turn on glide typing to use this setting</string>
-    <string name="modern_settings_show_simplified_traditional_header_toggle_title">Show Simplified/Traditional Chinese switch</string>
-    <string name="modern_settings_show_simplified_traditional_header_toggle_summary">Show a quick switch to the left of the voice input or hide-keyboard button</string>
     <string name="modern_settings_inline_autofill_title">Inline autofill</string>
     <string name="modern_settings_inline_autofill_summary">Show password manager and autofill suggestions above the keyboard</string>
     <string name="modern_settings_show_english_keyboard_title">Show English keyboard</string>

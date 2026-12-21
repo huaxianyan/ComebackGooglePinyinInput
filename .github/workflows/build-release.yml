@@ -263,6 +263,30 @@ jobs:
           python scripts/verify_comment_language.py
           if ($LASTEXITCODE -ne 0) { throw "Comments must be English" }
 
+      - name: Verify reproducible floating keyboard Smali
+        shell: pwsh
+        run: |
+          python scripts/generate_floating_keyboard_smali.py `
+            --android-jar "$env:ANDROID_SDK_ROOT\platforms\android-36\android.jar" `
+            --jdk "$env:JAVA_HOME" `
+            --build-tools "$env:ANDROID_SDK_ROOT\build-tools\36.0.0" `
+            --apktool work/tools/apktool.jar
+          git add -A -- patches/smali
+          git diff --cached --exit-code -- 'patches/smali/FloatingKeyboardCompat*.smali' 'patches/smali/FloatingKeyboardHandle*.smali' 'patches/smali/FloatingKeyboardEditView*.smali' 'patches/smali/FloatingCardShadow*.smali' 'patches/smali/ClipboardDismissAlign*.smali' 'patches/smali/AccessPointsOrder*.smali' 'patches/smali/FloatingAccessPointHandler*.smali' 'patches/smali/SimplifiedTraditionalAccessPointHandler*.smali' 'patches/smali/ClipboardHistoryCompat*.smali' 'patches/smali/ClipboardPanelCompat*.smali' 'patches/smali/ClipboardAccessPointHandler*.smali' 'patches/smali/SensitiveClipboardCompat*.smali'
+          if ($LASTEXITCODE -ne 0) { throw "Generated floating keyboard Smali is stale" }
+
+      - name: Verify reproducible pinned Header Smali
+        shell: pwsh
+        run: |
+          python scripts/generate_simplified_traditional_toggle_smali.py `
+            --android-jar "$env:ANDROID_SDK_ROOT\platforms\android-36\android.jar" `
+            --jdk "$env:JAVA_HOME" `
+            --build-tools "$env:ANDROID_SDK_ROOT\build-tools\36.0.0" `
+            --apktool work/tools/apktool.jar
+          git add -A -- patches/smali
+          git diff --cached --exit-code -- 'patches/smali/SimplifiedTraditionalToggleKeyView*.smali' 'patches/smali/HeaderMenuBackgroundView*.smali'
+          if ($LASTEXITCODE -ne 0) { throw "Generated pinned Header Smali is stale" }
+
       - name: Verify reproducible theme-slot Smali
         shell: pwsh
         run: |

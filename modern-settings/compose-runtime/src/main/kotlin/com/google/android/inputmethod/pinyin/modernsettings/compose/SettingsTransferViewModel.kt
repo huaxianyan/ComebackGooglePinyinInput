@@ -42,7 +42,7 @@ internal class SettingsTransferViewModel(application: Application) : AndroidView
             require(themeFiles.sumOf { it.length() } <= SettingsTransferArchive.MAX_BYTES)
             val themes = themeFiles.associate { file -> file.name to file.readBytes() }
             val data = SettingsTransferData(
-                preferences.all.filterKeys { it in SettingsTransferSchema.keys }.mapValues { requireNotNull(it.value) },
+                preferences.all.filterKeys { it in SettingsTransferSchema.exportKeys }.mapValues { requireNotNull(it.value) },
                 if (backup.contains(DictionarySettingContracts.intervalKey))
                     DictionarySettingContracts.intervalValues[dictionary.intervalIndex] else 0,
                 if (backup.contains(DictionarySettingContracts.retentionKey))

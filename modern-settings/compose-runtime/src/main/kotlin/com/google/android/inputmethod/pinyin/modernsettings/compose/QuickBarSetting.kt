@@ -14,6 +14,9 @@ import android.content.SharedPreferences
 object QuickBarSetting {
     const val PREFERENCES = "floating_keyboard_preferences"
     const val SHORTCUTS_KEY = "shortcuts"
+    const val PINNED_KEY = "pinned"
+    const val LEGACY_PINNED_ID = "access_point_simplified_traditional"
+    const val LEGACY_TOGGLE_KEY = "show_simplified_traditional_header_toggle"
 
     /**
      * How many shortcuts can be on at once.
@@ -22,6 +25,7 @@ object QuickBarSetting {
      * as a row of separate targets; past that they have to be aimed at, so the rest stay off.
      */
     const val MAX_ENABLED = 4
+    const val MAX_PINNED = 2
 
     /** One shortcut. [id] is the access point id the patch side matches against. */
     data class Entry(
@@ -31,6 +35,7 @@ object QuickBarSetting {
         val hintRes: Int? = null,
         /** Fallback for ids this build does not know; stringResource(0) would crash. */
         val label: String? = null,
+        val pinned: Boolean = false,
     )
 
     /**
@@ -49,9 +54,15 @@ object QuickBarSetting {
             R.string.modern_settings_quick_bar_one_handed_hint,
         ),
         Entry("access_point_floating", R.string.modern_settings_quick_bar_floating, false),
-    Entry("access_point_clipboard", R.string.modern_settings_quick_bar_clipboard, false),
+        Entry("access_point_clipboard", R.string.modern_settings_quick_bar_clipboard, false),
         Entry("access_point_textediting", R.string.modern_settings_quick_bar_text_editing, true),
         Entry("access_point_settings", R.string.modern_settings_quick_bar_settings, true),
+        Entry(
+            LEGACY_PINNED_ID,
+            R.string.modern_settings_quick_bar_simplified_traditional,
+            false,
+            pinned = true,
+        ),
     )
 
     fun preferences(context: Context): SharedPreferences =
@@ -67,11 +78,32 @@ object QuickBarSetting {
      *
      * Read-only: callers that change the list persist it themselves.
      */
-    fun entries(context: Context): List<Entry> =
-        resolve(preferences(context).getString(SHORTCUTS_KEY, null), catalog, MAX_ENABLED)
+    fun entries(context: Context): List<Entry> {
+        val preferences = preferences(context)
+        val pinnedRaw = preferences.getString(PINNED_KEY, null)
+        val legacyPinnedEnabled = if (pinnedRaw == null) legacyPinnedEnabled(context) else true
+        return resolve(
+            preferences.getString(SHORTCUTS_KEY, null),
+            catalog,
+            MAX_ENABLED,
+            pinnedRaw,
+            MAX_PINNED,
+            legacyPinnedEnabled,
+        )
+    }
 
     /** Takes the stored string apart into the full list: parse, dedupe, append, clamp. */
-    internal fun resolve(raw: String?, catalog: List<Entry>, limit: Int): List<Entry> {
+    internal fun resolve(
+        raw: String?,
+        catalog: List<Entry>,
+        limit: Int,
+        pinnedRaw: String? = null,
+        pinnedLimit: Int = MAX_PINNED,
+        legacyPinnedEnabled: Boolean = true,
+    ): List<Entry> {
+        val pinnedIds = pinnedRaw?.let { value ->
+            value.split("|").filter { it.isNotEmpty() }.toSet()
+        }
         val stored = if (raw.isNullOrEmpty()) {
             emptyList()
         } else {
@@ -81,27 +113,47 @@ object QuickBarSetting {
                 if (parts.size != 2 || parts[0].isEmpty()) return@mapNotNull null
                 // A duplicate id makes the LazyColumn key clash and crashes the screen.
                 if (!seen.add(parts[0])) return@mapNotNull null
-                // Unknown ids pass through: dropping them would delete a newer build's setting
-                // the moment an older one opens this screen.
+                val enabled = parts[1] == "1"
                 val known = catalog.firstOrNull { it.id == parts[0] }
-                    ?: return@mapNotNull Entry(
-                        id = parts[0],
-                        labelRes = 0,
-                        enabled = parts[1] == "1",
-                        label = parts[0],
-                    )
-                known.copy(enabled = parts[1] == "1")
+                val base = known ?: Entry(
+                    id = parts[0],
+                    labelRes = 0,
+                    enabled = enabled,
+                    label = parts[0],
+                )
+                val pinned = if (pinnedIds != null) {
+                    parts[0] in pinnedIds
+                } else {
+                    known?.pinned == true && legacyPinnedEnabled
+                }
+                base.copy(enabled = enabled, pinned = pinned)
             }
         }
-        val missing = catalog.filter { known -> stored.none { it.id == known.id } }
-        // An entry added in a later build starts off when the bar is already full.
-        var room = limit - stored.count { it.enabled }
-        val appended = missing.map { entry ->
-            val on = entry.enabled && room > 0
-            if (on) room--
-            entry.copy(enabled = on)
+        val missing = catalog.filter { known -> stored.none { it.id == known.id } }.map { entry ->
+            val pinned = pinnedIds == null && entry.pinned && legacyPinnedEnabled
+            entry.copy(pinned = pinned)
         }
-        return clamp(stored + appended, limit)
+        val clampedPins = clampPinned(stored + missing, pinnedLimit)
+        val exclusive = clampedPins.map { entry ->
+            if (entry.pinned) entry.copy(enabled = false) else entry
+        }
+        val limited = clamp(exclusive, limit)
+        if (limit <= 0 || limited.any { it.enabled }) return limited
+        val restoreIndex = limited.indexOfFirst { !it.pinned }
+        if (restoreIndex < 0) return limited
+        return limited.mapIndexed { index, entry ->
+            if (index == restoreIndex) entry.copy(enabled = true) else entry
+        }
+    }
+
+    /** Keeps the first [limit] pinned entries in list order and clears the rest. */
+    internal fun clampPinned(entries: List<Entry>, limit: Int): List<Entry> {
+        var pinned = 0
+        return entries.map { entry ->
+            val keep = entry.pinned && pinned < limit
+            if (keep) pinned++
+            if (keep == entry.pinned) entry else entry.copy(pinned = false)
+        }
     }
 
     /** Switches off the tail past [limit], keeping order. */
@@ -135,19 +187,44 @@ object QuickBarSetting {
      */
     fun normalize(context: Context): List<Entry> {
         val entries = entries(context)
+        val preferences = preferences(context)
         val encoded = encode(entries)
-        if (preferences(context).getString(SHORTCUTS_KEY, null) != encoded) {
-            preferences(context).edit().putString(SHORTCUTS_KEY, encoded).apply()
+        val pinnedEncoded = encodePinned(entries)
+        val editor = preferences.edit()
+        var changed = false
+        if (preferences.getString(SHORTCUTS_KEY, null) != encoded) {
+            editor.putString(SHORTCUTS_KEY, encoded)
+            changed = true
         }
+        if (preferences.getString(PINNED_KEY, null) != pinnedEncoded) {
+            editor.putString(PINNED_KEY, pinnedEncoded)
+            changed = true
+        }
+        if (changed) editor.apply()
         return entries
     }
 
     fun setEntries(context: Context, entries: List<Entry>) {
-        preferences(context).edit().putString(SHORTCUTS_KEY, encode(entries)).apply()
+        preferences(context).edit()
+            .putString(SHORTCUTS_KEY, encode(entries))
+            .putString(PINNED_KEY, encodePinned(entries))
+            .apply()
     }
 
     private fun encode(entries: List<Entry>): String =
         entries.joinToString("|") { "${it.id}:${if (it.enabled) 1 else 0}" }
+
+    private fun encodePinned(entries: List<Entry>): String =
+        entries.filter { it.pinned }.joinToString("|") { it.id }
+
+    private fun legacyPinnedEnabled(context: Context): Boolean {
+        val applicationContext = context.applicationContext ?: context
+        val preferences = applicationContext.getSharedPreferences(
+            "${applicationContext.packageName}_preferences",
+            Context.MODE_PRIVATE,
+        )
+        return preferences.getBoolean(LEGACY_TOGGLE_KEY, true)
+    }
 
     /** Moves one shortcut one place up or down, leaving the rest untouched. */
     fun move(context: Context, id: String, up: Boolean): List<Entry> {
@@ -162,11 +239,33 @@ object QuickBarSetting {
         return entries
     }
 
+    fun canPin(entries: List<Entry>, id: String, limit: Int = MAX_PINNED): Boolean {
+        val entry = entries.firstOrNull { it.id == id } ?: return false
+        if (entry.pinned) return true
+        if (entries.count { it.pinned } >= limit) return false
+        if (entry.enabled && entries.count { it.enabled } <= 1) return false
+        return true
+    }
+
     fun setEnabled(context: Context, id: String, enabled: Boolean): List<Entry> {
         val before = entries(context)
         // Same rule as the screen's greying out, so the two cannot drift apart.
         if (!canToggle(before, id, MAX_ENABLED)) return before
-        val entries = before.map { if (it.id == id) it.copy(enabled = enabled) else it }
+        val entries = before.map {
+            if (it.id == id) it.copy(enabled = enabled, pinned = if (enabled) false else it.pinned) else it
+        }
+        setEntries(context, entries)
+        return entries
+    }
+
+    fun setPinned(context: Context, id: String, pinned: Boolean): List<Entry> {
+        val before = entries(context)
+        val entry = before.firstOrNull { it.id == id } ?: return before
+        if (entry.pinned == pinned) return before
+        if (pinned && !canPin(before, id)) return before
+        val entries = before.map {
+            if (it.id == id) it.copy(pinned = pinned, enabled = if (pinned) false else it.enabled) else it
+        }
         setEntries(context, entries)
         return entries
     }

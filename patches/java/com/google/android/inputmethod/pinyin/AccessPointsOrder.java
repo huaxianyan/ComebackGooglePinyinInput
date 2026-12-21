@@ -3,8 +3,11 @@ package com.google.android.inputmethod.pinyin;
 import android.content.Context;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -18,14 +21,13 @@ public final class AccessPointsOrder {
 
     private static final String PREFERENCES = "floating_keyboard_preferences";
     private static final String SHORTCUTS_KEY = "shortcuts";
+    private static final String PINNED_KEY = "pinned";
+    private static final String LEGACY_TOGGLE_KEY = "show_simplified_traditional_header_toggle";
+    private static final String LEGACY_PINNED_ID = "access_point_simplified_traditional";
 
-    /**
-     * How many shortcuts the toolbar shows at once, matching QuickBarSetting.MAX_ENABLED.
-     *
-     * <p>The bar's own limit is five and it only collapses past that, so a five-entry list is
-     * drawn in full. That is why the clamp lives here and not in the bar.
-     */
+    /** How many shortcuts the toolbar shows at once, matching QuickBarSetting.MAX_ENABLED. */
     private static final int MAX_ENABLED = 4;
+    private static final int MAX_PINNED = 2;
 
     /** Entries the stock app shows before anyone touches the toolbar, in its own order. */
     private static final String[] DEFAULT_ENABLED = {
@@ -43,7 +45,17 @@ public final class AccessPointsOrder {
         "access_point_clipboard",
         "access_point_textediting",
         "access_point_settings",
+        LEGACY_PINNED_ID,
     };
+
+    private static final String[] DEFAULT_PINNED = {
+        LEGACY_PINNED_ID,
+    };
+
+    private static volatile List<String> pinnedSnapshot = Collections.emptyList();
+    private static volatile Map<String, Object> availableEntries = Collections.emptyMap();
+    private static volatile Map<String, Object> registeredEntries = Collections.emptyMap();
+    private static volatile boolean availablePublished;
 
     private AccessPointsOrder() {
     }
@@ -52,10 +64,16 @@ public final class AccessPointsOrder {
     private static final class Entry {
         final String id;
         boolean enabled;
+        boolean pinned;
 
         Entry(String id, boolean enabled) {
+            this(id, enabled, false);
+        }
+
+        Entry(String id, boolean enabled, boolean pinned) {
             this.id = id;
             this.enabled = enabled;
+            this.pinned = pinned;
         }
     }
 
@@ -71,11 +89,31 @@ public final class AccessPointsOrder {
      * they are placed after the configured ones and can therefore be pushed past the limit.
      */
     public static void apply(Context context, List ids) {
-        if (context == null || ids == null || ids.isEmpty()) return;
+        if (context == null || ids == null) return;
         try {
+            Map<String, Object> available = new HashMap<String, Object>();
+            for (Object item : ids) {
+                String id = idOf(item);
+                if (id != null) available.put(id, item);
+            }
+            availableEntries = Collections.unmodifiableMap(available);
+            availablePublished = true;
+            if (!SimplifiedTraditionalToggleKeyView.hasActiveHeader()) {
+                for (int i = ids.size() - 1; i >= 0; i--) {
+                    if (LEGACY_PINNED_ID.equals(idOf(ids.get(i)))) ids.remove(i);
+                }
+            }
+
+            List<Entry> entries = normalize(context);
+            publishPinned(entries);
+            if (ids.isEmpty()) {
+                SimplifiedTraditionalToggleKeyView.refreshAllPins();
+                return;
+            }
+
             List<String> enabled = new ArrayList<String>();
             Set<String> disabled = new HashSet<String>();
-            for (Entry entry : normalize(context)) {
+            for (Entry entry : entries) {
                 if (entry.enabled) {
                     enabled.add(entry.id);
                 } else {
@@ -84,6 +122,7 @@ public final class AccessPointsOrder {
             }
             if (enabled.isEmpty()) {
                 android.util.Log.i("AccessPointsOrder", "every shortcut is off, leaving the bar alone");
+                SimplifiedTraditionalToggleKeyView.refreshAllPins();
                 return;
             }
 
@@ -108,9 +147,56 @@ public final class AccessPointsOrder {
             ids.clear();
             ids.addAll(ordered);
             while (ids.size() > MAX_ENABLED) ids.remove(ids.size() - 1);
+            SimplifiedTraditionalToggleKeyView.refreshAllPins();
         } catch (Throwable error) {
             android.util.Log.i("AccessPointsOrder", "layout skipped: " + error);
         }
+    }
+
+    /** Ordered pinned ids for the current header layout. */
+    public static List<String> currentPinnedIds() {
+        return pinnedSnapshot;
+    }
+
+    /** Records registered native entry metadata before the first render publishes availability. */
+    public static void registerEntry(Object item) {
+        if (item == null) return;
+        try {
+            String id = idOf(item);
+            if (id == null) return;
+            Map<String, Object> copy = new HashMap<String, Object>(registeredEntries);
+            copy.put(id, item);
+            registeredEntries = Collections.unmodifiableMap(copy);
+        } catch (Throwable error) {
+            android.util.Log.i("AccessPointsOrder", "entry registration skipped: " + error);
+        }
+    }
+
+    /** Native access point entry metadata for [id], or null when unavailable right now. */
+    public static Object currentEntry(String id) {
+        if (id == null) return null;
+        Object entry = availableEntries.get(id);
+        if (entry == null && !availablePublished) entry = registeredEntries.get(id);
+        return entry;
+    }
+
+    /** Re-reads pinned preferences after a settings change and refreshes visible headers. */
+    public static void refreshHeaderPins(Context context) {
+        if (context == null) return;
+        try {
+            publishPinned(normalize(context));
+        } catch (Throwable error) {
+            android.util.Log.i("AccessPointsOrder", "pinned refresh failed: " + error);
+        }
+        SimplifiedTraditionalToggleKeyView.refreshAllPins();
+    }
+
+    private static void publishPinned(List<Entry> entries) {
+        List<String> ids = new ArrayList<String>();
+        for (Entry entry : entries) {
+            if (entry.pinned) ids.add(entry.id);
+        }
+        pinnedSnapshot = Collections.unmodifiableList(ids);
     }
 
     /**
@@ -138,7 +224,7 @@ public final class AccessPointsOrder {
     public static void normalizeNow(Context context) {
         if (context == null) return;
         try {
-            normalize(context);
+            publishPinned(normalize(context));
         } catch (Throwable error) {
             android.util.Log.i("AccessPointsOrder", "start-up normalization failed: " + error);
         }
@@ -152,16 +238,39 @@ public final class AccessPointsOrder {
      */
     private static List<Entry> normalize(Context context) {
         String raw = readShortcuts(context);
+        String pinnedRaw = readPinned(context);
+        boolean legacyPinnedEnabled = pinnedRaw == null ? readLegacyToggle(context) : true;
+        Set<String> pinnedIds = pinnedRaw == null ? null : parsePinned(pinnedRaw);
         List<Entry> entries = new ArrayList<Entry>();
 
         // Unknown ids are kept as they are: dropping them would delete a newer build's setting
         // the moment an older one starts, and the user would lose it for good.
         for (Entry stored : parse(raw)) {
             if (indexOf(entries, stored.id) >= 0) continue;
-            entries.add(stored);
+            boolean pinned = pinnedIds != null
+                    ? pinnedIds.contains(stored.id)
+                    : isDefaultPinned(stored.id) && legacyPinnedEnabled;
+            entries.add(new Entry(stored.id, stored.enabled, pinned));
         }
         for (String id : KNOWN_IDS) {
-            if (indexOf(entries, id) < 0) entries.add(new Entry(id, isDefaultOn(id)));
+            if (indexOf(entries, id) >= 0) continue;
+            boolean pinned = pinnedIds == null
+                    && isDefaultPinned(id)
+                    && legacyPinnedEnabled;
+            entries.add(new Entry(id, isDefaultOn(id), pinned));
+        }
+
+        int pinnedCount = 0;
+        for (Entry entry : entries) {
+            if (!entry.pinned) continue;
+            if (pinnedCount < MAX_PINNED) {
+                pinnedCount++;
+            } else {
+                entry.pinned = false;
+            }
+        }
+        for (Entry entry : entries) {
+            if (entry.pinned) entry.enabled = false;
         }
 
         // Only the tail loses its place; the stored order is the user's own.
@@ -174,9 +283,18 @@ public final class AccessPointsOrder {
                 entry.enabled = false;
             }
         }
+        if (on == 0) {
+            for (Entry entry : entries) {
+                if (entry.pinned) continue;
+                entry.enabled = true;
+                break;
+            }
+        }
 
         String encoded = encode(entries);
+        String pinnedEncoded = encodePinned(entries);
         if (!encoded.equals(raw)) writeShortcuts(context, encoded);
+        if (!pinnedEncoded.equals(pinnedRaw)) writePinned(context, pinnedEncoded);
         return entries;
     }
 
@@ -194,6 +312,15 @@ public final class AccessPointsOrder {
         return entries;
     }
 
+    private static Set<String> parsePinned(String raw) {
+        Set<String> ids = new HashSet<String>();
+        if (raw == null || raw.isEmpty()) return ids;
+        for (String id : raw.split("\\|")) {
+            if (!id.isEmpty()) ids.add(id);
+        }
+        return ids;
+    }
+
     private static String encode(List<Entry> entries) {
         StringBuilder builder = new StringBuilder();
         for (Entry entry : entries) {
@@ -203,8 +330,25 @@ public final class AccessPointsOrder {
         return builder.toString();
     }
 
+    private static String encodePinned(List<Entry> entries) {
+        StringBuilder builder = new StringBuilder();
+        for (Entry entry : entries) {
+            if (!entry.pinned) continue;
+            if (builder.length() > 0) builder.append('|');
+            builder.append(entry.id);
+        }
+        return builder.toString();
+    }
+
     private static boolean isDefaultOn(String id) {
         for (String id2 : DEFAULT_ENABLED) {
+            if (id2.equals(id)) return true;
+        }
+        return false;
+    }
+
+    private static boolean isDefaultPinned(String id) {
+        for (String id2 : DEFAULT_PINNED) {
             if (id2.equals(id)) return true;
         }
         return false;
@@ -228,6 +372,17 @@ public final class AccessPointsOrder {
         }
     }
 
+    private static void writePinned(Context context, String encoded) {
+        try {
+            context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
+                    .edit()
+                    .putString(PINNED_KEY, encoded)
+                    .apply();
+        } catch (Throwable error) {
+            android.util.Log.i("AccessPointsOrder", "pinned preferences unwritable: " + error);
+        }
+    }
+
     private static String readShortcuts(Context context) {
         try {
             return context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
@@ -238,4 +393,24 @@ public final class AccessPointsOrder {
         }
     }
 
+    private static String readPinned(Context context) {
+        try {
+            return context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
+                    .getString(PINNED_KEY, null);
+        } catch (Throwable error) {
+            android.util.Log.i("AccessPointsOrder", "pinned preferences unreadable: " + error);
+            return null;
+        }
+    }
+
+    static boolean readLegacyToggle(Context context) {
+        try {
+            return context.getSharedPreferences(
+                            context.getPackageName() + "_preferences",
+                            Context.MODE_PRIVATE)
+                    .getBoolean(LEGACY_TOGGLE_KEY, true);
+        } catch (Throwable error) {
+            return true;
+        }
+    }
 }

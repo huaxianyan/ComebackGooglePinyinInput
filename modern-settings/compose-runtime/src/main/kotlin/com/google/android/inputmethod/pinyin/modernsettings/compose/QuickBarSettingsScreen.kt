@@ -10,23 +10,29 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconToggleButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -41,6 +47,7 @@ import androidx.compose.ui.unit.dp
 internal fun QuickBarSettingsScreen(onNavigateBack: () -> Unit) {
     val context = LocalContext.current
     var entries by remember { mutableStateOf(QuickBarSetting.entries(context)) }
+    var pendingPinId by rememberSaveable { mutableStateOf<String?>(null) }
     // Clamp a list written by an older build so the keyboard reads the same one next time.
     LaunchedEffect(Unit) {
         entries = QuickBarSetting.normalize(context)
@@ -109,6 +116,40 @@ internal fun QuickBarSettingsScreen(onNavigateBack: () -> Unit) {
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             val index = entries.indexOfFirst { it.id == entry.id }
+                            val canPin = entry.pinned || QuickBarSetting.canPin(entries, entry.id)
+                            IconToggleButton(
+                                checked = entry.pinned,
+                                onCheckedChange = { checked ->
+                                    when {
+                                        entry.pinned || !checked -> {
+                                            entries = QuickBarSetting.setPinned(context, entry.id, false)
+                                        }
+                                        entries.count { it.pinned } == QuickBarSetting.MAX_PINNED - 1 ->
+                                            pendingPinId = entry.id
+                                        else -> {
+                                            entries = QuickBarSetting.setPinned(context, entry.id, true)
+                                        }
+                                    }
+                                },
+                                enabled = canPin,
+                            ) {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_quick_bar_pin),
+                                    contentDescription = stringResource(
+                                        if (entry.pinned) {
+                                            R.string.modern_settings_quick_bar_unpin
+                                        } else {
+                                            R.string.modern_settings_quick_bar_pin
+                                        },
+                                        label,
+                                    ),
+                                    tint = if (entry.pinned) {
+                                        MaterialTheme.colorScheme.primary
+                                    } else {
+                                        LocalContentColor.current
+                                    },
+                                )
+                            }
                             IconButton(
                                 onClick = {
                                     entries = QuickBarSetting.move(context, entry.id, up = true)
@@ -143,5 +184,27 @@ internal fun QuickBarSettingsScreen(onNavigateBack: () -> Unit) {
                 )
             }
         }
+    }
+    pendingPinId?.let { id ->
+        AlertDialog(
+            onDismissRequest = { pendingPinId = null },
+            title = { Text(stringResource(R.string.modern_settings_quick_bar_pin_dialog_title)) },
+            text = { Text(stringResource(R.string.modern_settings_quick_bar_pin_dialog_message)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        entries = QuickBarSetting.setPinned(context, id, true)
+                        pendingPinId = null
+                    },
+                ) {
+                    Text(stringResource(R.string.modern_settings_quick_bar_pin_confirm))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingPinId = null }) {
+                    Text(stringResource(R.string.modern_settings_quick_bar_pin_cancel))
+                }
+            },
+        )
     }
 }

@@ -29,6 +29,30 @@ public class SoftKeyView extends FrameLayout {
 }
 """
 
+PINNED_ACCESS_POINTS_STUB = """package com.google.android.apps.inputmethod.libs.framework.keyboard.widget;
+import android.view.View;
+import android.view.ViewGroup;
+public class AccessPointsBar extends android.widget.LinearLayout {
+    public AccessPointsBar(android.content.Context context, android.util.AttributeSet attrs) {
+        super(context, attrs);
+    }
+    public View compatCreatePinnedView(ViewGroup parent, Object entry) { return null; }
+    public void compatBindPinnedView(View view) {}
+    public boolean compatHasSoftKeyViewListener() { return false; }
+}
+"""
+
+ACCESS_POINTS_ORDER_STUB = """package com.google.android.inputmethod.pinyin;
+import android.content.Context;
+import java.util.List;
+public final class AccessPointsOrder {
+    public static List<String> currentPinnedIds() { return null; }
+    public static Object currentEntry(String id) { return null; }
+    public static void refreshHeaderPins(Context context) {}
+    static boolean readLegacyToggle(Context context) { return true; }
+}
+"""
+
 
 def main() -> int:
     parser = argparse.ArgumentParser()
@@ -53,27 +77,30 @@ def main() -> int:
     env["PATH"] = str(jdk / "bin") + os.pathsep + env.get("PATH", "")
     with tempfile.TemporaryDirectory(prefix="sc-tc-toggle-smali-") as temporary:
         root = Path(temporary)
-        stub = root / (
-            "src/com/google/android/apps/inputmethod/libs/framework/keyboard/SoftKeyView.java"
-        )
-        stub.parent.mkdir(parents=True)
-        stub.write_text(STUB, encoding="utf-8")
+        stubs = []
+        for relative, text in (
+            ("com/google/android/apps/inputmethod/libs/framework/keyboard/SoftKeyView.java", STUB),
+            ("com/google/android/apps/inputmethod/libs/framework/keyboard/widget/AccessPointsBar.java", PINNED_ACCESS_POINTS_STUB),
+            ("com/google/android/inputmethod/pinyin/AccessPointsOrder.java", ACCESS_POINTS_ORDER_STUB),
+        ):
+            stub = root / "src" / relative
+            stub.parent.mkdir(parents=True, exist_ok=True)
+            stub.write_text(text, encoding="utf-8")
+            stubs.append(str(stub))
         classes = root / "classes"
         dex = root / "dex"
         decoded = root / "decoded"
         classes.mkdir()
         dex.mkdir()
         subprocess.run(
-            [str(javac), "-source", "7", "-target", "7", "-bootclasspath",
-             str(android_jar), "-d", str(classes), str(stub), str(SOURCE), str(SOURCE.with_name("HeaderMenuBackgroundView.java"))],
+            [str(javac), "-source", "7", "-target", "7", "-encoding", "UTF-8",
+             "-bootclasspath", str(android_jar), "-d", str(classes), *stubs,
+             str(SOURCE), str(SOURCE.with_name("HeaderMenuBackgroundView.java"))],
             check=True, env=env,
         )
         compiled = root / "toggle.jar"
         subprocess.run(
-            [str(jar), "cf", str(compiled), "-C", str(classes),
-             "com/google/android/inputmethod/pinyin/SimplifiedTraditionalToggleKeyView.class",
-             "-C", str(classes),
-             "com/google/android/inputmethod/pinyin/HeaderMenuBackgroundView.class"],
+            [str(jar), "cf", str(compiled), "-C", str(classes), "."],
             check=True, env=env,
         )
         subprocess.run(
@@ -89,18 +116,23 @@ def main() -> int:
              str(tiny_apk), "-o", str(decoded)],
             check=True, env=env,
         )
-        generated = decoded / (
-            "smali/com/google/android/inputmethod/pinyin/"
-            "SimplifiedTraditionalToggleKeyView.smali"
-        )
-        if not generated.is_file():
-            raise FileNotFoundError(generated)
-        OUTPUT.write_bytes(generated.read_bytes())
-        OUTPUT.with_name("HeaderMenuBackgroundView.smali").write_bytes(
-            generated.with_name("HeaderMenuBackgroundView.smali").read_bytes()
-        )
+        package_dir = decoded / "smali/com/google/android/inputmethod/pinyin"
+        generated = []
+        for prefix in ("SimplifiedTraditionalToggleKeyView", "HeaderMenuBackgroundView"):
+            generated.extend(sorted(package_dir.glob(f"{prefix}*.smali")))
+        if not generated:
+            raise FileNotFoundError(package_dir)
+        output_names = {path.name for path in generated}
+        for prefix in ("SimplifiedTraditionalToggleKeyView", "HeaderMenuBackgroundView"):
+            for stale in OUTPUT.parent.glob(f"{prefix}*.smali"):
+                if stale.name not in output_names:
+                    stale.unlink()
+        for source in generated:
+            target = OUTPUT.parent / source.name
+            target.write_bytes(source.read_bytes())
+            print(f"Generated {target}")
 
-    print(f"Generated {OUTPUT}")
+    return 0
     return 0
 
 

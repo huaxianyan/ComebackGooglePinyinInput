@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify the native Simplified/Traditional Chinese Header shortcut contract."""
+"""Verify the Chinese Header pinned-entry contract."""
 
 from __future__ import annotations
 
@@ -15,6 +15,15 @@ CHINESE_KEYBOARDS = (
     "keyboard_zh_cn_pinyin_9key.xml",
     "keyboard_zh_cn_stroke.xml",
 )
+PIN_STRINGS = (
+    "modern_settings_quick_bar_simplified_traditional",
+    "modern_settings_quick_bar_pin",
+    "modern_settings_quick_bar_unpin",
+    "modern_settings_quick_bar_pin_dialog_title",
+    "modern_settings_quick_bar_pin_dialog_message",
+    "modern_settings_quick_bar_pin_confirm",
+    "modern_settings_quick_bar_pin_cancel",
+)
 
 
 def require_all(text: str, values: tuple[str, ...], label: str) -> None:
@@ -23,11 +32,10 @@ def require_all(text: str, values: tuple[str, ...], label: str) -> None:
         raise RuntimeError(f"{label} is incomplete: {missing}")
 
 
-def require_regex(text: str, patterns: tuple[str, ...], label: str) -> None:
-    """按正则匹配。用于跨行、缩进会变的位置，避免格式化改动导致误报。"""
-    missing = [pattern for pattern in patterns if re.search(pattern, text) is None]
-    if missing:
-        raise RuntimeError(f"{label} is incomplete: {missing}")
+def require_none(text: str, values: tuple[str, ...], label: str) -> None:
+    present = [value for value in values if value in text]
+    if present:
+        raise RuntimeError(f"{label} still contains removed items: {present}")
 
 
 def verify_sources() -> None:
@@ -36,52 +44,149 @@ def verify_sources() -> None:
         "SimplifiedTraditionalToggleKeyView.java"
     )).read_text(encoding="utf-8")
     require_all(view, (
-        "PreferenceManager.getDefaultSharedPreferences(getContext())",
-        "isUserUnlocked()",
-        "registerOnSharedPreferenceChangeListener(this)",
-        "unregisterOnSharedPreferenceChangeListener(this)",
-        "preferences.getBoolean(PREFERENCE_KEY, true)",
-        "implements SharedPreferences.OnSharedPreferenceChangeListener,",
-        "ViewTreeObserver.OnPreDrawListener",
+        "isUserLocked(getContext())",
+        'PREFERENCES = "floating_keyboard_preferences"',
+        'SHORTCUTS_KEY = "shortcuts"',
+        'PINNED_KEY = "pinned"',
+        'LEGACY_PINNED_ID = "access_point_simplified_traditional"',
+        'ICON_TAG = ".icon"',
+        'EDIT_ENTRY_TAG = "floating_edit_entry"',
+        "bindNativeHeaderLabel(label, iconAlpha)",
+        "private void applyNativeHeaderLabelState(boolean pinned)",
+        "applyNativeHeaderLabelState(isLegacyEntryPinned())",
+        "applyNativeHeaderLabelState(available.contains(LEGACY_PINNED_ID))",
+        "isLegacyEntryPinned()",
+        "nativeHeaderLabel.setAlpha(pinned ? nativeHeaderLabelAlpha / 255.0f : 1.0f)",
+        "syncPinnedHeaderStyles(slots)",
+        'ICON_TAG.equals(view.getTag())',
         '"key_pos_header_access_points_menu"',
         '"key_pos_header_lang_1"',
         '"key_pos_header_lang_2"',
         'ACCESS_POINTS_OVERLAY_ID = "access_points_overlay_view"',
         'VOICE_SLOT_ID = "key_pos_header_voice"',
-        "accessPointsOverlay.getVisibility() != View.VISIBLE",
-        "voice.getParent() != rightSlots",
-        "voiceRect.left - shortcutWidth >= occupiedRight",
+        "AccessPointsOrder.currentPinnedIds()",
+        "AccessPointsOrder.currentEntry(id)",
+        "AccessPointsOrder.refreshHeaderPins(getContext())",
+        "bar.compatCreatePinnedView(slots, entry)",
+        "bar.compatBindPinnedView(view)",
+        "geometryHidden.add(lowestVisiblePin)",
+        "geometryHiddenEdit = true",
+        "visiblePins >= 2",
+        "isOverlayVisible(slots)",
         "root.offsetDescendantRectToMyCoords(descendant, rect)",
-        "super.setVisibility(preferenceHidden || geometryHidden ? View.GONE : visibility)",
-    ), "preference- and geometry-aware native key View")
-    # This declaration wraps in source, so match it by pattern rather than literally.
-    require_regex(
-        view,
-        (rf'PREFERENCE_KEY\s*=\s*"{PREF_KEY}"',),
-        "preference key declaration",
-    )
+        "registerOnSharedPreferenceChangeListener(this)",
+        "unregisterOnSharedPreferenceChangeListener(this)",
+        "implements SharedPreferences.OnSharedPreferenceChangeListener,",
+        "ViewTreeObserver.OnPreDrawListener",
+        "refreshAllPins()",
+        "hasActiveHeader()",
+        "toggleFromAccessPoint()",
+        "for (int i = copy.size() - 1; i >= 0; i--)",
+        "view.performClick()",
+        "bindAccessPointEntry(View root, String entryId)",
+        "removeToolbarLabel(host, labelId)",
+        "syncToolbarLabels()",
+        "scheduleRefresh()",
+        "private boolean attaching;",
+        "private boolean extrasBound;",
+        "ensureHeaderIds()",
+        "bar.compatHasSoftKeyViewListener()",
+        "if (!isAttachedToWindow()) return;",
+    ), "pinned Header View")
     for forbidden in (
-        "commitText(", "enable_sc_tc_conversion", ".edit()",
+        "commitText(", "enable_sc_tc_conversion", ".edit()", "EXTRA_TAG_PREFIX",
         "getLocationOnScreen", "getGlobalVisibleRect", "getRootView()",
+        "PreferenceManager.getDefaultSharedPreferences",
     ):
         if forbidden in view:
-            raise RuntimeError(f"shortcut View bypasses the native state machine: {forbidden}")
+            raise RuntimeError(f"pinned Header View bypasses checked state rules: {forbidden}")
+
+    order = (ROOT / (
+        "patches/java/com/google/android/inputmethod/pinyin/AccessPointsOrder.java"
+    )).read_text(encoding="utf-8")
+    require_all(order, (
+        'PREFERENCES = "floating_keyboard_preferences"',
+        'SHORTCUTS_KEY = "shortcuts"',
+        'PINNED_KEY = "pinned"',
+        f'LEGACY_TOGGLE_KEY = "{PREF_KEY}"',
+        'LEGACY_PINNED_ID = "access_point_simplified_traditional"',
+        "MAX_PINNED = 2",
+        "currentPinnedIds()",
+        "currentEntry(String id)",
+        "refreshHeaderPins(Context context)",
+        "readLegacyToggle",
+        "getBoolean(LEGACY_TOGGLE_KEY, true)",
+        "SimplifiedTraditionalToggleKeyView.refreshAllPins()",
+        "encodePinned(entries)",
+        "registerEntry(Object item)",
+        "availablePublished",
+        "registeredEntries",
+        "pinnedIds == null",
+    ), "native pinned preference ordering")
+
+    handler = (ROOT / (
+        "patches/java/com/google/android/inputmethod/pinyin/"
+        "SimplifiedTraditionalAccessPointHandler.java"
+    )).read_text(encoding="utf-8")
+    require_all(handler, (
+        'STRING_ID = "id_access_point_simplified_traditional"',
+        "manager.a(instance)",
+        "if (!SimplifiedTraditionalToggleKeyView.toggleFromAccessPoint()) return false;",
+        "manager.collapseAccessPoints()",
+        "launchFeature",
+        "closeFeature",
+    ), "simplified/traditional access point handler")
+    access_patches = (ROOT / "scripts/access_point_patches.py").read_text(encoding="utf-8")
+    require_all(access_patches, (
+        "SimplifiedTraditionalAccessPoint",
+        "id_access_point_simplified_traditional",
+        "ic_access_point_simplified_traditional",
+        "apply_simplified_traditional_access_point",
+    ), "simplified/traditional access point resources")
+    access_points = (ROOT / "scripts/access_point_patches.py").read_text(encoding="utf-8")
+    require_all(access_points, (
+        "_bind_simplified_traditional_toolbar_label(decoded)",
+        "SimplifiedTraditionalToggleKeyView;->bindAccessPointEntry(",
+        "Landroid/view/View;Ljava/lang/String;)V",
+    ), "simplified/traditional toolbar label hook")
+    apply_patches = (ROOT / "scripts/apply_patches.py").read_text(encoding="utf-8")
+    require_all(apply_patches, (
+        "SimplifiedTraditionalAccessPointHandler;->register",
+        "apply_simplified_traditional_access_point(decoded)",
+    ), "simplified/traditional access point wiring")
+    order_source = (ROOT / (
+        "patches/java/com/google/android/inputmethod/pinyin/AccessPointsOrder.java"
+    )).read_text(encoding="utf-8")
+    require_all(order_source, (
+        "SimplifiedTraditionalToggleKeyView.hasActiveHeader()",
+        "ids.remove(i)",
+        'LEGACY_PINNED_ID = "access_point_simplified_traditional"',
+    ), "simplified/traditional toolbar availability")
 
     smali = (ROOT / "patches/smali/SimplifiedTraditionalToggleKeyView.smali").read_text(
         encoding="utf-8"
     )
     require_all(smali, (
-        f'.field public static final PREFERENCE_KEY:Ljava/lang/String; = "{PREF_KEY}"',
-        "PreferenceManager;->getDefaultSharedPreferences",
         "UserManager;->isUserUnlocked()Z",
         "SharedPreferences;->registerOnSharedPreferenceChangeListener",
         "SharedPreferences;->unregisterOnSharedPreferenceChangeListener",
-        "SharedPreferences;->getBoolean(Ljava/lang/String;Z)Z",
         "ViewTreeObserver;->addOnPreDrawListener",
         "ViewTreeObserver;->removeOnPreDrawListener",
         "ViewGroup;->offsetDescendantRectToMyCoords",
-        "SoftKeyView;->setVisibility(I)V",
-    ), "generated shortcut View Smali")
+        "AccessPointsOrder;->currentPinnedIds",
+        "AccessPointsOrder;->currentEntry",
+        "AccessPointsOrder;->refreshHeaderPins",
+        "AccessPointsBar;->compatCreatePinnedView",
+        "AccessPointsBar;->compatBindPinnedView",
+        "AccessPointsBar;->compatHasSoftKeyViewListener",
+    ), "generated pinned Header View Smali")
+    order_smali = (ROOT / "patches/smali/AccessPointsOrder.smali").read_text(encoding="utf-8")
+    require_all(order_smali, (
+        "SimplifiedTraditionalToggleKeyView;->refreshAllPins()V",
+        ".method public static currentPinnedIds()Ljava/util/List;",
+        ".method public static currentEntry(Ljava/lang/String;)Ljava/lang/Object;",
+        ".method public static refreshHeaderPins(Landroid/content/Context;)V",
+    ), "generated AccessPointsOrder Smali")
 
     softkeys = (ROOT / (
         "patches/res/xml/softkeys_header_simplified_traditional_toggle.xml"
@@ -124,25 +229,145 @@ def verify_sources() -> None:
         'android:id="@id/key_pos_header_voice"',
     ), "Chinese idle Header layout")
 
+    for resource in (ROOT / "patches/res").glob(
+        "values*/simplified_traditional_header_toggle.xml"
+    ):
+        text = resource.read_text(encoding="utf-8")
+        require_none(text, (
+            "pref_key_show_simplified_traditional_header_toggle",
+            "pref_def_value_show_simplified_traditional_header_toggle",
+            "setting_show_simplified_traditional_header_toggle_title",
+            "setting_show_simplified_traditional_header_toggle_summary",
+        ), str(resource.relative_to(ROOT)))
+
+    patches = (ROOT / "scripts/access_point_patches.py").read_text(encoding="utf-8")
+    require_all(patches, (
+        "def apply_pinned_access_points",
+        "compatCreatePinnedView",
+        "compatBindPinnedView",
+        "compatHasSoftKeyViewListener",
+        "list binding anchor appears",
+    ), "AccessPointsBar bridge patch")
+
+
+def verify_compose() -> None:
+    root = ROOT / "modern-settings/compose-runtime/src/main"
+    kotlin = root / "kotlin/com/google/android/inputmethod/pinyin/modernsettings/compose"
+    setting = (kotlin / "QuickBarSetting.kt").read_text(encoding="utf-8")
+    require_all(setting, (
+        'PINNED_KEY = "pinned"',
+        f'LEGACY_TOGGLE_KEY = "{PREF_KEY}"',
+        "MAX_PINNED = 2",
+        'LEGACY_PINNED_ID = "access_point_simplified_traditional"',
+        "fun setPinned(",
+        "fun canPin(",
+        "clampPinned(",
+        "getBoolean(LEGACY_TOGGLE_KEY, true)",
+    ), "Compose pinned preference model")
+
+    screen = (kotlin / "QuickBarSettingsScreen.kt").read_text(encoding="utf-8")
+    require_all(screen, (
+        "R.drawable.ic_quick_bar_pin",
+        "AlertDialog(",
+        "modern_settings_quick_bar_pin_dialog_title",
+        "modern_settings_quick_bar_pin_dialog_message",
+        "modern_settings_quick_bar_pin_confirm",
+        "modern_settings_quick_bar_pin_cancel",
+        "QuickBarSetting.canPin(entries, entry.id)",
+        "QuickBarSetting.setPinned(context, entry.id, true)",
+        "QuickBarSetting.setPinned(context, entry.id, false)",
+    ), "Compose QuickBar pin controls")
+    if not (root / "res/drawable/ic_quick_bar_pin.xml").is_file():
+        raise RuntimeError("Compose pin drawable is missing")
+
+    removed = (
+        "showSimplifiedTraditionalHeaderToggle",
+        "modern_settings_show_simplified_traditional_header_toggle_title",
+        "modern_settings_show_simplified_traditional_header_toggle_summary",
+    )
+    for name in (
+        "KeyboardSettingsScreens.kt",
+        "BooleanSettingContracts.kt",
+        "LegacySettingsRepository.kt",
+    ):
+        require_none((kotlin / name).read_text(encoding="utf-8"), removed, name)
+
+    default_strings = ElementTree.parse(root / "res/values/strings.xml").getroot()
+    default_placeholders = {
+        node.get("name"): sorted(set(re.findall(r"%(?:\d+\$)?[a-zA-Z]", node.text or "")))
+        for node in default_strings.findall("string")
+    }
+    quick_bar_hant_keys = (
+        "modern_settings_quick_bar_theme",
+        "modern_settings_quick_bar_one_handed",
+        "modern_settings_quick_bar_one_handed_hint",
+        "modern_settings_quick_bar_settings",
+        "modern_settings_quick_bar_text_editing",
+        "modern_settings_quick_bar_floating",
+        "modern_settings_quick_bar_clipboard",
+        "modern_settings_quick_bar_limit",
+        "modern_settings_quick_bar_move_up",
+        "modern_settings_quick_bar_move_down",
+    )
+    archive = (kotlin / "SettingsTransferArchive.kt").read_text(encoding="utf-8")
+    require_all(archive, (
+        "private val retiredBooleans = setOf(QuickBarSetting.LEGACY_TOGGLE_KEY)",
+        "val exportKeys: Set<String> = activeKeys",
+        "val keys: Set<String> = activeKeys + retiredBooleans",
+    ), "SettingsTransfer legacy key acceptance")
+    transfer = (kotlin / "SettingsTransferViewModel.kt").read_text(encoding="utf-8")
+    require_all(transfer, (
+        "preferences.all.filterKeys { it in SettingsTransferSchema.exportKeys }",
+    ), "SettingsTransfer export key filtering")
+
+    for qualifier in ("values", "values-zh", "values-zh-rHK", "values-zh-rTW"):
+        strings = (root / "res" / qualifier / "strings.xml").read_text(encoding="utf-8")
+        for key in PIN_STRINGS:
+            if f'name="{key}"' not in strings:
+                raise RuntimeError(f"missing {key} in {qualifier}/strings.xml")
+        if qualifier in ("values-zh-rHK", "values-zh-rTW"):
+            for key in quick_bar_hant_keys:
+                if f'name="{key}"' not in strings:
+                    raise RuntimeError(f"missing {key} in {qualifier}/strings.xml")
+        parsed = ElementTree.fromstring(strings)
+        for node in parsed.findall("string"):
+            key = node.get("name")
+            if key not in default_placeholders:
+                continue
+            actual = sorted(set(re.findall(r"%(?:\d+\$)?[a-zA-Z]", node.text or "")))
+            if actual != default_placeholders[key]:
+                raise RuntimeError(
+                    f"{qualifier}/strings.xml {key} placeholders {actual} != {default_placeholders[key]}"
+                )
+        require_none(
+            strings,
+            (
+                "modern_settings_show_simplified_traditional_header_toggle_title",
+                "modern_settings_show_simplified_traditional_header_toggle_summary",
+            ),
+            f"{qualifier}/strings.xml",
+        )
+
 
 def verify_decoded(decoded: Path) -> None:
     resources = decoded / "res"
     setting = (resources / "xml/setting_keyboard.xml").read_text(encoding="utf-8")
-    voice = setting.index('android:key="@string/pref_key_enable_voice_input"')
-    toggle = setting.index(
-        'android:key="@string/pref_key_show_simplified_traditional_header_toggle"'
-    )
-    english = setting.index('android:key="@string/pref_key_show_english_keyboard"')
-    if not voice < toggle < english:
-        raise RuntimeError("legacy shortcut setting is not directly after voice input")
+    require_all(setting, (
+        'android:key="@string/pref_key_enable_voice_input"',
+        'android:key="@string/pref_key_show_english_keyboard"',
+    ), "legacy keyboard setting")
+    require_none(setting, ("pref_key_show_simplified_traditional_header_toggle",),
+                 "legacy keyboard setting")
 
     values = "\n".join(
         path.read_text(encoding="utf-8")
         for path in (resources / "values").glob("*.xml")
     )
-    require_all(values, (
-        f'<string name="pref_key_show_simplified_traditional_header_toggle">{PREF_KEY}</string>',
-        '<bool name="pref_def_value_show_simplified_traditional_header_toggle">true</bool>',
+    require_none(values, (
+        "pref_key_show_simplified_traditional_header_toggle",
+        "pref_def_value_show_simplified_traditional_header_toggle",
+        "setting_show_simplified_traditional_header_toggle_title",
+        "setting_show_simplified_traditional_header_toggle_summary",
     ), "legacy shortcut preference resources")
 
     references: list[str] = []
@@ -180,52 +405,121 @@ def verify_decoded(decoded: Path) -> None:
         "SimplifiedTraditionalToggleKeyView;->applyNativeHeaderLabel(Landroid/widget/TextView;I)V",
     ), "Header-only native label binding")
 
+    bar = (decoded / (
+        "smali/com/google/android/apps/inputmethod/libs/framework/keyboard/widget/"
+        "AccessPointsBar.smali"
+    )).read_text(encoding="utf-8")
+    require_all(bar, (
+        ".method public compatCreatePinnedView(Landroid/view/ViewGroup;Ljava/lang/Object;)"
+        "Landroid/view/View;",
+        ".method public compatBindPinnedView(Landroid/view/View;)V",
+        ".method public compatHasSoftKeyViewListener()Z",
+    ), "patched AccessPointsBar bridge")
+    manager = (decoded / (
+        "smali/com/google/android/apps/inputmethod/libs/framework/core/"
+        "AccessPointsManager.smali"
+    )).read_text(encoding="utf-8")
+    require_all(manager, (
+        "AccessPointsOrder;->normalizeNow(Landroid/content/Context;)V",
+        "AccessPointsOrder;->registerEntry(Ljava/lang/Object;)V",
+        "AccessPointsOrder;->apply(Landroid/content/Context;Ljava/util/List;)V",
+    ), "patched AccessPointsManager registry hook")
+    for companion in (
+        "smali/com/google/android/inputmethod/pinyin/AccessPointsOrder.smali",
+        "smali/com/google/android/inputmethod/pinyin/AccessPointsOrder$Entry.smali",
+        "smali/com/google/android/inputmethod/pinyin/HeaderMenuBackgroundView.smali",
+    ):
+        if not (decoded / companion).is_file():
+            raise FileNotFoundError(decoded / companion)
+    bar = (decoded / (
+        "smali/com/google/android/apps/inputmethod/libs/framework/keyboard/widget/"
+        "AccessPointsBar.smali"
+    )).read_text(encoding="utf-8")
+    require_all(bar, (
+        "SimplifiedTraditionalToggleKeyView;->bindAccessPointEntry(Landroid/view/View;Ljava/lang/String;)V",
+    ), "patched AccessPointsBar toolbar label hook")
+
+    styles = (resources / "values/styles.xml").read_text(encoding="utf-8")
+    require_all(styles, (
+        '<style name="SimplifiedTraditionalAccessPoint">',
+        '<item name="apStringId">@string/id_access_point_simplified_traditional</item>',
+        '<item name="apIcon">@drawable/ic_access_point_simplified_traditional</item>',
+        '<item name="apLabel">@string/label_access_point_simplified_traditional</item>',
+        '<item name="apContentDescription">'
+        '@string/access_point_simplified_traditional_content_desc</item>',
+    ), "simplified/traditional access point style")
+    arrays = (resources / "values/arrays.xml").read_text(encoding="utf-8")
+    require_all(arrays, (
+        "<item>@style/SimplifiedTraditionalAccessPoint</item>",
+    ), "simplified/traditional access point init array")
+    strings = (resources / "values/strings.xml").read_text(encoding="utf-8")
+    require_all(strings, (
+        '<string name="id_access_point_simplified_traditional">access_point_simplified_traditional</string>',
+        '<string name="label_access_point_simplified_traditional">',
+        '<string name="access_point_simplified_traditional_content_desc">',
+    ), "simplified/traditional access point resources")
+    if not (resources / "drawable/ic_access_point_simplified_traditional.xml").is_file():
+        raise FileNotFoundError(
+            resources / "drawable/ic_access_point_simplified_traditional.xml"
+        )
+    for qualifier in ("values-zh", "values-zh-rCN", "values-zh-rTW", "values-zh-rHK"):
+        localized = resources / qualifier / "strings.xml"
+        if localized.is_file():
+            require_all(localized.read_text(encoding="utf-8"), (
+                'name="label_access_point_simplified_traditional"',
+                'name="access_point_simplified_traditional_content_desc"',
+            ), f"{qualifier} access point strings")
+    handler_smali = decoded / (
+        "smali/com/google/android/inputmethod/pinyin/"
+        "SimplifiedTraditionalAccessPointHandler.smali"
+    )
+    if not handler_smali.is_file():
+        raise FileNotFoundError(handler_smali)
+    require_all(handler_smali.read_text(encoding="utf-8"), (
+        "launchFeature",
+        "toggleFromAccessPoint",
+        "collapseAccessPoints",
+    ), "packaged simplified/traditional access point handler")
+    service = (decoded / (
+        "smali/com/google/android/apps/inputmethod/libs/framework/core/"
+        "GoogleInputMethodService.smali"
+    )).read_text(encoding="utf-8")
+    require_all(service, (
+        "SimplifiedTraditionalAccessPointHandler;->register",
+    ), "patched GoogleInputMethodService handler registration")
+
     packaged_smali = decoded / (
         "smali/com/google/android/inputmethod/pinyin/"
         "SimplifiedTraditionalToggleKeyView.smali"
     )
     if not packaged_smali.is_file():
         raise FileNotFoundError(packaged_smali)
-
-
-def verify_compose() -> None:
-    root = ROOT / "modern-settings/compose-runtime/src/main"
-    contracts = (root / (
-        "kotlin/com/google/android/inputmethod/pinyin/modernsettings/compose/"
-        "BooleanSettingContracts.kt"
-    )).read_text(encoding="utf-8")
-    repository = (root / (
-        "kotlin/com/google/android/inputmethod/pinyin/modernsettings/compose/"
-        "LegacySettingsRepository.kt"
-    )).read_text(encoding="utf-8")
-    screen = (root / (
-        "kotlin/com/google/android/inputmethod/pinyin/modernsettings/compose/"
-        "KeyboardSettingsScreens.kt"
-    )).read_text(encoding="utf-8")
-    require_all(contracts, (
-        "val showSimplifiedTraditionalHeaderToggle = BooleanSettingContract(",
-        f'key = "{PREF_KEY}"',
-        "defaultValue = true",
-        "headerShortcutBatch",
-    ), "Compose Boolean contract")
-    require_all(repository, (
-        "showSimplifiedTraditionalHeaderToggle = readBoolean(",
-        "BooleanSettingContracts.showSimplifiedTraditionalHeaderToggle",
-        "val showSimplifiedTraditionalHeaderToggle: BooleanSettingState",
-    ), "Compose repository contract")
-    for qualifier in ("values", "values-zh", "values-zh-rTW", "values-zh-rHK"):
-        strings = (root / "res" / qualifier / "strings.xml").read_text(encoding="utf-8")
-        require_all(strings, (
-            'name="modern_settings_show_simplified_traditional_header_toggle_title"',
-            'name="modern_settings_show_simplified_traditional_header_toggle_summary"',
-        ), f"Compose shortcut strings in {qualifier}")
-    voice = screen.index('"setting_voice_input_title"')
-    toggle = screen.index(
-        "modern_settings_show_simplified_traditional_header_toggle_title"
-    )
-    english = screen.index('"setting_show_english_keyboard_title"')
-    if not voice < toggle < english:
-        raise RuntimeError("Compose shortcut setting is not after voice input")
+    view_smali = packaged_smali.read_text(encoding="utf-8")
+    require_all(view_smali, (
+        "AccessPointsBar;->compatCreatePinnedView",
+        "AccessPointsOrder;->currentPinnedIds",
+        "AccessPointsOrder;->readLegacyToggle",
+        "Landroid/widget/ImageView;->setImageAlpha(I)V",
+        "Landroid/widget/ImageView;->getImageAlpha()I",
+        "stripAccessPointBackground",
+        "hasActiveHeader",
+        "toggleFromAccessPoint",
+        "syncToolbarLabels",
+        "removeToolbarLabel",
+        "applyHeaderBackground",
+    ), "packaged pinned Header View Smali")
+    for inner in sorted(set(re.findall(
+        r"Lcom/google/android/inputmethod/pinyin/(SimplifiedTraditionalToggleKeyView\$[A-Za-z0-9_]+);",
+        view_smali,
+    ))):
+        packaged_inner = decoded / (
+            f"smali/com/google/android/inputmethod/pinyin/{inner}.smali"
+        )
+        source_inner = ROOT / f"patches/smali/{inner}.smali"
+        if not packaged_inner.is_file():
+            raise FileNotFoundError(packaged_inner)
+        if not source_inner.is_file():
+            raise FileNotFoundError(source_inner)
 
 
 def main() -> int:
@@ -236,7 +530,7 @@ def main() -> int:
     verify_compose()
     if args.decoded is not None:
         verify_decoded(args.decoded.resolve())
-    print("Simplified/Traditional native Header shortcut contracts verified")
+    print("Pinned Header entry contracts verified")
     return 0
 
 

@@ -51,6 +51,31 @@ class SettingsTransferArchiveTest {
         }
     }
 
+    @Test fun oldBackupWithRetiredHeaderToggleStillReads() {
+        assertTrue(QuickBarSetting.LEGACY_TOGGLE_KEY in SettingsTransferSchema.keys)
+        assertFalse(QuickBarSetting.LEGACY_TOGGLE_KEY in SettingsTransferSchema.exportKeys)
+        val metadata = ByteArrayOutputStream().also { buffer ->
+            DataOutputStream(buffer).use { out ->
+                out.writeUTF("ComebackGooglePinyinInput settings")
+                out.writeInt(1)
+                out.writeInt(1)
+                out.writeUTF(QuickBarSetting.LEGACY_TOGGLE_KEY)
+                out.writeByte(1)
+                out.writeBoolean(false)
+                out.writeInt(0); out.writeInt(10); out.writeBoolean(true)
+                out.writeUTF("pixel_10"); out.writeUTF("pinyin_simp.userdb.txt"); out.writeInt(24)
+                out.writeByte(-1)
+            }
+        }.toByteArray()
+        val fixture = ByteArrayOutputStream().also { buffer ->
+            ZipOutputStream(buffer).use { zip ->
+                zip.putNextEntry(ZipEntry("settings.bin")); zip.write(metadata); zip.closeEntry()
+            }
+        }.toByteArray()
+        val restored = SettingsTransferArchive.read(ByteArrayInputStream(fixture))
+        assertEquals(mapOf(QuickBarSetting.LEGACY_TOGGLE_KEY to false), restored.preferences)
+    }
+
     @Test fun choosingAnArchiveWithAThemeOutsideItsFolderReportsInvalidBackup() {
         // Importing user-selected SAF files is a filesystem security boundary.
         val fixture = ByteArrayOutputStream().also { buffer ->

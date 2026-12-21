@@ -15,6 +15,12 @@ def require(text: str, fragments: tuple[str, ...], label: str) -> None:
         raise RuntimeError(f"{label} is incomplete: {missing}")
 
 
+def require_absent(text: str, fragments: tuple[str, ...], label: str) -> None:
+    present = [fragment for fragment in fragments if fragment in text]
+    if present:
+        raise RuntimeError(f"{label} still contains removed items: {present}")
+
+
 def require_branch_target(text: str, prefix: str, label: str) -> None:
     """Check an actual conditional branch without relying on source label names."""
     branch = re.search(prefix + r"(:[\w$]+)", text)
@@ -103,6 +109,15 @@ def main() -> int:
             "CLEAR_IN_PROGRESS_KEY",
             "dictionaryRepository.isClearInProgress()",
             "dictionaryRepository.detachClearCallback(dictionaryClearCallback)",
+        ),
+        "guarded Compose settings activity",
+    )
+    require_absent(
+        kotlin_text,
+        (
+            "showSimplifiedTraditionalHeaderToggle",
+            "modern_settings_show_simplified_traditional_header_toggle_title",
+            "modern_settings_show_simplified_traditional_header_toggle_summary",
         ),
         "guarded Compose settings activity",
     )
@@ -314,10 +329,6 @@ def main() -> int:
             "snapshot.pairedPunctuation.value",
             "modern_settings_paired_punctuation_title",
             "modern_settings_paired_punctuation_summary",
-            "BooleanSettingContracts.showSimplifiedTraditionalHeaderToggle",
-            "snapshot.showSimplifiedTraditionalHeaderToggle.value",
-            "modern_settings_show_simplified_traditional_header_toggle_title",
-            "modern_settings_show_simplified_traditional_header_toggle_summary",
             "BooleanSettingContracts.showEmojiSwitchKey",
             "BooleanSettingContracts.showLanguageSwitchKey",
             "BooleanSettingContracts.switchToOtherImes",
@@ -799,7 +810,6 @@ def main() -> int:
             'key = "block_offensive_words"',
             'key = "enable_popup_on_keypress"',
             'key = "enable_voice_input"',
-            'key = "show_simplified_traditional_header_toggle"',
             'key = "show_emoji_switch_key"',
             'key = "show_language_switch_key"',
             'key = "switch_to_other_imes"',

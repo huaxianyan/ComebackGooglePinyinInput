@@ -75,10 +75,6 @@ object BooleanSettingContracts {
         key = "enable_voice_input",
         defaultValue = true,
     )
-    val showSimplifiedTraditionalHeaderToggle = BooleanSettingContract(
-        key = "show_simplified_traditional_header_toggle",
-        defaultValue = true,
-    )
     /** Stock 4.5.2 never offered inline autofill; the setting turns that addition off. */
     val inlineAutofill = BooleanSettingContract(
         key = "enable_inline_autofill",
@@ -184,7 +180,6 @@ object BooleanSettingContracts {
         voiceInput,
     )
     val headerShortcutBatch = listOf(
-        showSimplifiedTraditionalHeaderToggle,
         inlineAutofill,
     )
     val languageSwitchDependencyBatch = listOf(

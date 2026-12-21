@@ -16,7 +16,8 @@ class QuickBarSettingResolveTest {
     )
     private val limit = 4
 
-    private fun resolve(raw: String?) = QuickBarSetting.resolve(raw, catalog, limit)
+    private fun resolve(raw: String?, pinnedRaw: String? = null) =
+        QuickBarSetting.resolve(raw, catalog, limit, pinnedRaw)
 
     @Test
     fun emptyConfigUsesCatalogDefaultsWithinLimit() {
@@ -103,5 +104,125 @@ class QuickBarSettingResolveTest {
         )
         val clamped = QuickBarSetting.clamp(entries, 2)
         assertEquals(listOf(true, true, false), clamped.map { it.enabled })
+    }
+
+    @Test
+    fun pinnedEntryDefaultsOnUnlessLegacyToggleWasOff() {
+        val pinnedCatalog = catalog + QuickBarSetting.Entry(
+            QuickBarSetting.LEGACY_PINNED_ID,
+            6,
+            false,
+            pinned = true,
+        )
+        val fresh = QuickBarSetting.resolve(null, pinnedCatalog, limit)
+        assertTrue(fresh.first { it.id == QuickBarSetting.LEGACY_PINNED_ID }.pinned)
+        val migrated = QuickBarSetting.resolve(
+            null,
+            pinnedCatalog,
+            limit,
+            pinnedRaw = null,
+            legacyPinnedEnabled = false,
+        )
+        assertFalse(migrated.first { it.id == QuickBarSetting.LEGACY_PINNED_ID }.pinned)
+        assertFalse(migrated.first { it.id == QuickBarSetting.LEGACY_PINNED_ID }.enabled)
+    }
+
+    @Test
+    fun explicitPinnedKeyKeepsMissingCatalogEntryUnpinned() {
+        val pinnedCatalog = catalog + QuickBarSetting.Entry(
+            QuickBarSetting.LEGACY_PINNED_ID,
+            6,
+            false,
+            pinned = true,
+        )
+        val emptyPins = QuickBarSetting.resolve(
+            null,
+            pinnedCatalog,
+            limit,
+            pinnedRaw = "",
+            legacyPinnedEnabled = true,
+        )
+        assertFalse(emptyPins.first { it.id == QuickBarSetting.LEGACY_PINNED_ID }.pinned)
+        assertFalse(emptyPins.first { it.id == QuickBarSetting.LEGACY_PINNED_ID }.enabled)
+    }
+
+    @Test
+    fun explicitPinnedKeyIgnoresLegacyToggleAndUnknownDuplicates() {
+        val pinnedCatalog = catalog + listOf(
+            QuickBarSetting.Entry("extra", 6, false),
+            QuickBarSetting.Entry("another", 7, false),
+        )
+        val entries = QuickBarSetting.resolve(
+            "theme:1|one_handed:1|extra:1|another:1",
+            pinnedCatalog,
+            limit,
+            pinnedRaw = "unknown|extra|extra|another",
+            legacyPinnedEnabled = false,
+        )
+        assertEquals(
+            listOf("extra", "another"),
+            entries.filter { it.pinned }.map { it.id },
+        )
+        assertFalse(entries.first { it.id == "theme" }.pinned)
+    }
+
+    @Test
+    fun pinnedIdsClearToolbarSwitchAndKeepFirstTwoInOrder() {
+        val pinnedCatalog = catalog + QuickBarSetting.Entry("extra", 6, false)
+        val entries = QuickBarSetting.resolve(
+            "theme:1|one_handed:1|extra:1|floating:0|text:0|settings:0",
+            pinnedCatalog,
+            limit,
+            pinnedRaw = "theme|extra|one_handed",
+        )
+        assertEquals(
+            listOf("theme", "one_handed"),
+            entries.filter { it.pinned }.map { it.id },
+        )
+        assertFalse(entries.first { it.id == "theme" }.enabled)
+        assertFalse(entries.first { it.id == "one_handed" }.enabled)
+        assertFalse(entries.first { it.id == "extra" }.pinned)
+        assertTrue(entries.first { it.id == "extra" }.enabled)
+    }
+
+    @Test
+    fun canPinStopsAtTwoAndRefusesTheLastToolbarEntry() {
+        val pinnedCatalog = catalog + QuickBarSetting.Entry("extra", 6, false)
+        val onePinned = QuickBarSetting.resolve(
+            "theme:1|one_handed:1|extra:0|floating:0|text:0|settings:0",
+            pinnedCatalog,
+            limit,
+            pinnedRaw = "theme",
+        )
+        assertTrue(QuickBarSetting.canPin(onePinned, "extra"))
+        val twoPinned = QuickBarSetting.resolve(
+            "theme:1|one_handed:1|extra:0|floating:0|text:0|settings:0",
+            pinnedCatalog,
+            limit,
+            pinnedRaw = "theme|one_handed",
+        )
+        assertFalse(QuickBarSetting.canPin(twoPinned, "extra"))
+        assertTrue(QuickBarSetting.canPin(onePinned, "floating"))
+        // one_handed is the last enabled entry in onePinned.
+        assertFalse(QuickBarSetting.canPin(onePinned, "one_handed"))
+    }
+
+    @Test
+    fun allDisabledRestoresFirstUnpinnedEntry() {
+        val entries = resolve(
+            "theme:0|one_handed:0|floating:0|text:0|settings:0",
+            pinnedRaw = "",
+        )
+        assertEquals(listOf("theme"), entries.filter { it.enabled }.map { it.id })
+    }
+
+    @Test
+    fun onlyPinnedEnabledRestoresFirstUnpinnedEntry() {
+        val entries = resolve(
+            "theme:1|one_handed:0|floating:0|text:0|settings:0",
+            pinnedRaw = "theme",
+        )
+        assertEquals(listOf("theme"), entries.filter { it.pinned }.map { it.id })
+        assertEquals(listOf("one_handed"), entries.filter { it.enabled }.map { it.id })
     }
 }

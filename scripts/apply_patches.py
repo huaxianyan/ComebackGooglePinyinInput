@@ -27,6 +27,7 @@ COMPAT_CLASS_PREFIXES = (
     "ClipboardHistoryCompat",
     "ClipboardPanelCompat",
     "ClipboardAccessPointHandler",
+    "SimplifiedTraditionalAccessPointHandler",
 )
 FORMAL_APPLICATION_ID = "com.google.android.inputmethod.pinyin.compat"
 
@@ -65,6 +66,8 @@ _REGISTER = """    iget-object v7, p0, Lcom/google/android/apps/inputmethod/libs
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->install(Landroid/content/Context;)V
 
     invoke-static {p0, v7}, Lcom/google/android/inputmethod/pinyin/ClipboardAccessPointHandler;->register(Landroid/content/Context;Lcom/google/android/apps/inputmethod/libs/framework/core/AccessPointsManager;)V
+
+    invoke-static {p0, v7}, Lcom/google/android/inputmethod/pinyin/SimplifiedTraditionalAccessPointHandler;->register(Landroid/content/Context;Lcom/google/android/apps/inputmethod/libs/framework/core/AccessPointsManager;)V
 
 """
 
@@ -458,18 +461,6 @@ def apply(
             raise RuntimeError(f"Refusing to overwrite resource: {destination}")
         shutil.copyfile(source, destination)
 
-    # Add the opt-out for the Simplified/Traditional Chinese Header shortcut
-    # directly below the existing voice-input preference. It controls only the
-    # shortcut slot and never changes the conversion mode itself.
-    setting_keyboard = decoded / "res/xml/setting_keyboard.xml"
-    replace_once(
-        setting_keyboard,
-        '    <CheckBoxPreference android:persistent="true" android:title="@string/setting_voice_input_title" android:key="@string/pref_key_enable_voice_input" />\n'
-        '    <CheckBoxPreference android:persistent="true" android:title="@string/setting_show_english_keyboard_title"',
-        '    <CheckBoxPreference android:persistent="true" android:title="@string/setting_voice_input_title" android:key="@string/pref_key_enable_voice_input" />\n'
-        '    <CheckBoxPreference android:persistent="true" android:title="@string/setting_show_simplified_traditional_header_toggle_title" android:key="@string/pref_key_show_simplified_traditional_header_toggle" android:summary="@string/setting_show_simplified_traditional_header_toggle_summary" android:defaultValue="@bool/pref_def_value_show_simplified_traditional_header_toggle" />\n'
-        '    <CheckBoxPreference android:persistent="true" android:title="@string/setting_show_english_keyboard_title"',
-    )
     replace_once(
         arrays,
         '        <item>@string/pref_key_enable_voice_input</item>\n'
@@ -477,8 +468,6 @@ def apply(
         '        <item>@string/pref_key_keyboard_slide_sensitivity_ratio</item>',
         '        <item>@string/pref_key_enable_voice_input</item>\n'
         '        <item>@bool/pref_def_value_enable_voice_input</item>\n'
-        '        <item>@string/pref_key_show_simplified_traditional_header_toggle</item>\n'
-        '        <item>@bool/pref_def_value_show_simplified_traditional_header_toggle</item>\n'
         '        <item>@string/pref_key_enable_paired_punctuation</item>\n'
         '        <item>@bool/pref_def_value_enable_paired_punctuation</item>\n'
         '        <item>@string/pref_key_keyboard_slide_sensitivity_ratio</item>',
@@ -3592,7 +3581,11 @@ def apply(
         # Nested classes get their own files and their names depend on the Java sources, so they
         # are collected instead of listed: missing one is a ClassNotFoundException at runtime.
         path.name
-        for path in sorted((ROOT / "patches/smali").glob("FloatingKeyboard*$*.smali"))
+        for path in (
+            sorted((ROOT / "patches/smali").glob("FloatingKeyboard*$*.smali"))
+            + sorted((ROOT / "patches/smali").glob("SimplifiedTraditionalToggleKeyView*$*.smali"))
+            + sorted((ROOT / "patches/smali").glob("HeaderMenuBackgroundView*$*.smali"))
+        )
     ):
         helper_src = ROOT / "patches/smali" / helper_name
         helper_dst = decoded / "smali/com/google/android/inputmethod/pinyin" / helper_name
@@ -3809,6 +3802,10 @@ def apply(
     apply_floating_access_point(decoded)
     from access_point_patches import apply_clipboard_access_point
     apply_clipboard_access_point(decoded)
+    from access_point_patches import apply_simplified_traditional_access_point
+    apply_simplified_traditional_access_point(decoded)
+    from access_point_patches import apply_pinned_access_points
+    apply_pinned_access_points(decoded)
 
     # The bar only renders the entry; a tap needs a handler to claim its id. Registered where the
     # stock service finishes building its access point manager, so the instance already exists.

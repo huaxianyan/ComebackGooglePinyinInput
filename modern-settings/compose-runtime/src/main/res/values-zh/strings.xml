@@ -194,6 +194,7 @@
     <string name="modern_settings_quick_bar_text_editing">文本编辑</string>
     <string name="modern_settings_quick_bar_floating">悬浮键盘</string>
     <string name="modern_settings_quick_bar_clipboard">剪贴板</string>
+    <string name="modern_settings_quick_bar_simplified_traditional">简繁切换</string>
     <string name="modern_settings_quick_bar_settings_link">快捷工具栏设置</string>
     <string name="modern_settings_clipboard_title">剪贴板</string>
     <string name="modern_settings_clipboard_enabled_title">记录剪贴板历史</string>
@@ -214,6 +215,12 @@
     <string name="modern_settings_quick_bar_limit">最多同时开启 %1$d 个</string>
     <string name="modern_settings_quick_bar_move_up">把 %1$s 上移</string>
     <string name="modern_settings_quick_bar_move_down">把 %1$s 下移</string>
+    <string name="modern_settings_quick_bar_pin">置顶 %1$s</string>
+    <string name="modern_settings_quick_bar_unpin">取消置顶 %1$s</string>
+    <string name="modern_settings_quick_bar_pin_dialog_title">置顶第二个入口？</string>
+    <string name="modern_settings_quick_bar_pin_dialog_message">开启悬浮键盘且键盘顶部宽度不足时，编辑按钮会暂时替换排在后面的置顶项，关闭悬浮键盘或宽度足够后恢复显示。</string>
+    <string name="modern_settings_quick_bar_pin_confirm">置顶</string>
+    <string name="modern_settings_quick_bar_pin_cancel">取消</string>
     <string name="modern_settings_popup_on_keypress_title">按键时弹出显示字符</string>
     <string name="modern_settings_voice_input_title">显示语音输入按钮</string>
     <string name="modern_settings_paired_punctuation_title">自动补全成对标点</string>
@@ -269,8 +276,6 @@
     <string name="modern_settings_gesture_auto_commit_title">自动提交滑行输入</string>
     <string name="modern_settings_gesture_auto_commit_summary">下一次滑行输入前自动提交当前输入内容</string>
     <string name="modern_settings_requires_gesture_input">开启滑行输入后可使用此设置</string>
-    <string name="modern_settings_show_simplified_traditional_header_toggle_title">显示简繁切换按钮</string>
-    <string name="modern_settings_show_simplified_traditional_header_toggle_summary">在语音输入或收起键左侧显示快捷切换按钮</string>
     <string name="modern_settings_inline_autofill_title">内联自动填充</string>
     <string name="modern_settings_inline_autofill_summary">在键盘上方显示密码管理器和自动填充建议</string>
     <string name="modern_settings_show_english_keyboard_title">显示英文键盘</string>
