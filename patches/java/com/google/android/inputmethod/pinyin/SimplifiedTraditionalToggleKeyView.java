@@ -29,11 +29,11 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 /**
- * Native Chinese Header pinned-entry controller.
+ * Header pinned-entry controller shared by Chinese and non-Chinese prime headers.
  *
- * <p>The original Simplified/Traditional slot stays the native SoftKeyView so its key mapping and
- * theme binding are unchanged. Other pinned entries reuse native AccessPointsBar item views and
- * the bar's own SoftKeyViewListener, so clicks go through the stock event pipeline.
+ * <p>Only the native Chinese header owns the Simplified/Traditional toggle slot. Other headers
+ * mount a hidden host so valid pinned entries stay available without adding the legacy toggle
+ * to layouts that never had it.
  */
 public final class SimplifiedTraditionalToggleKeyView extends SoftKeyView
         implements SharedPreferences.OnSharedPreferenceChangeListener,
@@ -70,6 +70,7 @@ public final class SimplifiedTraditionalToggleKeyView extends SoftKeyView
     private boolean headerIdsResolved;
     private int voiceSlotId;
     private int overlaySlotId;
+    private int legacyToggleSlotId;
     private final int[] leftSlotIds = new int[LEFT_SLOT_IDS.length];
     private final List<String> geometryHidden = new ArrayList<String>();
 
@@ -114,6 +115,7 @@ public final class SimplifiedTraditionalToggleKeyView extends SoftKeyView
     }
 
     private void bindNativeHeaderLabel(android.widget.TextView label, int iconAlpha) {
+        if (!ownsLegacyToggleSlot()) return;
         nativeHeaderLabel = label;
         nativeHeaderLabelAlpha = iconAlpha;
         CharSequence text = label.getText();
@@ -171,7 +173,7 @@ public final class SimplifiedTraditionalToggleKeyView extends SoftKeyView
             while (iterator.hasNext()) {
                 SimplifiedTraditionalToggleKeyView view = iterator.next().get();
                 if (view == null) iterator.remove();
-                else if (view.isAttachedToWindow()) return true;
+                else if (view.isAttachedToWindow() && view.ownsLegacyToggleSlot()) return true;
             }
         }
         return false;
@@ -274,7 +276,7 @@ public final class SimplifiedTraditionalToggleKeyView extends SoftKeyView
             for (int i = ACTIVE.size() - 1; i >= 0; i--) {
                 SimplifiedTraditionalToggleKeyView view = ACTIVE.get(i).get();
                 if (view == null || !view.isAttachedToWindow()) continue;
-                if (view.nativeHeaderLabel == null) continue;
+                if (!view.ownsLegacyToggleSlot() || view.nativeHeaderLabel == null) continue;
                 CharSequence text = view.nativeHeaderLabel.getText();
                 if (text != null && text.length() > 0) return text.toString();
             }
@@ -289,7 +291,8 @@ public final class SimplifiedTraditionalToggleKeyView extends SoftKeyView
         synchronized (ACTIVE) {
             for (int i = ACTIVE.size() - 1; i >= 0; i--) {
                 SimplifiedTraditionalToggleKeyView view = ACTIVE.get(i).get();
-                if (view != null && view.isAttachedToWindow() && view.nativeHeaderLabelAlpha > 0) {
+                if (view != null && view.isAttachedToWindow() && view.ownsLegacyToggleSlot()
+                        && view.nativeHeaderLabelAlpha > 0) {
                     return view.nativeHeaderLabelAlpha;
                 }
             }
@@ -323,7 +326,7 @@ public final class SimplifiedTraditionalToggleKeyView extends SoftKeyView
         }
         for (int i = copy.size() - 1; i >= 0; i--) {
             SimplifiedTraditionalToggleKeyView view = copy.get(i);
-            if (!view.isAttachedToWindow()) continue;
+            if (!view.isAttachedToWindow() || !view.ownsLegacyToggleSlot()) continue;
             if (view.performClick()) return true;
         }
         return false;
@@ -416,7 +419,7 @@ public final class SimplifiedTraditionalToggleKeyView extends SoftKeyView
         List<String> available = new ArrayList<String>();
         for (String id : pinnedIds) {
             if (LEGACY_PINNED_ID.equals(id)) {
-                available.add(id);
+                if (ownsLegacyToggleSlot()) available.add(id);
                 continue;
             }
             Object entry = AccessPointsOrder.currentEntry(id);
@@ -566,6 +569,7 @@ public final class SimplifiedTraditionalToggleKeyView extends SoftKeyView
     private void applyVisibility(ViewGroup slots, View edit) {
         boolean overlayVisible = isOverlayVisible(slots);
         boolean selfVisible = overlayVisible
+                && ownsLegacyToggleSlot()
                 && visiblePinnedHighToLow.contains(LEGACY_PINNED_ID)
                 && !geometryHidden.contains(LEGACY_PINNED_ID);
         applySelfVisibility(selfVisible);
@@ -813,10 +817,17 @@ public final class SimplifiedTraditionalToggleKeyView extends SoftKeyView
         return null;
     }
 
+    private boolean ownsLegacyToggleSlot() {
+        ensureHeaderIds();
+        return legacyToggleSlotId != 0 && getId() == legacyToggleSlotId;
+    }
+
     private void ensureHeaderIds() {
         if (headerIdsResolved) return;
         headerIdsResolved = true;
         String pkg = getContext().getPackageName();
+        legacyToggleSlotId = getResources().getIdentifier(
+                "key_pos_header_sc_tc_toggle", "id", pkg);
         voiceSlotId = getResources().getIdentifier(VOICE_SLOT_ID, "id", pkg);
         overlaySlotId = getResources().getIdentifier(ACCESS_POINTS_OVERLAY_ID, "id", pkg);
         for (int i = 0; i < LEFT_SLOT_IDS.length; i++) {

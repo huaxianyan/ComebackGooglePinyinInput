@@ -452,6 +452,7 @@ def apply(
             "keyboard_hard_header_no_deletable_label.xml",
             "keyboard_handwriting_header.xml",
             "keyboard_prime_header.xml",
+            "keyboard_prime_header_inner.xml",
             "keyboard_prime_header_no_deletable_label.xml",
             "keyboard_password_body.xml",
             "method.xml",
@@ -543,9 +544,10 @@ def apply(
     )
 
     # Only the three original Chinese soft-key layouts that already expose the
-    # ENABLE_SC_TC_CONVERSION action receive the new Header slot. English,
-    # handwriting, password, numeric, PIN, phone and date/time layouts retain
-    # their existing Header resources byte-for-byte.
+    # ENABLE_SC_TC_CONVERSION action receive the native Simplified/Traditional slot.
+    # Other prime headers share keyboard_prime_header_inner.xml, which only adds a
+    # hidden pinned-entry host; password, numeric, PIN, phone and date/time layouts
+    # keep their existing Header resources.
     for name in (
         "keyboard_zh_cn_pinyin_qwerty.xml",
         "keyboard_zh_cn_pinyin_9key.xml",

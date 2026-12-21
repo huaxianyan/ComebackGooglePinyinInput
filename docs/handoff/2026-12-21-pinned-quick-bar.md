@@ -62,6 +62,14 @@
 - 重新生成 smali 并构建隔离测试包，SHA-256 `d0e2f4a1ca7f0260c70da092d2c1544924d9de2b3be92bde02342212af7a1e08`。Compose 单测 `:compose-runtime:testDebugUnitTest` 通过，全部静态与解码树门禁通过；真机复核置顶剪贴板 + 简繁后展开快捷工具栏显示主题、悬浮键盘、文本编辑、设置，无残留「繁」。
 - 真机复核：简繁未置顶且快捷工具栏开关开启时，中文键盘展开工具栏出现「简 / 繁」文字入口，样式与表头置顶简繁按钮一致；点击「简」后切为繁体并收起工具栏，再次展开显示「繁」，点击又切回简体；切到英文键盘时不显示该入口，切回中文后恢复显示。简繁与剪贴板置顶时展开工具栏只显示其余快捷入口，文本编辑图标正常，不再出现残留「繁」；简繁取消置顶后复用槽位正确显示「简」。`verify_simplified_traditional_header_toggle.py` 对源码、解码树和打包 smali 的检查均通过。
 
+## 2026-12-21 纠正：置顶栏覆盖全部 prime 表头
+
+- 用户指出：置顶快捷入口栏属于整个键盘的通用逻辑，简繁切换入口沿用原版可用范围。此前「英文表头不新增槽位」的理解错误，已发布的 `2.2.2` 仍包含旧行为。
+- 共享 `patches/res/layout/keyboard_prime_header_inner.xml` 在原语音槽位左侧加入 GONE 状态的 `key_pos_header_pinned_host` 承载视图；中文表头继续使用原生 `key_pos_header_sc_tc_toggle` 槽位。
+- `SimplifiedTraditionalToggleKeyView` 仅在自身 id 为原生简繁槽位时把 `access_point_simplified_traditional` 计入可见置顶项、绑定原生标签和响应工具栏入口；英文、手写等共享表头只挂载其余有效置顶项，语音槽位与原生简繁可用范围不变。
+- 静态门禁、生成源同步、快捷入口契约、中文文案、表头平台契约与解码树校验均通过；隔离测试包真机复核：置顶「简繁切换 + 主题」时中文表头两者都显示，英文表头只显示主题且英文快捷工具栏无「简」；未置顶简繁且快捷工具栏开关开启时，中文工具栏显示「简」，英文工具栏不显示。
+- 修复位于分支 `fix/pinned-bar-all-headers`；已发布 `v2.2.2` 的后续处理待用户确认。
+
 ## 清理与下一步
 
 - 已卸载 `com.google.android.inputmethod.pinyin.floatingtest` 与 `com.google.android.inputmethod.pinyin.floatingcardfixture`；默认输入法恢复为 `com.catchingnow.madamada/.ime.MadamadaInputMethodService`，正式包 `com.google.android.inputmethod.pinyin.compat` 未改动。
