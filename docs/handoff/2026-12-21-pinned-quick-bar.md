@@ -66,4 +66,4 @@
 
 - 已卸载 `com.google.android.inputmethod.pinyin.floatingtest` 与 `com.google.android.inputmethod.pinyin.floatingcardfixture`；默认输入法恢复为 `com.catchingnow.madamada/.ime.MadamadaInputMethodService`，正式包 `com.google.android.inputmethod.pinyin.compat` 未改动。
 - 已删除设备侧临时文件与本轮本地测试产物（测试包构建目录、截图、测试偏好文件）；显示尺寸已恢复 `1080x2410`，密度与字体缩放保持默认。
-- 本轮真机验收未发现待修复问题；分支提交并推送后，正式构建与发布按后续安排执行（未升版本、未打标签、未创建 Release）。
+- 本轮真机验收未发现待修复问题，随后已按 `2.2.2` / `4520435` 合并 `feat/pinned-quick-bar` 到 `master` 并完成正式发布与线上资产复核，记录见 [2026-12-21-release-2.2.2.md](2026-12-21-release-2.2.2.md)。
