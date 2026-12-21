@@ -68,7 +68,7 @@
 - 共享 `patches/res/layout/keyboard_prime_header_inner.xml` 在原语音槽位左侧加入 GONE 状态的 `key_pos_header_pinned_host` 承载视图；中文表头继续使用原生 `key_pos_header_sc_tc_toggle` 槽位。
 - `SimplifiedTraditionalToggleKeyView` 仅在自身 id 为原生简繁槽位时把 `access_point_simplified_traditional` 计入可见置顶项、绑定原生标签和响应工具栏入口；英文、手写等共享表头只挂载其余有效置顶项，语音槽位与原生简繁可用范围不变。
 - 静态门禁、生成源同步、快捷入口契约、中文文案、表头平台契约与解码树校验均通过；隔离测试包真机复核：置顶「简繁切换 + 主题」时中文表头两者都显示，英文表头只显示主题且英文快捷工具栏无「简」；未置顶简繁且快捷工具栏开关开启时，中文工具栏显示「简」，英文工具栏不显示。
-- 修复位于分支 `fix/pinned-bar-all-headers`；已发布 `v2.2.2` 的后续处理待用户确认。
+- 用户确认按 `2.2.3` 以问题修复归类发布；修复分支 `fix/pinned-bar-all-headers` 已合入 `master`，发布与复核记录见 [2026-12-22-release-2.2.3.md](2026-12-22-release-2.2.3.md)。
 
 ## 清理与下一步
 
