@@ -92,6 +92,8 @@ def verify_sources() -> None:
         "ensureHeaderIds()",
         "legacyToggleSlotId",
         "ownsLegacyToggleSlot()",
+        "if (ownsLegacyToggleSlot()) available.add(id);",
+        "&& ownsLegacyToggleSlot()",
         "key_pos_header_sc_tc_toggle",
         "bar.compatHasSoftKeyViewListener()",
         "if (!isAttachedToWindow()) return;",
@@ -119,6 +121,7 @@ def verify_sources() -> None:
         "refreshHeaderPins(Context context)",
         "readLegacyToggle",
         "getBoolean(LEGACY_TOGGLE_KEY, true)",
+        "if (!SimplifiedTraditionalToggleKeyView.hasActiveHeader())",
         "SimplifiedTraditionalToggleKeyView.refreshAllPins()",
         "encodePinned(entries)",
         "registerEntry(Object item)",
@@ -377,6 +380,7 @@ def verify_decoded(decoded: Path) -> None:
     require_all(shared_layout, (
         'SimplifiedTraditionalToggleKeyView',
         'key_pos_header_pinned_host',
+        'android:visibility="gone"',
         'key_pos_header_voice',
     ), "packaged shared Header layout")
     require_none(
@@ -384,6 +388,27 @@ def verify_decoded(decoded: Path) -> None:
         ("key_pos_header_sc_tc_toggle",),
         "packaged shared Header layout",
     )
+    chinese_layout = (resources / "layout/keyboard_prime_header_inner_chinese.xml").read_text(
+        encoding="utf-8"
+    )
+    require_all(chinese_layout, (
+        'key_pos_header_access_points_menu',
+        'key_pos_header_lang_1',
+        'key_pos_header_lang_2',
+        'key_pos_header_sc_tc_toggle',
+        'key_pos_header_voice',
+    ), "packaged Chinese Header layout")
+    require_none(
+        chinese_layout,
+        ("key_pos_header_pinned_host",),
+        "packaged Chinese Header layout",
+    )
+    chinese_layout_users = []
+    for keyboard in (resources / "xml").glob("keyboard*.xml"):
+        if 'layout="@layout/keyboard_prime_header_chinese"' in keyboard.read_text(encoding="utf-8"):
+            chinese_layout_users.append(keyboard.name)
+    if tuple(sorted(chinese_layout_users)) != tuple(sorted(CHINESE_KEYBOARDS)):
+        raise RuntimeError(f"unexpected Chinese Header layout scope: {chinese_layout_users}")
     setting = (resources / "xml/setting_keyboard.xml").read_text(encoding="utf-8")
     require_all(setting, (
         'android:key="@string/pref_key_enable_voice_input"',
