@@ -31,6 +31,7 @@ SOURCES = [
     ROOT / f"patches/java/{PACKAGE_DIR}/SensitiveClipboardCompat.java",
     ROOT / f"patches/java/{PACKAGE_DIR}/ClipboardPanelCompat.java",
     ROOT / f"patches/java/{PACKAGE_DIR}/ClipboardAccessPointHandler.java",
+    ROOT / f"patches/java/{PACKAGE_DIR}/SimplifiedTraditionalAccessPointHandler.java",
 ]
 OUTPUT_DIR = ROOT / "patches/smali"
 # Anonymous and nested classes compile to their own files; copying only the top level class leaves
@@ -46,6 +47,7 @@ SMALI_PREFIXES = [
     "ClipboardHistoryCompat",
     "ClipboardPanelCompat",
     "ClipboardAccessPointHandler",
+    "SimplifiedTraditionalAccessPointHandler",
     "SensitiveClipboardCompat",
 ]
 
@@ -108,12 +110,21 @@ public class PinyinIME extends android.inputmethodservice.InputMethodService {
 }
 """
 
+PINNED_HEADER_STUB = """package com.google.android.inputmethod.pinyin;
+final class SimplifiedTraditionalToggleKeyView {
+    static void refreshAllPins() {}
+    static boolean hasActiveHeader() { return false; }
+    static boolean toggleFromAccessPoint() { return false; }
+}
+"""
+
 STUB_FILES = {
     "AccessPointsManager.java": ACCESS_POINTS_STUB,
     "GoogleInputMethodService.java": GOOGLE_INPUT_METHOD_SERVICE_STUB,
     "FloatingRebuild.java": FLOATING_REBUILD_STUB,
     "IKeyboardTheme.java": I_KEYBOARD_THEME_STUB,
     "PinyinIME.java": PINYIN_IME_STUB,
+    "SimplifiedTraditionalToggleKeyView.java": PINNED_HEADER_STUB,
 }
 
 

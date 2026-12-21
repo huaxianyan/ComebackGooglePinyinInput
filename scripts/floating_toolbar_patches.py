@@ -87,11 +87,36 @@ MANAGER_INIT_HOOK = NL.join(
 )
 
 
+REGISTER_METHOD = ".method public final a(Laon;)V"
+
+
 def apply_floating_toolbar(decoded: Path) -> None:
     # Independent of the list patch and idempotent on its own.
     _restore_icon_visibility(decoded)
     _hook_manager_init(decoded)
+    _hook_registry(decoded)
     _hook_render(decoded)
+
+
+def _hook_registry(decoded: Path) -> None:
+    path = decoded / MANAGER
+    source = path.read_text(encoding="utf-8")
+    if "AccessPointsOrder;->registerEntry(Ljava/lang/Object;)V" in source:
+        return
+    count = source.count(REGISTER_METHOD)
+    if count != 1:
+        raise SystemExit(
+            f"{MANAGER}: a(Laon;)V 应唯一，实际 {count} 处，拒绝猜测插入点"
+        )
+    spot = source.index(REGISTER_METHOD)
+    locals_line = source.index("    .locals ", spot)
+    line_end = source.index(chr(10), locals_line) + 1
+    hook = (
+        "    invoke-static {p1}, "
+        "Lcom/google/android/inputmethod/pinyin/AccessPointsOrder;"
+        "->registerEntry(Ljava/lang/Object;)V" + NL + NL
+    )
+    path.write_text(source[:line_end] + hook + source[line_end:], encoding="utf-8")
 
 
 def _hook_manager_init(decoded: Path) -> None:

@@ -1670,8 +1670,7 @@ public final class FloatingKeyboardCompat {
         // size the neighbouring glyphs are drawn at.
         entry.setPadding(0, 0, 0, 0);
         entry.setContentDescription("文本编辑");
-        // The simplified/traditional key owns the header's space rule; this tag is the contract
-        // that lets it hide the entry along with itself.
+        // The pinned-entry controller uses this tag to place the entry and hide it when space runs out.
         entry.setTag("floating_edit_entry");
         int width = voice.getWidth() > 0 ? voice.getWidth()
                 : Math.round(48 * context.getResources().getDisplayMetrics().density);
@@ -1737,12 +1736,8 @@ public final class FloatingKeyboardCompat {
         editEntryIconId = resources.getIdentifier("ic_floating_edit", "drawable", pkg);
     }
 
-    /** Index of the simplified/traditional toggle, or 0 when this header has none. */
+    /** The edit entry is always placed at the far left of the right-aligned header slots. */
     private static int editEntryIndex(ViewGroup group) {
-        if (headerToggleId == 0) return 0;
-        for (int i = 0; i < group.getChildCount(); i++) {
-            if (group.getChildAt(i).getId() == headerToggleId) return i;
-        }
         return 0;
     }
 

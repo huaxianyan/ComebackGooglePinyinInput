@@ -24,7 +24,7 @@ internal data class SettingsTransferData(
 
 /** Only user settings cross installations; permissions, task state and sync history do not. */
 internal object SettingsTransferSchema {
-    private val booleans = (BooleanSettingContracts.writable +
+    private val activeBooleans = (BooleanSettingContracts.writable +
         BooleanSettingContracts.gestureInput + BooleanSettingContracts.gestureInputPersistent)
         .map { it.key }.toSet() + setOf(
         SliderSettingContracts.SOUND_ENABLED_KEY,
@@ -34,6 +34,8 @@ internal object SettingsTransferSchema {
         SystemAutoThemeSetting.preferenceKey,
         DynamicColorSetting.preferenceKey,
     )
+    private val retiredBooleans = setOf(QuickBarSetting.LEGACY_TOGGLE_KEY)
+    private val booleans = activeBooleans + retiredBooleans
     private val lists = listOf(
         ListSettingContracts.oneHandedMode,
         ListSettingContracts.pinyinScheme,
@@ -46,11 +48,13 @@ internal object SettingsTransferSchema {
     ).associate { it.key to it.values }
     private val themeKeys = ThemeSlotKey.entries.flatMap { listOf(it.baseKey, it.additionalKey) }
         .toSet() + setOf(SettingsPreferenceKeys.ACTIVE_THEME, SettingsPreferenceKeys.BASE_THEME)
-    val keys: Set<String> = booleans + lists.keys + themeKeys + setOf(
+    private val activeKeys: Set<String> = activeBooleans + lists.keys + themeKeys + setOf(
         SliderSettingContracts.SOUND_VOLUME_KEY,
         SliderSettingContracts.VIBRATION_DURATION_KEY,
         SliderSettingContracts.LONG_PRESS_DELAY_KEY,
     )
+    val exportKeys: Set<String> = activeKeys
+    val keys: Set<String> = activeKeys + retiredBooleans
 
     fun validate(values: Map<String, Any>) {
         require(values.keys.all { it in keys })
