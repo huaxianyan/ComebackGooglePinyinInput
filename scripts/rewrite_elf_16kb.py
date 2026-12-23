@@ -12,7 +12,7 @@ in the 16 KiB page to which PT_GNU_RELRO rounds up. The transformation therefore
 1. fixes the HMM library's writable PT_LOAD file offset and alignment;
 2. moves post-RELRO .data/.bss to the next 16 KiB virtual page;
 3. updates section/symbol/relocation addresses and AArch64 ADRP references;
-4. preserves every original PT_GNU_RELRO range instead of weakening it.
+4. extends PT_GNU_RELRO memory coverage through the new zero padding.
 
 Exact input/output hashes and structural counts make the operation fail closed
 if the source binary or expected layout changes.
@@ -55,22 +55,22 @@ class LibrarySpec:
 LIBRARY_SPECS = {
     "liben_data_bundle.so": LibrarySpec(
         "c96feea4652afcf1ae5f89d2bc2aa3542c02e78d690f0ed8f4bd75ac727a7d72",
-        "cd1eab5650dca5886c829a1c1f7e007ae336484d3606d4091b369b81c0cfcfa2",
+        "fea51a3f87f2561bab3a12bc2a9952fe8ee2951a96c274efa9c5967bd1300106",
         0x24F0, 0x44F0, 0x12000, 0x2000, (2, 1, 0, 0),
     ),
     "libgnustl_shared.so": LibrarySpec(
         "dd5b244c523dc6f25a9ec985bc4d2d79a7af3fc7a0ac2cbf9f63ebd18abb0607",
-        "13cf67db74ee9cb1ef11206e372e7be939bbe803c2704bc95c9d0f739b7b9f03",
+        "823df232cca79237e743302352972831469fb50b925c3bca0fdf46c6781935bc",
         0x10B930, 0x10C930, 0x11B000, 0x1000, (167, 112, 92, 137),
     ),
     "libhmm_gesture_hwr_zh.so": LibrarySpec(
         "273c69c25124fbdbdc80a44acfd74b057494dcb91e563e5df511986566deadcf",
-        "6a1c28be99ce3c43ef9bcc295089af020f3fc8303e5ef0b6f943a3e07c0c2fea",
+        "8d5f3a0c9763135684ce8b539cad32162180df4cf384d57ff7463c7511f3bc65",
         0x69B178, 0x69E178, 0x69A000, 0x2000, (2312, 10, 738, 123), True,
     ),
     "libhwrword.so": LibrarySpec(
         "2e83a783516bed796e4700cb9587433330b287c53005de830f11783d6922544f",
-        "557ae6f6dca2d5d9cf33bb70629be3272954ee78d86749304b5f175999202158",
+        "31e0f64f63ee35497bb24b8de92b8089ae55e58dbcc9f8e0bf0e046404ee04bb",
         0x243860, 0x244860, 0x253000, 0x1000, (1764, 4, 12, 50),
     ),
 }
@@ -199,6 +199,10 @@ def move_post_relro_data(original: bytes, spec: LibrarySpec) -> bytes:
     if len(relro) != 1 or relro[0][3] + relro[0][6] != move_vaddr:
         raise RuntimeError("Expected the move boundary to equal the original RELRO end")
 
+    if (relro[0][3] != writable_load[3] or relro[0][2] != writable_load[2]
+            or relro[0][5] != relro[0][6] or relro[0][6] >= writable_load[5]):
+        raise RuntimeError("Expected a file-backed RELRO prefix followed by writable data")
+
     output = bytearray(
         original[:insert_offset] + b"\0" * move_padding + original[insert_offset:]
     )
@@ -208,7 +212,10 @@ def move_post_relro_data(original: bytes, spec: LibrarySpec) -> bytes:
     for i, p in enumerate(phdrs):
         start = p[2]
         end = p[2] + p[5]
-        if p[2] >= insert_offset and (p[5] or p[2]):
+        if p is relro[0]:
+            # QPR2 checks the declared memory end even when the next writable section is aligned.
+            p[6] += move_padding
+        elif p[2] >= insert_offset and (p[5] or p[2]):
             p[2] += move_padding
         elif start < insert_offset < end or (p[0] == PT_LOAD and p is writable_load):
             p[5] += move_padding

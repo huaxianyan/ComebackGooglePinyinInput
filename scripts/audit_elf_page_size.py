@@ -14,8 +14,9 @@ import zipfile
 from dataclasses import dataclass
 from pathlib import Path
 
-# Share the ELF protocol constants, not the transformation or readiness logic.
-from rewrite_elf_16kb import PAGE_16K, PT_LOAD, PT_GNU_RELRO
+from rewrite_elf_16kb import LIBRARY_SPECS, PAGE_16K, PT_LOAD, PT_GNU_RELRO
+
+REQUIRE_RELRO = {*LIBRARY_SPECS, "libpinyin_data_bundle.so", "libandroidx.graphics.path.so"}
 SHF_WRITE = 0x1
 SHF_ALLOC = 0x2
 ELFCLASS64 = 2
@@ -64,6 +65,43 @@ def parse_load_segments(data: bytes, name: str) -> tuple[int, list[LoadSegment]]
     return machine, loads
 
 
+def qpr2_relro_errors(data: bytes, loads: list[LoadSegment]) -> list[str]:
+    """Mirror Android 17 QPR2 libelfpolicy for parsed ELF64 inputs."""
+    phoff, shoff = struct.unpack_from("<QQ", data, 32)
+    phsize, phnum, shsize, shnum = struct.unpack_from("<HHHH", data, 54)
+    sections = [struct.unpack_from("<IIQQQQIIQQ", data, shoff + i * shsize) for i in range(shnum)]
+    ordered = sorted(loads, key=lambda load: load.vaddr)
+    limits = [load.vaddr for load in ordered[1:]] + [(1 << 64) - 1]
+
+    def contained(start: int, end: int) -> list[tuple[int, ...]]:
+        return sorted((s for s in sections if start <= s[3] and s[3] + s[5] <= end), key=lambda s: s[3])
+
+    errors = []
+    for i in range(phnum):
+        kind, _, _, start, _, _, size, _ = struct.unpack_from("<IIQQQQQQ", data, phoff + i * phsize)
+        if kind != PT_GNU_RELRO:
+            continue
+        if not size:
+            errors.append(f"RELRO[{i}] has zero memory size")
+            continue
+        end = start + size
+        # QPR2 uses the next LOAD start, allowing linker padding beyond the current LOAD.
+        load = next((s for s, limit in zip(ordered, limits) if s.vaddr <= start and end <= limit), None)
+        if load is None:
+            continue
+        if not load.memsz:
+            errors.append(f"RELRO[{i}] has an empty containing LOAD")
+            continue
+        limit = load.vaddr + load.memsz
+        if contained(start, end) == contained(load.vaddr, limit):
+            continue
+        if start != load.vaddr and start % PAGE_16K:
+            errors.append(f"RELRO[{i}] start {start:#x} is neither LOAD start nor 16 KiB aligned")
+        if end != limit and end % PAGE_16K:
+            errors.append(f"RELRO[{i}] end {end:#x} is neither LOAD end nor 16 KiB aligned")
+    return errors
+
+
 def audit_relro_layout(data: bytes, name: str) -> tuple[bool, list[str]]:
     """Check that 16 KiB RELRO rounding neither covers writable data nor
     abandons a section explicitly linked as .data.rel.ro.
@@ -76,13 +114,16 @@ def audit_relro_layout(data: bytes, name: str) -> tuple[bool, list[str]]:
         raise ValueError(f"{name}: invalid section-header table")
 
     relros: list[tuple[int, int]] = []
+    loads: list[tuple[int, int]] = []
     for index in range(phnum):
         values = struct.unpack_from("<IIQQQQQQ", data, phoff + index * phentsize)
         if values[0] == PT_GNU_RELRO:
             relros.append((values[3], values[3] + values[6]))
+        elif values[0] == PT_LOAD:
+            loads.append((values[3], values[3] + values[6]))
 
     if not relros:
-        return True, ["no PT_GNU_RELRO"]
+        return Path(name).name not in REQUIRE_RELRO, ["no PT_GNU_RELRO"]
     if shstrndx >= shnum:
         raise ValueError(f"{name}: invalid shstrndx")
     shstr = struct.unpack_from("<IIQQQQIIQQ", data, shoff + shstrndx * shentsize)
@@ -101,11 +142,18 @@ def audit_relro_layout(data: bytes, name: str) -> tuple[bool, list[str]]:
         sections.append((section_name, section[3], section[3] + section[5], section[2], section[1]))
 
     problems: list[str] = []
+    loads.sort()
     for start, end in relros:
+        # QPR2 skips an uncontained RELRO. Reject it independently in the project audit.
+        if not any(lo <= start < hi and (i + 1 == len(loads) or end <= loads[i + 1][0])
+                   for i, (lo, hi) in enumerate(loads)):
+            problems.append(f"RELRO [{start:#x},{end:#x}) outside LOAD or crossing the next LOAD")
         rounded_end = (end + PAGE_16K - 1) // PAGE_16K * PAGE_16K
         for section_name, section_start, section_end, flags, _section_type in sections:
             if section_end <= section_start or not (flags & SHF_ALLOC and flags & SHF_WRITE):
                 continue
+            if section_name in (".data", ".bss") and section_start < end and section_end > start:
+                problems.append(f"RELRO covers mutable {section_name}")
             if section_start < rounded_end and section_end > end:
                 problems.append(
                     f"16 KiB RELRO rounding [{end:#x},{rounded_end:#x}) overlaps "
@@ -160,6 +208,7 @@ def audit(apk: Path) -> int:
                 seg.offset % PAGE_16K == seg.vaddr % PAGE_16K for seg in loads
             )
             relro_ready, relro_details = audit_relro_layout(data, info.filename)
+            qpr2_errors = qpr2_relro_errors(data, loads)
             zip_ready = (not stored) or data_offset % PAGE_16K == 0
             ready = (
                 machine == EM_AARCH64
@@ -167,6 +216,7 @@ def audit(apk: Path) -> int:
                 and header_congruent
                 and page_16k_congruent
                 and relro_ready
+                and not qpr2_errors
                 and zip_ready
             )
             if not ready:
@@ -196,9 +246,12 @@ def audit(apk: Path) -> int:
             for detail in relro_details:
                 print(f"  RELRO: {detail}")
             print(f"  RELRO_16K_SAFE={relro_ready}")
+            for error in qpr2_errors:
+                print(f"  QPR2: {error}")
+            print(f"  QPR2_RELRO_OK={not qpr2_errors}")
             print(
                 f"  ELF_16K_READY="
-                f"{elf_ready and header_congruent and page_16k_congruent and relro_ready}"
+                f"{elf_ready and header_congruent and page_16k_congruent and relro_ready and not qpr2_errors}"
             )
             print(f"  OVERALL_STATIC_READY={ready}")
 
