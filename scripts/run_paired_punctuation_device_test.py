@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a fixture and test composing backspace with an isolated audit IME.
+"""Build a test app and test composing backspace with an isolated audit IME.
 
 Requires an already built audit APK. Formal package data, user dictionaries,
 clipboard and existing app contents are not accessed. Screenshots are off by
@@ -18,8 +18,8 @@ import uuid
 
 ROOT = Path(__file__).resolve().parents[1]
 AUDIT = "com.google.android.inputmethod.pinyin.pairdeleteaudit"
-FIXTURE = "com.google.android.inputmethod.pinyin.pairdeletefixture"
-TEST = FIXTURE + ".PairedPunctuationDeviceTest"
+TEST_APP = "com.google.android.inputmethod.pinyin.pairdeletetest"
+TEST = TEST_APP + ".PairedPunctuationDeviceTest"
 SERVICE = AUDIT + "/com.google.android.inputmethod.pinyin.PinyinIME"
 
 
@@ -34,13 +34,13 @@ def main() -> None:
     parser.add_argument("--serial", required=True)
     parser.add_argument("--work", type=Path, required=True)
     parser.add_argument("--capture-on-failure", type=Path,
-                        help="explicitly authorized fixture screenshot destination under work/device")
+                        help="explicitly authorized test-app screenshot destination under work/device")
     args = parser.parse_args()
     if args.capture_on_failure:
         args.capture_on_failure = args.capture_on_failure.resolve()
         if not args.capture_on_failure.is_relative_to(ROOT / "work/device"):
-            raise RuntimeError("fixture screenshots must stay under work/device")
-    device_capture = f"/sdcard/pair-delete-fixture-{uuid.uuid4().hex}.png" if args.capture_on_failure else None
+            raise RuntimeError("test-app screenshots must stay under work/device")
+    device_capture = f"/sdcard/pair-delete-test-{uuid.uuid4().hex}.png" if args.capture_on_failure else None
     work = args.work.resolve()
     work.mkdir(parents=True, exist_ok=True)
     tools = args.sdk.resolve() / "build-tools/36.0.0"
@@ -72,7 +72,7 @@ def main() -> None:
     print("\n".join(metadata))
     if adb("get-state").strip() != "device":
         raise RuntimeError("selected device is not ready")
-    for package in (AUDIT, FIXTURE):
+    for package in (AUDIT, TEST_APP):
         if f"package:{package}" in adb("shell", "pm", "list", "packages", package).splitlines():
             raise RuntimeError(f"refusing to replace an existing test package: {package}")
     old_ime = adb("shell", "settings", "get", "secure", "default_input_method").strip()
@@ -80,12 +80,12 @@ def main() -> None:
         raise RuntimeError("cannot preserve the initial default IME")
 
     manifest = work / "AndroidManifest.xml"
-    manifest.write_text(f'''<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="{FIXTURE}">
+    manifest.write_text(f'''<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="{TEST_APP}">
   <uses-sdk android:minSdkVersion="23" android:targetSdkVersion="36" />
-  <application android:theme="@android:style/Theme.Material.Light.NoActionBar" android:label="Pair Delete Fixture">
+  <application android:theme="@android:style/Theme.Material.Light.NoActionBar" android:label="Pair Delete Test">
     <activity android:name="{TEST}$Editor" android:exported="true" android:windowSoftInputMode="stateAlwaysVisible|adjustResize" />
   </application>
-  <instrumentation android:name="{TEST}" android:targetPackage="{FIXTURE}" />
+  <instrumentation android:name="{TEST}" android:targetPackage="{TEST_APP}" />
 </manifest>''', encoding="utf-8")
     classes, dex = work / "classes", work / "dex"
     classes.mkdir(exist_ok=True)
@@ -95,7 +95,7 @@ def main() -> None:
          "-classpath", str(android), "-d", str(classes), str(source)])
     run([str(java), "-cp", str(tools / "lib/d8.jar"), "com.android.tools.r8.D8", "--min-api", "23",
          "--lib", str(android), "--output", str(dex), *map(str, classes.rglob("*.class"))])
-    unsigned, aligned, signed = work / "fixture-unsigned.apk", work / "fixture-aligned.apk", work / "fixture.apk"
+    unsigned, aligned, signed = work / "testapp-unsigned.apk", work / "testapp-aligned.apk", work / "testapp.apk"
     run([str(tools / "aapt.exe"), "package", "-f", "-M", str(manifest), "-I", str(android), "-F", str(unsigned)])
     with ZipFile(unsigned, "a") as archive:
         archive.write(dex / "classes.dex", "classes.dex")
@@ -107,19 +107,19 @@ def main() -> None:
     run([*signer, "verify", str(signed)])
     installed: list[str] = []
     try:
-        for package, apk in ((AUDIT, args.audit_apk.resolve()), (FIXTURE, signed)):
+        for package, apk in ((AUDIT, args.audit_apk.resolve()), (TEST_APP, signed)):
             print(adb("install", str(apk), timeout=60).strip())
             installed.append(package)
         adb("shell", "ime", "enable", SERVICE)
         adb("shell", "ime", "set", SERVICE)
         capture_args = ["-e", "capture_path", device_capture] if device_capture else []
-        result = adb("shell", "am", "instrument", "-w", "-r", *capture_args, f"{FIXTURE}/{TEST}", timeout=180)
+        result = adb("shell", "am", "instrument", "-w", "-r", *capture_args, f"{TEST_APP}/{TEST}", timeout=180)
         (work / "device-result.txt").write_text(result, encoding="utf-8")
         print(result)
         if args.capture_on_failure and "capture=OK" in result:
             args.capture_on_failure.parent.mkdir(parents=True, exist_ok=True)
             adb("pull", device_capture, str(args.capture_on_failure))
-            print(f"Captured dedicated fixture: {args.capture_on_failure}")
+            print(f"Captured dedicated test app: {args.capture_on_failure}")
         if "paired_delete=PASS" not in result or "INSTRUMENTATION_CODE: -1" not in result:
             raise RuntimeError("paired punctuation device regression did not pass")
     finally:

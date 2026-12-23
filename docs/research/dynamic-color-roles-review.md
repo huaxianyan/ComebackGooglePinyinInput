@@ -35,7 +35,7 @@
 
 已将验证整理为：
 
-- `scripts/fixtures/dynamic_color/ColorProbe.java`
+- `scripts/testapps/dynamic_color/ColorProbe.java`
 - `scripts/test_dynamic_color_icons.py`
 
 测试使用真实 Android `Bitmap`、`ImageView` 和 `Canvas`，不采用宿主 JVM 的 Android stub 模拟绘制。
@@ -77,7 +77,7 @@ API 31 模拟器实际缺少 `system_surface_container_light`，`system_neutral1
 首次显示检查等待过短，只捕获到启动画面，续接仅补显示检查，没有重复已通过的安装、模块和取色验证。
 没有读取模拟器截图，结论是资源回退、生成表和窗口显示通过，不是键盘像素对照。
 
-证据位于本分支 `work/review-clean-build.log`、`work/dynamic-color-icon-fixture/` 和 `work/review-api31/`。
+证据位于本分支 `work/review-clean-build.log`、`work/dynamic-color-icon-test/` 和 `work/review-api31/`。
 设备及签名通道见本地 `AGENTS.md`。
 
 ## 模块验证入口
@@ -89,7 +89,7 @@ API 31 模拟器实际缺少 `system_surface_container_light`，`system_neutral1
 python scripts/test_dynamic_color_icons.py --sdk <SDK> --jdk <JDK> --serial <设备> --keystore <审计材料> --key-alias <审计别名>
 ```
 
-运行器保存 `work/dynamic-color-icon-fixture/result.txt`，并自动卸载本轮探针。
+运行器保存 `work/dynamic-color-icon-test/result.txt`，并自动卸载本轮探针。
 不要以正式包或其他开发包作为目标。
 
 ## 设备重连后的状态回归与清理

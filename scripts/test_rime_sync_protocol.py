@@ -91,7 +91,7 @@ public final class RimeUserDbSnapshotTest {
     private final java.io.File dir;
 
     FakeContext() throws java.io.IOException {
-      dir = java.nio.file.Files.createTempDirectory("dict-fixture").toFile();
+      dir = java.nio.file.Files.createTempDirectory("dict-sample").toFile();
     }
 
     @Override public java.io.File getFileStreamPath(String name) {
@@ -201,32 +201,32 @@ public final class RimeUserDbSnapshotTest {
         + "#@/rime_version\t1.0\n"
         + "#@/tick\t100\n"
         + "#@/user_id\tbridge\n"
-        + "ce shi\tfixture-alpha\tc=8 d=4.0 t=80\n"
-        + "ping ju\tfixture-beta\tc=5 d=2.0 t=100\n";
+        + "ce shi\tsample-alpha\tc=8 d=4.0 t=80\n"
+        + "ping ju\tsample-beta\tc=5 d=2.0 t=100\n";
     String peer = "# Rime user dictionary\n"
         + "#@/db_name\tpinyin_simp\n"
         + "#@/db_type\tuserdb\n"
         + "#@/rime_version\t1.0\n"
         + "#@/tick\t120\n"
         + "#@/user_id\tpeer\n"
-        + "ce shi \tfixture-alpha\tc=7 d=6.0 t=120\n"
-        + "ping ju \tfixture-beta\tc=-5 d=1.0 t=120\n"
-        + "xin ci \tfixture-gamma\tc=3 d=1.5 t=120\n";
+        + "ce shi \tsample-alpha\tc=7 d=6.0 t=120\n"
+        + "ping ju \tsample-beta\tc=-5 d=1.0 t=120\n"
+        + "xin ci \tsample-gamma\tc=3 d=1.5 t=120\n";
 
     RimeUserDbSnapshot merged = read(own);
-    require(merged.entries().containsKey("ce shi \tfixture-alpha"),
+    require(merged.entries().containsKey("ce shi \tsample-alpha"),
         "parser must normalize the trailing code separator");
     merged.mergeFrom(read(peer), true);
 
-    RimeUserDbSnapshot.Entry alpha = merged.entries().get("ce shi \tfixture-alpha");
+    RimeUserDbSnapshot.Entry alpha = merged.entries().get("ce shi \tsample-alpha");
     require(alpha.commits == 8, "larger absolute commit count must win");
     require(Math.abs(alpha.dee - 6.0) < 0.0000001,
         "dynamic strength must decay on each source timeline and keep the maximum");
     require(alpha.tick == 120, "merged entries must advance to the maximum tick");
 
-    RimeUserDbSnapshot.Entry beta = merged.entries().get("ping ju \tfixture-beta");
+    RimeUserDbSnapshot.Entry beta = merged.entries().get("ping ju \tsample-beta");
     require(beta.commits == -5, "a tombstone must win an equal-magnitude tie");
-    require(merged.entries().get("xin ci \tfixture-gamma").commits == 3,
+    require(merged.entries().get("xin ci \tsample-gamma").commits == 3,
         "a peer-only phrase must be added");
 
     StringWriter output = new StringWriter();
@@ -234,7 +234,7 @@ public final class RimeUserDbSnapshotTest {
     RimeUserDbSnapshot roundTrip = read(output.toString());
     require(roundTrip.tick() == 120, "writer must preserve the merged tick");
     require(roundTrip.entries().size() == 3, "writer must preserve every merged entry");
-    require(roundTrip.entries().get("ping ju \tfixture-beta").commits == -5,
+    require(roundTrip.entries().get("ping ju \tsample-beta").commits == -5,
         "writer must preserve tombstones");
 
     RimeSyncConfiguration configuration = new RimeSyncConfiguration(
@@ -280,19 +280,19 @@ public final class RimeUserDbSnapshotTest {
         (Map<String, RimeSyncCore.CanonicalEntry>) previewTranslation.invoke(
             null, previewSnapshot);
     require(previewSnapshot.entries().isEmpty() && previewEntries.size() == 3
-            && previewEntries.get("xin ci\tfixture-gamma").commits == 3,
+            && previewEntries.get("xin ci\tsample-gamma").commits == 3,
         "preview translation must consume its temporary snapshot and retain commit state");
     bridgeMerged.put(new RimeUserDbSnapshot.Entry("dan", "X", 100, 9.0, 120));
     require(RimeSyncCore.translationEntries(bridgeMerged).size() == 3,
         "single-code-point entries must remain in the full snapshot but leave translation");
-    RimeUserDbSnapshot.Entry external = bridgeMerged.entries().get("xin ci \tfixture-gamma");
+    RimeUserDbSnapshot.Entry external = bridgeMerged.entries().get("xin ci \tsample-gamma");
     RimeSyncCore.apply(bridgeMerged, new RimeSyncCore.RimeChange(
-        "xin ci", "fixture-gamma", RimeSyncPlanner.RimeAction.ADD, 0));
-    require(bridgeMerged.entries().get("xin ci \tfixture-gamma") == external,
+        "xin ci", "sample-gamma", RimeSyncPlanner.RimeAction.ADD, 0));
+    require(bridgeMerged.entries().get("xin ci \tsample-gamma") == external,
         "replaying ADD must preserve external learning");
     RimeSyncCore.apply(bridgeMerged, new RimeSyncCore.RimeChange(
-        "xin ci", "fixture-gamma", RimeSyncPlanner.RimeAction.DELETE, -4));
-    require(bridgeMerged.entries().get("xin ci \tfixture-gamma").commits == -4,
+        "xin ci", "sample-gamma", RimeSyncPlanner.RimeAction.DELETE, -4));
+    require(bridgeMerged.entries().get("xin ci \tsample-gamma").commits == -4,
         "Rime changes must update the Bridge full snapshot");
 
     RimeSyncPlanner.Plan initialRimeWord = RimeSyncPlanner.plan(
@@ -438,20 +438,20 @@ public final class RimeUserDbSnapshotTest {
 
     List<MutableDictionaryAccessorInterface.Entry> nativeEntries =
         new ArrayList<MutableDictionaryAccessorInterface.Entry>();
-    nativeEntries.add(nativeEntry(new String[] {"ce", "shi"}, "fixture-delta", 9));
+    nativeEntries.add(nativeEntry(new String[] {"ce", "shi"}, "sample-delta", 9));
     nativeEntries.add(nativeEntry(new String[] {"dan"}, "X", 100));
     FakeFactory nativeFactory = new FakeFactory(nativeEntries, nativeEntries.size());
     GoogleNativeDictionaryBridge.Snapshot nativeSnapshot =
         GoogleNativeDictionaryBridge.read(new FakeContext(), nativeFactory);
     require(nativeSnapshot.totalEntryCount == 2 && nativeSnapshot.entries.size() == 1,
         "native export must count every entry while translating only multi-character pinyin");
-    require(nativeSnapshot.entries.containsKey("ce shi\tfixture-delta"),
+    require(nativeSnapshot.entries.containsKey("ce shi\tsample-delta"),
         "native tokens and phrase must use the shared canonical key");
 
     List<GoogleNativeDictionaryBridge.Change> nativeChanges = Arrays.asList(
-        new GoogleNativeDictionaryBridge.Change("ce shi", "fixture-delta",
+        new GoogleNativeDictionaryBridge.Change("ce shi", "sample-delta",
             RimeSyncPlanner.GoogleAction.DELETE),
-        new GoogleNativeDictionaryBridge.Change("xin ci", "fixture-epsilon",
+        new GoogleNativeDictionaryBridge.Change("xin ci", "sample-epsilon",
             RimeSyncPlanner.GoogleAction.ADD));
     GoogleNativeDictionaryBridge.Result nativeResult = GoogleNativeDictionaryBridge.apply(
         new FakeContext(), nativeFactory, nativeChanges);
@@ -473,9 +473,9 @@ public final class RimeUserDbSnapshotTest {
     failingFactory.dictionary.failInsert = true;
     List<GoogleNativeDictionaryBridge.Change> rejectedChanges = Arrays.asList(
         new GoogleNativeDictionaryBridge.Change(
-            "shi bai", "fixture-zeta", RimeSyncPlanner.GoogleAction.ADD),
+            "shi bai", "sample-zeta", RimeSyncPlanner.GoogleAction.ADD),
         new GoogleNativeDictionaryBridge.Change(
-            "ju jue", "fixture-theta", RimeSyncPlanner.GoogleAction.ADD));
+            "ju jue", "sample-theta", RimeSyncPlanner.GoogleAction.ADD));
     GoogleNativeDictionaryBridge.RejectedEntriesException rejectedEntries = null;
     try {
       GoogleNativeDictionaryBridge.apply(
@@ -508,8 +508,8 @@ public final class RimeUserDbSnapshotTest {
     }
     require(contextDependentFailureStopped && failingFactory.dictionary.durable.size() == 2,
         "an entry accepted in an empty copy must not be excluded as incompatible");
-    failingFactory.dictionary.incompatibleValues.add("fixture-zeta");
-    failingFactory.dictionary.incompatibleValues.add("fixture-theta");
+    failingFactory.dictionary.incompatibleValues.add("sample-zeta");
+    failingFactory.dictionary.incompatibleValues.add("sample-theta");
     GoogleNativeDictionaryBridge.Result keptInRime =
         GoogleNativeDictionaryBridge.recoverKeepingRejected(
             new FakeContext(), failingFactory, rejectedChanges, rejectedEntries);
@@ -523,7 +523,7 @@ public final class RimeUserDbSnapshotTest {
     try {
       GoogleNativeDictionaryBridge.apply(new FakeContext(), lossyFactory,
           Arrays.asList(new GoogleNativeDictionaryBridge.Change(
-              "chi jiu", "fixture-persistence", RimeSyncPlanner.GoogleAction.ADD)));
+              "chi jiu", "sample-persistence", RimeSyncPlanner.GoogleAction.ADD)));
     } catch (GoogleNativeDictionaryBridge.PersistenceVerificationException expected) {
       lossyFailure = expected;
     }
@@ -539,7 +539,7 @@ public final class RimeUserDbSnapshotTest {
     GoogleNativeDictionaryBridge.Result weightedResult = GoogleNativeDictionaryBridge.apply(
         new FakeContext(), weightedFactory,
         Arrays.asList(new GoogleNativeDictionaryBridge.Change(
-            "quan zhong", "fixture-weighted", RimeSyncPlanner.GoogleAction.ADD)));
+            "quan zhong", "sample-weighted", RimeSyncPlanner.GoogleAction.ADD)));
     require(weightedResult.persisted
             && weightedFactory.dictionary.durable.size() == recordsBefore + 1,
         "entry weight sums must not trigger the distinct-record capacity limit");
@@ -552,7 +552,7 @@ public final class RimeUserDbSnapshotTest {
     try {
       GoogleNativeDictionaryBridge.apply(new FakeContext(), fullFactory,
           Arrays.asList(new GoogleNativeDictionaryBridge.Change(
-              "rong liang", "fixture-eta", RimeSyncPlanner.GoogleAction.ADD)));
+              "rong liang", "sample-eta", RimeSyncPlanner.GoogleAction.ADD)));
     } catch (GoogleNativeDictionaryBridge.CapacityException expected) {
       capacityRejected = true;
     }
@@ -608,7 +608,7 @@ public final class RimeUserDbSnapshotTest {
         dominatingDeleteFound = true;
       }
     }
-    require(dominatingDeleteFound, "the deletion fixture must produce a Rime tombstone");
+    require(dominatingDeleteFound, "the deletion sample must produce a Rime tombstone");
 
     // A read that collapses below a committed baseline must be treated as a read failure,
     // never as a user deletion of the untouched side of the sync.

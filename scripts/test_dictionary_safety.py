@@ -19,8 +19,8 @@ SOURCES = [
     ROOT / "patches/java/com/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyPolicy.java",
     ROOT / "patches/java/com/google/android/inputmethod/pinyin/dictsafety/DictionarySafetySnapshot.java",
 ]
-# Tracked fixture. work/ is gitignored, so a clean clone would fail this test.
-TEST_SOURCE = ROOT / "scripts/fixtures/dictsafety/SafetyHostTest.java"
+# Tracked test app. work/ is gitignored, so a clean clone would fail this test.
+TEST_SOURCE = ROOT / "scripts/testapps/dictsafety/SafetyHostTest.java"
 OUT = ROOT / "work/safety-host-test/classes"
 
 

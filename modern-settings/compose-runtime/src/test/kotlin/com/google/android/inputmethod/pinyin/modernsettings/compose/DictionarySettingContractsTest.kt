@@ -41,7 +41,7 @@ class DictionarySettingContractsTest {
     @Test
     fun rimeSynchronizationRequiresACompleteAccessibleConfiguration() {
         val configured = RimeSyncSettingsSnapshot(
-            rootUri = "content://fixture/root",
+            rootUri = "content://sample/root",
             deviceDirectory = "Bridge-Device",
             snapshotFile = "pinyin_simp.userdb.txt",
             locationAccessible = true,

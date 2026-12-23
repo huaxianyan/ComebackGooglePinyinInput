@@ -1,4 +1,4 @@
-package com.google.android.inputmethod.pinyin.floatingcardfixture;
+package com.google.android.inputmethod.pinyin.floatingcardtest;
 
 import android.app.Activity;
 import android.content.ClipData;
@@ -23,8 +23,8 @@ import android.widget.LinearLayout;
  * <p>The field to focus comes from the {@code field} string extra, so the test never needs screen
  * coordinates: launching with {@code --es field password} is enough to switch layouts.
  */
-public final class FloatingCardFixtureActivity extends Activity {
-    private static final String TAG = "FloatingCardFixture";
+public final class FloatingCardTestActivity extends Activity {
+    private static final String TAG = "FloatingCardTest";
     private static final String EXTRA_FIELD = "field";
     private static final String EXTRA_SENSITIVE_CLIP = "sensitiveClip";
     private static final String EXTRA_COPY_TEXT = "copyText";

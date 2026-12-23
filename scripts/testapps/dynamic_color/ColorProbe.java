@@ -1,4 +1,4 @@
-package com.example.dynamiccolorfixture;
+package com.example.dynamiccolortest;
 
 import android.app.Instrumentation;
 import android.content.Context;
@@ -12,7 +12,7 @@ import android.os.Bundle;
 import android.widget.ImageView;
 import java.lang.reflect.Method;
 
-/** Real Android bitmap fixture, restricted to the isolated debugging package. */
+/** Real Android bitmap test app, restricted to the isolated debugging package. */
 public final class ColorProbe extends Instrumentation {
     public void onCreate(Bundle arguments) { start(); }
 

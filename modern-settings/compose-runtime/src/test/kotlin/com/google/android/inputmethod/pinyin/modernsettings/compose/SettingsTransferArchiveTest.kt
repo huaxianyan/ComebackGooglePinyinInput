@@ -11,7 +11,7 @@ import org.junit.Test
 
 class SettingsTransferArchiveTest {
     @Test fun exportedSettingsRestoreExplicitValuesAndKeepAbsentDefaults() {
-        // Independently encoded v1 fixture: frozen wire types, not the production writer.
+        // Independently encoded v1 sample: frozen wire types, not the production writer.
         val metadata = ByteArrayOutputStream().also { buffer ->
             DataOutputStream(buffer).use { out ->
                 out.writeUTF("ComebackGooglePinyinInput settings")
@@ -25,14 +25,14 @@ class SettingsTransferArchiveTest {
                 out.writeByte(-1)
             }
         }.toByteArray()
-        val fixture = ByteArrayOutputStream().also { buffer ->
+        val sample = ByteArrayOutputStream().also { buffer ->
             ZipOutputStream(buffer).use { zip ->
                 zip.putNextEntry(ZipEntry("settings.bin")); zip.write(metadata); zip.closeEntry()
                 zip.putNextEntry(ZipEntry("themes/user_theme_one"))
                 zip.write(byteArrayOf(1, 2, 3)); zip.closeEntry()
             }
         }.toByteArray()
-        val restored = SettingsTransferArchive.read(ByteArrayInputStream(fixture))
+        val restored = SettingsTransferArchive.read(ByteArrayInputStream(sample))
         assertEquals(mapOf("enable_sound_on_keypress" to true,
             "pinyin_scheme" to "shuangpin_flypy", "sound_volume" to 0.35f), restored.preferences)
         assertEquals(0, restored.backupIntervalDays)
@@ -67,25 +67,25 @@ class SettingsTransferArchiveTest {
                 out.writeByte(-1)
             }
         }.toByteArray()
-        val fixture = ByteArrayOutputStream().also { buffer ->
+        val sample = ByteArrayOutputStream().also { buffer ->
             ZipOutputStream(buffer).use { zip ->
                 zip.putNextEntry(ZipEntry("settings.bin")); zip.write(metadata); zip.closeEntry()
             }
         }.toByteArray()
-        val restored = SettingsTransferArchive.read(ByteArrayInputStream(fixture))
+        val restored = SettingsTransferArchive.read(ByteArrayInputStream(sample))
         assertEquals(mapOf(QuickBarSetting.LEGACY_TOGGLE_KEY to false), restored.preferences)
     }
 
     @Test fun choosingAnArchiveWithAThemeOutsideItsFolderReportsInvalidBackup() {
         // Importing user-selected SAF files is a filesystem security boundary.
-        val fixture = ByteArrayOutputStream().also { buffer ->
+        val sample = ByteArrayOutputStream().also { buffer ->
             ZipOutputStream(buffer).use { zip ->
                 zip.putNextEntry(ZipEntry("themes/user_theme_../../shared_prefs/settings.xml"))
                 zip.write(byteArrayOf(1)); zip.closeEntry()
             }
         }.toByteArray()
         assertThrows(IllegalArgumentException::class.java) {
-            SettingsTransferArchive.read(ByteArrayInputStream(fixture))
+            SettingsTransferArchive.read(ByteArrayInputStream(sample))
         }
     }
 }

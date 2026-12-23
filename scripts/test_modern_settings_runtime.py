@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regression fixtures for final DEX branches and readable Back motion."""
+"""Regression cases for final DEX branches and readable Back motion."""
 import unittest
 from verify_modern_settings_runtime import require_branch_target, verify_motion_timing
 
@@ -9,13 +9,13 @@ class BranchTargetTest(unittest.TestCase):
         for target in (":legacy_guide", ":cond_0"):
             with self.subTest(target=target):
                 require_branch_target(
-                    f"if-eqz v7, {target}\n\n{target}\nreturn-void", r"if-eqz v7, ", "fixture"
+                    f"if-eqz v7, {target}\n\n{target}\nreturn-void", r"if-eqz v7, ", "sample"
                 )
 
     def test_rejects_inverted_condition_and_undefined_target(self):
         for text in ("if-nez v7, :cond_0\n:cond_0", "if-eqz v7, :missing\n:cond_0"):
             with self.subTest(text=text), self.assertRaises(RuntimeError):
-                require_branch_target(text, r"if-eqz v7, ", "fixture")
+                require_branch_target(text, r"if-eqz v7, ", "sample")
 
 
 class ReadableBackMotionTest(unittest.TestCase):

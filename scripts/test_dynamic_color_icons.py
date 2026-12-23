@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build and run the checked-in Android mask fixture against an isolated audit APK."""
+"""Build and run the checked-in Android mask test app against an isolated audit APK."""
 from __future__ import annotations
 
 import argparse
@@ -9,8 +9,8 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / 'scripts/fixtures/dynamic_color/ColorProbe.java'
-PACKAGE = 'com.example.dynamiccolorfixture'
+SOURCE = ROOT / 'scripts/testapps/dynamic_color/ColorProbe.java'
+PACKAGE = 'com.example.dynamiccolortest'
 COMPONENT = PACKAGE + '/.ColorProbe'
 
 
@@ -22,7 +22,7 @@ def main() -> int:
     parser.add_argument('--keystore', type=Path, required=True)
     parser.add_argument('--key-alias', required=True)
     parser.add_argument('--target-package', default='com.google.android.inputmethod.pinyin.colorroleaudit')
-    parser.add_argument('--work', type=Path, default=ROOT / 'work/dynamic-color-icon-fixture')
+    parser.add_argument('--work', type=Path, default=ROOT / 'work/dynamic-color-icon-test')
     args = parser.parse_args()
     if not args.target_package.endswith('.colorroleaudit'):
         parser.error('Only the isolated colorroleaudit target is supported')
@@ -50,7 +50,7 @@ def main() -> int:
     dex.mkdir(exist_ok=True)
     run([str(jdk / 'javac.exe'), '-source', '7', '-target', '7', '-bootclasspath',
          str(android), '-d', str(classes), str(SOURCE)])
-    jar = work / 'fixture.jar'
+    jar = work / 'testapp.jar'
     run([str(jdk / 'jar.exe'), 'cf', str(jar), '-C', str(classes), '.'])
     run([str(tools / 'd8.bat'), '--min-api', '31', '--lib', str(android),
          '--output', str(dex), str(jar)])
@@ -58,10 +58,10 @@ def main() -> int:
     manifest.write_text(
         '<manifest xmlns:android="http://schemas.android.com/apk/res/android" '
         f'package="{PACKAGE}"><uses-sdk android:minSdkVersion="31" '
-        'android:targetSdkVersion="36"/><application android:label="Dynamic color fixture"/>'
+        'android:targetSdkVersion="36"/><application android:label="Dynamic color test"/>'
         '<instrumentation android:name=".ColorProbe" '
         f'android:targetPackage="{args.target_package}"/></manifest>', encoding='utf-8')
-    raw, aligned, signed = work / 'raw.apk', work / 'aligned.apk', work / 'fixture.apk'
+    raw, aligned, signed = work / 'raw.apk', work / 'aligned.apk', work / 'testapp.apk'
     run([str(tools / 'aapt2.exe'), 'link', '-I', str(android), '--manifest',
          str(manifest), '-o', str(raw)])
     with zipfile.ZipFile(raw, 'a') as archive:
@@ -80,7 +80,7 @@ def main() -> int:
         (work / 'result.txt').write_text(output, encoding='utf-8')
         print(output.strip())
         if 'INSTRUMENTATION_RESULT: result=PASS' not in output:
-            raise RuntimeError('Dynamic icon fixture failed; see result.txt')
+            raise RuntimeError('Dynamic icon test failed; see result.txt')
     finally:
         if installed:
             print(run(adb + ['uninstall', PACKAGE]).strip())

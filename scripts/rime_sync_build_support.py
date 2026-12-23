@@ -76,7 +76,7 @@ public final class DictionaryAccessor {
   public boolean remove(MutableDictionaryAccessorInterface.Entry entry) {
     return delegate.remove(entry.tokens, entry.languageIds, entry.value);
   }
-  public boolean persist() { return delegate.persist("fixture"); }
+  public boolean persist() { return delegate.persist("sample"); }
   public void close() { delegate.close(); }
 }
 ''',

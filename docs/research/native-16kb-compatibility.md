@@ -39,12 +39,12 @@ All packaged libraries satisfy the static 16 KiB requirements rather than
 relying on the documented 4 KiB backcompat triggers.
 
 The same installed APK hash was verified. The five legacy libraries loaded
-explicitly through a same-signed instrumentation fixture, including HMM and
+explicitly through a same-signed instrumentation test app, including HMM and
 `libhwrword.so`. Through actual Chinese nine-key touches, a fixed synthetic
 Pinyin sequence committed the expected two-character result. The sequence also
 passed after the IME process restarted and the test IME was reselected. The
-fixture recorded only match booleans, not input or candidate content. No target
-package entry appeared in the crash buffer. A separate fixture loaded the
+test app recorded only match booleans, not input or candidate content. No target
+package entry appeared in the crash buffer. A separate test app loaded the
 modern graphics library and synchronously started the real
 `ModernSettingsActivity`, confirming its window was active in the 16 KiB guest.
 
@@ -71,7 +71,7 @@ the CI artifact's signing identity.
 After the maintainer connected the ordinary physical device, its current page
 size reported `4096`. The same audit-signed `2.1.5-native16kb-test.1` APK was
 installed with its hash verified. Five legacy libraries loaded, the actual
-Chinese nine-key input/commit fixture matched, and the modern graphics library
+Chinese nine-key input/commit test case matched, and the modern graphics library
 and real settings window startup passed. The target package had no crash-buffer
 entry. This is ordinary-device basic regression, not 16 KiB hardware execution
 or complete maintainer functional acceptance.

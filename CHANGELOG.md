@@ -331,7 +331,7 @@ target SDK 提升到 37 并完成 Android 17 适配，同时修掉输入法切�
 
 - `versionName` 为 `2.1.5`，`versionCode` 为 `4520407`，target SDK 36、min SDK 23，正式包保持非 Debug 和原签名身份
 - Java 与生成 smali 同步，颜色角色集中定义，固定角色期望与独立 wire-format 参考检查保留
-- 图标模块验证入库为 `scripts/test_dynamic_color_icons.py` 和 Android fixture，仅接受隔离审计包
+- 图标模块验证入库为 `scripts/test_dynamic_color_icons.py` 和 Android 测试应用，仅接受隔离审计包
 
 ## [2.1.4] - 2026-10-01
 

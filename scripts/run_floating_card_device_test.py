@@ -11,7 +11,7 @@ card reports itself on every change:
   - width narrower than the screen's short side, i.e. the follow-portrait switch is in effect.
 
 Geometry comes from the card's own `region=` log line, so no screenshot parsing is involved. The
-fixture reports its field centres so taps do not depend on the current page layout.
+the test app reports its field centres so taps do not depend on the current page layout.
 
 Requires an already built audit APK with an isolated package ID. Nothing of the formal package is
 read or replaced; prefixes and the default IME are restored at the end.
@@ -29,9 +29,9 @@ from pathlib import Path
 from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
-FIXTURE = "com.google.android.inputmethod.pinyin.floatingcardfixture"
-ACTIVITY = FIXTURE + ".FloatingCardFixtureActivity"
-FIXTURE_SOURCE = ROOT / "scripts/device-tests/floating-card/FloatingCardFixtureActivity.java"
+TEST_APP = "com.google.android.inputmethod.pinyin.floatingcardtest"
+ACTIVITY = TEST_APP + ".FloatingCardTestActivity"
+TEST_SOURCE = ROOT / "scripts/device-tests/floating-card/FloatingCardTestActivity.java"
 PREFS = f"""<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
 <map>
     <boolean name="enabled" value="true" />
@@ -95,9 +95,9 @@ def main() -> int:
 
     if adb("get-state").strip() != "device":
         raise RuntimeError("selected device is not ready")
-    installed_now = adb("shell", "pm", "list", "packages", FIXTURE)
-    if f"package:{FIXTURE}" in installed_now:
-        raise RuntimeError(f"refusing to replace an existing test package: {FIXTURE}")
+    installed_now = adb("shell", "pm", "list", "packages", TEST_APP)
+    if f"package:{TEST_APP}" in installed_now:
+        raise RuntimeError(f"refusing to replace an existing test package: {TEST_APP}")
     old_ime = adb("shell", "settings", "get", "secure", "default_input_method").strip()
     old_rotation = adb("shell", "settings", "get", "system", "user_rotation").strip()
     old_auto_rotate = adb("shell", "settings", "get", "system", "accelerometer_rotation").strip()
@@ -106,15 +106,15 @@ def main() -> int:
         raise RuntimeError("cannot preserve the initial default IME")
 
     saved_prefs = read_prefs(adb_raw, work, audit)
-    signed = build_fixture(work, tools, java, android, args)
+    signed = build_testapp(work, tools, java, android, args)
     installed: list[str] = []
     try:
         for apk in (args.audit_apk.resolve(), signed):
             print(adb("install", "-r", str(apk), timeout=180).strip())
-        installed.append(FIXTURE)
+        installed.append(TEST_APP)
         write_prefs(adb, work, audit)
         # Stop the IME before selecting it: force-stopping the current method afterwards leaves the
-        # service unbound and the keyboard never comes up for the fixture.
+        # service unbound and the keyboard never comes up for the test app.
         adb("shell", "am", "force-stop", audit)
         adb("shell", "ime", "enable", service)
         adb("shell", "ime", "set", service)
@@ -133,11 +133,11 @@ def main() -> int:
                 saved_prefs, work)
 
 
-def build_fixture(work: Path, tools: Path, java: Path, android: Path, args) -> Path:
+def build_testapp(work: Path, tools: Path, java: Path, android: Path, args) -> Path:
     manifest = work / "AndroidManifest.xml"
-    manifest.write_text(f'''<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="{FIXTURE}">
+    manifest.write_text(f'''<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="{TEST_APP}">
   <uses-sdk android:minSdkVersion="23" android:targetSdkVersion="36" />
-  <application android:label="Floating Card Fixture">
+  <application android:label="Floating Card Test">
     <activity android:name="{ACTIVITY}" android:exported="true"
               android:directBootAware="true"
               android:showWhenLocked="true"
@@ -151,11 +151,11 @@ def build_fixture(work: Path, tools: Path, java: Path, android: Path, args) -> P
     dex.mkdir(exist_ok=True)
     run([str(args.jdk.resolve() / "bin/javac.exe"), "-encoding", "UTF-8", "-source", "8",
          "-target", "8", "-classpath", str(android), "-d", str(classes),
-         str(FIXTURE_SOURCE.resolve())])
+         str(TEST_SOURCE.resolve())])
     run([str(java), "-cp", str(tools / "lib/d8.jar"), "com.android.tools.r8.D8", "--min-api", "23",
          "--lib", str(android), "--output", str(dex), *map(str, classes.rglob("*.class"))])
-    unsigned, aligned, signed = (work / "fixture-unsigned.apk", work / "fixture-aligned.apk",
-                                 work / "fixture.apk")
+    unsigned, aligned, signed = (work / "testapp-unsigned.apk", work / "testapp-aligned.apk",
+                                 work / "testapp.apk")
     run([str(tools / "aapt.exe"), "package", "-f", "-M", str(manifest), "-I", str(android),
          "-F", str(unsigned)])
     with ZipFile(unsigned, "a") as archive:
@@ -215,7 +215,7 @@ def focus_and_measure(adb, field: str) -> tuple[int, int]:
     # focused, so the count has to be taken before the launch.
     regions = len(region_lines(adb))
     reports = len(field_lines(adb))
-    adb("shell", "am", "start", "-n", f"{FIXTURE}/{ACTIVITY}", "--es", "field", field, timeout=60)
+    adb("shell", "am", "start", "-n", f"{TEST_APP}/{ACTIVITY}", "--es", "field", field, timeout=60)
     confirm_field(adb, field, reports)
     return wait_for_region(adb, regions)
 
@@ -229,11 +229,11 @@ def confirm_field(adb, field: str, baseline: int, timeout: float = 20) -> None:
             if f"field={field} rect=" in line and "focused=true" in line:
                 return
         time.sleep(1)
-    raise RuntimeError(f"the fixture never focused the {field} field")
+    raise RuntimeError(f"the test app never focused the {field} field")
 
 
 def field_lines(adb) -> list[str]:
-    dump = adb("logcat", "-d", "-s", "FloatingCardFixture:I", timeout=60)
+    dump = adb("logcat", "-d", "-s", "FloatingCardTest:I", timeout=60)
     return [line for line in dump.splitlines() if FIELD.search(line)]
 
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check native sheet rewriting and fixed role/state fixtures from a clean checkout."""
+"""Check native sheet rewriting and fixed role/state cases from a clean checkout."""
 from __future__ import annotations
 
 import argparse

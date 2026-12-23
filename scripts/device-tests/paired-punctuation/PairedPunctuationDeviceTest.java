@@ -1,4 +1,4 @@
-package com.google.android.inputmethod.pinyin.pairdeletefixture;
+package com.google.android.inputmethod.pinyin.pairdeletetest;
 
 import android.accessibilityservice.AccessibilityServiceInfo;
 import android.app.Activity;
@@ -15,7 +15,7 @@ import android.view.accessibility.AccessibilityWindowInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 
-/** Uses only a new fixture editor and an isolated, empty-dictionary audit IME. */
+/** Uses only a new test editor and an isolated, empty-dictionary audit IME. */
 public final class PairedPunctuationDeviceTest extends Instrumentation {
     public static final class Editor extends Activity {
         EditText input;
@@ -84,7 +84,7 @@ public final class PairedPunctuationDeviceTest extends Instrumentation {
     private void selectQwertyLayout() {
         // Test-only coordinate from the authorized screenshot observation:
         // the fresh-install chooser's QWERTY preview is centered at (257,750)
-        // on a normalized 1000x1000 screen. Not product geometry; this fixture
+        // on a normalized 1000x1000 screen. Not product geometry; this test app
         // requires the observed portrait chooser and must change if it moves.
         android.util.DisplayMetrics metrics = new android.util.DisplayMetrics();
         ((android.view.WindowManager) getTargetContext().getSystemService(android.content.Context.WINDOW_SERVICE))

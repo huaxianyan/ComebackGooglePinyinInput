@@ -213,7 +213,7 @@ issue #15 报「导入用户词典备份」弹「导入未完成：single-charac
 5. **`DictionarySafetyGuard.request` 在 try 内**，它抛异常会把成功的导入报成失败
 6. **`patches/smali/dictsafety` 没有 CI 一致性门禁**：`verify_generated_sources.py` 只比 mtime，
    CI 全新 checkout 恒通过。本轮改的正是 `DictionaryBackupText`，漏重跑就会发一个仍丢单字的包
-7. **`verify_comment_language.py` 不在 CI**，且 fixture 里有两行中文注释
+7. **`verify_comment_language.py` 不在 CI**，且测试代码里有两行中文注释
 
 改法：
 
@@ -223,7 +223,7 @@ issue #15 报「导入用户词典备份」弹「导入未完成：single-charac
 - 失败提示固定为「导入未完成，请检查备份文件后重试」，原文进日志
 - `DictionarySafetyGuard.request` 移出 try，单独 catch
 - CI 增加 `generate_dictsafety_smali.py` + `git diff --exit-code -- patches/smali/dictsafety` 与 `verify_comment_language.py`
-- fixture 的中文注释翻成英文
+- 测试代码的中文注释翻成英文
 
 真机复验（`work/marker-probe.txt`，8 行含全部畸形码）：
 

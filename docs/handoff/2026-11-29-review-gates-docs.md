@@ -26,8 +26,8 @@
 全仓库无人调用。后者守的是主题预览的反射桥，上游改名后预览变空白且不会有任何提示。
 都接进了 CI 的 `$gates` 数组。
 
-**`test_dictionary_safety.py` 的 fixture 不在仓库里**。`work/` 被 gitignore，
-干净 clone 或清过 `work/` 之后这条测试直接失败。移到 `scripts/fixtures/dictsafety/`。
+**`test_dictionary_safety.py` 的测试应用不在仓库里**。`work/` 被 gitignore，
+干净 clone 或清过 `work/` 之后这条测试直接失败。移到 `scripts/testapps/dictsafety/`。
 
 ## CHANGELOG
 
