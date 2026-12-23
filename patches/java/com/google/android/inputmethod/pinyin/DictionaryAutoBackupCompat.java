@@ -10,6 +10,7 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.DocumentsContract;
+import android.util.Log;
 import android.widget.Toast;
 
 import com.google.android.apps.inputmethod.libs.framework.core.TaskListener;
@@ -85,11 +86,13 @@ public final class DictionaryAutoBackupCompat {
     public static void forgetHistory(Context context) {
         if (context == null) return;
         try {
-            prefs(context).edit()
+            if (!prefs(context).edit()
                     .putInt(KEY_HIGH_WATER_ENTRY_COUNT, 0)
                     .putInt(KEY_LAST_ENTRY_COUNT, 0)
                     .remove(KEY_KEPT_WHILE_COLLAPSED)
-                    .apply();
+                    .commit()) {
+                Log.e("DictionaryAutoBackup", "Could not reset backup history");
+            }
         } catch (Throwable ignored) {
             // A failed history reset must not fail an already completed dictionary clear.
         }

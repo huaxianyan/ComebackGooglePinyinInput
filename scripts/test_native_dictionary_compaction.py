@@ -72,6 +72,9 @@ class NativeDictionaryCompactionTest(unittest.TestCase):
         package = decoded / "smali/com/google/android/inputmethod/pinyin"
         backup = (package / "DictionaryAutoBackupCompat.smali").read_text(encoding="utf-8")
         self.assertIn(".method public static forgetHistory(Landroid/content/Context;)V", backup)
+        history = backup.split(".method public static forgetHistory", 1)[1].split(".end method", 1)[0]
+        self.assertIn("->commit()Z", history)
+        self.assertNotIn("->apply()V", history)
         operations = (package / "DictionaryOperationsCompat.smali").read_text(encoding="utf-8")
         reset = operations.split(".method private static resetBaselinesAfterClear()V", 1)[1].split(".end method", 1)[0]
         self.assertIn("DictionaryAutoBackupCompat", reset)
@@ -82,6 +85,8 @@ class NativeDictionaryCompactionTest(unittest.TestCase):
         self.assertIn("isUnavailable", accept)
         forget = safety.split(" forget(", 1)[1].split(".end method", 1)[0]
         self.assertIn("acknowledgeBackup", forget)
+        self.assertIn("->commit()Z", forget)
+        self.assertNotIn("->apply()V", forget)
 
 
 if __name__ == "__main__":

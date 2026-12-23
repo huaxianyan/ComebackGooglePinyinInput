@@ -2,6 +2,7 @@ package com.google.android.inputmethod.pinyin.dictsafety;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.util.Log;
 
 import com.google.android.apps.inputmethod.libs.hmm.AbstractHmmEngineFactory;
 import com.google.android.inputmethod.pinyin.rimesync.GoogleNativeDictionaryBridge;
@@ -423,11 +424,13 @@ public final class DictionarySafetyGuard {
         for (DictionarySafetyKind kind : new DictionarySafetyKind[] {DictionarySafetyKind.CHINESE}) {
             DictionarySafetyStore store = new DictionarySafetyStore(app, kind);
             new DictionaryFileSnapshot(app, kind).forget();
-            store.preferences().edit()
+            if (!store.preferences().edit()
                     .putLong(DictionarySafetyStore.KEY_FILE_HIGH_WATER, 0L)
                     .putInt(DictionarySafetyStore.KEY_KNOWN_COUNT, 0)
                     .putInt(DictionarySafetyStore.KEY_STRIKES, 0)
-                    .apply();
+                    .commit()) {
+                Log.e("DictionarySafety", "Could not reset safety history");
+            }
         }
         DictionaryCompactionGuard.acknowledgeBackup(
                 app, DictionaryCompactionGuard.backupEvent(app));

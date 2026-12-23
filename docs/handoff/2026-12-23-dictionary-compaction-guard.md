@@ -109,4 +109,21 @@ AsyncTask 线程按后台优先级运行，10 万条长压缩在早一版同架�
 - 生成器对 `needLaunchTask` 锚点做唯一性校验；静态门禁补充 `getDictionarySize`、`compact`、12 个状态推进入口、恢复入口和清除备份历史检查；发布流程改为在最终解码目录执行保存钩子检查。
 - 计时脚本改为对协调器插桩，重新验证 24 个标签插入、重复插桩拒绝和 smali 重新组装。
 
-修订后重新从原始 APK 应用补丁并构建隔离签名包，生成器一致性、英文注释、词典安全主机测试、6 项保存钩子测试、Rime 协议、原生契约和目标 37 基线均通过。完整真机生命周期复验尚未执行。
+修订后重新从原始 APK 应用补丁并构建隔离签名包，生成器一致性、英文注释、词典安全主机测试、6 项保存钩子测试、Rime 协议、原生契约和目标 37 基线均通过。
+
+### 修订后真机复验
+
+Pixel 10 Pro，API 37，隔离包 `com.google.android.inputmethod.pinyin.floatingtest` 与测试夹具 `com.google.android.inputmethod.pinyin.floatingcardtest`。正式包未覆盖，默认输入法保持 `com.google.android.inputmethod.pinyin.compat`。
+
+| 场景 | 结果 |
+| --- | --- |
+| 10 万条未压缩，主线程保存 | 366 ms；`stats=rows=100000 size=578538 sum=550000 bad=0 missing=0`；待办仅保留 `bdt:USER_DICTIONARY`，先前写入的 `bdt:NEW_WORDS_DICTIONARY` 待办已跨进程清除 |
+| 10 万条未压缩，后台压缩期间新增实际词 | 后台压缩 63.578 s 与新增词交错；新增词落盘为 100,001 条、size 578,544、权重和 550,003；旧压缩结果被丢弃，待办保留 |
+| 100,001 条再次后台保存 | 64.131 s；压缩后 size 405,012、权重和 550,003、原始 10 万条核对 `bad=0 missing=0`，额外 1 条按预期落在探针固定 10 万条校验之外；待办清空 |
+| 已压缩 100,001 条主线程保存 | 249 ms；未在主线程压缩，大小保持 405,012；随后后台快存 860 ms 并清空待办 |
+| 1 万条低阈值研究包（临时目标 10） | 后台压缩后 9 条、权重和 90；`dictionary_compaction` 的 `sync` 与 `backup` 写入同一 UUID |
+| 低阈值包模拟清除词典重置 | 调用 `DictionaryOperationsCompat.resetBaselinesAfterClear()` 后，备份事件移除、同步事件保留；自动备份高水位与最后条数均为 0，`kept_while_collapsed` 移除；`dictionary_safety.xml` 的高水位、已知条数和 strikes 均为 0 |
+
+首轮复验发现 `forgetHistory` 与 `DictionarySafetyGuard.forget` 使用异步 `apply()`，隔离探针进程立即结束时偏好文件尚未落盘。两处已改为同步 `commit()` 并检查失败记录，重新组装隔离包后自动备份与安全偏好文件均实测落盘。
+
+本轮没有执行真实关机或锁屏，也没有调用 `PinyinIME.onDestroy()` 实体服务；使用主线程 Looper 复现同步保存入口，退出路径的完整服务销毁时序仍未验证。验证后已恢复正式默认输入法并卸载两个隔离测试包。
