@@ -24,7 +24,7 @@ Pixel 10 Pro 的中文拼音 26 键回归通过，走实际软键触摸和真实
 
 最终仪器测试返回 `paired_delete=PASS` 和 `INSTRUMENTATION_CODE: -1`。已恢复开始前的默认输入法，并卸载本轮新增的隔离包。
 
-本轮使用非正式 application ID、非 Debug 的隔离 APK，未覆盖正式包。测试入口为 `scripts/run_paired_punctuation_device_test.py`，夹具位于 `scripts/device-tests/paired-punctuation/`。
+本轮使用非正式 application ID、非 Debug 的隔离 APK，未覆盖正式包。测试入口为 `scripts/run_paired_punctuation_device_test.py`，测试页位于 `scripts/device-tests/paired-punctuation/`。
 
 ## 测试工具边界
 
@@ -34,7 +34,7 @@ Pixel 10 Pro 的中文拼音 26 键回归通过，走实际软键触摸和真实
 
 原生拼音显示在输入法内，编辑框内没有组合跨度。拼音行也未通过当前无障碍查询暴露。因此最终自动化断言检查编辑框内容与退格顺序，不将查询不到拼音视图判作产品失败，也不伪造拼音状态。
 
-布局缩略图使用本次截图定位的测试触摸坐标，坐标按屏幕大小换算。这是测试夹具的设备约束，不进入产品布局。当前夹具要求新安装、竖屏及本轮观察到的首次布局选择页。布局变化后必须重新定位。
+布局缩略图使用本次截图定位的测试触摸坐标，坐标按屏幕大小换算。这是测试页的设备约束，不进入产品布局。当前测试页要求新安装、竖屏及本轮观察到的首次布局选择页。布局变化后必须重新定位。
 
 截图默认关闭。另获当前任务授权后，才可传 `--capture-on-failure`，目标限于 `work/device/`。设备侧临时截图在同次测试中精确清理，不默认上传图片。
 

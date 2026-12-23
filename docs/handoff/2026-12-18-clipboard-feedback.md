@@ -16,4 +16,4 @@
 - 隔离测试包真机验证：关闭 `enable_sound_on_keypress` 后点击无音频轨创建，开启后出现 `AudioTrack createTrack_l`；关闭 `enable_vibrate_on_keypress` 后垃圾桶和关闭按钮无新增 `usage: IME` 振动，开启后恢复。
 - 空历史点击垃圾桶的屏幕差异仅位于垃圾桶涟漪范围，标题左侧区域逐像素比较无差异，屏录逐帧未见标题切换。
 - `verify_comment_language.py`、`verify_clipboard_safety.py`、`verify_generated_sources.py` 通过。
-- 隔离测试包与测试夹具已卸载，默认输入法恢复 Madamada；该提交未覆盖正式包、未升版本。后续已按用户要求构建并安装 2.2.1 正式包，见 [2026-12-18-formal-2.2.1-install.md](2026-12-18-formal-2.2.1-install.md)。
+- 隔离测试包与测试应用已卸载，默认输入法恢复 Madamada；该提交未覆盖正式包、未升版本。后续已按用户要求构建并安装 2.2.1 正式包，见 [2026-12-18-formal-2.2.1-install.md](2026-12-18-formal-2.2.1-install.md)。

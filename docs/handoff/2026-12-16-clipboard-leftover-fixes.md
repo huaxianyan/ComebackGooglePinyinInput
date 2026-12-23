@@ -23,16 +23,16 @@
 
 ## 真机验证（Pixel 10 Pro，Android 17 / API 37）
 
-- 悬浮卡片夹具回归通过：竖屏普通字段 `540x415`、密码字段 `540x467`，再次普通字段 `540x415`。
+- 悬浮卡片测试页回归通过：竖屏普通字段 `540x415`、密码字段 `540x467`，再次普通字段 `540x415`。
 - 既有设置导航与剪贴板选择器脚本通过；新增剪贴板页、快捷工具栏往返和外观页跳转正常。
 - 主题页快捷工具栏设置跳转行位于主题列表顶部，标题左边界 `63px` 与首页设置行一致；悬浮键盘页顶栏「悬浮键盘设置」与首行「悬浮键盘」不再重名；单手模式行显示「与悬浮键盘互斥」。
 - 异常 `retention_ms=999` 打开剪贴板设置显示「1 小时」；选择「永久保留」后写回 `0`，再选择「1 小时」写回 `3600000`。
-- 夹具复制 5000 字符后，历史文件实际保存为 4096 字符；面板打开日志为 `entries=1`，点击卡片能将「设备验证短文本」写入夹具字段并关闭面板，弱引用服务路径生效。
+- 测试页复制 5000 字符后，历史文件实际保存为 4096 字符；面板打开日志为 `entries=1`，点击卡片能将「设备验证短文本」写入测试页字段并关闭面板，弱引用服务路径生效。
 - 应用语言设置已实测：系统语言保持简体中文时，将测试包应用语言切到 `en-US` 与 `zh-TW` 后，面板标题、分区和卡片文字分别显示「Clipboard / Recent」与「剪貼簿 / 最近」，文字配色保持正常深色。
 - 无用户反馈期间的补充自测全部通过：异常保留时长回退 1 小时且固定项豁免；容量 20 淘汰最旧未固定项；正文总量 65536 字符预算淘汰到 16 条；损坏 JSON 后新复制可恢复有效历史；来源标记敏感剪贴日志确认跳过且不入历史；密码目标面板日志确认 `masked=true`；进程被杀并冷启动后历史仍保留；崩溃日志缓冲无记录。
 - Direct Boot 保护已补：`ClipboardHistoryCompat.install()` 未解锁时只注册 `ACTION_USER_UNLOCKED` 接收器并解锁后重试；`FloatingKeyboardCompat` 偏好使用空回退；`SystemAutoThemeCompat`、`DictionarySafetyGuard`、`DictionaryAutoBackupCompat`、`FirstRunStateCompat` 入口均在未解锁时短路；`SimplifiedTraditionalToggleKeyView`、`HeaderMenuBackgroundView`、`PairedPunctuationProcessor`、`PairedPunctuationHook`、`EnglishT9MultiTapIme` 在锁屏键盘显示与按键路径不访问凭据加密偏好。
-- Direct Boot 真机验证通过：使用 `directBootAware` 测试夹具重启进入 `RUNNING_LOCKED` 后拉起测试输入法，截图确认中文九键键盘正常显示；进程存活、`mInputShown=true`、崩溃缓冲为 0，日志为 `deferred until user unlock` 与 `debug trigger installed`。输入 PIN 解锁后面板日志为 `show masked=false entries=1 themed=true`，解锁前保存的 `db9-history` 恢复且无崩溃。
-- 验证完成后已恢复正式输入法为默认，卸载测试包与夹具，清理设备临时文件以及本机临时签名和构建目录。
+- Direct Boot 真机验证通过：使用带 `directBootAware` 的测试应用重启进入 `RUNNING_LOCKED` 后拉起测试输入法，截图确认中文九键键盘正常显示；进程存活、`mInputShown=true`、崩溃缓冲为 0，日志为 `deferred until user unlock` 与 `debug trigger installed`。输入 PIN 解锁后面板日志为 `show masked=false entries=1 themed=true`，解锁前保存的 `db9-history` 恢复且无崩溃。
+- 验证完成后已恢复正式输入法为默认，卸载测试包与测试应用，清理设备临时文件以及本机临时签名和构建目录。
 
 ## 仍待确认或后续
 

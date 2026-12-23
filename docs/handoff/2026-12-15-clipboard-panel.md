@@ -28,7 +28,7 @@
 - `FloatingKeyboardCompat.onBackKey` 改为调用 `ClipboardPanelCompat.handleBack()`，`onCardRebuilt` 调用 `ClipboardPanelCompat.hide()`；`PinyinIME.onStartInput` 注入 `ClipboardPanelCompat.onEditorChanged(EditorInfo)` 调用；`apply_patches.py` 写入备份排除资源与 manifest 属性。
 - 调试广播接收器在 API 33+ 用 `RECEIVER_EXPORTED` 三参注册且受 `ApplicationInfo.FLAG_DEBUGGABLE` 门控，注册成功后才置 `triggerInstalled`。
 
-## 真机验证（测试夹具 `field=plain`）
+## 真机验证（测试页 `field=plain`）
 
 - 列表、已固定图钉、双列网格与等高对齐。
 - 长按菜单锚定位置、固定切换（偏好 `pinned` 变化且条目跨分组移动）、点其他卡片不误粘贴。
@@ -52,10 +52,10 @@
   - 面板打开时旋转到横屏：配置重建后旧面板已清理且不残留状态，横屏下广播切换一次即可打开横屏面板（`rv6.png`、`rv7.png`），返回键关闭面板且键盘保持显示，随后恢复竖屏并重新进入普通停靠面板（`rv8.png`）。
   - 悬浮卡片：长按底部卡片，操作条按卡片缩放换算并对齐卡片左缘，因底部空间不足翻到卡片上方且完整可见（`rf5.png`）。
   - 面板删除模式点「全部清空」：出现不透明确认卡片（`rc4.png`），点「取消」保留 10 条历史与删除模式（`rc5.png`），确认后清空并回到空状态（`rc6.png`）。
-  - 设置页剪贴板页：顶部显示「记录剪贴板历史」开关（`ms2.png`）；关闭后写 `enabled=false` 并立即停止捕获（夹具发布 `copytest2` 后历史未增加），重新开启后同进程立即捕获 `copytest3`；「清空剪贴板历史」弹确认对话框（`ms4.png`），取消保留条目，确认后 `entries=[]`。
-  - 容量上限（横屏设置页 `ms5.png`）：夹具逐个发布 25 条 `cap01`..`cap25` 后历史 25 条；设置页改选 20 条后写入 `capacity=20`，历史立即裁为最新的 `cap06`..`cap25` 共 20 条。切到「永久保留」（`retention_ms=0`）后再发布 `cap26`，历史保持 20 条，`cap06` 被自动淘汰，`cap26` 入库。
+  - 设置页剪贴板页：顶部显示「记录剪贴板历史」开关（`ms2.png`）；关闭后写 `enabled=false` 并立即停止捕获（测试页发布 `copytest2` 后历史未增加），重新开启后同进程立即捕获 `copytest3`；「清空剪贴板历史」弹确认对话框（`ms4.png`），取消保留条目，确认后 `entries=[]`。
+  - 容量上限（横屏设置页 `ms5.png`）：测试页逐个发布 25 条 `cap01`..`cap25` 后历史 25 条；设置页改选 20 条后写入 `capacity=20`，历史立即裁为最新的 `cap06`..`cap25` 共 20 条。切到「永久保留」（`retention_ms=0`）后再发布 `cap26`，历史保持 20 条，`cap06` 被自动淘汰，`cap26` 入库。
   - 弹窗选择（`work/verify_clip_picker.py`）：剪贴板页显示「保留时长 / 1 小时」「容量上限 / 50 条」两行（`clip_picker_rows.png`）；点保留时长弹出 1 小时/6 小时/24 小时/永久保留对话框（`clip_retention_dialog.png`），选永久保留后写入 `retention_ms=0`；点容量上限弹出 20/50/100/200 条对话框（`clip_capacity_dialog.png`），选 20 条后写入 `capacity=20`。
-  - 敏感来源（API 36 设备）：夹具发布带 `EXTRA_IS_SENSITIVE` 的 16 字符剪贴，日志 `capture skip sensitive length=16`，历史未出现敏感文本；此前普通剪贴仍正常入库。
+  - 敏感来源（API 36 设备）：测试页发布带 `EXTRA_IS_SENSITIVE` 的 16 字符剪贴，日志 `capture skip sensitive length=16`，历史未出现敏感文本；此前普通剪贴仍正常入库。
   - 备份排除：`aapt2 dump xmltree` 确认最终 APK 的 `AndroidManifest.xml` 带 `fullBackupContent` 与 `dataExtractionRules`，对应 `res/xml/clipboard_backup_rules.xml` 与 `res/xml/clipboard_data_extraction_rules.xml` 均排除 `sharedpref` 的 `clipboard_history_preferences.xml`。
   - 门禁与构建：四路评审后重建隔离审计包通过；`verify_clipboard_safety.py`、`verify_target34.py`（收紧后的结构化调试接收器校验）、`verify_generated_sources.py`、`verify_quick_bar_entries.py`、`verify_chinese_copywriting.py`、`verify_comment_language.py`、`verify_modern_settings_runtime.py`、`test_sensitive_clipboard_compat.py` 全部通过。
   - 设置架构（真机脚本 `work/verify_enh_nav.py`）：首页顺序与「增强功能」四个入口正确；外观与布局不再包含悬浮键盘三行和快捷工具栏配置行，只剩主题、单手模式、快捷工具栏设置跳转行、键盘高度。从剪贴板、悬浮键盘、主题、外观与布局四处点击「快捷工具栏设置」均打开快捷工具栏页，按返回键回到各自来源页；`SettingsNavigationTest.quickBarJumpReturnsOriginPage` 同步覆盖返回栈。
@@ -69,7 +69,7 @@
 - 单条文本长度与偏好文件总大小无上限，`save()`/`load()` 在主线程序列化整份 JSON。
 - `ClipboardPanelCompat.service` 仍为静态强引用，未在服务销毁钩子显式清空。
 - 面板内中文文案未下沉为双语资源（设置页新增文案已中英文成对）。
-- 剪贴板历史与面板状态机仍主要靠源码门禁与真机夹具验证，没有宿主进程自动化测试，也没有把剪贴板场景并入 `run_floating_card_device_test.py`。
+- 剪贴板历史与面板状态机仍主要靠源码门禁与真机测试页验证，没有宿主进程自动化测试，也没有把剪贴板场景并入 `run_floating_card_device_test.py`。
 
 ## 第二轮评审修复（2026-12-16）
 
@@ -91,7 +91,7 @@
 - `scripts/verify_clipboard_safety.py` 已加强：扫描面板、历史、快捷栏处理器、敏感规则与设置页源码；钉住只存应用私有存储、无网络或外部存储访问、云端备份排除存在、日志不直接写剪贴内容（只允许长度）、历史层复用 `SensitiveClipboardCompat.isSourceSensitive` 与按 `capacity` 淘汰、面板层复用 `isPasswordEditor`/`mask` 与 `hideText && !isRevealed` 渲染规则、敏感规则保留 0x80/0xe0/0x10 密码变化与 32 上限且不含 0x90、设置页保留 `enabled` 开关、`capacity` 选项与清空确认、入口挂在「增强功能」而不在输入或外观页、页底保留快捷工具栏跳转行。
 - `scripts/verify_target34.py` 从跨文件子串匹配改为解析 `ClipboardPanelCompat.installDebugTrigger` 方法体：要求 `FLAG_DEBUGGABLE` 的 `const/4 0x2`、`and-int`、`if-nez` 早退先于动作构造，`SDK_INT` 的 `0x21` 判断早退先于 `registerReceiver`，且三参注册的 flags 寄存器来自值为 `0x2` 的常量、无二参注册路径。
 - `scripts/generate_floating_keyboard_smali.py` 编译源加入共用的 `SensitiveClipboardCompat.java`，不额外输出该类 smali。
-- 夹具新增 `copyText` 启动/复用参数用于可靠写普通剪贴板（仅日志记长度），`sensitiveClip` 在 `onNewIntent` 与延迟后发布，`--ez sensitiveClip true` 路径已复测。
+- 测试页新增 `copyText` 启动/复用参数用于可靠写普通剪贴板（仅日志记长度），`sensitiveClip` 在 `onNewIntent` 与延迟后发布，`--ez sensitiveClip true` 路径已复测。
 
 ## 截图
 
