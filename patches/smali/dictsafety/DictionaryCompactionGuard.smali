@@ -24,24 +24,24 @@
 .method public static acknowledge(Landroid/content/Context;Ljava/lang/String;)V
     .locals 1
 
-    .line 64
+    .line 69
     const-string v0, "sync"
 
     invoke-static {p0, v0, p1}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionaryCompactionGuard;->clear(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)V
 
-    .line 65
+    .line 70
     return-void
 .end method
 
 .method public static acknowledgeBackup(Landroid/content/Context;Ljava/lang/String;)V
     .locals 1
 
-    .line 68
+    .line 73
     const-string v0, "backup"
 
     invoke-static {p0, v0, p1}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionaryCompactionGuard;->clear(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)V
 
-    .line 69
+    .line 74
     return-void
 .end method
 
@@ -66,14 +66,14 @@
     monitor-enter v0
 
     .line 54
-    if-eqz p2, :cond_2
+    if-eqz p2, :cond_3
 
     :try_start_0
     invoke-virtual {p2}, Ljava/lang/String;->isEmpty()Z
 
     move-result v1
 
-    if-nez v1, :cond_2
+    if-nez v1, :cond_3
 
     const-string v1, "unavailable"
 
@@ -103,42 +103,74 @@
 
     invoke-virtual {p2, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
-    move-result p2
-
-    if-eqz p2, :cond_1
-
-    invoke-interface {p0}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
-
-    move-result-object p0
-
-    invoke-interface {p0, p1}, Landroid/content/SharedPreferences$Editor;->remove(Ljava/lang/String;)Landroid/content/SharedPreferences$Editor;
-
-    move-result-object p0
-
-    invoke-interface {p0}, Landroid/content/SharedPreferences$Editor;->apply()V
+    move-result v1
     :try_end_1
     .catch Ljava/lang/RuntimeException; {:try_start_1 .. :try_end_1} :catch_0
     .catchall {:try_start_1 .. :try_end_1} :catchall_0
 
-    .line 60
-    :cond_1
-    goto :goto_0
+    if-nez v1, :cond_1
+
+    monitor-exit v0
+
+    return-void
 
     .line 58
+    :cond_1
+    :try_start_2
+    invoke-interface {p0}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
+
+    move-result-object v1
+
+    invoke-interface {v1, p1}, Landroid/content/SharedPreferences$Editor;->remove(Ljava/lang/String;)Landroid/content/SharedPreferences$Editor;
+
+    move-result-object v1
+
+    invoke-interface {v1}, Landroid/content/SharedPreferences$Editor;->commit()Z
+
+    move-result v1
+
+    if-nez v1, :cond_2
+
+    .line 60
+    invoke-interface {p0}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
+
+    move-result-object p0
+
+    invoke-interface {p0, p1, p2}, Landroid/content/SharedPreferences$Editor;->putString(Ljava/lang/String;Ljava/lang/String;)Landroid/content/SharedPreferences$Editor;
+
+    move-result-object p0
+
+    invoke-interface {p0}, Landroid/content/SharedPreferences$Editor;->commit()Z
+
+    .line 61
+    const-string p0, "DictionaryGuard"
+
+    const-string p1, "Could not persist compaction acknowledgement"
+
+    invoke-static {p0, p1}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;)I
+    :try_end_2
+    .catch Ljava/lang/RuntimeException; {:try_start_2 .. :try_end_2} :catch_0
+    .catchall {:try_start_2 .. :try_end_2} :catchall_0
+
+    .line 65
+    :cond_2
+    goto :goto_0
+
+    .line 63
     :catch_0
     move-exception p0
 
-    .line 59
-    :try_start_2
+    .line 64
+    :try_start_3
     const-string p0, "DictionaryGuard"
 
     const-string p1, "Could not clear dictionary compaction event"
 
     invoke-static {p0, p1}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;)I
-    :try_end_2
-    .catchall {:try_start_2 .. :try_end_2} :catchall_0
+    :try_end_3
+    .catchall {:try_start_3 .. :try_end_3} :catchall_0
 
-    .line 61
+    .line 66
     :goto_0
     monitor-exit v0
 
@@ -148,15 +180,15 @@
     :catchall_0
     move-exception p0
 
-    :try_start_3
+    :try_start_4
     monitor-exit v0
-    :try_end_3
-    .catchall {:try_start_3 .. :try_end_3} :catchall_0
+    :try_end_4
+    .catchall {:try_start_4 .. :try_end_4} :catchall_0
 
     throw p0
 
     .line 54
-    :cond_2
+    :cond_3
     :goto_1
     monitor-exit v0
 
@@ -193,8 +225,12 @@
     return p0
 .end method
 
-.method private static read(Landroid/content/Context;Ljava/lang/String;)Ljava/lang/String;
-    .locals 1
+.method private static declared-synchronized read(Landroid/content/Context;Ljava/lang/String;)Ljava/lang/String;
+    .locals 2
+
+    const-class v0, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionaryCompactionGuard;
+
+    monitor-enter v0
 
     .line 35
     :try_start_0
@@ -202,24 +238,47 @@
 
     move-result-object p0
 
-    const-string v0, ""
+    const-string v1, ""
 
-    invoke-interface {p0, p1, v0}, Landroid/content/SharedPreferences;->getString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    invoke-interface {p0, p1, v1}, Landroid/content/SharedPreferences;->getString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object p0
     :try_end_0
     .catch Ljava/lang/RuntimeException; {:try_start_0 .. :try_end_0} :catch_0
+    .catchall {:try_start_0 .. :try_end_0} :catchall_0
+
+    monitor-exit v0
 
     return-object p0
+
+    .line 34
+    :catchall_0
+    move-exception p0
+
+    goto :goto_0
 
     .line 36
     :catch_0
     move-exception p0
 
     .line 37
+    :try_start_1
     const-string p0, "unavailable"
+    :try_end_1
+    .catchall {:try_start_1 .. :try_end_1} :catchall_0
+
+    monitor-exit v0
 
     return-object p0
+
+    .line 34
+    :goto_0
+    :try_start_2
+    monitor-exit v0
+    :try_end_2
+    .catchall {:try_start_2 .. :try_end_2} :catchall_0
+
+    throw p0
 .end method
 
 .method public static declared-synchronized record(Landroid/content/Context;II)Z

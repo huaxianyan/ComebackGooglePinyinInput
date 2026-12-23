@@ -5,6 +5,13 @@ from pathlib import Path
 
 
 class NativeDictionaryCompactionTest(unittest.TestCase):
+    def test_acknowledgement_survives_immediate_exit(self):
+        guard = decoded / "smali/com/google/android/inputmethod/pinyin/dictsafety/DictionaryCompactionGuard.smali"
+        text = guard.read_text(encoding="utf-8")
+        clear = text.split(" clear(", 1)[1].split(".end method", 1)[0]
+        self.assertIn("->commit()Z", clear)
+        self.assertNotIn("->apply()V", clear)
+
     def test_save_and_compact(self):
         hmm = Path("smali/com/google/android/apps/inputmethod/libs/hmm")
         text = (decoded / hmm / "SaveDictionaryTask.smali").read_text(encoding="utf-8")

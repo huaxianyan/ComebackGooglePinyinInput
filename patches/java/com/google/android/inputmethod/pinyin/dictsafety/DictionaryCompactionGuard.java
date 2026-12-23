@@ -30,7 +30,7 @@ public final class DictionaryCompactionGuard {
         return false;
     }
 
-    private static String read(Context context, String key) {
+    private static synchronized String read(Context context, String key) {
         try {
             return store(context).getString(key, "");
         } catch (RuntimeException unavailable) {
@@ -54,7 +54,12 @@ public final class DictionaryCompactionGuard {
         if (id == null || id.isEmpty() || UNAVAILABLE.equals(id)) return;
         try {
             SharedPreferences prefs = store(context);
-            if (id.equals(prefs.getString(key, ""))) prefs.edit().remove(key).apply();
+            if (!id.equals(prefs.getString(key, ""))) return;
+            if (!prefs.edit().remove(key).commit()) {
+                // A failed commit still changes the in-process preference cache.
+                prefs.edit().putString(key, id).commit();
+                Log.e("DictionaryGuard", "Could not persist compaction acknowledgement");
+            }
         } catch (RuntimeException unavailable) {
             Log.e("DictionaryGuard", "Could not clear dictionary compaction event");
         }
