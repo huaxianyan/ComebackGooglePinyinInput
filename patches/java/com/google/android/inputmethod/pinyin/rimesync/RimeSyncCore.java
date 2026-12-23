@@ -138,7 +138,7 @@ public final class RimeSyncCore {
     }
 
 
-    public static void apply(RimeUserDbSnapshot snapshot, RimeChange change) throws IOException {
+    public static boolean apply(RimeUserDbSnapshot snapshot, RimeChange change) throws IOException {
         if (snapshot == null || change == null) {
             throw new IllegalArgumentException("Rime change is required");
         }
@@ -146,22 +146,26 @@ public final class RimeSyncCore {
         String phrase = normalizePhrase(change.phrase);
         CanonicalEntry canonical = translationEntries(snapshot).get(code + '\t' + phrase);
         RimeUserDbSnapshot.Entry current = canonical == null ? null : canonical.source;
+        // A planned deletion strictly exceeds both magnitudes observed when it was staged.
+        if (change.action == RimeSyncPlanner.RimeAction.DELETE && current != null
+                && Math.abs((long) current.commits) >= -(long) change.commitValue) return false;
         double dee = current == null ? NEW_ENTRY_DEE : current.dee;
         long tick = current == null ? 0L : current.tick;
         int commits;
         if (change.action == RimeSyncPlanner.RimeAction.ADD) {
-            if (current != null) return;
+            if (current != null) return false;
             commits = 0;
         } else if (change.action == RimeSyncPlanner.RimeAction.DELETE
                 || change.action == RimeSyncPlanner.RimeAction.RESURRECT) {
             commits = change.commitValue;
         } else {
-            return;
+            return false;
         }
         if (current != null && !current.key().equals(code + " \t" + phrase)) {
             snapshot.remove(current.key());
         }
         snapshot.put(new RimeUserDbSnapshot.Entry(code, phrase, commits, dee, tick));
+        return true;
     }
 
     private static String normalizeCode(String value) throws IOException {

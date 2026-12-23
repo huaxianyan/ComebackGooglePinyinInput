@@ -12,6 +12,14 @@ class NativeDictionaryCompactionTest(unittest.TestCase):
         self.assertIn("->commit()Z", clear)
         self.assertNotIn("->apply()V", clear)
 
+    def test_backup_review_uses_location_availability(self):
+        package = decoded / "smali/com/google/android/inputmethod/pinyin"
+        backup = (package / "DictionaryAutoBackupCompat.smali").read_text(encoding="utf-8")
+        controller = (package / "DictionaryAutoBackupSettingsCompat$Controller.smali").read_text(encoding="utf-8")
+        signature = "pauseSummary(Landroid/content/Context;Z)Ljava/lang/String;"
+        self.assertIn(signature, backup)
+        self.assertIn("->" + signature, controller)
+
     def test_save_and_compact(self):
         hmm = Path("smali/com/google/android/apps/inputmethod/libs/hmm")
         text = (decoded / hmm / "SaveDictionaryTask.smali").read_text(encoding="utf-8")

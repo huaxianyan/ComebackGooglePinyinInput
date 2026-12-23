@@ -295,6 +295,14 @@ public final class RimeUserDbSnapshotTest {
     require(bridgeMerged.entries().get("xin ci \tsample-gamma").commits == -4,
         "Rime changes must update the Bridge full snapshot");
 
+    RimeUserDbSnapshot newer = new RimeUserDbSnapshot();
+    newer.put(new RimeUserDbSnapshot.Entry("xin ci", "sample-gamma", 5, 2.0, 121));
+    require(!RimeSyncCore.apply(newer, new RimeSyncCore.RimeChange(
+        "xin ci", "sample-gamma", RimeSyncPlanner.RimeAction.DELETE, -4)),
+        "skipped stale deletions must not count as applied");
+    require(newer.entries().get("xin ci \tsample-gamma").commits == 5,
+        "a stale pending deletion must preserve newer Rime learning");
+
     RimeSyncPlanner.Plan initialRimeWord = RimeSyncPlanner.plan(
         RimeSyncPlanner.History.UNKNOWN, RimeSyncPlanner.GoogleProjection.SUPPORTED, false,
         RimeSyncPlanner.RimeState.PRESENT, 12);
@@ -612,6 +620,11 @@ public final class RimeUserDbSnapshotTest {
             && RimeSyncSessionPlan.automaticAllowed(deletePlan.reviewToken(""))
             && RimeSyncSessionPlan.reviewToken("first", 0, "add").equals("add"),
         "ordinary deletion and non-destructive planning remain available");
+    RimeSyncSessionPlan fresh = RimeSyncSessionPlan.buildPreview(
+        RimeSyncCore.translationEntries(bridgeMerged), nativeSnapshot,
+        RimeSyncSessionPlan.emptyBaseline());
+    require(fresh.rimeDeletionCount == 0 && fresh.googleDeletionCount == 0,
+        "a collapsed read needs a non-destructive preview without clearing durable history");
     boolean dominatingDeleteFound = false;
     for (RimeSyncSessionPlan.EntryPlan entry : deletePlan.entries) {
       if (entry.rimeAction == RimeSyncPlanner.RimeAction.DELETE) {

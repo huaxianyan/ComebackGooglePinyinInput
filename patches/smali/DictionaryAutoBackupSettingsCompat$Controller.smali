@@ -2138,7 +2138,7 @@
 
     const/4 v11, 0x0
 
-    if-eqz v10, :cond_b
+    if-eqz v10, :cond_a
 
     .line 376
     iget-object v10, v0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupSettingsCompat$Controller;->enabledPreference:Landroid/preference/TwoStatePreference;
@@ -2162,24 +2162,16 @@
     move-result-wide v15
 
     .line 379
-    if-eqz v4, :cond_5
-
-    invoke-static {v1}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->pauseSummary(Landroid/content/Context;)Ljava/lang/String;
+    invoke-static {v1, v8}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->pauseSummary(Landroid/content/Context;Z)Ljava/lang/String;
 
     move-result-object v12
 
-    goto :goto_4
-
-    :cond_5
-    move-object v12, v11
-
     .line 380
-    :goto_4
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->isInProgress()Z
 
     move-result v17
 
-    if-eqz v17, :cond_6
+    if-eqz v17, :cond_5
 
     .line 381
     iget-object v1, v0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupSettingsCompat$Controller;->enabledPreference:Landroid/preference/TwoStatePreference;
@@ -2188,28 +2180,28 @@
 
     invoke-virtual {v1, v10}, Landroid/preference/TwoStatePreference;->setSummary(Ljava/lang/CharSequence;)V
 
-    goto :goto_5
+    goto :goto_4
 
     .line 382
-    :cond_6
-    if-eqz v12, :cond_7
+    :cond_5
+    if-eqz v12, :cond_6
 
     .line 383
     iget-object v1, v0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupSettingsCompat$Controller;->enabledPreference:Landroid/preference/TwoStatePreference;
 
     invoke-virtual {v1, v12}, Landroid/preference/TwoStatePreference;->setSummary(Ljava/lang/CharSequence;)V
 
-    goto :goto_5
+    goto :goto_4
 
     .line 384
-    :cond_7
-    if-eqz v10, :cond_8
+    :cond_6
+    if-eqz v10, :cond_7
 
     invoke-virtual {v10}, Ljava/lang/String;->length()I
 
     move-result v12
 
-    if-lez v12, :cond_8
+    if-lez v12, :cond_7
 
     const-string v12, "\u5907\u4efd\u6210\u529f"
 
@@ -2217,20 +2209,20 @@
 
     move-result v12
 
-    if-nez v12, :cond_8
+    if-nez v12, :cond_7
 
     .line 385
     iget-object v1, v0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupSettingsCompat$Controller;->enabledPreference:Landroid/preference/TwoStatePreference;
 
     invoke-virtual {v1, v10}, Landroid/preference/TwoStatePreference;->setSummary(Ljava/lang/CharSequence;)V
 
-    goto :goto_5
+    goto :goto_4
 
     .line 386
-    :cond_8
+    :cond_7
     cmp-long v10, v15, v13
 
-    if-lez v10, :cond_9
+    if-lez v10, :cond_8
 
     .line 387
     iget-object v10, v0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupSettingsCompat$Controller;->enabledPreference:Landroid/preference/TwoStatePreference;
@@ -2292,10 +2284,10 @@
     .line 387
     invoke-virtual {v10, v1}, Landroid/preference/TwoStatePreference;->setSummary(Ljava/lang/CharSequence;)V
 
-    goto :goto_5
+    goto :goto_4
 
     .line 391
-    :cond_9
+    :cond_8
     iget-object v1, v0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupSettingsCompat$Controller;->enabledPreference:Landroid/preference/TwoStatePreference;
 
     const-string v10, "\u5907\u4efd\u6587\u4ef6\u5728\u6e05\u9664\u6570\u636e\u6216\u5378\u8f7d\u540e\u4ecd\u4f1a\u4fdd\u7559"
@@ -2303,28 +2295,28 @@
     invoke-virtual {v1, v10}, Landroid/preference/TwoStatePreference;->setSummary(Ljava/lang/CharSequence;)V
 
     .line 393
-    :goto_5
+    :goto_4
     iget-object v1, v0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupSettingsCompat$Controller;->enabledPreference:Landroid/preference/TwoStatePreference;
 
-    if-eqz v3, :cond_a
+    if-eqz v3, :cond_9
 
-    if-nez v9, :cond_a
+    if-nez v9, :cond_9
 
     const/4 v10, 0x1
 
-    goto :goto_6
+    goto :goto_5
 
-    :cond_a
+    :cond_9
     const/4 v10, 0x0
 
-    :goto_6
+    :goto_5
     invoke-virtual {v1, v10}, Landroid/preference/TwoStatePreference;->setEnabled(Z)V
 
     .line 395
-    :cond_b
+    :cond_a
     iget-object v1, v0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupSettingsCompat$Controller;->locationPreference:Landroid/preference/Preference;
 
-    if-eqz v1, :cond_11
+    if-eqz v1, :cond_10
 
     .line 396
     const-string v1, "dictionary_auto_backup_tree_label"
@@ -2334,7 +2326,7 @@
     move-result-object v1
 
     .line 397
-    if-nez v7, :cond_c
+    if-nez v7, :cond_b
 
     iget-object v1, v0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupSettingsCompat$Controller;->locationPreference:Landroid/preference/Preference;
 
@@ -2342,11 +2334,11 @@
 
     invoke-virtual {v1, v7}, Landroid/preference/Preference;->setSummary(Ljava/lang/CharSequence;)V
 
-    goto :goto_9
+    goto :goto_8
 
     .line 398
-    :cond_c
-    if-nez v8, :cond_d
+    :cond_b
+    if-nez v8, :cond_c
 
     iget-object v1, v0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupSettingsCompat$Controller;->locationPreference:Landroid/preference/Preference;
 
@@ -2354,57 +2346,57 @@
 
     invoke-virtual {v1, v7}, Landroid/preference/Preference;->setSummary(Ljava/lang/CharSequence;)V
 
-    goto :goto_9
+    goto :goto_8
 
     .line 399
-    :cond_d
+    :cond_c
     iget-object v7, v0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupSettingsCompat$Controller;->locationPreference:Landroid/preference/Preference;
 
-    if-eqz v1, :cond_f
+    if-eqz v1, :cond_e
 
     invoke-virtual {v1}, Ljava/lang/String;->length()I
 
     move-result v10
 
-    if-nez v10, :cond_e
+    if-nez v10, :cond_d
 
-    goto :goto_7
+    goto :goto_6
 
     .line 400
-    :cond_e
-    goto :goto_8
+    :cond_d
+    goto :goto_7
 
-    :cond_f
-    :goto_7
+    :cond_e
+    :goto_6
     const-string v1, "\u5df2\u9009\u62e9\u5907\u4efd\u76ee\u5f55"
 
     .line 399
-    :goto_8
+    :goto_7
     invoke-virtual {v7, v1}, Landroid/preference/Preference;->setSummary(Ljava/lang/CharSequence;)V
 
     .line 401
-    :goto_9
+    :goto_8
     iget-object v1, v0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupSettingsCompat$Controller;->locationPreference:Landroid/preference/Preference;
 
-    if-eqz v3, :cond_10
+    if-eqz v3, :cond_f
 
-    if-nez v9, :cond_10
+    if-nez v9, :cond_f
 
     const/4 v7, 0x1
 
-    goto :goto_a
+    goto :goto_9
 
-    :cond_10
+    :cond_f
     const/4 v7, 0x0
 
-    :goto_a
+    :goto_9
     invoke-virtual {v1, v7}, Landroid/preference/Preference;->setEnabled(Z)V
 
     .line 403
-    :cond_11
+    :cond_10
     iget-object v1, v0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupSettingsCompat$Controller;->intervalPreference:Landroid/preference/ListPreference;
 
-    if-eqz v1, :cond_13
+    if-eqz v1, :cond_12
 
     .line 404
     iget-object v1, v0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupSettingsCompat$Controller;->intervalPreference:Landroid/preference/ListPreference;
@@ -2426,27 +2418,27 @@
     .line 406
     iget-object v1, v0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupSettingsCompat$Controller;->intervalPreference:Landroid/preference/ListPreference;
 
-    if-eqz v4, :cond_12
+    if-eqz v4, :cond_11
 
-    if-eqz v8, :cond_12
+    if-eqz v8, :cond_11
 
-    if-nez v9, :cond_12
+    if-nez v9, :cond_11
 
     const/4 v7, 0x1
 
-    goto :goto_b
+    goto :goto_a
 
-    :cond_12
+    :cond_11
     const/4 v7, 0x0
 
-    :goto_b
+    :goto_a
     invoke-virtual {v1, v7}, Landroid/preference/ListPreference;->setEnabled(Z)V
 
     .line 408
-    :cond_13
+    :cond_12
     iget-object v1, v0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupSettingsCompat$Controller;->retentionPreference:Landroid/preference/ListPreference;
 
-    if-eqz v1, :cond_15
+    if-eqz v1, :cond_14
 
     .line 409
     iget-object v1, v0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupSettingsCompat$Controller;->retentionPreference:Landroid/preference/ListPreference;
@@ -2468,109 +2460,109 @@
     .line 411
     iget-object v1, v0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupSettingsCompat$Controller;->retentionPreference:Landroid/preference/ListPreference;
 
-    if-eqz v4, :cond_14
+    if-eqz v4, :cond_13
 
-    if-eqz v8, :cond_14
+    if-eqz v8, :cond_13
 
-    if-nez v9, :cond_14
+    if-nez v9, :cond_13
 
     const/4 v2, 0x1
 
-    goto :goto_c
+    goto :goto_b
 
-    :cond_14
+    :cond_13
     const/4 v2, 0x0
 
-    :goto_c
+    :goto_b
     invoke-virtual {v1, v2}, Landroid/preference/ListPreference;->setEnabled(Z)V
 
     .line 413
-    :cond_15
+    :cond_14
     iget-object v1, v0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupSettingsCompat$Controller;->backupNowPreference:Landroid/preference/Preference;
 
-    if-eqz v1, :cond_18
+    if-eqz v1, :cond_17
 
     .line 414
     iget-object v1, v0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupSettingsCompat$Controller;->backupNowPreference:Landroid/preference/Preference;
 
-    if-eqz v8, :cond_16
+    if-eqz v8, :cond_15
 
-    if-nez v9, :cond_16
+    if-nez v9, :cond_15
 
     .line 415
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->isInProgress()Z
 
     move-result v2
 
-    if-nez v2, :cond_16
+    if-nez v2, :cond_15
 
     const/4 v2, 0x1
 
-    goto :goto_d
+    goto :goto_c
 
-    :cond_16
+    :cond_15
     const/4 v2, 0x0
 
     .line 414
-    :goto_d
+    :goto_c
     invoke-virtual {v1, v2}, Landroid/preference/Preference;->setEnabled(Z)V
 
     .line 416
     iget-object v1, v0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupSettingsCompat$Controller;->backupNowPreference:Landroid/preference/Preference;
 
-    if-eqz v8, :cond_17
+    if-eqz v8, :cond_16
 
     .line 417
     const-string v2, "\u7acb\u5373\u5bfc\u51fa\u5230\u6240\u9009\u76ee\u5f55"
 
-    goto :goto_e
+    goto :goto_d
 
-    :cond_17
+    :cond_16
     const-string v2, "\u8bf7\u5148\u9009\u62e9\u5907\u4efd\u548c\u5bfc\u5165\u76ee\u5f55"
 
     .line 416
-    :goto_e
+    :goto_d
     invoke-virtual {v1, v2}, Landroid/preference/Preference;->setSummary(Ljava/lang/CharSequence;)V
 
     .line 419
-    :cond_18
+    :cond_17
     iget-object v1, v0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupSettingsCompat$Controller;->importPreference:Landroid/preference/Preference;
 
-    if-eqz v1, :cond_1b
+    if-eqz v1, :cond_1a
 
     .line 420
     iget-object v1, v0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupSettingsCompat$Controller;->importPreference:Landroid/preference/Preference;
 
-    if-eqz v3, :cond_19
+    if-eqz v3, :cond_18
 
-    if-nez v9, :cond_19
+    if-nez v9, :cond_18
 
-    goto :goto_f
+    goto :goto_e
 
-    :cond_19
+    :cond_18
     const/4 v5, 0x0
 
-    :goto_f
+    :goto_e
     invoke-virtual {v1, v5}, Landroid/preference/Preference;->setEnabled(Z)V
 
     .line 421
     iget-object v1, v0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupSettingsCompat$Controller;->importPreference:Landroid/preference/Preference;
 
-    if-eqz v8, :cond_1a
+    if-eqz v8, :cond_19
 
     .line 422
     const-string v2, "\u5217\u51fa\u6240\u9009\u76ee\u5f55\u4e2d\u7684\u7528\u6237\u8bcd\u5178\u5907\u4efd"
 
-    goto :goto_10
+    goto :goto_f
 
-    :cond_1a
+    :cond_19
     const-string v2, "\u9009\u62e9\u5df2\u6709\u5907\u4efd\u76ee\u5f55\u5e76\u5bfc\u5165"
 
     .line 421
-    :goto_10
+    :goto_f
     invoke-virtual {v1, v2}, Landroid/preference/Preference;->setSummary(Ljava/lang/CharSequence;)V
 
     .line 424
-    :cond_1b
+    :cond_1a
     return-void
 .end method

@@ -376,7 +376,7 @@ public final class DictionaryAutoBackupSettingsCompat {
                 enabledPreference.setChecked(enabled);
                 String status = p.getString(DictionaryAutoBackupCompat.KEY_LAST_STATUS, null);
                 long last = p.getLong(DictionaryAutoBackupCompat.KEY_LAST_SUCCESS, 0L);
-                String pause = enabled ? DictionaryAutoBackupCompat.pauseSummary(context) : null;
+                String pause = DictionaryAutoBackupCompat.pauseSummary(context, accessible);
                 if (DictionaryAutoBackupCompat.isInProgress()) {
                     enabledPreference.setSummary("正在生成用户词典备份……");
                 } else if (pause != null) {

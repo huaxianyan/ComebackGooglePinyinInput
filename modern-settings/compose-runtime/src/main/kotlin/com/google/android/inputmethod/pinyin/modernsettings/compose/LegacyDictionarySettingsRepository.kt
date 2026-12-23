@@ -27,9 +27,10 @@ internal class LegacyDictionarySettingsRepository(private val activity: Activity
         val inProgress = legacyBoolean("isInProgress")
         val status = preferences.getString(DictionarySettingContracts.lastStatusKey, null)
         val lastSuccess = preferences.getLong(DictionarySettingContracts.lastSuccessKey, 0L)
-        val pause = if (enabled && !inProgress) runCatching {
+        val pause = if (!inProgress) runCatching {
             Class.forName("com.google.android.inputmethod.pinyin.DictionaryAutoBackupCompat")
-                .getMethod("pauseSummary", Context::class.java).invoke(null, context) as? String
+                .getMethod("pauseSummary", Context::class.java, Boolean::class.javaPrimitiveType)
+                .invoke(null, context, accessible) as? String
         }.getOrNull() else null
         val backupSummary = when {
             inProgress -> activity.getString(R.string.modern_settings_dictionary_backup_in_progress)

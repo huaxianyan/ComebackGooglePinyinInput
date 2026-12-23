@@ -234,6 +234,14 @@ public final class RimeSyncSessionPlan {
         return result.toString();
     }
 
+    public static BaselineLookup emptyBaseline() {
+        final Baseline unknown = new Baseline(RimeSyncPlanner.History.UNKNOWN,
+                RimeSyncPlanner.GoogleProjection.SUPPORTED, 0);
+        return new BaselineLookup() {
+            @Override public Baseline get(String canonicalKey) { return unknown; }
+        };
+    }
+
     public interface BaselineLookup {
         Baseline get(String canonicalKey);
     }

@@ -842,6 +842,28 @@
     throw p0
 .end method
 
+.method public static emptyBaseline()Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSessionPlan$BaselineLookup;
+    .locals 4
+
+    .line 238
+    new-instance v0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSessionPlan$Baseline;
+
+    sget-object v1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$History;->UNKNOWN:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$History;
+
+    sget-object v2, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$GoogleProjection;->SUPPORTED:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$GoogleProjection;
+
+    const/4 v3, 0x0
+
+    invoke-direct {v0, v1, v2, v3}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSessionPlan$Baseline;-><init>(Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$History;Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$GoogleProjection;I)V
+
+    .line 240
+    new-instance v1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSessionPlan$1;
+
+    invoke-direct {v1, v0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSessionPlan$1;-><init>(Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSessionPlan$Baseline;)V
+
+    return-object v1
+.end method
+
 .method private static hex([B)Ljava/lang/String;
     .locals 6
 

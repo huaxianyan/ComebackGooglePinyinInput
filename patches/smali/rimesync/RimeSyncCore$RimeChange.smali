@@ -28,32 +28,32 @@
 .method public constructor <init>(Ljava/lang/String;Ljava/lang/String;Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$RimeAction;I)V
     .locals 0
 
-    .line 255
+    .line 259
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    .line 256
+    .line 260
     if-eqz p1, :cond_0
 
     if-eqz p2, :cond_0
 
     if-eqz p3, :cond_0
 
-    .line 259
+    .line 263
     iput-object p1, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCore$RimeChange;->code:Ljava/lang/String;
 
-    .line 260
+    .line 264
     iput-object p2, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCore$RimeChange;->phrase:Ljava/lang/String;
 
-    .line 261
+    .line 265
     iput-object p3, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCore$RimeChange;->action:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$RimeAction;
 
-    .line 262
+    .line 266
     iput p4, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCore$RimeChange;->commitValue:I
 
-    .line 263
+    .line 267
     return-void
 
-    .line 257
+    .line 261
     :cond_0
     new-instance p1, Ljava/lang/IllegalArgumentException;
 

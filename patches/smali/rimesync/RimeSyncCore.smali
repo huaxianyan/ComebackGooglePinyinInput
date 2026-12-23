@@ -28,7 +28,7 @@
     return-void
 .end method
 
-.method public static apply(Lcom/google/android/inputmethod/pinyin/rimesync/RimeUserDbSnapshot;Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCore$RimeChange;)V
+.method public static apply(Lcom/google/android/inputmethod/pinyin/rimesync/RimeUserDbSnapshot;Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCore$RimeChange;)Z
     .locals 10
     .annotation system Ldalvik/annotation/Throws;
         value = {
@@ -37,9 +37,9 @@
     .end annotation
 
     .line 142
-    if-eqz p0, :cond_8
+    if-eqz p0, :cond_9
 
-    if-eqz p1, :cond_8
+    if-eqz p1, :cond_9
 
     .line 145
     iget-object v0, p1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCore$RimeChange;->code:Ljava/lang/String;
@@ -98,81 +98,110 @@
     :cond_0
     iget-object v0, v0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCore$CanonicalEntry;->source:Lcom/google/android/inputmethod/pinyin/rimesync/RimeUserDbSnapshot$Entry;
 
-    .line 149
+    .line 150
     :goto_0
-    if-nez v0, :cond_1
+    iget-object v1, p1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCore$RimeChange;->action:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$RimeAction;
 
-    const-wide v4, 0x3e45798ee2308c3aL    # 1.0E-8
+    sget-object v4, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$RimeAction;->DELETE:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$RimeAction;
+
+    const/4 v5, 0x0
+
+    if-ne v1, v4, :cond_1
+
+    if-eqz v0, :cond_1
+
+    iget v1, v0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeUserDbSnapshot$Entry;->commits:I
+
+    int-to-long v6, v1
+
+    .line 151
+    invoke-static {v6, v7}, Ljava/lang/Math;->abs(J)J
+
+    move-result-wide v6
+
+    iget v1, p1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCore$RimeChange;->commitValue:I
+
+    int-to-long v8, v1
+
+    neg-long v8, v8
+
+    cmp-long v1, v6, v8
+
+    if-ltz v1, :cond_1
+
+    return v5
+
+    .line 152
+    :cond_1
+    if-nez v0, :cond_2
+
+    const-wide v6, 0x3e45798ee2308c3aL    # 1.0E-8
 
     goto :goto_1
 
-    :cond_1
-    iget-wide v4, v0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeUserDbSnapshot$Entry;->dee:D
+    :cond_2
+    iget-wide v6, v0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeUserDbSnapshot$Entry;->dee:D
 
+    .line 153
     :goto_1
-    move-wide v5, v4
+    if-nez v0, :cond_3
 
-    .line 150
-    if-nez v0, :cond_2
-
-    const-wide/16 v7, 0x0
+    const-wide/16 v8, 0x0
 
     goto :goto_2
 
-    :cond_2
-    iget-wide v7, v0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeUserDbSnapshot$Entry;->tick:J
+    :cond_3
+    iget-wide v8, v0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeUserDbSnapshot$Entry;->tick:J
 
-    .line 152
+    .line 155
     :goto_2
     iget-object v1, p1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCore$RimeChange;->action:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$RimeAction;
 
     sget-object v4, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$RimeAction;->ADD:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$RimeAction;
 
-    if-ne v1, v4, :cond_4
+    if-ne v1, v4, :cond_5
 
-    .line 153
-    if-eqz v0, :cond_3
+    .line 156
+    if-eqz v0, :cond_4
 
-    return-void
+    return v5
 
-    .line 154
-    :cond_3
-    const/4 p1, 0x0
-
+    .line 157
+    :cond_4
     const/4 v4, 0x0
 
     goto :goto_4
 
-    .line 155
-    :cond_4
+    .line 158
+    :cond_5
     iget-object v1, p1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCore$RimeChange;->action:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$RimeAction;
 
     sget-object v4, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$RimeAction;->DELETE:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$RimeAction;
 
-    if-eq v1, v4, :cond_6
+    if-eq v1, v4, :cond_7
 
     iget-object v1, p1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCore$RimeChange;->action:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$RimeAction;
 
     sget-object v4, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$RimeAction;->RESURRECT:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$RimeAction;
 
-    if-ne v1, v4, :cond_5
+    if-ne v1, v4, :cond_6
 
     goto :goto_3
 
-    .line 159
-    :cond_5
-    return-void
-
-    .line 157
+    .line 162
     :cond_6
+    return v5
+
+    .line 160
+    :cond_7
     :goto_3
-    iget p1, p1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCore$RimeChange;->commitValue:I
+    iget v5, p1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCore$RimeChange;->commitValue:I
 
-    move v4, p1
+    move v4, v5
 
-    .line 161
+    .line 164
     :goto_4
-    if-eqz v0, :cond_7
+    if-eqz v0, :cond_8
 
     invoke-virtual {v0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeUserDbSnapshot$Entry;->key()Ljava/lang/String;
 
@@ -186,9 +215,9 @@
 
     move-result-object v1
 
-    const-string v9, " \t"
+    const-string v5, " \t"
 
-    invoke-virtual {v1, v9}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v1, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     move-result-object v1
 
@@ -204,28 +233,34 @@
 
     move-result p1
 
-    if-nez p1, :cond_7
+    if-nez p1, :cond_8
 
-    .line 162
+    .line 165
     invoke-virtual {v0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeUserDbSnapshot$Entry;->key()Ljava/lang/String;
 
     move-result-object p1
 
     invoke-virtual {p0, p1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeUserDbSnapshot;->remove(Ljava/lang/String;)V
 
-    .line 164
-    :cond_7
+    .line 167
+    :cond_8
     new-instance v1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeUserDbSnapshot$Entry;
+
+    move-wide v5, v6
+
+    move-wide v7, v8
 
     invoke-direct/range {v1 .. v8}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeUserDbSnapshot$Entry;-><init>(Ljava/lang/String;Ljava/lang/String;IDJ)V
 
     invoke-virtual {p0, v1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeUserDbSnapshot;->put(Lcom/google/android/inputmethod/pinyin/rimesync/RimeUserDbSnapshot$Entry;)V
 
-    .line 165
-    return-void
+    .line 168
+    const/4 p0, 0x1
+
+    return p0
 
     .line 143
-    :cond_8
+    :cond_9
     new-instance p0, Ljava/lang/IllegalArgumentException;
 
     const-string p1, "Rime change is required"
@@ -491,7 +526,7 @@
         }
     .end annotation
 
-    .line 168
+    .line 172
     invoke-virtual {p0}, Ljava/lang/String;->trim()Ljava/lang/String;
 
     move-result-object p0
@@ -502,14 +537,14 @@
 
     move-result-object p0
 
-    .line 169
+    .line 173
     invoke-virtual {p0}, Ljava/lang/String;->length()I
 
     move-result v0
 
     if-eqz v0, :cond_5
 
-    .line 170
+    .line 174
     new-instance v0, Ljava/lang/StringBuilder;
 
     invoke-virtual {p0}, Ljava/lang/String;->length()I
@@ -518,10 +553,10 @@
 
     invoke-direct {v0, v1}, Ljava/lang/StringBuilder;-><init>(I)V
 
-    .line 171
+    .line 175
     nop
 
-    .line 172
+    .line 176
     const/4 v1, 0x0
 
     const/4 v2, 0x0
@@ -535,19 +570,19 @@
 
     if-ge v2, v4, :cond_4
 
-    .line 173
+    .line 177
     invoke-virtual {p0, v2}, Ljava/lang/String;->charAt(I)C
 
     move-result v4
 
-    .line 174
+    .line 178
     invoke-static {v4}, Ljava/lang/Character;->isWhitespace(C)Z
 
     move-result v5
 
     if-eqz v5, :cond_1
 
-    .line 175
+    .line 179
     invoke-virtual {v0}, Ljava/lang/StringBuilder;->length()I
 
     move-result v3
@@ -563,7 +598,7 @@
 
     goto :goto_1
 
-    .line 177
+    .line 181
     :cond_1
     const/16 v5, 0x61
 
@@ -573,27 +608,27 @@
 
     if-gt v4, v5, :cond_3
 
-    .line 180
+    .line 184
     if-eqz v3, :cond_2
 
     const/16 v3, 0x20
 
     invoke-virtual {v0, v3}, Ljava/lang/StringBuilder;->append(C)Ljava/lang/StringBuilder;
 
-    .line 181
+    .line 185
     :cond_2
     invoke-virtual {v0, v4}, Ljava/lang/StringBuilder;->append(C)Ljava/lang/StringBuilder;
 
-    .line 182
+    .line 186
     const/4 v3, 0x0
 
-    .line 172
+    .line 176
     :goto_1
     add-int/lit8 v2, v2, 0x1
 
     goto :goto_0
 
-    .line 178
+    .line 182
     :cond_3
     new-instance p0, Ljava/io/IOException;
 
@@ -603,7 +638,7 @@
 
     throw p0
 
-    .line 185
+    .line 189
     :cond_4
     invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
@@ -611,7 +646,7 @@
 
     return-object p0
 
-    .line 169
+    .line 173
     :cond_5
     new-instance p0, Ljava/io/IOException;
 
@@ -636,14 +671,14 @@
         }
     .end annotation
 
-    .line 189
+    .line 193
     sget-object v0, Ljava/text/Normalizer$Form;->NFC:Ljava/text/Normalizer$Form;
 
     invoke-static {p0, v0}, Ljava/text/Normalizer;->normalize(Ljava/lang/CharSequence;Ljava/text/Normalizer$Form;)Ljava/lang/String;
 
     move-result-object p0
 
-    .line 190
+    .line 194
     invoke-virtual {p0}, Ljava/lang/String;->length()I
 
     move-result v0
@@ -660,7 +695,7 @@
 
     if-eqz v0, :cond_2
 
-    .line 193
+    .line 197
     const/4 v0, 0x0
 
     :goto_0
@@ -670,29 +705,29 @@
 
     if-ge v0, v1, :cond_1
 
-    .line 194
+    .line 198
     invoke-virtual {p0, v0}, Ljava/lang/String;->codePointAt(I)I
 
     move-result v1
 
-    .line 195
+    .line 199
     invoke-static {v1}, Ljava/lang/Character;->isISOControl(I)Z
 
     move-result v2
 
     if-nez v2, :cond_0
 
-    .line 198
+    .line 202
     invoke-static {v1}, Ljava/lang/Character;->charCount(I)I
 
     move-result v1
 
     add-int/2addr v0, v1
 
-    .line 199
+    .line 203
     goto :goto_0
 
-    .line 196
+    .line 200
     :cond_0
     new-instance p0, Ljava/io/IOException;
 
@@ -702,11 +737,11 @@
 
     throw p0
 
-    .line 200
+    .line 204
     :cond_1
     return-object p0
 
-    .line 191
+    .line 195
     :cond_2
     new-instance p0, Ljava/io/IOException;
 

@@ -116,11 +116,13 @@ public final class DictionaryAutoBackupCompat {
         return false;
     }
 
-    public static String pauseSummary(Context context) {
+    public static String pauseSummary(Context context, boolean accessible) {
         if (!DictionaryCompactionGuard.isPending(context)) return null;
         SharedPreferences p = prefs(context);
         String failure = p.getInt(KEY_FAILURES, 0) > 0 ? p.getString(KEY_LAST_STATUS, "") : "";
-        String pause = "词典压缩后已暂停自动备份。点击「立即备份」，成功后恢复。";
+        String pause = accessible
+                ? "词典压缩后已暂停更新备份。点击「立即备份」即可恢复。"
+                : "词典压缩后已暂停更新备份。请先选择「备份和导入位置」，再点击「立即备份」。";
         return failure.isEmpty() ? pause : failure + "\n" + pause;
     }
 
@@ -136,6 +138,7 @@ public final class DictionaryAutoBackupCompat {
         if (source == null) return;
         final Context context = source.getApplicationContext();
         if (context == null || isUserLocked(context)) return;
+        final String event = manual ? DictionaryCompactionGuard.backupEvent(context) : "";
         final SharedPreferences preferences = prefs(context);
         final long now = System.currentTimeMillis();
         final Uri tree;
@@ -196,7 +199,7 @@ public final class DictionaryAutoBackupCompat {
         DictionaryAutoBackupSettingsCompat.refreshAll();
         IO.execute(new Runnable() {
             @Override public void run() {
-                prepareAndStart(context, tree, force, manual);
+                prepareAndStart(context, tree, force, event);
             }
         });
     }
@@ -211,10 +214,9 @@ public final class DictionaryAutoBackupCompat {
     }
 
     private static void prepareAndStart(final Context context, final Uri tree,
-            final boolean force, boolean manual) {
+            final boolean force, final String event) {
         Uri partial = null;
         try {
-            final String event = manual ? DictionaryCompactionGuard.backupEvent(context) : "";
             cleanupOldPartials(context, tree);
             String stamp = new SimpleDateFormat("yyyy-MM-dd_HH-mm-ss-SSS", Locale.US)
                     .format(new Date());
@@ -331,7 +333,7 @@ public final class DictionaryAutoBackupCompat {
             if (!cleanupOk) {
                 p.edit().putString(KEY_LAST_STATUS, "备份成功，但旧版本清理失败").apply();
             } else if (!event.isEmpty()) {
-                DictionaryCompactionGuard.acknowledgeBackup(context, event);
+                DictionarySafetyGuard.acceptManualBackup(context, event);
             }
             finishSuccess(context, force);
         } catch (Throwable t) {

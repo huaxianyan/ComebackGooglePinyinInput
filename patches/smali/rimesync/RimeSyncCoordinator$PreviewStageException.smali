@@ -22,14 +22,14 @@
 .method public constructor <init>(ILjava/io/IOException;)V
     .locals 1
 
-    .line 541
+    .line 539
     const-string v0, "Rime synchronization preview failed"
 
     invoke-direct {p0, v0, p2}, Ljava/io/IOException;-><init>(Ljava/lang/String;Ljava/lang/Throwable;)V
 
-    .line 542
+    .line 540
     iput p1, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator$PreviewStageException;->stage:I
 
-    .line 543
+    .line 541
     return-void
 .end method

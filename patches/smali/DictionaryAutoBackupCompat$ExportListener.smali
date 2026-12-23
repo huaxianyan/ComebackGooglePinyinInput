@@ -39,46 +39,46 @@
 .method constructor <init>(Landroid/content/Context;Landroid/net/Uri;Landroid/net/Uri;Ljava/lang/String;ZLjava/lang/String;)V
     .locals 1
 
-    .line 272
+    .line 274
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    .line 273
+    .line 275
     invoke-virtual {p1}, Landroid/content/Context;->getApplicationContext()Landroid/content/Context;
 
     move-result-object v0
 
     iput-object v0, p0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$ExportListener;->context:Landroid/content/Context;
 
-    .line 274
+    .line 276
     iput-object p2, p0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$ExportListener;->tree:Landroid/net/Uri;
 
-    .line 275
+    .line 277
     iput-object p3, p0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$ExportListener;->partial:Landroid/net/Uri;
 
-    .line 276
+    .line 278
     iput-object p4, p0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$ExportListener;->finalName:Ljava/lang/String;
 
-    .line 277
+    .line 279
     iput-boolean p5, p0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$ExportListener;->force:Z
 
-    .line 278
+    .line 280
     iput-object p6, p0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$ExportListener;->event:Ljava/lang/String;
 
-    .line 279
+    .line 281
     invoke-static {p1}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionaryCompactionGuard;->isPending(Landroid/content/Context;)Z
 
     move-result p1
 
     iput-boolean p1, p0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$ExportListener;->pendingAtStart:Z
 
-    .line 280
+    .line 282
     return-void
 .end method
 
 .method static synthetic access$1000(Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$ExportListener;)Ljava/lang/String;
     .locals 0
 
-    .line 261
+    .line 263
     iget-object p0, p0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$ExportListener;->event:Ljava/lang/String;
 
     return-object p0
@@ -87,7 +87,7 @@
 .method static synthetic access$1100(Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$ExportListener;)Z
     .locals 0
 
-    .line 261
+    .line 263
     iget-boolean p0, p0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$ExportListener;->pendingAtStart:Z
 
     return p0
@@ -96,7 +96,7 @@
 .method static synthetic access$200(Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$ExportListener;)I
     .locals 0
 
-    .line 261
+    .line 263
     iget p0, p0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$ExportListener;->taskError:I
 
     return p0
@@ -105,7 +105,7 @@
 .method static synthetic access$300(Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$ExportListener;)Landroid/content/Context;
     .locals 0
 
-    .line 261
+    .line 263
     iget-object p0, p0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$ExportListener;->context:Landroid/content/Context;
 
     return-object p0
@@ -114,7 +114,7 @@
 .method static synthetic access$400(Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$ExportListener;)Landroid/net/Uri;
     .locals 0
 
-    .line 261
+    .line 263
     iget-object p0, p0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$ExportListener;->partial:Landroid/net/Uri;
 
     return-object p0
@@ -123,7 +123,7 @@
 .method static synthetic access$600(Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$ExportListener;)Z
     .locals 0
 
-    .line 261
+    .line 263
     iget-boolean p0, p0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$ExportListener;->force:Z
 
     return p0
@@ -132,7 +132,7 @@
 .method static synthetic access$800(Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$ExportListener;)Landroid/net/Uri;
     .locals 0
 
-    .line 261
+    .line 263
     iget-object p0, p0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$ExportListener;->tree:Landroid/net/Uri;
 
     return-object p0
@@ -141,7 +141,7 @@
 .method static synthetic access$900(Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$ExportListener;)Ljava/lang/String;
     .locals 0
 
-    .line 261
+    .line 263
     iget-object p0, p0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$ExportListener;->finalName:Ljava/lang/String;
 
     return-object p0
@@ -152,7 +152,7 @@
 .method public onTaskError(I)V
     .locals 0
 
-    .line 284
+    .line 286
     iput p1, p0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$ExportListener;->taskError:I
 
     return-void
@@ -161,7 +161,7 @@
 .method public onTaskFinished(ZLjava/lang/Object;)V
     .locals 1
 
-    .line 287
+    .line 289
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->access$1300()Ljava/util/concurrent/ExecutorService;
 
     move-result-object p2
@@ -172,20 +172,20 @@
 
     invoke-interface {p2, v0}, Ljava/util/concurrent/ExecutorService;->execute(Ljava/lang/Runnable;)V
 
-    .line 299
+    .line 301
     return-void
 .end method
 
 .method public onTaskProgress(I)V
     .locals 0
 
-    .line 283
+    .line 285
     return-void
 .end method
 
 .method public onTaskStart()V
     .locals 0
 
-    .line 282
+    .line 284
     return-void
 .end method

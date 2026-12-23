@@ -307,21 +307,19 @@ public final class RimeSyncCoordinator {
         }
         if (profile.phase == RimeSyncStateStore.PHASE_GOOGLE_APPLIED) {
             RimeUserDbSnapshot snapshot = loadMergedSnapshot(profile);
-            List<RimeSyncCore.RimeChange> rimeChanges =
-                    new ArrayList<RimeSyncCore.RimeChange>();
+            int plannedDeletes = 0;
             for (RimeSyncStateStore.PendingOperation operation : pending) {
                 if (operation.rimeAction == RimeSyncPlanner.RimeAction.NONE) continue;
-                rimeChanges.add(new RimeSyncCore.RimeChange(operation.code,
-                        operation.phrase, operation.rimeAction,
-                        operation.rimeCommitValue));
+                if (operation.rimeAction == RimeSyncPlanner.RimeAction.DELETE) plannedDeletes++;
+                if (!RimeSyncCore.apply(snapshot, new RimeSyncCore.RimeChange(operation.code,
+                        operation.phrase, operation.rimeAction, operation.rimeCommitValue))) continue;
                 if (operation.rimeAction == RimeSyncPlanner.RimeAction.ADD) rimeAdds++;
                 if (operation.rimeAction == RimeSyncPlanner.RimeAction.DELETE) rimeDeletes++;
                 if (operation.rimeAction == RimeSyncPlanner.RimeAction.RESURRECT) {
                     rimeResurrections++;
                 }
             }
-            applyRimeChanges(snapshot, rimeChanges);
-            publish(snapshot, profile.bridgeUserId, rimeDeletes, event);
+            publish(snapshot, profile.bridgeUserId, plannedDeletes, event);
             profile = requireProfile();
         }
         if (profile.phase != RimeSyncStateStore.PHASE_SNAPSHOT_PUBLISHED) {
@@ -348,20 +346,20 @@ public final class RimeSyncCoordinator {
         try {
             // A read that collapsed below the committed baseline is a read failure, not user
             // deletions: compare both dictionaries from scratch instead of deleting anything.
-            if (RimeSyncSessionPlan.isCollapsed(
+            boolean collapsed = RimeSyncSessionPlan.isCollapsed(
                     stateStore.presentBaselineCount(), google.totalEntryCount)
-                    && DictionaryCompactionGuard.event(context).isEmpty()) {
-                stateStore.resetBaseline();
-            }
+                    && DictionaryCompactionGuard.event(context).isEmpty();
+            RimeSyncSessionPlan.BaselineLookup baselines = collapsed
+                    ? RimeSyncSessionPlan.emptyBaseline() : stateStore.baselineLookup();
             Map<String, RimeSyncCore.CanonicalEntry> rimeEntries = retainEntries
                     ? RimeSyncCore.translationEntries(snapshot)
                     : RimeSyncCore.translationEntriesForPreview(snapshot);
             if (retainEntries) {
                 plan = RimeSyncSessionPlan.build(
-                        rimeEntries, google, stateStore.baselineLookup());
+                        rimeEntries, google, baselines);
             } else {
                 plan = RimeSyncSessionPlan.buildPreview(
-                        rimeEntries, google, stateStore.baselineLookup());
+                        rimeEntries, google, baselines);
             }
         } catch (IOException failure) {
             throw new PreviewStageException(PREVIEW_STAGE_SESSION_PLAN, failure);

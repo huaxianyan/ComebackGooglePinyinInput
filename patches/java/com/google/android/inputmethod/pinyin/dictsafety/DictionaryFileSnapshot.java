@@ -1,6 +1,7 @@
 package com.google.android.inputmethod.pinyin.dictsafety;
 
 import android.content.Context;
+import com.google.android.apps.inputmethod.libs.hmm.SaveDictionaryTask;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -127,7 +128,7 @@ final class DictionaryFileSnapshot {
      * place truncates the file the engine has mapped and turns the next read into a SIGBUS, so the
      * rename is what keeps a repair from crashing the process.
      */
-    boolean restore(byte[] data) {
+    boolean restore(byte[] data, byte[] observed) {
         if (data == null || data.length == 0) return false;
         File target = new File(context.getFilesDir(), kind.fileName);
         File staging = new File(target.getPath() + ".restore");
@@ -138,7 +139,12 @@ final class DictionaryFileSnapshot {
             out.getFD().sync();
             out.close();
             out = null;
-            return !DictionarySafetyGuard.paused(context, kind) && staging.renameTo(target);
+            synchronized (SaveDictionaryTask.sSaveLock) {
+                if (DictionarySafetyGuard.paused(context, kind)) return false;
+                if (observed == null) return !target.exists() && staging.renameTo(target);
+                return target.isFile() && target.length() == observed.length
+                        && java.util.Arrays.equals(observed, readOrThrow()) && staging.renameTo(target);
+            }
         } catch (IOException unwritable) {
             return false;
         } finally {

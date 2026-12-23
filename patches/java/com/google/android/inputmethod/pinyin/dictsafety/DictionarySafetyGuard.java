@@ -236,6 +236,25 @@ public final class DictionarySafetyGuard {
         }
     }
 
+    public static void acceptManualBackup(Context context, String event) {
+        if (event.isEmpty() || !event.equals(DictionaryCompactionGuard.backupEvent(context))) return;
+        DictionarySafetyKind kind = DictionarySafetyKind.CHINESE;
+        long size = DictionarySafetyStore.mainDictionarySize(context, kind);
+        int readable = readableEntryCount(context);
+        if (size <= 0L || readable <= 0) return;
+        synchronized (com.google.android.apps.inputmethod.libs.hmm.SaveDictionaryTask.sSaveLock) {
+            if (!event.equals(DictionaryCompactionGuard.backupEvent(context))
+                    || DictionarySafetyStore.mainDictionarySize(context, kind) != size) return;
+            // The pre-compaction high water would otherwise roll back the accepted dictionary.
+            if (!new DictionarySafetyStore(context, kind).preferences().edit()
+                    .putLong(DictionarySafetyStore.KEY_FILE_HIGH_WATER, size)
+                    .putLong(DictionarySafetyStore.KEY_KNOWN_FILE_SIZE, size)
+                    .putInt(DictionarySafetyStore.KEY_KNOWN_COUNT, readable)
+                    .putInt(DictionarySafetyStore.KEY_STRIKES, 0).commit()) return;
+            DictionaryCompactionGuard.acknowledgeBackup(context, event);
+        }
+    }
+
     static boolean paused(Context context, DictionarySafetyKind kind) {
         if (kind != DictionarySafetyKind.CHINESE) return false;
         return DictionarySafetyPolicy.pauseSafety(kind, DictionaryCompactionGuard.isPending(context));
@@ -361,7 +380,7 @@ public final class DictionarySafetyGuard {
         markCollapse(store, "file-collapsed " + size + "/" + high);
         byte[] recovered = files.newestAtLeast(high / 2L);
         if (paused(context, kind)) return true;
-        if (recovered != null && files.restore(recovered)) {
+        if (recovered != null && files.restore(recovered, current)) {
             record(store, "词库文件从 " + size + " 字节恢复到 " + recovered.length + " 字节，"
                     + "重启输入法后生效");
             return true;
