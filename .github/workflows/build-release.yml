@@ -78,6 +78,8 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -111,8 +113,22 @@ jobs:
             throw "Invalid VERSION_NAME: $($properties.VERSION_NAME)"
           }
           $versionCode = 0L
-          if (-not [long]::TryParse($properties.VERSION_CODE, [ref]$versionCode) -or $versionCode -le 4520432) {
-            throw "VERSION_CODE must be numeric and greater than the previous release code 4520432"
+          if (-not [long]::TryParse($properties.VERSION_CODE, [ref]$versionCode) -or $versionCode -le 0) {
+            throw "Invalid VERSION_CODE"
+          }
+          $tags = git tag --list 'v*' --sort=-version:refname
+          if ($LASTEXITCODE -ne 0) { throw "Cannot enumerate releases" }
+          $baseline = $tags | Where-Object {
+            $_ -match '^v\d+\.\d+\.\d+$' -and "refs/tags/$_" -ne $env:GITHUB_REF
+          } | Select-Object -First 1
+          if (!$baseline) { throw "Missing release baseline" }
+          $previous = git show "${baseline}:version.properties"
+          if ($LASTEXITCODE -ne 0) { throw "Cannot read $baseline version" }
+          $match = [regex]::Match(($previous -join "`n"), '(?m)^VERSION_CODE\s*=\s*(\d+)\s*$')
+          if (!$match.Success) { throw "Invalid $baseline version code" }
+          $floor = [long]$match.Groups[1].Value
+          if ($versionCode -lt $floor -or ($versionCode -eq $floor -and "v$($properties.VERSION_NAME)" -ne $baseline)) {
+            throw "New versions must exceed $baseline ($floor)"
           }
           if ($env:GITHUB_REF -like 'refs/tags/*') {
             $expectedTag = "v$($properties.VERSION_NAME)"
@@ -229,6 +245,7 @@ jobs:
             --jdk "$env:JAVA_HOME" `
             --build-tools "$env:ANDROID_SDK_ROOT\build-tools\36.0.0" `
             --apktool work/tools/apktool.jar
+          if ($LASTEXITCODE -ne 0) { throw "Smali generation failed" }
           git add -A -- patches/smali
           git diff --cached --exit-code -- patches/smali/rimesync patches/smali/DictionaryHealthStatusCompat.smali
           if ($LASTEXITCODE -ne 0) { throw "Generated Rime synchronization Smali is stale" }
@@ -241,6 +258,7 @@ jobs:
             --jdk "$env:JAVA_HOME" `
             --build-tools "$env:ANDROID_SDK_ROOT\build-tools\36.0.0" `
             --apktool work/tools/apktool.jar
+          if ($LASTEXITCODE -ne 0) { throw "Smali generation failed" }
           git add -A -- patches/smali
           git diff --cached --exit-code -- patches/smali/dictsafety
           if ($LASTEXITCODE -ne 0) { throw "Generated dictionary Smali is stale" }
@@ -253,8 +271,9 @@ jobs:
             --jdk "$env:JAVA_HOME" `
             --build-tools "$env:ANDROID_SDK_ROOT\build-tools\36.0.0" `
             --apktool work/tools/apktool.jar
+          if ($LASTEXITCODE -ne 0) { throw "Smali generation failed" }
           git add -A -- patches/smali
-          git diff --cached --exit-code -- patches/smali/LocalBackupImportActivity.smali ':(glob)patches/smali/DictionaryOperationsCompat*.smali'
+          git diff --cached --exit-code -- patches/smali/LocalBackupImportActivity.smali ':(glob)patches/smali/DictionaryOperationsCompat*.smali' ':(glob)patches/smali/DictionaryAutoBackup*.smali'
           if ($LASTEXITCODE -ne 0) { throw "Generated dictionary patch Smali is stale" }
 
       - name: Verify comment language
@@ -271,6 +290,7 @@ jobs:
             --jdk "$env:JAVA_HOME" `
             --build-tools "$env:ANDROID_SDK_ROOT\build-tools\36.0.0" `
             --apktool work/tools/apktool.jar
+          if ($LASTEXITCODE -ne 0) { throw "Smali generation failed" }
           git add -A -- patches/smali
           git diff --cached --exit-code -- 'patches/smali/FloatingKeyboardCompat*.smali' 'patches/smali/FloatingKeyboardHandle*.smali' 'patches/smali/FloatingKeyboardEditView*.smali' 'patches/smali/FloatingCardShadow*.smali' 'patches/smali/ClipboardDismissAlign*.smali' 'patches/smali/AccessPointsOrder*.smali' 'patches/smali/FloatingAccessPointHandler*.smali' 'patches/smali/SimplifiedTraditionalAccessPointHandler*.smali' 'patches/smali/ClipboardHistoryCompat*.smali' 'patches/smali/ClipboardPanelCompat*.smali' 'patches/smali/ClipboardAccessPointHandler*.smali' 'patches/smali/SensitiveClipboardCompat*.smali'
           if ($LASTEXITCODE -ne 0) { throw "Generated floating keyboard Smali is stale" }
@@ -283,6 +303,7 @@ jobs:
             --jdk "$env:JAVA_HOME" `
             --build-tools "$env:ANDROID_SDK_ROOT\build-tools\36.0.0" `
             --apktool work/tools/apktool.jar
+          if ($LASTEXITCODE -ne 0) { throw "Smali generation failed" }
           git add -A -- patches/smali
           git diff --cached --exit-code -- 'patches/smali/SimplifiedTraditionalToggleKeyView*.smali' 'patches/smali/HeaderMenuBackgroundView*.smali'
           if ($LASTEXITCODE -ne 0) { throw "Generated pinned Header Smali is stale" }
@@ -295,6 +316,7 @@ jobs:
             --jdk "$env:JAVA_HOME" `
             --build-tools "$env:ANDROID_SDK_ROOT\build-tools\36.0.0" `
             --apktool work/tools/apktool.jar
+          if ($LASTEXITCODE -ne 0) { throw "Smali generation failed" }
           git diff --exit-code -- patches/smali/SystemAutoThemeCompat.smali
           if ($LASTEXITCODE -ne 0) { throw "Generated theme-slot Smali is stale" }
 

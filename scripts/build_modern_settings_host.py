@@ -212,24 +212,22 @@ def main() -> int:
     )
     # Build once before AGP-specific normalization to obtain the patched legacy
     # DEX with the normal apktool source contract.
-    #
-    # On Windows apktool writes the APK and then fails to move
-    # AndroidManifest.xml.orig back, exiting non-zero after a complete build.
-    # The artifact is inspected rather than the exit code, so a genuine apktool
-    # failure still stops the build here instead of being swallowed.
-    try:
-        run(apktool_base + ["b", "-p", framework, "-o", str(legacy_apk), str(decoded)])
-    except subprocess.CalledProcessError:
-        if not legacy_apk.is_file():
-            raise
+    command = apktool_base + ["b", "-p", framework, "-o", str(legacy_apk), str(decoded)]
+    print("+", " ".join(command), flush=True)
+    result = subprocess.run(command, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    sys.stdout.buffer.write(result.stdout)
+    sys.stdout.flush()
+    if result.returncode:
+        # Windows can deny restoring the original manifest after apktool finishes the APK.
+        _, built, cleanup = result.stdout.partition(b"Built apk into:")
+        denied = any(b"AccessDeniedException:" in line and b"AndroidManifest.xml.orig" in line
+                     for line in cleanup.splitlines())
+        if os.name != "nt" or not built or not denied:
+            result.check_returncode()
         with ZipFile(legacy_apk) as archive:
-            entries = set(archive.namelist())
-        if not {"classes.dex", "AndroidManifest.xml"} <= entries:
-            raise
-        print(
-            "apktool exited non-zero after writing a complete APK; continuing",
-            flush=True,
-        )
+            if archive.testzip() or not archive.read("AndroidManifest.xml") or not archive.read("classes.dex"):
+                result.check_returncode()
+        print("Verified APK after Windows manifest restore failure", flush=True)
     with ZipFile(legacy_apk) as archive:
         legacy_dex.write_bytes(archive.read("classes.dex"))
 
