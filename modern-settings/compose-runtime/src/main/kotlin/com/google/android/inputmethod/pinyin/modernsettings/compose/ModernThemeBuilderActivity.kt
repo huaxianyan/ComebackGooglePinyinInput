@@ -5,6 +5,12 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -82,8 +88,20 @@ class ModernThemeBuilderActivity : ComponentActivity() {
             return@registerForActivityResult
         }
         sourceUri = uri
-        val bytes = readBytes(uri)
-        if (bytes == null) fail() else start(bytes)
+        loadImage(uri)
+    }
+
+    private fun loadImage(uri: Uri) {
+        setContent {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator()
+            }
+        }
+        lifecycleScope.launch {
+            val bytes = withContext(Dispatchers.IO) { readBytes(uri) }
+            if (isFinishing || isDestroyed) return@launch
+            if (bytes == null) fail() else start(bytes)
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -129,10 +147,11 @@ class ModernThemeBuilderActivity : ComponentActivity() {
             STEP_BRIGHTNESS -> ThemeBuilderStep.Brightness
             else -> ThemeBuilderStep.Crop
         }
-        val bytes = when {
-            uri != null -> readBytes(uri)
-            else -> editTarget?.let(::reopen)
+        if (uri != null) {
+            loadImage(uri)
+            return true
         }
+        val bytes = editTarget?.let(::reopen)
         if (bytes == null) {
             fail()
             return true

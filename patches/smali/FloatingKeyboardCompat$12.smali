@@ -3,7 +3,7 @@
 .source "FloatingKeyboardCompat.java"
 
 # interfaces
-.implements Landroid/view/View$OnAttachStateChangeListener;
+.implements Ljava/lang/Runnable;
 
 
 # annotations
@@ -18,15 +18,15 @@
 
 
 # instance fields
-.field final synthetic val$guard:Landroid/view/ViewTreeObserver$OnPreDrawListener;
+.field final synthetic val$fresh:Landroid/view/View;
 
-.field final synthetic val$register:Ljava/lang/Runnable;
+.field final synthetic val$guard:Landroid/view/ViewTreeObserver$OnPreDrawListener;
 
 .field final synthetic val$registered:[Z
 
 
 # direct methods
-.method constructor <init>(Ljava/lang/Runnable;Landroid/view/ViewTreeObserver$OnPreDrawListener;[Z)V
+.method constructor <init>([ZLandroid/view/View;Landroid/view/ViewTreeObserver$OnPreDrawListener;)V
     .locals 0
     .annotation system Ldalvik/annotation/Signature;
         value = {
@@ -34,12 +34,12 @@
         }
     .end annotation
 
-    .line 2046
-    iput-object p1, p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$12;->val$register:Ljava/lang/Runnable;
+    .line 2045
+    iput-object p1, p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$12;->val$registered:[Z
 
-    iput-object p2, p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$12;->val$guard:Landroid/view/ViewTreeObserver$OnPreDrawListener;
+    iput-object p2, p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$12;->val$fresh:Landroid/view/View;
 
-    iput-object p3, p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$12;->val$registered:[Z
+    iput-object p3, p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$12;->val$guard:Landroid/view/ViewTreeObserver$OnPreDrawListener;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -48,45 +48,50 @@
 
 
 # virtual methods
-.method public onViewAttachedToWindow(Landroid/view/View;)V
-    .locals 0
+.method public run()V
+    .locals 3
 
-    .line 2049
-    iget-object p1, p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$12;->val$register:Ljava/lang/Runnable;
+    .line 2048
+    iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$12;->val$registered:[Z
 
-    invoke-interface {p1}, Ljava/lang/Runnable;->run()V
+    const/4 v1, 0x0
 
-    .line 2050
-    return-void
-.end method
-
-.method public onViewDetachedFromWindow(Landroid/view/View;)V
-    .locals 1
-
-    .line 2054
-    invoke-virtual {p1}, Landroid/view/View;->getViewTreeObserver()Landroid/view/ViewTreeObserver;
-
-    move-result-object p1
-
-    .line 2055
-    invoke-virtual {p1}, Landroid/view/ViewTreeObserver;->isAlive()Z
-
-    move-result v0
+    aget-boolean v0, v0, v1
 
     if-eqz v0, :cond_0
 
-    iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$12;->val$guard:Landroid/view/ViewTreeObserver$OnPreDrawListener;
+    return-void
 
-    invoke-virtual {p1, v0}, Landroid/view/ViewTreeObserver;->removeOnPreDrawListener(Landroid/view/ViewTreeObserver$OnPreDrawListener;)V
-
-    .line 2056
+    .line 2049
     :cond_0
-    iget-object p1, p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$12;->val$registered:[Z
+    iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$12;->val$fresh:Landroid/view/View;
 
-    const/4 v0, 0x0
+    invoke-virtual {v0}, Landroid/view/View;->getViewTreeObserver()Landroid/view/ViewTreeObserver;
 
-    aput-boolean v0, p1, v0
+    move-result-object v0
 
-    .line 2057
+    .line 2050
+    invoke-virtual {v0}, Landroid/view/ViewTreeObserver;->isAlive()Z
+
+    move-result v2
+
+    if-nez v2, :cond_1
+
+    return-void
+
+    .line 2051
+    :cond_1
+    iget-object v2, p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$12;->val$guard:Landroid/view/ViewTreeObserver$OnPreDrawListener;
+
+    invoke-virtual {v0, v2}, Landroid/view/ViewTreeObserver;->addOnPreDrawListener(Landroid/view/ViewTreeObserver$OnPreDrawListener;)V
+
+    .line 2052
+    iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/FloatingKeyboardCompat$12;->val$registered:[Z
+
+    const/4 v2, 0x1
+
+    aput-boolean v2, v0, v1
+
+    .line 2053
     return-void
 .end method

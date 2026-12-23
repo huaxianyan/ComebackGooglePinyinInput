@@ -193,7 +193,7 @@ internal fun AddThemeTile(
         ) {
             Icon(
                 imageVector = Icons.Filled.Add,
-                contentDescription = null,
+                contentDescription = label,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.height(28.dp),
             )

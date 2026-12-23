@@ -189,6 +189,15 @@ public final class FloatingKeyboardCompat {
     private static View watchedDecor;
 
     private static long lastAccessPointScan;
+    private static boolean scanScheduled;
+    private static final Runnable pendingScan = new Runnable() {
+        @Override public void run() {
+            scanScheduled = false;
+            if (watchedDecor == null) return;
+            lastAccessPointScan = android.os.SystemClock.uptimeMillis();
+            requestAccessPointVisibility(watchedDecor, true);
+        }
+    };
 
     private static final android.view.ViewTreeObserver.OnGlobalLayoutListener layoutListener =
             new android.view.ViewTreeObserver.OnGlobalLayoutListener() {
@@ -198,10 +207,8 @@ public final class FloatingKeyboardCompat {
                     // constantly. A toolbar rebuild does not happen that often; half a second is
                     // plenty and keeps the tree walk off the per-frame path.
                     long now = android.os.SystemClock.uptimeMillis();
-                    if (now - lastAccessPointScan < 500L) return;
-                    lastAccessPointScan = now;
-                    View decor = watchedDecor;
-                    if (decor != null) requestAccessPointVisibility(decor, true);
+                    if (scanScheduled) return;
+                    scanScheduled = idleHandler.postAtTime(pendingScan, Math.max(now, lastAccessPointScan + 500L));
                 }
             };
     private static final android.os.Handler idleHandler =
@@ -574,6 +581,9 @@ public final class FloatingKeyboardCompat {
         final View decor = watchedDecor;
         if (decor == null) return;
         watchedDecor = null;
+        idleHandler.removeCallbacks(pendingScan);
+        scanScheduled = false;
+        lastAccessPointScan = 0L;
         decor.getViewTreeObserver().removeOnGlobalLayoutListener(layoutListener);
     }
 
