@@ -141,9 +141,13 @@ final class DictionaryFileSnapshot {
             out = null;
             synchronized (SaveDictionaryTask.sSaveLock) {
                 if (DictionarySafetyGuard.paused(context, kind)) return false;
-                if (observed == null) return !target.exists() && staging.renameTo(target);
-                return target.isFile() && target.length() == observed.length
-                        && java.util.Arrays.equals(observed, readOrThrow()) && staging.renameTo(target);
+                boolean replaced = observed == null
+                        ? !target.exists() && staging.renameTo(target)
+                        : target.isFile() && target.length() == observed.length
+                        && java.util.Arrays.equals(observed, readOrThrow())
+                        && staging.renameTo(target);
+                if (replaced) DictionarySaveCoordinator.noteMutation();
+                return replaced;
             }
         } catch (IOException unwritable) {
             return false;

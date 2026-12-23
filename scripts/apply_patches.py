@@ -2261,9 +2261,8 @@ def apply(
         "    :cond_9",
     )
 
-    # Serialize scheduled and lifecycle-forced saves so separate task instances
-    # cannot rotate the same main/_bak/_tmp paths concurrently. Current Gboard
-    # likewise uses one class-wide monitor around its save runnable.
+    # Per-dictionary save coordination owns the shared lock and keeps long native
+    # compaction outside it. The task still runs from one process-wide save path.
     save_dictionary_task = decoded / (
         "smali/com/google/android/apps/inputmethod/libs/hmm/SaveDictionaryTask.smali"
     )
@@ -2301,39 +2300,6 @@ def apply(
         "    sput-object v0, Lcom/google/android/apps/inputmethod/libs/hmm/SaveDictionaryTask;->sSaveLock:Ljava/lang/Object;\n\n"
         "    .line 49",
     )
-    replace_once(
-        save_dictionary_task,
-        ".method saveDictionaries()V\n"
-        "    .locals 4\n\n"
-        "    .prologue\n"
-        "    .line 7",
-        ".method saveDictionaries()V\n"
-        "    .locals 5\n\n"
-        "    .prologue\n"
-        "    sget-object v4, Lcom/google/android/apps/inputmethod/libs/hmm/SaveDictionaryTask;->sSaveLock:Ljava/lang/Object;\n\n"
-        "    monitor-enter v4\n\n"
-        "    :try_start_save\n"
-        "    .line 7",
-    )
-    replace_once(
-        save_dictionary_task,
-        "    invoke-virtual {v0, v1, v2, v3}, Lamx;->a(Ljava/lang/String;J)V\n\n"
-        "    .line 14\n"
-        "    return-void\n"
-        ".end method",
-        "    invoke-virtual {v0, v1, v2, v3}, Lamx;->a(Ljava/lang/String;J)V\n"
-        "    :try_end_save\n"
-        "    .catchall {:try_start_save .. :try_end_save} :catchall_save\n\n"
-        "    monitor-exit v4\n\n"
-        "    .line 14\n"
-        "    return-void\n\n"
-        "    :catchall_save\n"
-        "    move-exception v0\n\n"
-        "    monitor-exit v4\n\n"
-        "    throw v0\n"
-        ".end method",
-    )
-
     # A lifecycle-forced save runs synchronously and can otherwise overlap a
     # background manual/automatic exporter. Keep native accessor enumeration
     # under the same process-wide lock as dictionary rotation.

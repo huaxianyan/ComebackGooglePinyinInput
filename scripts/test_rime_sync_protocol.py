@@ -156,6 +156,14 @@ public final class RimeUserDbSnapshotTest {
       return Math.max(reportedCount, exportAllEntries().length);
     }
 
+    @Override public int getDictionarySize() {
+      return getDictionaryCount();
+    }
+
+    @Override public boolean compact(int target) {
+      return true;
+    }
+
     @Override public boolean insertOrUpdate(String[] tokens, int[] languageIds, String value,
         int count, boolean isModified, boolean isNormalizedToken) {
       insertAttempts++;
@@ -792,7 +800,12 @@ def verify_native_api(decoded: Path) -> None:
         ],
         decoded / "smali/com/google/android/apps/inputmethod/libs/hmm/SaveDictionaryTask.smali": [
             ".field public static final sSaveLock:Ljava/lang/Object;",
+        ],
+        decoded / "smali/com/google/android/inputmethod/pinyin/dictsafety/DictionarySaveCoordinator.smali": [
+            ".method public static saveDictionary(Landroid/content/Context;",
+            "SaveDictionaryTask;->sSaveLock:Ljava/lang/Object;",
             refresh_call,
+            "->compact(I)V",
         ],
         decoded / "smali/com/google/android/apps/inputmethod/libs/hmm/MutableDictionaryAccessorInterface$Entry.smali": [
             ".method public constructor <init>([Ljava/lang/String;[ILjava/lang/String;IZZI)V",

@@ -81,52 +81,60 @@ def patch_native_dictionary_refresh(decoded: Path, replace_once) -> None:
     )
     accessor = "Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;"
     task = "Lcom/google/android/apps/inputmethod/libs/hmm/SaveDictionaryTask;"
-    compact = f"    invoke-virtual {{v1, v0}}, {accessor}->compact(I)V"
-    persist = f"    invoke-virtual {{v1}}, {accessor}->persist()Z"
-    replace_once(
-        directory / "SaveDictionaryTask.smali",
-        f"    double-to-int v0, v2\n\n{compact}\n\n    .line 28\n{persist}",
-        f'''    double-to-int v0, v2
+    task_path = directory / "SaveDictionaryTask.smali"
+    task_text = task_path.read_text(encoding="utf-8")
+    method_start = task_text.index(".method private saveAndCompactDictionary(")
+    method_end = task_text.index(".end method", method_start) + len(".end method")
+    delegated = f'''.method private saveAndCompactDictionary({TYPE})V
+    .locals 3
 
-    const/4 v2, 0x0
-    const/4 v3, 0x0
-    sget-object v4, {TYPE}->USER_DICTIONARY:{TYPE}
-    if-ne p1, v4, :compact_dictionary
-    iget-object v4, p0, {task}->mEngineFactory:{FACTORY}
-    instance-of v2, v4, Lbdt;
-    if-eqz v2, :compact_dictionary
-    invoke-virtual {{v1}}, {accessor}->getDictionaryCount()I
-    move-result v3
-
-    :compact_dictionary
-{compact}
-
-    if-eqz v2, :persist_dictionary
-    invoke-virtual {{v1}}, {accessor}->getDictionaryCount()I
-    move-result v4
-    if-ge v4, v3, :persist_dictionary
+    .prologue
     iget-object v0, p0, {task}->mContext:Landroid/content/Context;
-    invoke-static {{v0, v3, v4}}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionaryCompactionGuard;->record(Landroid/content/Context;II)Z
-    move-result v2
-    if-nez v2, :persist_dictionary
-    invoke-virtual {{v1}}, {accessor}->close()V
-    goto :goto_0
+    iget-object v1, p0, {task}->mEngineFactory:{FACTORY}
+    invoke-static {{v0, v1, p1}}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySaveCoordinator;->saveDictionary(Landroid/content/Context;{FACTORY}{TYPE})V
+    return-void
+.end method'''
+    task_text = task_text[:method_start] + delegated + task_text[method_end:]
+    need_anchor = (f".method private static needLaunchTask(Landroid/content/Context;{FACTORY})Z\n"
+                   "    .locals 6\n\n    .prologue")
+    task_text = task_text.replace(
+        need_anchor,
+        need_anchor
+        + f'''\n    invoke-static {{p0, p1}}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySaveCoordinator;->needsBackgroundSave(Landroid/content/Context;{FACTORY})Z
+    move-result v0
+    if-eqz v0, :normal_launch_check
+    const/4 v0, 0x1
+    return v0
+    :normal_launch_check''',
+        1,
+    )
+    task_path.write_text(task_text, encoding="utf-8")
 
-    :persist_dictionary
-    .line 28
-{persist}''',
+    impl_path = directory / "MutableDictionaryAccessorInterfaceImpl.smali"
+    impl_text = impl_path.read_text(encoding="utf-8")
+    signatures = (
+        "addCount([Ljava/lang/String;[ILjava/lang/String;IZ)Z",
+        "clear()Z",
+        "decreaseCount([Ljava/lang/String;[ILjava/lang/String;I)Z",
+        "insertOrUpdate(Ljava/lang/String;IZ)Z",
+        "insertOrUpdate([Ljava/lang/String;[ILjava/lang/String;IZZ)Z",
+        "markAsUnmodified([Ljava/lang/String;[ILjava/lang/String;)Z",
+        "newEmptyDictionary()Z",
+        "persist(Ljava/lang/String;)Z",
+        "refreshData()V",
+        "remove(Ljava/lang/String;)Z",
+        "remove([Ljava/lang/String;[ILjava/lang/String;)Z",
+        "setLastSyncTime(J)V",
     )
-    replace_once(
-        directory / "SaveDictionaryTask.smali",
-        f"    .line 29\n"
-        f"    iget-object v0, p0, Lcom/google/android/apps/inputmethod/libs/hmm/SaveDictionaryTask;->mEngineFactory:{FACTORY}\n\n"
-        f"    invoke-virtual {{v0, p1}}, {FACTORY}->notifyMutableDictionaryDataChanged({TYPE})V\n\n"
-        f"    .line 30\n"
-        f"    invoke-virtual {{v1}}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->close()V",
-        f"    invoke-virtual {{v1}}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->close()V\n\n"
-        f"    iget-object v0, p0, Lcom/google/android/apps/inputmethod/libs/hmm/SaveDictionaryTask;->mEngineFactory:{FACTORY}\n\n"
-        f"    invoke-virtual {{v0, p1}}, {FACTORY}->refreshMutableDictionaryData({TYPE})V",
-    )
+    for signature in signatures:
+        marker = f".method public {signature}\n"
+        start = impl_text.index(marker)
+        prologue = impl_text.index("    .prologue\n", start) + len("    .prologue\n")
+        impl_text = (impl_text[:prologue]
+                     + "\n    invoke-static {}, Lcom/google/android/inputmethod/pinyin/dictsafety/"
+                       "DictionarySaveCoordinator;->noteMutation()V\n"
+                     + impl_text[prologue:])
+    impl_path.write_text(impl_text, encoding="utf-8")
     (directory / "AbstractHmmEngineFactory$1.smali").write_text(runnable.lstrip(), encoding="utf-8")
     (directory / "MutableDictionaryDataNotification.smali").write_text(f'''.class final Lcom/google/android/apps/inputmethod/libs/hmm/MutableDictionaryDataNotification;
 .super Ljava/lang/Object;

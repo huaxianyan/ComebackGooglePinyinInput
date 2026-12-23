@@ -35,9 +35,11 @@ public interface MutableDictionaryAccessorInterface {
     }
   }
   boolean duplicateDictionary();
+  boolean compact(int target);
   boolean clear();
   Entry[] exportAllEntries();
   int getDictionaryCount();
+  int getDictionarySize();
   boolean insertOrUpdate(String[] tokens, int[] languageIds, String value, int count,
       boolean isModified, boolean isNormalizedToken);
   boolean remove(String[] tokens, int[] languageIds, String value);
@@ -48,10 +50,11 @@ public interface MutableDictionaryAccessorInterface {
     "com/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory.java": r'''
 package com.google.android.apps.inputmethod.libs.hmm;
 public abstract class AbstractHmmEngineFactory {
-  public enum MutableDictionaryType { USER_DICTIONARY }
+  public enum MutableDictionaryType { NEW_WORDS_DICTIONARY, USER_DICTIONARY }
   public abstract MutableDictionaryAccessorInterface createMutableDictionaryAccessor(
       MutableDictionaryType type);
   public abstract void refreshMutableDictionaryData(MutableDictionaryType type);
+  public String getMutableDictionaryFileName(MutableDictionaryType type) { return null; }
 }
 ''',
     "com/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor.java": r'''
@@ -64,11 +67,13 @@ public final class DictionaryAccessor {
     delegate = factory.createMutableDictionaryAccessor(type);
   }
   public boolean duplicateDictionary() { return delegate.duplicateDictionary(); }
+  public void compact(int target) { delegate.compact(target); }
   public boolean clearAllEntries() { return delegate.clear(); }
   public MutableDictionaryAccessorInterface.Entry[] getAllEntries() {
     return delegate.exportAllEntries();
   }
   public int getDictionaryCount() { return delegate.getDictionaryCount(); }
+  public int getDictionarySize() { return 0; }
   public boolean insertOrUpdate(MutableDictionaryAccessorInterface.Entry entry) {
     return delegate.insertOrUpdate(entry.tokens, entry.languageIds, entry.value, entry.count,
         entry.isModified, entry.isNormalizedToken);
@@ -84,6 +89,8 @@ public final class DictionaryAccessor {
 package com.google.android.apps.inputmethod.libs.hmm;
 public final class SaveDictionaryTask {
   public static final Object sSaveLock = new Object();
+  public static void launchTaskIfNeeded(android.content.Context context,
+      AbstractHmmEngineFactory factory) {}
 }
 ''',
     "com/google/android/inputmethod/pinyin/rimesync/RimeSyncEngineFactoryProvider.java": r'''
