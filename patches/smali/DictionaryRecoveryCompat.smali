@@ -74,6 +74,8 @@
 .end method
 
 .method public static prepareForLoad(Landroid/content/Context;Ljava/lang/String;)V
+
+    invoke-static {}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySaveCoordinator;->noteMutation()V
     .locals 4
 
     invoke-virtual {p0, p1}, Landroid/content/Context;->getFileStreamPath(Ljava/lang/String;)Ljava/io/File;
@@ -124,6 +126,8 @@
 .end method
 
 .method public static purgeSidecars(Landroid/content/Context;Ljava/lang/String;)V
+
+    invoke-static {}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySaveCoordinator;->noteMutation()V
     .locals 3
 
     const-string v0, "_bak"
@@ -154,6 +158,8 @@
 .end method
 
 .method public static recoverAfterLoadFailure(Landroid/content/Context;Ljava/lang/String;)Z
+
+    invoke-static {}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySaveCoordinator;->noteMutation()V
     .locals 5
 
     invoke-virtual {p0, p1}, Landroid/content/Context;->getFileStreamPath(Ljava/lang/String;)Ljava/io/File;

@@ -11,6 +11,9 @@ class NativeDictionaryCompactionTest(unittest.TestCase):
         clear = text.split(" clear(", 1)[1].split(".end method", 1)[0]
         self.assertIn("->commit()Z", clear)
         self.assertNotIn("->apply()V", clear)
+        record = text.split(" record(", 1)[1].split(".end method", 1)[0]
+        self.assertIn("->commit()Z", record)
+        self.assertIn("isUnavailable", text)
 
     def test_backup_review_uses_location_availability(self):
         package = decoded / "smali/com/google/android/inputmethod/pinyin"
@@ -25,7 +28,8 @@ class NativeDictionaryCompactionTest(unittest.TestCase):
         task = (hmm / "SaveDictionaryTask.smali").read_text(encoding="utf-8")
         method = task.split(".method private saveAndCompactDictionary(", 1)[1].split(".end method", 1)[0]
         self.assertIn("DictionarySaveCoordinator;->saveDictionary(", method)
-        self.assertIn("DictionarySaveCoordinator;->needsBackgroundSave(", task)
+        need = task.split(".method private static needLaunchTask(", 1)[1].split(".end method", 1)[0]
+        self.assertIn("DictionarySaveCoordinator;->needsBackgroundSave(", need)
         coordinator = (decoded / "smali/com/google/android/inputmethod/pinyin/dictsafety/DictionarySaveCoordinator.smali").read_text(encoding="utf-8")
         for needle in (
             ".method public static saveDictionary(Landroid/content/Context;",
@@ -37,11 +41,47 @@ class NativeDictionaryCompactionTest(unittest.TestCase):
             "->persist()Z",
             "DictionaryCompactionGuard;->record(",
             "->refreshMutableDictionaryData(",
+            "SaveDictionaryTask;->launchTaskIfNeeded(",
         ):
             self.assertIn(needle, coordinator)
         self.assertEqual(coordinator.count("->compact(I)V"), 2)
         self.assertEqual(coordinator.count("->refreshMutableDictionaryData("), 2)
-        self.assertEqual(coordinator.count("DictionaryCompactionGuard;->record("), 2)
+        self.assertEqual(coordinator.count("DictionaryCompactionGuard;->record("), 1)
+        main = coordinator.split(".method private static saveOnMainThread(", 1)[1].split(".end method", 1)[0]
+        self.assertIn("->clearPending(", main)
+        self.assertIn("->markPending(", main)
+        background = coordinator.split(".method private static saveInBackground(", 1)[1].split(".end method", 1)[0]
+        self.assertIn("COMPACTION_LOCK", background)
+        self.assertIn("STATE_VERSION", background)
+        self.assertIn("->clearPending(", background)
+
+    def test_state_version_hooks(self):
+        impl = (decoded / "smali/com/google/android/apps/inputmethod/libs/hmm/MutableDictionaryAccessorInterfaceImpl.smali").read_text(encoding="utf-8")
+        self.assertEqual(impl.count("DictionarySaveCoordinator;->noteMutation()V"), 12)
+        for signature in ("refreshData()V", "setLastSyncTime(J)V", "compact(I)Z"):
+            self.assertIn(".method public " + signature, impl)
+        snap = (decoded / "smali/com/google/android/inputmethod/pinyin/dictsafety/DictionaryFileSnapshot.smali").read_text(encoding="utf-8")
+        restore = snap.split(".method restore(", 1)[1].split(".end method", 1)[0]
+        self.assertIn("DictionarySaveCoordinator;->noteMutation()V", restore)
+
+    def test_recovery_mutations_advance_version(self):
+        recovery = (decoded / "smali/com/google/android/inputmethod/pinyin/DictionaryRecoveryCompat.smali").read_text(encoding="utf-8")
+        self.assertEqual(recovery.count("DictionarySaveCoordinator;->noteMutation()V"), 3)
+
+    def test_clear_resets_backup_history(self):
+        package = decoded / "smali/com/google/android/inputmethod/pinyin"
+        backup = (package / "DictionaryAutoBackupCompat.smali").read_text(encoding="utf-8")
+        self.assertIn(".method public static forgetHistory(Landroid/content/Context;)V", backup)
+        operations = (package / "DictionaryOperationsCompat.smali").read_text(encoding="utf-8")
+        reset = operations.split(".method private static resetBaselinesAfterClear()V", 1)[1].split(".end method", 1)[0]
+        self.assertIn("DictionaryAutoBackupCompat", reset)
+        self.assertIn("forgetHistory", reset)
+        safety = (decoded / "smali/com/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyGuard.smali").read_text(encoding="utf-8")
+        self.assertIn("acceptManualBackup(Landroid/content/Context;Ljava/lang/String;)Z", safety)
+        accept = safety.split(" acceptManualBackup(", 1)[1].split(".end method", 1)[0]
+        self.assertIn("isUnavailable", accept)
+        forget = safety.split(" forget(", 1)[1].split(".end method", 1)[0]
+        self.assertIn("acknowledgeBackup", forget)
 
 
 if __name__ == "__main__":

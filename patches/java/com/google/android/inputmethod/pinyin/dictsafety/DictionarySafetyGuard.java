@@ -236,22 +236,24 @@ public final class DictionarySafetyGuard {
         }
     }
 
-    public static void acceptManualBackup(Context context, String event) {
-        if (event.isEmpty() || !event.equals(DictionaryCompactionGuard.backupEvent(context))) return;
+    public static boolean acceptManualBackup(Context context, String event) {
+        if (event == null || event.isEmpty() || DictionaryCompactionGuard.isUnavailable(event)
+                || !event.equals(DictionaryCompactionGuard.backupEvent(context))) return false;
         DictionarySafetyKind kind = DictionarySafetyKind.CHINESE;
         long size = DictionarySafetyStore.mainDictionarySize(context, kind);
         int readable = readableEntryCount(context);
-        if (size <= 0L || readable <= 0) return;
+        if (size <= 0L || readable <= 0) return false;
         synchronized (com.google.android.apps.inputmethod.libs.hmm.SaveDictionaryTask.sSaveLock) {
             if (!event.equals(DictionaryCompactionGuard.backupEvent(context))
-                    || DictionarySafetyStore.mainDictionarySize(context, kind) != size) return;
+                    || DictionarySafetyStore.mainDictionarySize(context, kind) != size) return false;
             // The pre-compaction high water would otherwise roll back the accepted dictionary.
             if (!new DictionarySafetyStore(context, kind).preferences().edit()
                     .putLong(DictionarySafetyStore.KEY_FILE_HIGH_WATER, size)
                     .putLong(DictionarySafetyStore.KEY_KNOWN_FILE_SIZE, size)
                     .putInt(DictionarySafetyStore.KEY_KNOWN_COUNT, readable)
-                    .putInt(DictionarySafetyStore.KEY_STRIKES, 0).commit()) return;
+                    .putInt(DictionarySafetyStore.KEY_STRIKES, 0).commit()) return false;
             DictionaryCompactionGuard.acknowledgeBackup(context, event);
+            return true;
         }
     }
 
@@ -385,6 +387,7 @@ public final class DictionarySafetyGuard {
                     + "重启输入法后生效");
             return true;
         }
+        if (paused(context, kind)) return true;
         record(store, "词库文件只剩 " + size + " 字节，暂时没有可用的完整副本");
         return false;
     }
@@ -426,6 +429,8 @@ public final class DictionarySafetyGuard {
                     .putInt(DictionarySafetyStore.KEY_STRIKES, 0)
                     .apply();
         }
+        DictionaryCompactionGuard.acknowledgeBackup(
+                app, DictionaryCompactionGuard.backupEvent(app));
     }
 
     /**

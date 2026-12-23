@@ -787,9 +787,11 @@ def verify_native_api(decoded: Path) -> None:
     expected = {
         decoded / "smali/com/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor.smali": [
             ".method public clearAllEntries()Z",
+            ".method public compact(I)V",
             ".method public duplicateDictionary()Z",
             ".method public getAllEntries()[Lcom/google/android/apps/inputmethod/libs/hmm/MutableDictionaryAccessorInterface$Entry;",
             ".method public getDictionaryCount()I",
+            ".method public getDictionarySize()I",
             ".method public insertOrUpdate(Lcom/google/android/apps/inputmethod/libs/hmm/MutableDictionaryAccessorInterface$Entry;)Z",
             ".method public persist()Z",
             ".method public remove(Lcom/google/android/apps/inputmethod/libs/hmm/MutableDictionaryAccessorInterface$Entry;)Z",

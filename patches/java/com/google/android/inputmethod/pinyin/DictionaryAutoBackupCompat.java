@@ -82,6 +82,19 @@ public final class DictionaryAutoBackupCompat {
         return context.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
+    public static void forgetHistory(Context context) {
+        if (context == null) return;
+        try {
+            prefs(context).edit()
+                    .putInt(KEY_HIGH_WATER_ENTRY_COUNT, 0)
+                    .putInt(KEY_LAST_ENTRY_COUNT, 0)
+                    .remove(KEY_KEPT_WHILE_COLLAPSED)
+                    .apply();
+        } catch (Throwable ignored) {
+            // A failed history reset must not fail an already completed dictionary clear.
+        }
+    }
+
     public static boolean isInProgress() {
         synchronized (DictionaryAutoBackupCompat.class) {
             return sInProgress;
@@ -333,7 +346,10 @@ public final class DictionaryAutoBackupCompat {
             if (!cleanupOk) {
                 p.edit().putString(KEY_LAST_STATUS, "备份成功，但旧版本清理失败").apply();
             } else if (!event.isEmpty()) {
-                DictionarySafetyGuard.acceptManualBackup(context, event);
+                if (DictionarySafetyGuard.acceptManualBackup(context, event)) {
+                    p.edit().putInt(KEY_HIGH_WATER_ENTRY_COUNT, exported.entryCount)
+                            .putBoolean(KEY_KEPT_WHILE_COLLAPSED, false).apply();
+                }
             }
             finishSuccess(context, force);
         } catch (Throwable t) {

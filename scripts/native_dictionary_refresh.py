@@ -97,6 +97,8 @@ def patch_native_dictionary_refresh(decoded: Path, replace_once) -> None:
     task_text = task_text[:method_start] + delegated + task_text[method_end:]
     need_anchor = (f".method private static needLaunchTask(Landroid/content/Context;{FACTORY})Z\n"
                    "    .locals 6\n\n    .prologue")
+    if task_text.count(need_anchor) != 1:
+        raise ValueError("Unexpected needLaunchTask anchor")
     task_text = task_text.replace(
         need_anchor,
         need_anchor

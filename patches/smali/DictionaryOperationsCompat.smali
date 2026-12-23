@@ -317,50 +317,52 @@
 .end method
 
 .method private static resetBaselinesAfterClear()V
-    .locals 8
+    .locals 9
 
     .line 158
-    sget-object v0, Lcom/google/android/inputmethod/pinyin/DictionaryOperationsCompat;->clearContext:Landroid/content/Context;
+    const-string v0, "forgetHistory"
+
+    sget-object v1, Lcom/google/android/inputmethod/pinyin/DictionaryOperationsCompat;->clearContext:Landroid/content/Context;
 
     .line 159
-    if-nez v0, :cond_0
+    if-nez v1, :cond_0
 
     return-void
 
     .line 161
     :cond_0
-    const/4 v1, 0x0
-
-    const/4 v2, 0x1
+    const/4 v2, 0x0
 
     const/4 v3, 0x0
 
+    const/4 v4, 0x1
+
     :try_start_0
-    const-string v4, "com.google.android.inputmethod.pinyin.dictsafety.DictionarySafetyGuard"
+    const-string v5, "com.google.android.inputmethod.pinyin.dictsafety.DictionarySafetyGuard"
 
-    invoke-static {v4}, Ljava/lang/Class;->forName(Ljava/lang/String;)Ljava/lang/Class;
+    invoke-static {v5}, Ljava/lang/Class;->forName(Ljava/lang/String;)Ljava/lang/Class;
 
-    move-result-object v4
+    move-result-object v5
 
-    const-string v5, "forget"
+    const-string v6, "forget"
 
-    new-array v6, v2, [Ljava/lang/Class;
+    new-array v7, v4, [Ljava/lang/Class;
 
-    const-class v7, Landroid/content/Context;
+    const-class v8, Landroid/content/Context;
 
-    aput-object v7, v6, v3
+    aput-object v8, v7, v3
 
     .line 162
-    invoke-virtual {v4, v5, v6}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
+    invoke-virtual {v5, v6, v7}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
 
-    move-result-object v4
+    move-result-object v5
 
-    new-array v5, v2, [Ljava/lang/Object;
+    new-array v6, v4, [Ljava/lang/Object;
 
-    aput-object v0, v5, v3
+    aput-object v1, v6, v3
 
     .line 163
-    invoke-virtual {v4, v1, v5}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
+    invoke-virtual {v5, v2, v6}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
@@ -369,28 +371,34 @@
 
     .line 164
     :catchall_0
-    move-exception v4
+    move-exception v5
 
     .line 168
     :goto_0
     :try_start_1
-    invoke-static {v0}, Lcom/google/android/inputmethod/pinyin/DictionaryOperationsCompat;->preferences(Landroid/content/Context;)Landroid/content/SharedPreferences;
+    const-string v5, "com.google.android.inputmethod.pinyin.DictionaryAutoBackupCompat"
 
-    move-result-object v4
+    invoke-static {v5}, Ljava/lang/Class;->forName(Ljava/lang/String;)Ljava/lang/Class;
 
-    invoke-interface {v4}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
+    move-result-object v5
 
-    move-result-object v4
+    new-array v6, v4, [Ljava/lang/Class;
 
-    const-string v5, "dictionary_auto_backup_high_water_entry_count"
+    const-class v7, Landroid/content/Context;
+
+    aput-object v7, v6, v3
 
     .line 169
-    invoke-interface {v4, v5, v3}, Landroid/content/SharedPreferences$Editor;->putInt(Ljava/lang/String;I)Landroid/content/SharedPreferences$Editor;
+    invoke-virtual {v5, v0, v6}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
 
-    move-result-object v4
+    move-result-object v5
+
+    new-array v6, v4, [Ljava/lang/Object;
+
+    aput-object v1, v6, v3
 
     .line 170
-    invoke-interface {v4}, Landroid/content/SharedPreferences$Editor;->apply()V
+    invoke-virtual {v5, v2, v6}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
     :try_end_1
     .catchall {:try_start_1 .. :try_end_1} :catchall_1
 
@@ -399,36 +407,34 @@
 
     .line 171
     :catchall_1
-    move-exception v4
+    move-exception v5
 
     .line 175
     :goto_1
     :try_start_2
-    const-string v4, "com.google.android.inputmethod.pinyin.DictionaryHealthStatusCompat"
+    const-string v5, "com.google.android.inputmethod.pinyin.DictionaryHealthStatusCompat"
 
-    invoke-static {v4}, Ljava/lang/Class;->forName(Ljava/lang/String;)Ljava/lang/Class;
+    invoke-static {v5}, Ljava/lang/Class;->forName(Ljava/lang/String;)Ljava/lang/Class;
 
-    move-result-object v4
+    move-result-object v5
 
-    const-string v5, "forgetHistory"
-
-    new-array v6, v2, [Ljava/lang/Class;
+    new-array v6, v4, [Ljava/lang/Class;
 
     const-class v7, Landroid/content/Context;
 
     aput-object v7, v6, v3
 
     .line 176
-    invoke-virtual {v4, v5, v6}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
+    invoke-virtual {v5, v0, v6}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
 
-    move-result-object v4
+    move-result-object v0
 
-    new-array v2, v2, [Ljava/lang/Object;
+    new-array v4, v4, [Ljava/lang/Object;
 
-    aput-object v0, v2, v3
+    aput-object v1, v4, v3
 
     .line 177
-    invoke-virtual {v4, v1, v2}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
+    invoke-virtual {v0, v2, v4}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
     :try_end_2
     .catchall {:try_start_2 .. :try_end_2} :catchall_2
 

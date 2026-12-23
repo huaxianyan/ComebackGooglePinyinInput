@@ -131,7 +131,7 @@ final class DictionaryFileSnapshot {
     boolean restore(byte[] data, byte[] observed) {
         if (data == null || data.length == 0) return false;
         File target = new File(context.getFilesDir(), kind.fileName);
-        File staging = new File(target.getPath() + ".restore");
+        File staging = new File(target.getPath() + ".restore-" + System.nanoTime());
         FileOutputStream out = null;
         try {
             out = new FileOutputStream(staging);

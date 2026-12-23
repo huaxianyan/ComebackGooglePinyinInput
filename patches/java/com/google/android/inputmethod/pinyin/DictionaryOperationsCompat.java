@@ -165,11 +165,11 @@ public final class DictionaryOperationsCompat {
       // A build without the safety module still has to clear the dictionary.
     }
     try {
-      preferences(context).edit()
-          .putInt("dictionary_auto_backup_high_water_entry_count", 0)
-          .apply();
+      Class.forName("com.google.android.inputmethod.pinyin.DictionaryAutoBackupCompat")
+          .getMethod("forgetHistory", Context.class)
+          .invoke(null, context);
     } catch (Throwable ignored) {
-      // Preferences being unavailable must not fail the clear.
+      // A build without the auto-backup module still has to clear the dictionary.
     }
     try {
       Class.forName("com.google.android.inputmethod.pinyin.DictionaryHealthStatusCompat")

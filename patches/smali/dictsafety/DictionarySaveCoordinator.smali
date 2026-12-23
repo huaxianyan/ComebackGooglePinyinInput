@@ -20,26 +20,28 @@
 
 .field private static final STATE_VERSION:Ljava/util/concurrent/atomic/AtomicLong;
 
+.field private static final TAG:Ljava/lang/String; = "DictionarySave"
+
 
 # direct methods
 .method static constructor <clinit>()V
     .locals 1
 
-    .line 21
+    .line 22
     new-instance v0, Ljava/util/concurrent/atomic/AtomicLong;
 
     invoke-direct {v0}, Ljava/util/concurrent/atomic/AtomicLong;-><init>()V
 
     sput-object v0, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySaveCoordinator;->STATE_VERSION:Ljava/util/concurrent/atomic/AtomicLong;
 
-    .line 22
+    .line 23
     new-instance v0, Ljava/lang/Object;
 
     invoke-direct {v0}, Ljava/lang/Object;-><init>()V
 
     sput-object v0, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySaveCoordinator;->COMPACTION_LOCK:Ljava/lang/Object;
 
-    .line 23
+    .line 24
     new-instance v0, Ljava/util/HashSet;
 
     invoke-direct {v0}, Ljava/util/HashSet;-><init>()V
@@ -52,7 +54,7 @@
 .method private constructor <init>()V
     .locals 0
 
-    .line 25
+    .line 26
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
@@ -65,25 +67,46 @@
 
     monitor-enter v0
 
-    .line 60
+    .line 63
     :try_start_0
     invoke-static {p1, p2}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySaveCoordinator;->pendingKey(Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory;Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory$MutableDictionaryType;)Ljava/lang/String;
 
     move-result-object p1
 
-    .line 61
+    .line 64
     sget-object p2, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySaveCoordinator;->PENDING:Ljava/util/Set;
 
     invoke-interface {p2, p1}, Ljava/util/Set;->remove(Ljava/lang/Object;)Z
+
+    move-result p2
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
-    .line 63
+    .line 66
     :try_start_1
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySaveCoordinator;->pendingPrefs(Landroid/content/Context;)Landroid/content/SharedPreferences;
 
     move-result-object p0
 
+    .line 67
+    if-nez p2, :cond_0
+
+    invoke-interface {p0, p1}, Landroid/content/SharedPreferences;->contains(Ljava/lang/String;)Z
+
+    move-result p2
+    :try_end_1
+    .catch Ljava/lang/RuntimeException; {:try_start_1 .. :try_end_1} :catch_0
+    .catchall {:try_start_1 .. :try_end_1} :catchall_0
+
+    if-nez p2, :cond_0
+
+    monitor-exit v0
+
+    return-void
+
+    .line 68
+    :cond_0
+    :try_start_2
     invoke-interface {p0}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
 
     move-result-object p0
@@ -93,41 +116,63 @@
     move-result-object p0
 
     invoke-interface {p0}, Landroid/content/SharedPreferences$Editor;->commit()Z
-    :try_end_1
-    .catch Ljava/lang/RuntimeException; {:try_start_1 .. :try_end_1} :catch_0
-    .catchall {:try_start_1 .. :try_end_1} :catchall_0
 
-    .line 66
+    move-result p0
+
+    if-nez p0, :cond_1
+
+    .line 69
+    sget-object p0, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySaveCoordinator;->PENDING:Ljava/util/Set;
+
+    invoke-interface {p0, p1}, Ljava/util/Set;->add(Ljava/lang/Object;)Z
+
+    .line 70
+    const-string p0, "DictionarySave"
+
+    const-string p2, "Could not clear pending dictionary save"
+
+    invoke-static {p0, p2}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;)I
+    :try_end_2
+    .catch Ljava/lang/RuntimeException; {:try_start_2 .. :try_end_2} :catch_0
+    .catchall {:try_start_2 .. :try_end_2} :catchall_0
+
+    .line 75
+    :cond_1
     goto :goto_0
 
-    .line 64
+    .line 72
     :catch_0
     move-exception p0
 
-    .line 65
-    :try_start_2
+    .line 73
+    :try_start_3
+    sget-object p0, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySaveCoordinator;->PENDING:Ljava/util/Set;
+
+    invoke-interface {p0, p1}, Ljava/util/Set;->add(Ljava/lang/Object;)Z
+
+    .line 74
     const-string p0, "DictionarySave"
 
     const-string p1, "Could not clear pending dictionary save"
 
     invoke-static {p0, p1}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;)I
-    :try_end_2
-    .catchall {:try_start_2 .. :try_end_2} :catchall_0
+    :try_end_3
+    .catchall {:try_start_3 .. :try_end_3} :catchall_0
 
-    .line 67
+    .line 76
     :goto_0
     monitor-exit v0
 
     return-void
 
-    .line 59
+    .line 62
     :catchall_0
     move-exception p0
 
-    :try_start_3
+    :try_start_4
     monitor-exit v0
-    :try_end_3
-    .catchall {:try_start_3 .. :try_end_3} :catchall_0
+    :try_end_4
+    .catchall {:try_start_4 .. :try_end_4} :catchall_0
 
     throw p0
 .end method
@@ -135,12 +180,12 @@
 .method private static isMainThread()Z
     .locals 2
 
-    .line 32
+    .line 33
     invoke-static {}, Landroid/os/Looper;->getMainLooper()Landroid/os/Looper;
 
     move-result-object v0
 
-    .line 33
+    .line 34
     if-eqz v0, :cond_0
 
     invoke-virtual {v0}, Landroid/os/Looper;->getThread()Ljava/lang/Thread;
@@ -171,20 +216,20 @@
 
     monitor-enter v0
 
-    .line 49
+    .line 50
     :try_start_0
     invoke-static {p1, p2}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySaveCoordinator;->pendingKey(Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory;Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory$MutableDictionaryType;)Ljava/lang/String;
 
     move-result-object p1
 
-    .line 50
+    .line 51
     sget-object p2, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySaveCoordinator;->PENDING:Ljava/util/Set;
 
     invoke-interface {p2, p1}, Ljava/util/Set;->add(Ljava/lang/Object;)Z
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
-    .line 52
+    .line 53
     :try_start_1
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySaveCoordinator;->pendingPrefs(Landroid/content/Context;)Landroid/content/SharedPreferences;
 
@@ -201,18 +246,30 @@
     move-result-object p0
 
     invoke-interface {p0}, Landroid/content/SharedPreferences$Editor;->commit()Z
+
+    move-result p0
+
+    if-nez p0, :cond_0
+
+    .line 54
+    const-string p0, "DictionarySave"
+
+    const-string p1, "Could not persist pending dictionary save"
+
+    invoke-static {p0, p1}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;)I
     :try_end_1
     .catch Ljava/lang/RuntimeException; {:try_start_1 .. :try_end_1} :catch_0
     .catchall {:try_start_1 .. :try_end_1} :catchall_0
 
-    .line 55
+    .line 58
+    :cond_0
     goto :goto_0
 
-    .line 53
+    .line 56
     :catch_0
     move-exception p0
 
-    .line 54
+    .line 57
     :try_start_2
     const-string p0, "DictionarySave"
 
@@ -222,13 +279,13 @@
     :try_end_2
     .catchall {:try_start_2 .. :try_end_2} :catchall_0
 
-    .line 56
+    .line 59
     :goto_0
     monitor-exit v0
 
     return-void
 
-    .line 48
+    .line 49
     :catchall_0
     move-exception p0
 
@@ -247,7 +304,7 @@
 
     monitor-enter v0
 
-    .line 71
+    .line 80
     const/4 v1, 0x0
 
     if-eqz p0, :cond_5
@@ -256,7 +313,7 @@
 
     goto :goto_2
 
-    .line 72
+    .line 81
     :cond_0
     :try_start_0
     new-instance v2, Ljava/lang/StringBuilder;
@@ -285,7 +342,7 @@
 
     move-result-object p1
 
-    .line 73
+    .line 82
     sget-object v2, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySaveCoordinator;->PENDING:Ljava/util/Set;
 
     invoke-interface {v2}, Ljava/util/Set;->iterator()Ljava/util/Iterator;
@@ -307,7 +364,7 @@
 
     check-cast v3, Ljava/lang/String;
 
-    .line 74
+    .line 83
     invoke-virtual {v3, p1}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
 
     move-result v3
@@ -320,11 +377,11 @@
 
     return v4
 
-    .line 75
+    .line 84
     :cond_1
     goto :goto_0
 
-    .line 77
+    .line 86
     :cond_2
     :try_start_1
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySaveCoordinator;->pendingPrefs(Landroid/content/Context;)Landroid/content/SharedPreferences;
@@ -356,7 +413,7 @@
 
     check-cast v2, Ljava/lang/String;
 
-    .line 78
+    .line 87
     invoke-virtual {v2, p1}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
 
     move-result v2
@@ -370,29 +427,29 @@
 
     return v4
 
-    .line 79
+    .line 88
     :cond_3
     goto :goto_1
 
-    .line 82
+    .line 91
     :cond_4
     nop
 
-    .line 83
+    .line 92
     monitor-exit v0
 
     return v1
 
-    .line 80
+    .line 89
     :catch_0
     move-exception p0
 
-    .line 81
+    .line 90
     monitor-exit v0
 
     return v1
 
-    .line 70
+    .line 79
     :catchall_0
     move-exception p0
 
@@ -403,7 +460,7 @@
 
     throw p0
 
-    .line 71
+    .line 80
     :cond_5
     :goto_2
     monitor-exit v0
@@ -414,19 +471,19 @@
 .method public static noteMutation()V
     .locals 1
 
-    .line 28
+    .line 29
     sget-object v0, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySaveCoordinator;->STATE_VERSION:Ljava/util/concurrent/atomic/AtomicLong;
 
     invoke-virtual {v0}, Ljava/util/concurrent/atomic/AtomicLong;->incrementAndGet()J
 
-    .line 29
+    .line 30
     return-void
 .end method
 
 .method private static pendingKey(Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory;Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory$MutableDictionaryType;)Ljava/lang/String;
     .locals 1
 
-    .line 37
+    .line 38
     new-instance v0, Ljava/lang/StringBuilder;
 
     invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
@@ -467,19 +524,19 @@
 .method private static pendingPrefs(Landroid/content/Context;)Landroid/content/SharedPreferences;
     .locals 2
 
-    .line 41
+    .line 42
     sget v0, Landroid/os/Build$VERSION;->SDK_INT:I
 
     const/16 v1, 0x18
 
     if-lt v0, v1, :cond_0
 
-    .line 42
+    .line 43
     invoke-virtual {p0}, Landroid/content/Context;->createDeviceProtectedStorageContext()Landroid/content/Context;
 
     move-result-object p0
 
-    .line 44
+    .line 45
     :cond_0
     const-string v0, "dictionary_save_pending"
 
@@ -495,7 +552,7 @@
 .method public static saveDictionary(Landroid/content/Context;Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory;Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory$MutableDictionaryType;)V
     .locals 5
 
-    .line 88
+    .line 97
     if-eqz p0, :cond_5
 
     if-eqz p1, :cond_5
@@ -504,7 +561,7 @@
 
     goto :goto_3
 
-    .line 89
+    .line 98
     :cond_0
     invoke-virtual {p1, p2}, Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory;->getMutableDictionaryFileName(Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory$MutableDictionaryType;)Ljava/lang/String;
 
@@ -514,7 +571,7 @@
 
     return-void
 
-    .line 90
+    .line 99
     :cond_1
     sget-object v0, Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory$MutableDictionaryType;->USER_DICTIONARY:Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory$MutableDictionaryType;
 
@@ -527,7 +584,7 @@
     :cond_2
     const/4 v0, 0x0
 
-    .line 91
+    .line 100
     :goto_0
     if-eqz v0, :cond_3
 
@@ -549,44 +606,44 @@
 
     double-to-int v1, v1
 
-    .line 92
+    .line 101
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySaveCoordinator;->isMainThread()Z
 
     move-result v2
 
     if-eqz v2, :cond_4
 
-    .line 93
+    .line 102
     invoke-static {p0, p1, p2, v1, v0}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySaveCoordinator;->saveOnMainThread(Landroid/content/Context;Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory;Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory$MutableDictionaryType;IZ)V
 
     goto :goto_2
 
-    .line 95
+    .line 104
     :cond_4
     invoke-static {p0, p1, p2, v1, v0}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySaveCoordinator;->saveInBackground(Landroid/content/Context;Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory;Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory$MutableDictionaryType;IZ)V
 
-    .line 97
+    .line 106
     :goto_2
     return-void
 
-    .line 88
+    .line 97
     :cond_5
     :goto_3
     return-void
 .end method
 
 .method private static saveInBackground(Landroid/content/Context;Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory;Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory$MutableDictionaryType;IZ)V
-    .locals 9
+    .locals 10
 
-    .line 142
+    .line 165
     sget-object v0, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySaveCoordinator;->COMPACTION_LOCK:Ljava/lang/Object;
 
     monitor-enter v0
 
-    .line 143
+    .line 166
     nop
 
-    .line 146
+    .line 169
     const/4 v1, 0x0
 
     :try_start_0
@@ -594,9 +651,9 @@
 
     monitor-enter v2
     :try_end_0
-    .catchall {:try_start_0 .. :try_end_0} :catchall_5
+    .catchall {:try_start_0 .. :try_end_0} :catchall_6
 
-    .line 147
+    .line 170
     :try_start_1
     sget-object v3, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySaveCoordinator;->STATE_VERSION:Ljava/util/concurrent/atomic/AtomicLong;
 
@@ -604,14 +661,14 @@
 
     move-result-wide v3
 
-    .line 148
+    .line 171
     new-instance v5, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;
 
     invoke-direct {v5, p0, p1, p2}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;-><init>(Landroid/content/Context;Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory;Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory$MutableDictionaryType;)V
     :try_end_1
-    .catchall {:try_start_1 .. :try_end_1} :catchall_4
+    .catchall {:try_start_1 .. :try_end_1} :catchall_5
 
-    .line 149
+    .line 172
     :try_start_2
     invoke-virtual {v5}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->duplicateDictionary()Z
 
@@ -621,35 +678,51 @@
 
     monitor-exit v2
     :try_end_2
-    .catchall {:try_start_2 .. :try_end_2} :catchall_3
+    .catchall {:try_start_2 .. :try_end_2} :catchall_4
 
-    .line 179
+    .line 222
+    nop
+
+    .line 224
     :try_start_3
     invoke-virtual {v5}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->close()V
-
-    monitor-exit v0
     :try_end_3
-    .catchall {:try_start_3 .. :try_end_3} :catchall_6
+    .catch Ljava/lang/RuntimeException; {:try_start_3 .. :try_end_3} :catch_0
+    .catchall {:try_start_3 .. :try_end_3} :catchall_7
 
-    .line 149
+    .line 226
+    goto :goto_0
+
+    .line 225
+    :catch_0
+    move-exception p0
+
+    .line 226
+    :goto_0
+    :try_start_4
+    monitor-exit v0
+    :try_end_4
+    .catchall {:try_start_4 .. :try_end_4} :catchall_7
+
+    .line 172
     return-void
 
-    .line 150
+    .line 173
     :cond_0
-    :try_start_4
+    :try_start_5
     monitor-exit v2
-    :try_end_4
-    .catchall {:try_start_4 .. :try_end_4} :catchall_3
+    :try_end_5
+    .catchall {:try_start_5 .. :try_end_5} :catchall_4
 
-    .line 151
+    .line 174
     const/4 v2, 0x0
 
     if-eqz p4, :cond_1
 
-    :try_start_5
+    :try_start_6
     const-string p4, "bdt"
 
-    .line 152
+    .line 175
     invoke-virtual {p1}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
 
     move-result-object v6
@@ -666,462 +739,713 @@
 
     const/4 p4, 0x1
 
-    goto :goto_0
+    goto :goto_1
 
-    .line 179
+    .line 222
     :catchall_0
     move-exception p0
 
     move-object v1, v5
 
-    goto :goto_4
+    goto/16 :goto_e
 
-    .line 152
+    .line 175
     :cond_1
     const/4 p4, 0x0
 
-    .line 153
-    :goto_0
+    .line 176
+    :goto_1
     if-eqz p4, :cond_2
 
     invoke-virtual {v5}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->getDictionaryCount()I
 
-    move-result v2
+    move-result v6
+    :try_end_6
+    .catchall {:try_start_6 .. :try_end_6} :catchall_0
 
-    .line 154
+    goto :goto_2
+
     :cond_2
-    invoke-virtual {v5, p3}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->compact(I)V
+    const/4 v6, 0x0
 
-    .line 155
+    .line 178
+    :goto_2
+    :try_start_7
+    invoke-virtual {v5, p3}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->compact(I)V
+    :try_end_7
+    .catch Ljava/lang/RuntimeException; {:try_start_7 .. :try_end_7} :catch_6
+    .catchall {:try_start_7 .. :try_end_7} :catchall_0
+
+    .line 183
+    nop
+
+    .line 184
+    :try_start_8
     sget-object p3, Lcom/google/android/apps/inputmethod/libs/hmm/SaveDictionaryTask;->sSaveLock:Ljava/lang/Object;
 
     monitor-enter p3
-    :try_end_5
-    .catchall {:try_start_5 .. :try_end_5} :catchall_0
+    :try_end_8
+    .catchall {:try_start_8 .. :try_end_8} :catchall_0
 
-    .line 156
-    :try_start_6
-    sget-object v6, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySaveCoordinator;->STATE_VERSION:Ljava/util/concurrent/atomic/AtomicLong;
+    .line 185
+    :try_start_9
+    sget-object v7, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySaveCoordinator;->STATE_VERSION:Ljava/util/concurrent/atomic/AtomicLong;
 
-    invoke-virtual {v6}, Ljava/util/concurrent/atomic/AtomicLong;->get()J
+    invoke-virtual {v7}, Ljava/util/concurrent/atomic/AtomicLong;->get()J
 
-    move-result-wide v6
+    move-result-wide v7
 
-    cmp-long v8, v6, v3
+    cmp-long v9, v7, v3
 
-    if-eqz v8, :cond_3
+    if-eqz v9, :cond_3
 
-    .line 157
+    .line 186
     invoke-static {p0, p1, p2}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySaveCoordinator;->markPending(Landroid/content/Context;Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory;Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory$MutableDictionaryType;)V
 
-    .line 158
+    .line 187
     monitor-exit p3
-    :try_end_6
-    .catchall {:try_start_6 .. :try_end_6} :catchall_1
+    :try_end_9
+    .catchall {:try_start_9 .. :try_end_9} :catchall_2
 
-    .line 179
-    :try_start_7
+    .line 222
+    nop
+
+    .line 224
+    :try_start_a
     invoke-virtual {v5}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->close()V
+    :try_end_a
+    .catch Ljava/lang/RuntimeException; {:try_start_a .. :try_end_a} :catch_1
+    .catchall {:try_start_a .. :try_end_a} :catchall_7
 
+    .line 226
+    goto :goto_3
+
+    .line 225
+    :catch_1
+    move-exception p0
+
+    .line 226
+    :goto_3
+    :try_start_b
     monitor-exit v0
-    :try_end_7
-    .catchall {:try_start_7 .. :try_end_7} :catchall_6
+    :try_end_b
+    .catchall {:try_start_b .. :try_end_b} :catchall_7
 
-    .line 158
+    .line 187
     return-void
 
-    .line 160
+    .line 189
     :cond_3
     if-eqz p4, :cond_4
 
-    .line 161
-    :try_start_8
+    .line 190
+    :try_start_c
     invoke-virtual {v5}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->getDictionaryCount()I
 
     move-result p4
 
-    .line 162
-    if-ge p4, v2, :cond_4
+    .line 191
+    if-ge p4, v6, :cond_4
 
-    .line 163
-    invoke-static {p0, v2, p4}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionaryCompactionGuard;->record(Landroid/content/Context;II)Z
+    .line 192
+    invoke-static {p0, v6, p4}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionaryCompactionGuard;->record(Landroid/content/Context;II)Z
 
     move-result p4
 
     if-nez p4, :cond_4
 
-    .line 164
+    .line 193
     monitor-exit p3
-    :try_end_8
-    .catchall {:try_start_8 .. :try_end_8} :catchall_1
+    :try_end_c
+    .catchall {:try_start_c .. :try_end_c} :catchall_2
 
-    .line 179
-    :try_start_9
-    invoke-virtual {v5}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->close()V
-
-    monitor-exit v0
-    :try_end_9
-    .catchall {:try_start_9 .. :try_end_9} :catchall_6
-
-    .line 164
-    return-void
-
-    .line 167
-    :cond_4
-    :try_start_a
-    invoke-virtual {v5}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->persist()Z
-
-    move-result p4
-
-    .line 168
-    invoke-virtual {v5}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->close()V
-    :try_end_a
-    .catchall {:try_start_a .. :try_end_a} :catchall_1
-
-    .line 169
+    .line 222
     nop
 
-    .line 170
-    :try_start_b
-    invoke-virtual {p1, p2}, Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory;->refreshMutableDictionaryData(Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory$MutableDictionaryType;)V
+    .line 224
+    :try_start_d
+    invoke-virtual {v5}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->close()V
+    :try_end_d
+    .catch Ljava/lang/RuntimeException; {:try_start_d .. :try_end_d} :catch_2
+    .catchall {:try_start_d .. :try_end_d} :catchall_7
 
-    .line 171
+    .line 226
+    goto :goto_4
+
+    .line 225
+    :catch_2
+    move-exception p0
+
+    .line 226
+    :goto_4
+    :try_start_e
+    monitor-exit v0
+    :try_end_e
+    .catchall {:try_start_e .. :try_end_e} :catchall_7
+
+    .line 193
+    return-void
+
+    .line 196
+    :cond_4
+    nop
+
+    .line 198
+    :try_start_f
+    invoke-virtual {v5}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->persist()Z
+
+    move-result v2
+    :try_end_f
+    .catch Ljava/lang/RuntimeException; {:try_start_f .. :try_end_f} :catch_3
+    .catchall {:try_start_f .. :try_end_f} :catchall_2
+
+    .line 201
+    goto :goto_5
+
+    .line 199
+    :catch_3
+    move-exception p4
+
+    .line 200
+    :try_start_10
+    const-string p4, "DictionarySave"
+
+    const-string v3, "Could not persist dictionary"
+
+    invoke-static {p4, v3}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;)I
+    :try_end_10
+    .catchall {:try_start_10 .. :try_end_10} :catchall_2
+
+    .line 203
+    :goto_5
+    :try_start_11
+    invoke-virtual {v5}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->close()V
+    :try_end_11
+    .catch Ljava/lang/RuntimeException; {:try_start_11 .. :try_end_11} :catch_4
+    .catchall {:try_start_11 .. :try_end_11} :catchall_1
+
+    .line 207
+    :goto_6
+    nop
+
+    .line 208
+    goto :goto_7
+
+    .line 207
+    :catchall_1
+    move-exception p0
+
+    goto :goto_a
+
+    .line 204
+    :catch_4
+    move-exception p4
+
+    .line 205
+    :try_start_12
+    const-string p4, "DictionarySave"
+
+    const-string v3, "Could not close dictionary accessor"
+
+    invoke-static {p4, v3}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;)I
+    :try_end_12
+    .catchall {:try_start_12 .. :try_end_12} :catchall_1
+
+    goto :goto_6
+
+    .line 210
+    :goto_7
+    :try_start_13
+    invoke-virtual {p1, p2}, Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory;->refreshMutableDictionaryData(Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory$MutableDictionaryType;)V
+    :try_end_13
+    .catch Ljava/lang/RuntimeException; {:try_start_13 .. :try_end_13} :catch_5
+    .catchall {:try_start_13 .. :try_end_13} :catchall_3
+
+    .line 213
+    goto :goto_8
+
+    .line 211
+    :catch_5
+    move-exception p4
+
+    .line 212
+    :try_start_14
+    const-string p4, "DictionarySave"
+
+    const-string v3, "Could not refresh dictionary data"
+
+    invoke-static {p4, v3}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;)I
+
+    .line 214
+    :goto_8
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySaveCoordinator;->noteMutation()V
 
-    .line 172
-    if-eqz p4, :cond_5
+    .line 215
+    if-eqz v2, :cond_5
 
-    .line 173
+    .line 216
     invoke-static {p0, p1, p2}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySaveCoordinator;->clearPending(Landroid/content/Context;Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory;Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory$MutableDictionaryType;)V
 
-    goto :goto_1
+    goto :goto_9
 
-    .line 175
+    .line 218
     :cond_5
     invoke-static {p0, p1, p2}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySaveCoordinator;->markPending(Landroid/content/Context;Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory;Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory$MutableDictionaryType;)V
 
-    .line 177
-    :goto_1
+    .line 220
+    :goto_9
     monitor-exit p3
-    :try_end_b
-    .catchall {:try_start_b .. :try_end_b} :catchall_2
+    :try_end_14
+    .catchall {:try_start_14 .. :try_end_14} :catchall_3
 
-    .line 179
+    .line 222
     nop
 
-    .line 181
-    :try_start_c
+    .line 229
+    :try_start_15
     monitor-exit v0
-    :try_end_c
-    .catchall {:try_start_c .. :try_end_c} :catchall_6
+    :try_end_15
+    .catchall {:try_start_15 .. :try_end_15} :catchall_7
+
+    .line 230
+    return-void
+
+    .line 208
+    :goto_a
+    :try_start_16
+    throw p0
+
+    .line 220
+    :catchall_2
+    move-exception p0
+
+    move-object v1, v5
+
+    :goto_b
+    monitor-exit p3
+    :try_end_16
+    .catchall {:try_start_16 .. :try_end_16} :catchall_3
+
+    :try_start_17
+    throw p0
+    :try_end_17
+    .catchall {:try_start_17 .. :try_end_17} :catchall_6
+
+    :catchall_3
+    move-exception p0
+
+    goto :goto_b
+
+    .line 179
+    :catch_6
+    move-exception p3
+
+    .line 180
+    :try_start_18
+    invoke-static {p0, p1, p2}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySaveCoordinator;->markPending(Landroid/content/Context;Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory;Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory$MutableDictionaryType;)V
+
+    .line 181
+    const-string p0, "DictionarySave"
+
+    const-string p1, "Could not compact dictionary"
+
+    invoke-static {p0, p1}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;)I
+    :try_end_18
+    .catchall {:try_start_18 .. :try_end_18} :catchall_0
+
+    .line 222
+    nop
+
+    .line 224
+    :try_start_19
+    invoke-virtual {v5}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->close()V
+    :try_end_19
+    .catch Ljava/lang/RuntimeException; {:try_start_19 .. :try_end_19} :catch_7
+    .catchall {:try_start_19 .. :try_end_19} :catchall_7
+
+    .line 226
+    goto :goto_c
+
+    .line 225
+    :catch_7
+    move-exception p0
+
+    .line 226
+    :goto_c
+    :try_start_1a
+    monitor-exit v0
+    :try_end_1a
+    .catchall {:try_start_1a .. :try_end_1a} :catchall_7
 
     .line 182
     return-void
 
-    .line 177
-    :catchall_1
-    move-exception p0
-
-    move-object v1, v5
-
-    :goto_2
-    :try_start_d
-    monitor-exit p3
-    :try_end_d
-    .catchall {:try_start_d .. :try_end_d} :catchall_2
-
-    :try_start_e
-    throw p0
-    :try_end_e
-    .catchall {:try_start_e .. :try_end_e} :catchall_5
-
-    :catchall_2
-    move-exception p0
-
-    goto :goto_2
-
-    .line 150
-    :catchall_3
-    move-exception p0
-
-    move-object v1, v5
-
-    goto :goto_3
-
+    .line 173
     :catchall_4
     move-exception p0
 
-    :goto_3
-    :try_start_f
-    monitor-exit v2
-    :try_end_f
-    .catchall {:try_start_f .. :try_end_f} :catchall_4
+    move-object v1, v5
 
-    :try_start_10
-    throw p0
-    :try_end_10
-    .catchall {:try_start_10 .. :try_end_10} :catchall_5
+    goto :goto_d
 
-    .line 179
     :catchall_5
     move-exception p0
 
-    :goto_4
-    if-eqz v1, :cond_6
+    :goto_d
+    :try_start_1b
+    monitor-exit v2
+    :try_end_1b
+    .catchall {:try_start_1b .. :try_end_1b} :catchall_5
 
-    :try_start_11
-    invoke-virtual {v1}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->close()V
-
-    .line 180
-    :cond_6
+    :try_start_1c
     throw p0
+    :try_end_1c
+    .catchall {:try_start_1c .. :try_end_1c} :catchall_6
 
-    .line 181
+    .line 222
     :catchall_6
     move-exception p0
 
-    monitor-exit v0
-    :try_end_11
-    .catchall {:try_start_11 .. :try_end_11} :catchall_6
+    :goto_e
+    if-eqz v1, :cond_6
 
-    goto :goto_6
+    .line 224
+    :try_start_1d
+    invoke-virtual {v1}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->close()V
+    :try_end_1d
+    .catch Ljava/lang/RuntimeException; {:try_start_1d .. :try_end_1d} :catch_8
+    .catchall {:try_start_1d .. :try_end_1d} :catchall_7
 
-    :goto_5
+    .line 226
+    goto :goto_f
+
+    .line 225
+    :catch_8
+    move-exception p1
+
+    .line 228
+    :cond_6
+    :goto_f
+    :try_start_1e
     throw p0
 
-    :goto_6
-    goto :goto_5
+    .line 229
+    :catchall_7
+    move-exception p0
+
+    monitor-exit v0
+    :try_end_1e
+    .catchall {:try_start_1e .. :try_end_1e} :catchall_7
+
+    goto :goto_11
+
+    :goto_10
+    throw p0
+
+    :goto_11
+    goto :goto_10
 .end method
 
 .method private static saveOnMainThread(Landroid/content/Context;Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory;Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory$MutableDictionaryType;IZ)V
     .locals 5
 
-    .line 101
+    .line 110
     nop
 
-    .line 102
+    .line 111
     nop
 
-    .line 103
+    .line 112
     sget-object v0, Lcom/google/android/apps/inputmethod/libs/hmm/SaveDictionaryTask;->sSaveLock:Ljava/lang/Object;
 
     monitor-enter v0
 
-    .line 104
-    :try_start_0
-    new-instance v1, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;
-
-    invoke-direct {v1, p0, p1, p2}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;-><init>(Landroid/content/Context;Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory;Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory$MutableDictionaryType;)V
-    :try_end_0
-    .catchall {:try_start_0 .. :try_end_0} :catchall_1
-
-    .line 106
-    :try_start_1
-    invoke-virtual {v1}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->duplicateDictionary()Z
-
-    move-result v2
-    :try_end_1
-    .catchall {:try_start_1 .. :try_end_1} :catchall_0
-
-    if-nez v2, :cond_0
-
-    .line 128
-    :try_start_2
-    invoke-virtual {v1}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->close()V
-
-    monitor-exit v0
-    :try_end_2
-    .catchall {:try_start_2 .. :try_end_2} :catchall_1
-
-    .line 106
-    return-void
-
-    .line 107
-    :cond_0
-    const/4 v2, 0x1
-
-    const/4 v3, 0x0
-
-    if-eqz p4, :cond_1
-
-    :try_start_3
-    const-string p4, "bdt"
-
-    invoke-virtual {p1}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
-
-    move-result-object v4
-
-    invoke-virtual {v4}, Ljava/lang/Class;->getName()Ljava/lang/String;
-
-    move-result-object v4
-
-    invoke-virtual {p4, v4}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result p4
-
-    if-eqz p4, :cond_1
-
-    const/4 p4, 0x1
-
-    goto :goto_0
-
-    :cond_1
-    const/4 p4, 0x0
-
-    .line 108
-    :goto_0
-    invoke-virtual {v1}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->getDictionarySize()I
-
-    move-result v4
-
-    if-le v4, p3, :cond_2
-
-    .line 109
-    goto :goto_2
-
-    .line 111
-    :cond_2
-    if-eqz p4, :cond_3
-
-    invoke-virtual {v1}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->getDictionaryCount()I
-
-    move-result v2
-
-    goto :goto_1
-
-    :cond_3
-    const/4 v2, 0x0
-
-    .line 112
-    :goto_1
-    invoke-virtual {v1, p3}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->compact(I)V
-
     .line 113
-    if-eqz p4, :cond_4
-
-    .line 114
-    invoke-virtual {v1}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->getDictionaryCount()I
-
-    move-result p3
+    nop
 
     .line 115
-    if-ge p3, v2, :cond_4
-
-    .line 116
-    invoke-static {p0, v2, p3}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionaryCompactionGuard;->record(Landroid/content/Context;II)Z
-
-    move-result p3
-    :try_end_3
-    .catchall {:try_start_3 .. :try_end_3} :catchall_0
-
-    if-nez p3, :cond_4
-
-    .line 128
-    :try_start_4
-    invoke-virtual {v1}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->close()V
-
-    monitor-exit v0
-    :try_end_4
-    .catchall {:try_start_4 .. :try_end_4} :catchall_1
-
-    .line 117
-    return-void
-
-    .line 121
-    :cond_4
-    const/4 v2, 0x0
-
-    :goto_2
-    :try_start_5
-    invoke-virtual {v1}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->persist()Z
-
-    move-result p3
-
-    .line 122
-    invoke-virtual {v1}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->close()V
-
-    .line 123
-    nop
-
-    .line 124
     const/4 v1, 0x0
 
-    invoke-virtual {p1, p2}, Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory;->refreshMutableDictionaryData(Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory$MutableDictionaryType;)V
+    :try_start_0
+    new-instance v2, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;
 
-    .line 125
-    invoke-static {}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySaveCoordinator;->noteMutation()V
+    invoke-direct {v2, p0, p1, p2}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;-><init>(Landroid/content/Context;Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory;Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory$MutableDictionaryType;)V
+    :try_end_0
+    .catchall {:try_start_0 .. :try_end_0} :catchall_2
 
-    .line 126
-    if-nez v2, :cond_5
+    .line 116
+    :try_start_1
+    invoke-virtual {v2}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->duplicateDictionary()Z
 
-    if-nez p3, :cond_6
+    move-result v3
+    :try_end_1
+    .catchall {:try_start_1 .. :try_end_1} :catchall_1
 
-    :cond_5
-    invoke-static {p0, p1, p2}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySaveCoordinator;->markPending(Landroid/content/Context;Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory;Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory$MutableDictionaryType;)V
-    :try_end_5
-    .catchall {:try_start_5 .. :try_end_5} :catchall_0
+    if-nez v3, :cond_0
 
-    .line 128
-    :cond_6
+    .line 146
     nop
 
-    .line 130
-    :try_start_6
-    monitor-exit v0
-    :try_end_6
-    .catchall {:try_start_6 .. :try_end_6} :catchall_1
+    .line 148
+    :try_start_2
+    invoke-virtual {v2}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->close()V
+    :try_end_2
+    .catch Ljava/lang/RuntimeException; {:try_start_2 .. :try_end_2} :catch_0
+    .catchall {:try_start_2 .. :try_end_2} :catchall_3
 
-    .line 131
-    if-nez v2, :cond_7
+    .line 150
+    goto :goto_0
 
-    if-nez p3, :cond_8
-
-    .line 133
-    :cond_7
-    :try_start_7
-    invoke-static {p0, p1}, Lcom/google/android/apps/inputmethod/libs/hmm/SaveDictionaryTask;->launchTaskIfNeeded(Landroid/content/Context;Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory;)V
-    :try_end_7
-    .catch Ljava/lang/RuntimeException; {:try_start_7 .. :try_end_7} :catch_0
-
-    .line 136
-    goto :goto_3
-
-    .line 134
+    .line 149
     :catch_0
     move-exception p0
 
+    .line 150
+    :goto_0
+    :try_start_3
+    monitor-exit v0
+    :try_end_3
+    .catchall {:try_start_3 .. :try_end_3} :catchall_3
+
+    .line 116
+    return-void
+
+    .line 117
+    :cond_0
+    const/4 v3, 0x0
+
+    if-nez p4, :cond_2
+
+    :try_start_4
+    invoke-virtual {v2}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->getDictionarySize()I
+
+    move-result p4
+
+    if-le p4, p3, :cond_1
+
+    goto :goto_1
+
+    .line 120
+    :cond_1
+    invoke-virtual {v2, p3}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->compact(I)V
+    :try_end_4
+    .catchall {:try_start_4 .. :try_end_4} :catchall_1
+
+    const/4 p3, 0x0
+
+    goto :goto_2
+
+    .line 118
+    :cond_2
+    :goto_1
+    const/4 p3, 0x1
+
+    .line 123
+    :goto_2
+    :try_start_5
+    invoke-virtual {v2}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->persist()Z
+
+    move-result v3
+    :try_end_5
+    .catch Ljava/lang/RuntimeException; {:try_start_5 .. :try_end_5} :catch_1
+    .catchall {:try_start_5 .. :try_end_5} :catchall_1
+
+    .line 126
+    goto :goto_3
+
+    .line 124
+    :catch_1
+    move-exception p4
+
+    .line 125
+    :try_start_6
+    const-string p4, "DictionarySave"
+
+    const-string v4, "Could not persist dictionary"
+
+    invoke-static {p4, v4}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;)I
+    :try_end_6
+    .catchall {:try_start_6 .. :try_end_6} :catchall_1
+
+    .line 128
+    :goto_3
+    :try_start_7
+    invoke-virtual {v2}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->close()V
+    :try_end_7
+    .catch Ljava/lang/RuntimeException; {:try_start_7 .. :try_end_7} :catch_2
+    .catchall {:try_start_7 .. :try_end_7} :catchall_0
+
+    .line 132
+    :goto_4
+    nop
+
+    .line 133
+    goto :goto_5
+
+    .line 132
+    :catchall_0
+    move-exception p0
+
+    goto :goto_a
+
+    .line 129
+    :catch_2
+    move-exception p4
+
+    .line 130
+    :try_start_8
+    const-string p4, "DictionarySave"
+
+    const-string v2, "Could not close dictionary accessor"
+
+    invoke-static {p4, v2}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;)I
+    :try_end_8
+    .catchall {:try_start_8 .. :try_end_8} :catchall_0
+
+    goto :goto_4
+
     .line 135
+    :goto_5
+    :try_start_9
+    invoke-virtual {p1, p2}, Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory;->refreshMutableDictionaryData(Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory$MutableDictionaryType;)V
+    :try_end_9
+    .catch Ljava/lang/RuntimeException; {:try_start_9 .. :try_end_9} :catch_3
+    .catchall {:try_start_9 .. :try_end_9} :catchall_2
+
+    .line 138
+    goto :goto_6
+
+    .line 136
+    :catch_3
+    move-exception p4
+
+    .line 137
+    :try_start_a
+    const-string p4, "DictionarySave"
+
+    const-string v2, "Could not refresh dictionary data"
+
+    invoke-static {p4, v2}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;)I
+
+    .line 139
+    :goto_6
+    invoke-static {}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySaveCoordinator;->noteMutation()V
+
+    .line 140
+    if-nez p3, :cond_4
+
+    if-nez v3, :cond_3
+
+    goto :goto_7
+
+    .line 143
+    :cond_3
+    invoke-static {p0, p1, p2}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySaveCoordinator;->clearPending(Landroid/content/Context;Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory;Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory$MutableDictionaryType;)V
+
+    goto :goto_8
+
+    .line 141
+    :cond_4
+    :goto_7
+    invoke-static {p0, p1, p2}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySaveCoordinator;->markPending(Landroid/content/Context;Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory;Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory$MutableDictionaryType;)V
+    :try_end_a
+    .catchall {:try_start_a .. :try_end_a} :catchall_2
+
+    .line 146
+    :goto_8
+    nop
+
+    .line 153
+    :try_start_b
+    monitor-exit v0
+    :try_end_b
+    .catchall {:try_start_b .. :try_end_b} :catchall_3
+
+    .line 154
+    if-nez p3, :cond_5
+
+    if-nez v3, :cond_6
+
+    .line 156
+    :cond_5
+    :try_start_c
+    invoke-static {p0, p1}, Lcom/google/android/apps/inputmethod/libs/hmm/SaveDictionaryTask;->launchTaskIfNeeded(Landroid/content/Context;Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory;)V
+    :try_end_c
+    .catch Ljava/lang/RuntimeException; {:try_start_c .. :try_end_c} :catch_4
+
+    .line 159
+    goto :goto_9
+
+    .line 157
+    :catch_4
+    move-exception p0
+
+    .line 158
     const-string p0, "DictionarySave"
 
     const-string p1, "Could not launch pending dictionary save"
 
     invoke-static {p0, p1}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;)I
 
-    .line 138
-    :cond_8
-    :goto_3
+    .line 161
+    :cond_6
+    :goto_9
     return-void
 
-    .line 128
-    :catchall_0
-    move-exception p0
-
-    if-eqz v1, :cond_9
-
-    :try_start_8
-    invoke-virtual {v1}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->close()V
-
-    .line 129
-    :cond_9
+    .line 133
+    :goto_a
+    :try_start_d
     throw p0
+    :try_end_d
+    .catchall {:try_start_d .. :try_end_d} :catchall_2
 
-    .line 130
+    .line 146
     :catchall_1
     move-exception p0
 
-    monitor-exit v0
-    :try_end_8
-    .catchall {:try_start_8 .. :try_end_8} :catchall_1
+    move-object v1, v2
 
+    goto :goto_b
+
+    :catchall_2
+    move-exception p0
+
+    :goto_b
+    if-eqz v1, :cond_7
+
+    .line 148
+    :try_start_e
+    invoke-virtual {v1}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->close()V
+    :try_end_e
+    .catch Ljava/lang/RuntimeException; {:try_start_e .. :try_end_e} :catch_5
+    .catchall {:try_start_e .. :try_end_e} :catchall_3
+
+    .line 150
+    goto :goto_c
+
+    .line 149
+    :catch_5
+    move-exception p1
+
+    .line 152
+    :cond_7
+    :goto_c
+    :try_start_f
     throw p0
+
+    .line 153
+    :catchall_3
+    move-exception p0
+
+    monitor-exit v0
+    :try_end_f
+    .catchall {:try_start_f .. :try_end_f} :catchall_3
+
+    goto :goto_e
+
+    :goto_d
+    throw p0
+
+    :goto_e
+    goto :goto_d
 .end method

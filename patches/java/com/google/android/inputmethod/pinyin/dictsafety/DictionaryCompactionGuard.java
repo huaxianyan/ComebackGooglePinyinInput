@@ -22,8 +22,15 @@ public final class DictionaryCompactionGuard {
         if (after >= before) return true;
         String id = UUID.randomUUID().toString();
         try {
+            SharedPreferences prefs = store(context);
+            String previousSync = prefs.getString(SYNC, "");
+            String previousBackup = prefs.getString(BACKUP, "");
             // The native save can reach disk before an asynchronous preference write.
-            if (store(context).edit().putString(SYNC, id).putString(BACKUP, id).commit()) return true;
+            if (prefs.edit().putString(SYNC, id).putString(BACKUP, id).commit()) return true;
+            SharedPreferences.Editor revert = prefs.edit().remove(SYNC).remove(BACKUP);
+            if (!previousSync.isEmpty()) revert.putString(SYNC, previousSync);
+            if (!previousBackup.isEmpty()) revert.putString(BACKUP, previousBackup);
+            revert.commit();
         } catch (RuntimeException ignored) {
         }
         Log.e("DictionaryGuard", "Could not persist dictionary compaction event");
@@ -50,8 +57,12 @@ public final class DictionaryCompactionGuard {
         return !backupEvent(context).isEmpty();
     }
 
+    public static boolean isUnavailable(String id) {
+        return UNAVAILABLE.equals(id);
+    }
+
     private static synchronized void clear(Context context, String key, String id) {
-        if (id == null || id.isEmpty() || UNAVAILABLE.equals(id)) return;
+        if (id == null || id.isEmpty() || isUnavailable(id)) return;
         try {
             SharedPreferences prefs = store(context);
             if (!id.equals(prefs.getString(key, ""))) return;

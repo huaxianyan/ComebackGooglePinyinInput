@@ -17,6 +17,7 @@ import java.util.concurrent.atomic.AtomicLong;
  * Separates the short dictionary transaction from expensive native compaction.
  */
 public final class DictionarySaveCoordinator {
+    private static final String TAG = "DictionarySave";
     private static final String PENDING_PREFS = "dictionary_save_pending";
     private static final AtomicLong STATE_VERSION = new AtomicLong();
     private static final Object COMPACTION_LOCK = new Object();
@@ -49,20 +50,28 @@ public final class DictionarySaveCoordinator {
         String key = pendingKey(factory, type);
         PENDING.add(key);
         try {
-            pendingPrefs(context).edit().putBoolean(key, true).commit();
+            if (!pendingPrefs(context).edit().putBoolean(key, true).commit()) {
+                Log.e(TAG, "Could not persist pending dictionary save");
+            }
         } catch (RuntimeException unavailable) {
-            Log.e("DictionarySave", "Could not persist pending dictionary save");
+            Log.e(TAG, "Could not persist pending dictionary save");
         }
     }
 
     private static synchronized void clearPending(Context context, AbstractHmmEngineFactory factory,
             MutableDictionaryType type) {
         String key = pendingKey(factory, type);
-        PENDING.remove(key);
+        boolean inMemory = PENDING.remove(key);
         try {
-            pendingPrefs(context).edit().remove(key).commit();
+            SharedPreferences preferences = pendingPrefs(context);
+            if (!inMemory && !preferences.contains(key)) return;
+            if (!preferences.edit().remove(key).commit()) {
+                PENDING.add(key);
+                Log.e(TAG, "Could not clear pending dictionary save");
+            }
         } catch (RuntimeException unavailable) {
-            Log.e("DictionarySave", "Could not clear pending dictionary save");
+            PENDING.add(key);
+            Log.e(TAG, "Could not clear pending dictionary save");
         }
     }
 
@@ -99,40 +108,54 @@ public final class DictionarySaveCoordinator {
     private static void saveOnMainThread(Context context, AbstractHmmEngineFactory factory,
             MutableDictionaryType type, int target, boolean userDictionary) {
         boolean deferred = false;
-        boolean persisted = true;
+        boolean persisted = false;
         synchronized (SaveDictionaryTask.sSaveLock) {
-            DictionaryAccessor accessor = new DictionaryAccessor(context, factory, type);
+            DictionaryAccessor accessor = null;
             try {
+                accessor = new DictionaryAccessor(context, factory, type);
                 if (!accessor.duplicateDictionary()) return;
-                boolean chineseUser = userDictionary && "bdt".equals(factory.getClass().getName());
-                if (accessor.getDictionarySize() > target) {
+                if (userDictionary || accessor.getDictionarySize() > target) {
                     deferred = true;
                 } else {
-                    int before = chineseUser ? accessor.getDictionaryCount() : 0;
                     accessor.compact(target);
-                    if (chineseUser) {
-                        int after = accessor.getDictionaryCount();
-                        if (after < before
-                                && !DictionaryCompactionGuard.record(context, before, after)) {
-                            return;
-                        }
+                }
+                try {
+                    persisted = accessor.persist();
+                } catch (RuntimeException failure) {
+                    Log.e(TAG, "Could not persist dictionary");
+                }
+                try {
+                    accessor.close();
+                } catch (RuntimeException failure) {
+                    Log.e(TAG, "Could not close dictionary accessor");
+                } finally {
+                    accessor = null;
+                }
+                try {
+                    factory.refreshMutableDictionaryData(type);
+                } catch (RuntimeException failure) {
+                    Log.e(TAG, "Could not refresh dictionary data");
+                }
+                noteMutation();
+                if (deferred || !persisted) {
+                    markPending(context, factory, type);
+                } else {
+                    clearPending(context, factory, type);
+                }
+            } finally {
+                if (accessor != null) {
+                    try {
+                        accessor.close();
+                    } catch (RuntimeException ignored) {
                     }
                 }
-                persisted = accessor.persist();
-                accessor.close();
-                accessor = null;
-                factory.refreshMutableDictionaryData(type);
-                noteMutation();
-                if (deferred || !persisted) markPending(context, factory, type);
-            } finally {
-                if (accessor != null) accessor.close();
             }
         }
         if (deferred || !persisted) {
             try {
                 SaveDictionaryTask.launchTaskIfNeeded(context, factory);
             } catch (RuntimeException unavailable) {
-                Log.e("DictionarySave", "Could not launch pending dictionary save");
+                Log.e(TAG, "Could not launch pending dictionary save");
             }
         }
     }
@@ -151,7 +174,13 @@ public final class DictionarySaveCoordinator {
                 boolean chineseUser = userDictionary
                         && "bdt".equals(factory.getClass().getName());
                 int before = chineseUser ? accessor.getDictionaryCount() : 0;
-                accessor.compact(target);
+                try {
+                    accessor.compact(target);
+                } catch (RuntimeException failure) {
+                    markPending(context, factory, type);
+                    Log.e(TAG, "Could not compact dictionary");
+                    return;
+                }
                 synchronized (SaveDictionaryTask.sSaveLock) {
                     if (STATE_VERSION.get() != stamp) {
                         markPending(context, factory, type);
@@ -164,10 +193,24 @@ public final class DictionarySaveCoordinator {
                             return;
                         }
                     }
-                    boolean persisted = accessor.persist();
-                    accessor.close();
-                    accessor = null;
-                    factory.refreshMutableDictionaryData(type);
+                    boolean persisted = false;
+                    try {
+                        persisted = accessor.persist();
+                    } catch (RuntimeException failure) {
+                        Log.e(TAG, "Could not persist dictionary");
+                    }
+                    try {
+                        accessor.close();
+                    } catch (RuntimeException failure) {
+                        Log.e(TAG, "Could not close dictionary accessor");
+                    } finally {
+                        accessor = null;
+                    }
+                    try {
+                        factory.refreshMutableDictionaryData(type);
+                    } catch (RuntimeException failure) {
+                        Log.e(TAG, "Could not refresh dictionary data");
+                    }
                     noteMutation();
                     if (persisted) {
                         clearPending(context, factory, type);
@@ -176,7 +219,12 @@ public final class DictionarySaveCoordinator {
                     }
                 }
             } finally {
-                if (accessor != null) accessor.close();
+                if (accessor != null) {
+                    try {
+                        accessor.close();
+                    } catch (RuntimeException ignored) {
+                    }
+                }
             }
         }
     }
