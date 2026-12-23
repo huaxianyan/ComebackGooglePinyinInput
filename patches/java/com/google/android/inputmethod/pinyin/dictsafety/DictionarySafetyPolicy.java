@@ -14,6 +14,14 @@ public final class DictionarySafetyPolicy {
 
     private DictionarySafetyPolicy() {}
 
+    public static boolean pauseSafety(DictionarySafetyKind kind, boolean compactionPending) {
+        return kind == DictionarySafetyKind.CHINESE && compactionPending;
+    }
+
+    public static boolean keepBackupWindow(int exported, int highWater, boolean compactionPending) {
+        return compactionPending || isCollapsed(exported, highWater);
+    }
+
     /**
      * True when the dictionary file is less than half the largest it has been on this device.
      *

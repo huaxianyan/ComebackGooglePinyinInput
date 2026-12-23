@@ -117,6 +117,8 @@ public final class RimeSyncLegacySettingsCompat {
                 return "rime_sync_error_preview_changed";
             case RimeSyncSettingsCompat.ERROR_DELETION_CONFIRMATION_REQUIRED:
                 return "rime_sync_error_confirmation";
+            case RimeSyncSettingsCompat.ERROR_COMPACTION_REVIEW:
+                return "rime_sync_error_compaction_review";
             case RimeSyncSettingsCompat.ERROR_CAPACITY_EXCEEDED:
                 return "rime_sync_error_capacity";
             case RimeSyncSettingsCompat.ERROR_NATIVE_PERSISTENCE:
@@ -570,13 +572,17 @@ public final class RimeSyncLegacySettingsCompat {
         private void showPreviewDialog(final RimeSyncSettingsCompat.Result preview) {
             if (fragment == null || fragment.getActivity() == null) return;
             final Activity activity = fragment.getActivity();
+            String message = text(activity, "rime_sync_preview_message",
+                    preview.googleAdditionCount, preview.googleDeletionCount,
+                    preview.rimeAdditionCount, preview.rimeDeletionCount,
+                    preview.rimeResurrectionCount);
+            if (preview.confirmationToken.startsWith("compact:")) {
+                message = text(activity, "rime_sync_compaction_warning") + "\n\n" + message;
+            }
             editing = true;
             new AlertDialog.Builder(activity)
                     .setTitle(text(activity, "rime_sync_preview_title"))
-                    .setMessage(text(activity, "rime_sync_preview_message",
-                            preview.googleAdditionCount, preview.googleDeletionCount,
-                            preview.rimeAdditionCount, preview.rimeDeletionCount,
-                            preview.rimeResurrectionCount))
+                    .setMessage(message)
                     .setPositiveButton(text(activity, preview.requiresDeletionConfirmation
                                     ? "rime_sync_confirm_deletions" : "rime_sync_confirm"),
                             new DialogInterface.OnClickListener() {
@@ -807,6 +813,9 @@ public final class RimeSyncLegacySettingsCompat {
             if (settings.nativeFailureKind != RimeSyncSettingsCompat.NATIVE_FAILURE_NONE) {
                 return text(context, "rime_sync_status_paused");
             }
+            if (settings.automatic.lastError == RimeSyncSettingsCompat.ERROR_COMPACTION_REVIEW) {
+                return text(context, errorName(settings.automatic.lastError));
+            }
             if (settings.automatic.lastError != 0) {
                 return text(context, settings.automatic.enabled
                         ? "rime_sync_status_auto_retry" : "rime_sync_status_auto_paused");
@@ -821,6 +830,9 @@ public final class RimeSyncLegacySettingsCompat {
         private String automaticText(Context context, RimeSyncSettingsCompat.Settings settings) {
             RimeAutoSync.Settings automatic = settings.automatic;
             if (settings.operationInProgress) return text(context, "rime_sync_status_in_progress");
+            if (automatic.lastError == RimeSyncSettingsCompat.ERROR_COMPACTION_REVIEW) {
+                return text(context, errorName(automatic.lastError));
+            }
             if (automatic.lastError != 0 && !automatic.enabled) {
                 return text(context, "rime_sync_status_auto_paused");
             }

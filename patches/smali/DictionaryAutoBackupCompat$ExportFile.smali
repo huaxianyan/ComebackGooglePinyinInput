@@ -24,15 +24,15 @@
 .method constructor <init>(Ljava/lang/String;I)V
     .locals 0
 
-    .line 320
+    .line 348
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    .line 321
+    .line 349
     iput-object p1, p0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$ExportFile;->sha256:Ljava/lang/String;
 
-    .line 322
+    .line 350
     iput p2, p0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$ExportFile;->entryCount:I
 
-    .line 323
+    .line 351
     return-void
 .end method

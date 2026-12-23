@@ -32,7 +32,7 @@
         }
     .end annotation
 
-    .line 613
+    .line 642
     iput-boolean p1, p0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$6;->val$force:Z
 
     iput-object p2, p0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$6;->val$context:Landroid/content/Context;
@@ -47,10 +47,10 @@
 .method public run()V
     .locals 2
 
-    .line 615
+    .line 644
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupSettingsCompat;->refreshAll()V
 
-    .line 616
+    .line 645
     iget-boolean v0, p0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$6;->val$force:Z
 
     if-eqz v0, :cond_0
@@ -59,9 +59,9 @@
 
     const-string v1, "\u7528\u6237\u8bcd\u5178\u5907\u4efd\u6210\u529f"
 
-    invoke-static {v0, v1}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->access$1500(Landroid/content/Context;Ljava/lang/String;)V
+    invoke-static {v0, v1}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->access$1700(Landroid/content/Context;Ljava/lang/String;)V
 
-    .line 617
+    .line 646
     :cond_0
     return-void
 .end method

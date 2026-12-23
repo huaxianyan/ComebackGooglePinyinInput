@@ -145,6 +145,7 @@ public final class DictionarySafetyStore {
         for (int index = RETAINED_SNAPSHOTS; index < snapshots.size(); index++) {
             StoredSnapshot candidate = snapshots.get(index);
             if (candidate == snapshots.get(0)) continue;
+            if (DictionarySafetyGuard.paused(context, kind)) return;
             delete(candidate.file);
         }
     }

@@ -44,8 +44,12 @@ public final class RimeAutoSync {
     /** Enabling is validated by the facade; disabling can cancel while dictionary I/O runs. */
     static boolean configure(Context context, boolean enabled, int hours) {
         RimeAutoSyncPolicy.intervalMillis(hours);
-        preferences(context).edit().putInt(INTERVAL, hours).putBoolean(ENABLED, enabled)
-                .putInt(LAST_ERROR, 0).apply();
+        SharedPreferences p = preferences(context);
+        SharedPreferences.Editor editor = p.edit().putInt(INTERVAL, hours).putBoolean(ENABLED, enabled);
+        if (p.getInt(LAST_ERROR, 0) != RimeSyncSettingsCompat.ERROR_COMPACTION_REVIEW) {
+            editor.putInt(LAST_ERROR, 0);
+        }
+        editor.apply();
         boolean scheduled = reconcile(context);
         RimeSyncSettingsCompat.notifyStateChanged();
         return scheduled;
@@ -87,6 +91,10 @@ public final class RimeAutoSync {
     /** Returns true only for a framework-managed, delayed retry, never a local retry loop. */
     static boolean completed(Context context, RimeSyncSettingsCompat.Result result) {
         if (!read(context).enabled) return false;
+        if (result.errorCode == RimeSyncSettingsCompat.ERROR_COMPACTION_REVIEW) {
+            RimeSyncSettingsCompat.notifyStateChanged();
+            return false;
+        }
         boolean pause = requiresAttention(result);
         if (pause) {
             preferences(context).edit().putBoolean(ENABLED, false).apply();

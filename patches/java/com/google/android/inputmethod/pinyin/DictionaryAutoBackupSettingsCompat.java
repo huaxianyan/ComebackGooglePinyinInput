@@ -153,7 +153,7 @@ public final class DictionaryAutoBackupSettingsCompat {
             } else if (preference == locationPreference) {
                 openTreePicker(PICK_LOCATION);
             } else if (preference == backupNowPreference) {
-                DictionaryAutoBackupCompat.request(context, true);
+                DictionaryAutoBackupCompat.requestNow(context);
             } else if (preference == importPreference) {
                 SharedPreferences p = DictionaryAutoBackupCompat.prefs(context);
                 Uri tree = configuredTree(p);
@@ -376,8 +376,11 @@ public final class DictionaryAutoBackupSettingsCompat {
                 enabledPreference.setChecked(enabled);
                 String status = p.getString(DictionaryAutoBackupCompat.KEY_LAST_STATUS, null);
                 long last = p.getLong(DictionaryAutoBackupCompat.KEY_LAST_SUCCESS, 0L);
+                String pause = enabled ? DictionaryAutoBackupCompat.pauseSummary(context) : null;
                 if (DictionaryAutoBackupCompat.isInProgress()) {
                     enabledPreference.setSummary("正在生成用户词典备份……");
+                } else if (pause != null) {
+                    enabledPreference.setSummary(pause);
                 } else if (status != null && status.length() > 0 && !"备份成功".equals(status)) {
                     enabledPreference.setSummary(status);
                 } else if (last > 0L) {

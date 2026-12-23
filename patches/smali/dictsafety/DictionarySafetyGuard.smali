@@ -120,7 +120,17 @@
 .method private static capture(Landroid/content/Context;Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore;Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyKind;Ljava/lang/Object;II)V
     .locals 4
 
-    .line 423
+    .line 431
+    invoke-static {p0, p2}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyGuard;->paused(Landroid/content/Context;Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyKind;)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_0
+
+    return-void
+
+    .line 434
+    :cond_0
     invoke-virtual {p1}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore;->preferences()Landroid/content/SharedPreferences;
 
     move-result-object v0
@@ -129,108 +139,115 @@
 
     move-result-object v0
 
-    .line 425
+    .line 436
     invoke-static {p0, p2}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore;->mainDictionarySize(Landroid/content/Context;Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyKind;)J
 
     move-result-wide v1
 
-    .line 424
+    .line 435
     const-string v3, "known_dictionary_file_size"
 
     invoke-interface {v0, v3, v1, v2}, Landroid/content/SharedPreferences$Editor;->putLong(Ljava/lang/String;J)Landroid/content/SharedPreferences$Editor;
 
     move-result-object v0
 
-    .line 426
+    .line 437
     invoke-interface {v0}, Landroid/content/SharedPreferences$Editor;->apply()V
 
-    .line 427
+    .line 438
     sget-object v0, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyKind;->CHINESE:Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyKind;
 
-    if-eq p2, v0, :cond_0
+    if-eq p2, v0, :cond_1
 
     return-void
 
-    .line 428
-    :cond_0
+    .line 439
+    :cond_1
     invoke-static {p4, p5}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyPolicy;->acceptsSnapshot(II)Z
 
-    move-result p2
+    move-result p5
 
-    if-nez p2, :cond_1
+    if-nez p5, :cond_2
 
-    return-void
-
-    .line 429
-    :cond_1
-    invoke-static {p1, p0, p3}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyGuard;->entries(Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore;Landroid/content/Context;Ljava/lang/Object;)Ljava/util/List;
-
-    move-result-object p0
-
-    .line 430
-    if-eqz p0, :cond_4
-
-    invoke-interface {p0}, Ljava/util/List;->isEmpty()Z
-
-    move-result p2
-
-    if-eqz p2, :cond_2
-
-    goto :goto_0
-
-    .line 434
-    :cond_2
-    invoke-static {p4, p0}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetySnapshot;->of(ILjava/util/List;)Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetySnapshot;
-
-    move-result-object p0
-
-    .line 435
-    invoke-virtual {p1}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore;->snapshots()Ljava/util/List;
-
-    move-result-object p2
-
-    .line 436
-    invoke-interface {p2}, Ljava/util/List;->isEmpty()Z
-
-    move-result p3
-
-    if-nez p3, :cond_3
-
-    const/4 p3, 0x0
-
-    invoke-interface {p2, p3}, Ljava/util/List;->get(I)Ljava/lang/Object;
-
-    move-result-object p2
-
-    check-cast p2, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore$StoredSnapshot;
-
-    iget-object p2, p2, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore$StoredSnapshot;->snapshot:Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetySnapshot;
-
-    invoke-static {p2}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore;->fingerprint(Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetySnapshot;)J
-
-    move-result-wide p2
-
-    .line 437
-    invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore;->fingerprint(Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetySnapshot;)J
-
-    move-result-wide p4
-
-    cmp-long v0, p2, p4
-
-    if-nez v0, :cond_3
-
-    .line 438
     return-void
 
     .line 440
-    :cond_3
-    invoke-virtual {p1, p0}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore;->write(Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetySnapshot;)Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore$StoredSnapshot;
+    :cond_2
+    invoke-static {p1, p0, p3}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyGuard;->entries(Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore;Landroid/content/Context;Ljava/lang/Object;)Ljava/util/List;
+
+    move-result-object p3
 
     .line 441
+    if-eqz p3, :cond_6
+
+    invoke-interface {p3}, Ljava/util/List;->isEmpty()Z
+
+    move-result p5
+
+    if-eqz p5, :cond_3
+
+    goto :goto_0
+
+    .line 445
+    :cond_3
+    invoke-static {p4, p3}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetySnapshot;->of(ILjava/util/List;)Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetySnapshot;
+
+    move-result-object p3
+
+    .line 446
+    invoke-virtual {p1}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore;->snapshots()Ljava/util/List;
+
+    move-result-object p4
+
+    .line 447
+    invoke-interface {p4}, Ljava/util/List;->isEmpty()Z
+
+    move-result p5
+
+    if-nez p5, :cond_4
+
+    const/4 p5, 0x0
+
+    invoke-interface {p4, p5}, Ljava/util/List;->get(I)Ljava/lang/Object;
+
+    move-result-object p4
+
+    check-cast p4, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore$StoredSnapshot;
+
+    iget-object p4, p4, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore$StoredSnapshot;->snapshot:Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetySnapshot;
+
+    invoke-static {p4}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore;->fingerprint(Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetySnapshot;)J
+
+    move-result-wide p4
+
+    .line 448
+    invoke-static {p3}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore;->fingerprint(Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetySnapshot;)J
+
+    move-result-wide v0
+
+    cmp-long v2, p4, v0
+
+    if-nez v2, :cond_4
+
+    .line 449
     return-void
 
-    .line 431
+    .line 451
     :cond_4
+    invoke-static {p0, p2}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyGuard;->paused(Landroid/content/Context;Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyKind;)Z
+
+    move-result p0
+
+    if-nez p0, :cond_5
+
+    invoke-virtual {p1, p3}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore;->write(Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetySnapshot;)Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore$StoredSnapshot;
+
+    .line 452
+    :cond_5
+    return-void
+
+    .line 442
+    :cond_6
     :goto_0
     new-instance p0, Ljava/lang/StringBuilder;
 
@@ -258,14 +275,14 @@
 
     invoke-static {p1, p0}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyGuard;->record(Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore;Ljava/lang/String;)V
 
-    .line 432
+    .line 443
     return-void
 .end method
 
 .method private static engineFactory(Landroid/content/Context;Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyKind;)Ljava/lang/Object;
     .locals 6
 
-    .line 509
+    .line 521
     const/4 v0, 0x0
 
     :try_start_0
@@ -287,7 +304,7 @@
 
     aput-object v4, v3, v5
 
-    .line 510
+    .line 522
     invoke-virtual {p1, v1, v3}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
 
     move-result-object p1
@@ -300,7 +317,7 @@
 
     move-result-object p0
 
-    .line 511
+    .line 523
     instance-of p1, p0, Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory;
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_0
@@ -312,11 +329,11 @@
     :cond_0
     return-object v0
 
-    .line 512
+    .line 524
     :catchall_0
     move-exception p0
 
-    .line 513
+    .line 525
     return-object v0
 .end method
 
@@ -335,33 +352,33 @@
         }
     .end annotation
 
-    .line 491
+    .line 503
     :try_start_0
     check-cast p2, Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory;
 
-    .line 492
+    .line 504
     invoke-static {p1, p2}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->read(Landroid/content/Context;Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory;)Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Snapshot;
 
     move-result-object p1
 
     iget-object p1, p1, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Snapshot;->entries:Ljava/util/Map;
 
-    .line 493
+    .line 505
     invoke-interface {p1}, Ljava/util/Map;->values()Ljava/util/Collection;
 
     move-result-object p1
 
-    .line 494
+    .line 506
     new-instance p2, Ljava/util/ArrayList;
 
-    .line 495
+    .line 507
     invoke-interface {p1}, Ljava/util/Collection;->size()I
 
     move-result v0
 
     invoke-direct {p2, v0}, Ljava/util/ArrayList;-><init>(I)V
 
-    .line 496
+    .line 508
     invoke-interface {p1}, Ljava/util/Collection;->iterator()Ljava/util/Iterator;
 
     move-result-object p1
@@ -379,7 +396,7 @@
 
     check-cast v0, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$GoogleEntry;
 
-    .line 497
+    .line 509
     new-instance v1, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetySnapshot$Entry;
 
     iget-object v2, v0, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$GoogleEntry;->phrase:Ljava/lang/String;
@@ -394,18 +411,18 @@
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
-    .line 499
+    .line 511
     goto :goto_0
 
-    .line 500
+    .line 512
     :cond_0
     return-object p2
 
-    .line 501
+    .line 513
     :catchall_0
     move-exception p1
 
-    .line 502
+    .line 514
     new-instance p2, Ljava/lang/StringBuilder;
 
     invoke-direct {p2}, Ljava/lang/StringBuilder;-><init>()V
@@ -426,7 +443,7 @@
 
     invoke-static {p0, p1}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyGuard;->record(Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore;Ljava/lang/String;)V
 
-    .line 503
+    .line 515
     const/4 p0, 0x0
 
     return-object p0
@@ -435,10 +452,10 @@
 .method private static entriesCouldStillBeOnDisk(Landroid/content/Context;Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyKind;Landroid/content/SharedPreferences;II)Ljava/lang/Boolean;
     .locals 9
 
-    .line 412
+    .line 422
     nop
 
-    .line 413
+    .line 423
     const-string v0, "known_dictionary_file_size"
 
     const-wide/16 v1, 0x0
@@ -447,12 +464,12 @@
 
     move-result-wide v3
 
-    .line 414
+    .line 424
     invoke-static {p0, p1}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore;->mainDictionarySize(Landroid/content/Context;Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyKind;)J
 
     move-result-wide v5
 
-    .line 412
+    .line 422
     move v7, p3
 
     move v8, p4
@@ -467,18 +484,18 @@
 .method public static forget(Landroid/content/Context;)V
     .locals 8
 
-    .line 387
+    .line 397
     if-nez p0, :cond_0
 
     return-void
 
-    .line 388
+    .line 398
     :cond_0
     invoke-virtual {p0}, Landroid/content/Context;->getApplicationContext()Landroid/content/Context;
 
     move-result-object v0
 
-    .line 389
+    .line 399
     if-nez v0, :cond_1
 
     goto :goto_0
@@ -486,7 +503,7 @@
     :cond_1
     move-object p0, v0
 
-    .line 391
+    .line 401
     :goto_0
     const/4 v0, 0x1
 
@@ -505,19 +522,19 @@
 
     aget-object v4, v1, v2
 
-    .line 392
+    .line 402
     new-instance v5, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore;
 
     invoke-direct {v5, p0, v4}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore;-><init>(Landroid/content/Context;Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyKind;)V
 
-    .line 393
+    .line 403
     new-instance v6, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionaryFileSnapshot;
 
     invoke-direct {v6, p0, v4}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionaryFileSnapshot;-><init>(Landroid/content/Context;Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyKind;)V
 
     invoke-virtual {v6}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionaryFileSnapshot;->forget()V
 
-    .line 394
+    .line 404
     invoke-virtual {v5}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore;->preferences()Landroid/content/SharedPreferences;
 
     move-result-object v4
@@ -526,7 +543,7 @@
 
     move-result-object v4
 
-    .line 395
+    .line 405
     const-string v5, "dictionary_file_high_water"
 
     const-wide/16 v6, 0x0
@@ -535,29 +552,29 @@
 
     move-result-object v4
 
-    .line 396
+    .line 406
     const-string v5, "known_entry_count"
 
     invoke-interface {v4, v5, v3}, Landroid/content/SharedPreferences$Editor;->putInt(Ljava/lang/String;I)Landroid/content/SharedPreferences$Editor;
 
     move-result-object v4
 
-    .line 397
+    .line 407
     const-string v5, "collapsed_strikes"
 
     invoke-interface {v4, v5, v3}, Landroid/content/SharedPreferences$Editor;->putInt(Ljava/lang/String;I)Landroid/content/SharedPreferences$Editor;
 
     move-result-object v4
 
-    .line 398
+    .line 408
     invoke-interface {v4}, Landroid/content/SharedPreferences$Editor;->apply()V
 
-    .line 391
+    .line 401
     add-int/lit8 v2, v2, 0x1
 
     goto :goto_1
 
-    .line 400
+    .line 410
     :cond_2
     return-void
 .end method
@@ -689,20 +706,20 @@
 .method public static looksCollapsed(Landroid/content/Context;Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyKind;)Z
     .locals 5
 
-    .line 371
+    .line 381
     const/4 v0, 0x0
 
     if-nez p0, :cond_0
 
     return v0
 
-    .line 372
+    .line 382
     :cond_0
     invoke-virtual {p0}, Landroid/content/Context;->getApplicationContext()Landroid/content/Context;
 
     move-result-object v1
 
-    .line 373
+    .line 383
     if-nez v1, :cond_1
 
     goto :goto_0
@@ -710,29 +727,29 @@
     :cond_1
     move-object p0, v1
 
-    .line 374
+    .line 384
     :goto_0
     invoke-static {p0, p1}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyGuard;->engineFactory(Landroid/content/Context;Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyKind;)Ljava/lang/Object;
 
     move-result-object v1
 
-    .line 375
+    .line 385
     if-nez v1, :cond_2
 
     return v0
 
-    .line 376
+    .line 386
     :cond_2
     invoke-static {p0, v1}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyGuard;->readableCount(Landroid/content/Context;Ljava/lang/Object;)I
 
     move-result v1
 
-    .line 377
+    .line 387
     if-gez v1, :cond_3
 
     return v0
 
-    .line 378
+    .line 388
     :cond_3
     new-instance v2, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore;
 
@@ -742,14 +759,14 @@
 
     move-result-object v2
 
-    .line 379
+    .line 389
     const-string v3, "known_entry_count"
 
     invoke-interface {v2, v3, v0}, Landroid/content/SharedPreferences;->getInt(Ljava/lang/String;I)I
 
     move-result v3
 
-    .line 380
+    .line 390
     invoke-static {v1, v3}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyPolicy;->isCollapsed(II)Z
 
     move-result v4
@@ -758,16 +775,16 @@
 
     return v0
 
-    .line 381
+    .line 391
     :cond_4
     sget-object v0, Ljava/lang/Boolean;->TRUE:Ljava/lang/Boolean;
 
-    .line 382
+    .line 392
     invoke-static {p0, p1, v2, v1, v3}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyGuard;->entriesCouldStillBeOnDisk(Landroid/content/Context;Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyKind;Landroid/content/SharedPreferences;II)Ljava/lang/Boolean;
 
     move-result-object p0
 
-    .line 381
+    .line 391
     invoke-virtual {v0, p0}, Ljava/lang/Boolean;->equals(Ljava/lang/Object;)Z
 
     move-result p0
@@ -836,158 +853,205 @@
     return-void
 .end method
 
-.method private static protectFile(Landroid/content/Context;Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore;Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyKind;)Z
-    .locals 8
+.method static paused(Landroid/content/Context;Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyKind;)Z
+    .locals 1
 
-    .line 328
+    .line 240
+    sget-object v0, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyKind;->CHINESE:Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyKind;
+
+    if-eq p1, v0, :cond_0
+
+    const/4 p0, 0x0
+
+    return p0
+
+    .line 241
+    :cond_0
+    invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionaryCompactionGuard;->isPending(Landroid/content/Context;)Z
+
+    move-result p0
+
+    invoke-static {p1, p0}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyPolicy;->pauseSafety(Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyKind;Z)Z
+
+    move-result p0
+
+    return p0
+.end method
+
+.method private static protectFile(Landroid/content/Context;Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore;Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyKind;)Z
+    .locals 11
+
+    .line 336
     invoke-virtual {p1}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore;->preferences()Landroid/content/SharedPreferences;
 
     move-result-object v0
 
-    .line 329
+    .line 337
     new-instance v1, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionaryFileSnapshot;
 
     invoke-direct {v1, p0, p2}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionaryFileSnapshot;-><init>(Landroid/content/Context;Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyKind;)V
 
-    .line 332
-    const/4 p0, 0x0
+    .line 340
+    const/4 v2, 0x0
 
     :try_start_0
     invoke-virtual {v1}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionaryFileSnapshot;->readOrThrow()[B
 
-    move-result-object p2
+    move-result-object v3
     :try_end_0
     .catch Ljava/io/IOException; {:try_start_0 .. :try_end_0} :catch_0
 
-    .line 339
+    .line 347
     nop
 
-    .line 340
-    const-wide/16 v2, 0x0
+    .line 348
+    invoke-static {p0, p2}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyGuard;->paused(Landroid/content/Context;Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyKind;)Z
 
-    if-nez p2, :cond_0
+    move-result v4
 
-    move-wide v4, v2
+    const/4 v5, 0x1
+
+    if-eqz v4, :cond_0
+
+    return v5
+
+    .line 349
+    :cond_0
+    const-wide/16 v6, 0x0
+
+    if-nez v3, :cond_1
+
+    move-wide v8, v6
 
     goto :goto_0
 
-    :cond_0
-    array-length v4, p2
+    :cond_1
+    array-length v4, v3
 
-    int-to-long v4, v4
+    int-to-long v8, v4
 
-    .line 341
+    .line 350
     :goto_0
-    const-string v6, "dictionary_file_high_water"
+    const-string v4, "dictionary_file_high_water"
 
-    invoke-interface {v0, v6, v2, v3}, Landroid/content/SharedPreferences;->getLong(Ljava/lang/String;J)J
+    invoke-interface {v0, v4, v6, v7}, Landroid/content/SharedPreferences;->getLong(Ljava/lang/String;J)J
 
-    move-result-wide v2
+    move-result-wide v6
 
-    .line 343
-    cmp-long v7, v4, v2
+    .line 352
+    cmp-long v10, v8, v6
 
-    if-lez v7, :cond_1
+    if-lez v10, :cond_2
 
-    .line 344
+    .line 353
     invoke-interface {v0}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
 
     move-result-object v0
 
-    .line 345
-    invoke-interface {v0, v6, v4, v5}, Landroid/content/SharedPreferences$Editor;->putLong(Ljava/lang/String;J)Landroid/content/SharedPreferences$Editor;
+    .line 354
+    invoke-interface {v0, v4, v8, v9}, Landroid/content/SharedPreferences$Editor;->putLong(Ljava/lang/String;J)Landroid/content/SharedPreferences$Editor;
 
     move-result-object v0
 
-    .line 346
+    .line 355
     invoke-interface {v0}, Landroid/content/SharedPreferences$Editor;->apply()V
 
-    .line 348
-    :cond_1
-    invoke-static {v4, v5, v2, v3}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyPolicy;->isFileCollapsed(JJ)Z
-
-    move-result v0
-
-    if-nez v0, :cond_2
-
-    .line 349
-    invoke-virtual {v1, p2}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionaryFileSnapshot;->keep([B)Z
-
-    .line 350
-    return p0
-
-    .line 352
+    .line 357
     :cond_2
-    new-instance p2, Ljava/lang/StringBuilder;
-
-    invoke-direct {p2}, Ljava/lang/StringBuilder;-><init>()V
-
-    const-string v0, "file-collapsed "
-
-    invoke-virtual {p2, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object p2
-
-    invoke-virtual {p2, v4, v5}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
-
-    move-result-object p2
-
-    const-string v0, "/"
-
-    invoke-virtual {p2, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object p2
-
-    invoke-virtual {p2, v2, v3}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
-
-    move-result-object p2
-
-    invoke-virtual {p2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
-
-    move-result-object p2
-
-    invoke-static {p1, p2}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyGuard;->markCollapse(Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore;Ljava/lang/String;)V
-
-    .line 353
-    const-wide/16 v6, 0x2
-
-    div-long/2addr v2, v6
-
-    invoke-virtual {v1, v2, v3}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionaryFileSnapshot;->newestAtLeast(J)[B
-
-    move-result-object p2
-
-    .line 354
-    if-eqz p2, :cond_3
-
-    invoke-virtual {v1, p2}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionaryFileSnapshot;->restore([B)Z
+    invoke-static {v8, v9, v6, v7}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyPolicy;->isFileCollapsed(JJ)Z
 
     move-result v0
 
-    if-eqz v0, :cond_3
+    if-nez v0, :cond_3
 
-    .line 355
+    .line 358
+    invoke-virtual {v1, v3}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionaryFileSnapshot;->keep([B)Z
+
+    .line 359
+    return v2
+
+    .line 361
+    :cond_3
+    new-instance v0, Ljava/lang/StringBuilder;
+
+    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v3, "file-collapsed "
+
+    invoke-virtual {v0, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    invoke-virtual {v0, v8, v9}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    const-string v3, "/"
+
+    invoke-virtual {v0, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    invoke-virtual {v0, v6, v7}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-static {p1, v0}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyGuard;->markCollapse(Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore;Ljava/lang/String;)V
+
+    .line 362
+    const-wide/16 v3, 0x2
+
+    div-long/2addr v6, v3
+
+    invoke-virtual {v1, v6, v7}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionaryFileSnapshot;->newestAtLeast(J)[B
+
+    move-result-object v0
+
+    .line 363
+    invoke-static {p0, p2}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyGuard;->paused(Landroid/content/Context;Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyKind;)Z
+
+    move-result p0
+
+    if-eqz p0, :cond_4
+
+    return v5
+
+    .line 364
+    :cond_4
+    if-eqz v0, :cond_5
+
+    invoke-virtual {v1, v0}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionaryFileSnapshot;->restore([B)Z
+
+    move-result p0
+
+    if-eqz p0, :cond_5
+
+    .line 365
     new-instance p0, Ljava/lang/StringBuilder;
 
     invoke-direct {p0}, Ljava/lang/StringBuilder;-><init>()V
 
-    const-string v0, "\u8bcd\u5e93\u6587\u4ef6\u4ece "
+    const-string p2, "\u8bcd\u5e93\u6587\u4ef6\u4ece "
 
-    invoke-virtual {p0, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object p0
-
-    invoke-virtual {p0, v4, v5}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
+    invoke-virtual {p0, p2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     move-result-object p0
 
-    const-string v0, " \u5b57\u8282\u6062\u590d\u5230 "
-
-    invoke-virtual {p0, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {p0, v8, v9}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
 
     move-result-object p0
 
-    array-length p2, p2
+    const-string p2, " \u5b57\u8282\u6062\u590d\u5230 "
+
+    invoke-virtual {p0, p2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object p0
+
+    array-length p2, v0
 
     invoke-virtual {p0, p2}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
 
@@ -1005,59 +1069,57 @@
 
     invoke-static {p1, p0}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyGuard;->record(Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore;Ljava/lang/String;)V
 
-    .line 357
-    const/4 p0, 0x1
+    .line 367
+    return v5
 
-    return p0
+    .line 369
+    :cond_5
+    new-instance p0, Ljava/lang/StringBuilder;
 
-    .line 359
-    :cond_3
-    new-instance p2, Ljava/lang/StringBuilder;
+    invoke-direct {p0}, Ljava/lang/StringBuilder;-><init>()V
 
-    invoke-direct {p2}, Ljava/lang/StringBuilder;-><init>()V
+    const-string p2, "\u8bcd\u5e93\u6587\u4ef6\u53ea\u5269 "
 
-    const-string v0, "\u8bcd\u5e93\u6587\u4ef6\u53ea\u5269 "
+    invoke-virtual {p0, p2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    invoke-virtual {p2, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    move-result-object p0
 
-    move-result-object p2
+    invoke-virtual {p0, v8, v9}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
 
-    invoke-virtual {p2, v4, v5}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
+    move-result-object p0
 
-    move-result-object p2
+    const-string p2, " \u5b57\u8282\uff0c\u6682\u65f6\u6ca1\u6709\u53ef\u7528\u7684\u5b8c\u6574\u526f\u672c"
 
-    const-string v0, " \u5b57\u8282\uff0c\u6682\u65f6\u6ca1\u6709\u53ef\u7528\u7684\u5b8c\u6574\u526f\u672c"
+    invoke-virtual {p0, p2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    invoke-virtual {p2, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    move-result-object p0
 
-    move-result-object p2
+    invoke-virtual {p0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
-    invoke-virtual {p2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object p0
 
-    move-result-object p2
+    invoke-static {p1, p0}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyGuard;->record(Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore;Ljava/lang/String;)V
 
-    invoke-static {p1, p2}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyGuard;->record(Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore;Ljava/lang/String;)V
+    .line 370
+    return v2
 
-    .line 360
-    return p0
-
-    .line 333
+    .line 341
     :catch_0
-    move-exception p2
+    move-exception p0
 
-    .line 337
-    const-string p2, "\u8bcd\u5e93\u6587\u4ef6\u8bfb\u53d6\u5931\u8d25\uff0c\u5df2\u8df3\u8fc7\u672c\u6b21\u68c0\u67e5"
+    .line 345
+    const-string p0, "\u8bcd\u5e93\u6587\u4ef6\u8bfb\u53d6\u5931\u8d25\uff0c\u5df2\u8df3\u8fc7\u672c\u6b21\u68c0\u67e5"
 
-    invoke-static {p1, p2}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyGuard;->record(Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore;Ljava/lang/String;)V
+    invoke-static {p1, p0}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyGuard;->record(Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore;Ljava/lang/String;)V
 
-    .line 338
-    return p0
+    .line 346
+    return v2
 .end method
 
 .method private static readableCount(Landroid/content/Context;Ljava/lang/Object;)I
     .locals 0
 
-    .line 481
+    .line 493
     :try_start_0
     check-cast p1, Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory;
 
@@ -1071,11 +1133,11 @@
 
     return p0
 
-    .line 483
+    .line 495
     :catchall_0
     move-exception p0
 
-    .line 484
+    .line 496
     const/4 p0, -0x1
 
     return p0
@@ -1308,7 +1370,7 @@
 .method private static record(Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore;Ljava/lang/String;)V
     .locals 2
 
-    .line 526
+    .line 538
     invoke-virtual {p0}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore;->preferences()Landroid/content/SharedPreferences;
 
     move-result-object p0
@@ -1317,14 +1379,14 @@
 
     move-result-object p0
 
-    .line 527
+    .line 539
     const-string v0, "last_note"
 
     invoke-interface {p0, v0, p1}, Landroid/content/SharedPreferences$Editor;->putString(Ljava/lang/String;Ljava/lang/String;)Landroid/content/SharedPreferences$Editor;
 
     move-result-object p0
 
-    .line 528
+    .line 540
     invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
 
     move-result-wide v0
@@ -1335,25 +1397,25 @@
 
     move-result-object p0
 
-    .line 529
+    .line 541
     invoke-interface {p0}, Landroid/content/SharedPreferences$Editor;->apply()V
 
-    .line 530
+    .line 542
     return-void
 .end method
 
 .method private static repair(Landroid/content/Context;Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore;Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyKind;Ljava/lang/Object;II)V
     .locals 9
 
-    .line 447
+    .line 458
     invoke-virtual {p1, p5}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore;->newestRepairable(I)Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore$StoredSnapshot;
 
     move-result-object v0
 
-    .line 448
+    .line 459
     if-nez v0, :cond_0
 
-    .line 449
+    .line 460
     new-instance p0, Ljava/lang/StringBuilder;
 
     invoke-direct {p0}, Ljava/lang/StringBuilder;-><init>()V
@@ -1380,10 +1442,10 @@
 
     invoke-static {p1, p0}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyGuard;->record(Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore;Ljava/lang/String;)V
 
-    .line 450
+    .line 461
     return-void
 
-    .line 452
+    .line 463
     :cond_0
     new-instance p4, Ljava/util/ArrayList;
 
@@ -1391,14 +1453,14 @@
 
     iget-object v1, v1, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetySnapshot;->entries:Ljava/util/List;
 
-    .line 454
+    .line 465
     invoke-interface {v1}, Ljava/util/List;->size()I
 
     move-result v1
 
     invoke-direct {p4, v1}, Ljava/util/ArrayList;-><init>(I)V
 
-    .line 455
+    .line 466
     iget-object v1, v0, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore$StoredSnapshot;->snapshot:Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetySnapshot;
 
     iget-object v1, v1, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetySnapshot;->entries:Ljava/util/List;
@@ -1420,7 +1482,7 @@
 
     check-cast v2, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetySnapshot$Entry;
 
-    .line 456
+    .line 467
     iget-object v3, v2, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetySnapshot$Entry;->code:Ljava/lang/String;
 
     iget-object v4, v2, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetySnapshot$Entry;->phrase:Ljava/lang/String;
@@ -1433,16 +1495,16 @@
 
     invoke-interface {p4, v2}, Ljava/util/List;->add(Ljava/lang/Object;)Z
 
-    .line 458
+    .line 469
     goto :goto_0
 
-    .line 459
+    .line 470
     :cond_1
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyGuard;->saveLock()Ljava/lang/Object;
 
     move-result-object v1
 
-    .line 460
+    .line 471
     if-nez v1, :cond_2
 
     sget-object v1, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyGuard;->REPAIR_LOCK:Ljava/lang/Object;
@@ -1450,38 +1512,53 @@
     :cond_2
     monitor-enter v1
 
-    .line 462
+    .line 472
     :try_start_0
+    invoke-static {p0, p2}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyGuard;->paused(Landroid/content/Context;Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyKind;)Z
+
+    move-result v2
+
+    if-eqz v2, :cond_3
+
+    monitor-exit v1
+    :try_end_0
+    .catchall {:try_start_0 .. :try_end_0} :catchall_1
+
+    return-void
+
+    .line 474
+    :cond_3
+    :try_start_1
     move-object v2, p3
 
     check-cast v2, Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory;
 
     invoke-static {p0, v2, p4}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->recover(Landroid/content/Context;Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory;Ljava/util/List;)Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Result;
-    :try_end_0
-    .catchall {:try_start_0 .. :try_end_0} :catchall_0
+    :try_end_1
+    .catchall {:try_start_1 .. :try_end_1} :catchall_0
 
-    .line 467
+    .line 479
     nop
 
-    .line 468
-    :try_start_1
+    .line 480
+    :try_start_2
     monitor-exit v1
-    :try_end_1
-    .catchall {:try_start_1 .. :try_end_1} :catchall_1
+    :try_end_2
+    .catchall {:try_start_2 .. :try_end_2} :catchall_1
 
-    .line 469
+    .line 481
     invoke-static {p0, p3}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyGuard;->readableCount(Landroid/content/Context;Ljava/lang/Object;)I
 
     move-result v7
 
-    .line 470
+    .line 482
     invoke-static {v7, p5}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyPolicy;->isCollapsed(II)Z
 
     move-result p4
 
-    if-eqz p4, :cond_3
+    if-eqz p4, :cond_4
 
-    .line 471
+    .line 483
     new-instance p0, Ljava/lang/StringBuilder;
 
     invoke-direct {p0}, Ljava/lang/StringBuilder;-><init>()V
@@ -1518,11 +1595,11 @@
 
     invoke-static {p1, p0}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyGuard;->record(Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore;Ljava/lang/String;)V
 
-    .line 472
+    .line 484
     return-void
 
-    .line 474
-    :cond_3
+    .line 486
+    :cond_4
     new-instance p4, Ljava/lang/StringBuilder;
 
     invoke-direct {p4}, Ljava/lang/StringBuilder;-><init>()V
@@ -1549,7 +1626,7 @@
 
     invoke-static {p1, p4}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyGuard;->record(Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore;Ljava/lang/String;)V
 
-    .line 475
+    .line 487
     invoke-virtual {p1}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore;->preferences()Landroid/content/SharedPreferences;
 
     move-result-object p4
@@ -1568,7 +1645,7 @@
 
     invoke-interface {p4}, Landroid/content/SharedPreferences$Editor;->apply()V
 
-    .line 476
+    .line 488
     move-object v3, p0
 
     move-object v4, p1
@@ -1581,10 +1658,10 @@
 
     invoke-static/range {v3 .. v8}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyGuard;->capture(Landroid/content/Context;Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore;Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyKind;Ljava/lang/Object;II)V
 
-    .line 477
+    .line 489
     return-void
 
-    .line 464
+    .line 476
     :catchall_0
     move-exception v0
 
@@ -1592,8 +1669,8 @@
 
     move-object p0, v0
 
-    .line 465
-    :try_start_2
+    .line 477
+    :try_start_3
     new-instance p1, Ljava/lang/StringBuilder;
 
     invoke-direct {p1}, Ljava/lang/StringBuilder;-><init>()V
@@ -1622,20 +1699,20 @@
 
     invoke-static {v4, p0}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyGuard;->record(Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore;Ljava/lang/String;)V
 
-    .line 466
+    .line 478
     monitor-exit v1
 
     return-void
 
-    .line 468
+    .line 480
     :catchall_1
     move-exception v0
 
     move-object p0, v0
 
     monitor-exit v1
-    :try_end_2
-    .catchall {:try_start_2 .. :try_end_2} :catchall_1
+    :try_end_3
+    .catchall {:try_start_3 .. :try_end_3} :catchall_1
 
     goto :goto_2
 
@@ -1752,7 +1829,7 @@
     array-length v4, v2
 
     :goto_0
-    if-ge v3, v4, :cond_6
+    if-ge v3, v4, :cond_7
 
     aget-object v5, v2, v3
 
@@ -1765,6 +1842,16 @@
     invoke-static {p0, v6, v5, v0, v1}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyGuard;->sampleSave(Landroid/content/Context;Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore;Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyKind;J)V
 
     .line 188
+    invoke-static {p0, v5}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyGuard;->paused(Landroid/content/Context;Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyKind;)Z
+
+    move-result v7
+
+    if-eqz v7, :cond_3
+
+    goto :goto_1
+
+    .line 189
+    :cond_3
     invoke-virtual {v6}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore;->preferences()Landroid/content/SharedPreferences;
 
     move-result-object v7
@@ -1783,13 +1870,13 @@
 
     cmp-long v9, v7, v11
 
-    if-gez v9, :cond_3
+    if-gez v9, :cond_4
 
-    .line 190
+    .line 191
     goto :goto_1
 
-    .line 194
-    :cond_3
+    .line 195
+    :cond_4
     invoke-virtual {v6}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore;->preferences()Landroid/content/SharedPreferences;
 
     move-result-object v7
@@ -1798,20 +1885,20 @@
 
     move-result-object v7
 
-    .line 195
+    .line 196
     invoke-interface {v7, v10, v0, v1}, Landroid/content/SharedPreferences$Editor;->putLong(Ljava/lang/String;J)Landroid/content/SharedPreferences$Editor;
 
     move-result-object v7
 
-    .line 196
+    .line 197
     invoke-interface {v7}, Landroid/content/SharedPreferences$Editor;->apply()V
 
-    .line 197
+    .line 198
     new-instance v7, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyGuard$Claim;
 
     invoke-direct {v7, v0, v1}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyGuard$Claim;-><init>(J)V
 
-    .line 198
+    .line 199
     sget-object v8, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyGuard;->BUSY:Ljava/util/concurrent/ConcurrentMap;
 
     invoke-interface {v8, v5, v7}, Ljava/util/concurrent/ConcurrentMap;->putIfAbsent(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
@@ -1820,10 +1907,10 @@
 
     check-cast v8, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyGuard$Claim;
 
-    .line 199
-    if-eqz v8, :cond_5
-
     .line 200
+    if-eqz v8, :cond_6
+
+    .line 201
     iget-wide v9, v8, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyGuard$Claim;->started:J
 
     sub-long v9, v0, v9
@@ -1832,24 +1919,24 @@
 
     cmp-long v13, v9, v11
 
-    if-gez v13, :cond_4
+    if-gez v13, :cond_5
 
     goto :goto_1
 
-    .line 203
-    :cond_4
+    .line 204
+    :cond_5
     sget-object v9, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyGuard;->BUSY:Ljava/util/concurrent/ConcurrentMap;
 
     invoke-interface {v9, v5, v8, v7}, Ljava/util/concurrent/ConcurrentMap;->replace(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Z
 
     move-result v8
 
-    if-nez v8, :cond_5
+    if-nez v8, :cond_6
 
     goto :goto_1
 
-    .line 205
-    :cond_5
+    .line 206
+    :cond_6
     new-instance v8, Ljava/lang/Thread;
 
     new-instance v9, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyGuard$1;
@@ -1860,12 +1947,12 @@
 
     invoke-direct {v8, v9, v5}, Ljava/lang/Thread;-><init>(Ljava/lang/Runnable;Ljava/lang/String;)V
 
-    .line 233
+    .line 234
     const/4 v5, 0x1
 
     invoke-virtual {v8, v5}, Ljava/lang/Thread;->setPriority(I)V
 
-    .line 234
+    .line 235
     invoke-virtual {v8}, Ljava/lang/Thread;->start()V
 
     .line 185
@@ -1874,42 +1961,47 @@
 
     goto :goto_0
 
-    .line 236
-    :cond_6
+    .line 237
+    :cond_7
     return-void
 .end method
 
 .method private static runOnce(Landroid/content/Context;Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore;Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyKind;)V
     .locals 13
 
-    .line 240
+    .line 246
+    invoke-static {p0, p2}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyGuard;->paused(Landroid/content/Context;Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyKind;)Z
+
+    move-result v0
+
+    if-nez v0, :cond_c
+
     invoke-static {p0, p1, p2}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyGuard;->protectFile(Landroid/content/Context;Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore;Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyKind;)Z
 
     move-result v0
 
     if-eqz v0, :cond_0
 
-    .line 244
-    return-void
+    goto/16 :goto_0
 
-    .line 246
+    .line 252
     :cond_0
     invoke-static {p0, p2}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyGuard;->engineFactory(Landroid/content/Context;Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyKind;)Ljava/lang/Object;
 
     move-result-object v4
 
-    .line 247
+    .line 253
     if-nez v4, :cond_1
 
-    .line 248
+    .line 254
     const-string p0, "\u5f15\u64ce\u5c1a\u672a\u5c31\u7eea\uff0c\u672c\u6b21\u8df3\u8fc7"
 
     invoke-static {p1, p0}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyGuard;->record(Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore;Ljava/lang/String;)V
 
-    .line 249
+    .line 255
     return-void
 
-    .line 251
+    .line 257
     :cond_1
     iget-boolean v0, p2, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyKind;->entryCounts:Z
 
@@ -1917,7 +2009,7 @@
 
     if-nez v0, :cond_2
 
-    .line 253
+    .line 259
     const/4 v5, -0x1
 
     const/4 v6, 0x0
@@ -1930,13 +2022,13 @@
 
     invoke-static/range {v1 .. v6}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyGuard;->capture(Landroid/content/Context;Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore;Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyKind;Ljava/lang/Object;II)V
 
-    .line 254
+    .line 260
     invoke-virtual {v2, v7}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore;->rotate(Z)V
 
-    .line 255
+    .line 261
     return-void
 
-    .line 257
+    .line 263
     :cond_2
     move-object v1, p0
 
@@ -1948,27 +2040,37 @@
 
     move-result v5
 
-    .line 258
-    if-gez v5, :cond_3
+    .line 264
+    invoke-static {v1, v3}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyGuard;->paused(Landroid/content/Context;Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyKind;)Z
 
-    .line 259
+    move-result p0
+
+    if-eqz p0, :cond_3
+
+    return-void
+
+    .line 265
+    :cond_3
+    if-gez v5, :cond_4
+
+    .line 266
     const-string p0, "\u6682\u65f6\u8bfb\u4e0d\u51fa\u6761\u76ee\u6570\uff0c\u672c\u6b21\u8df3\u8fc7"
 
     invoke-static {v2, p0}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyGuard;->record(Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore;Ljava/lang/String;)V
 
-    .line 260
+    .line 267
     return-void
 
-    .line 263
-    :cond_3
+    .line 270
+    :cond_4
     invoke-virtual {v2}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore;->preferences()Landroid/content/SharedPreferences;
 
     move-result-object p0
 
-    .line 264
+    .line 271
     nop
 
-    .line 265
+    .line 272
     const-string p1, "known_entry_count"
 
     const/4 p2, 0x0
@@ -1977,12 +2079,12 @@
 
     move-result v0
 
-    .line 264
+    .line 271
     invoke-static {v0, v5}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyPolicy;->nextKnownCount(II)I
 
     move-result v6
 
-    .line 266
+    .line 273
     invoke-interface {p0}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
 
     move-result-object v0
@@ -1993,16 +2095,16 @@
 
     invoke-interface {v0}, Landroid/content/SharedPreferences$Editor;->apply()V
 
-    .line 268
+    .line 275
     invoke-static {v5, v6}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyPolicy;->isCollapsed(II)Z
 
     move-result v0
 
     const-string v8, "collapsed_strikes"
 
-    if-nez v0, :cond_4
+    if-nez v0, :cond_5
 
-    .line 269
+    .line 276
     invoke-interface {p0}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
 
     move-result-object p0
@@ -2013,17 +2115,17 @@
 
     invoke-interface {p0}, Landroid/content/SharedPreferences$Editor;->apply()V
 
-    .line 270
+    .line 277
     invoke-static/range {v1 .. v6}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyGuard;->capture(Landroid/content/Context;Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore;Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyKind;Ljava/lang/Object;II)V
 
-    .line 271
+    .line 278
     invoke-virtual {v2, v7}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore;->rotate(Z)V
 
-    .line 272
+    .line 279
     return-void
 
-    .line 274
-    :cond_4
+    .line 281
+    :cond_5
     new-instance v0, Ljava/lang/StringBuilder;
 
     invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
@@ -2054,36 +2156,46 @@
 
     invoke-static {v2, v0}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyGuard;->markCollapse(Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore;Ljava/lang/String;)V
 
-    .line 275
+    .line 282
     invoke-static {v1, v3, p0, v5, v6}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyGuard;->entriesCouldStillBeOnDisk(Landroid/content/Context;Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyKind;Landroid/content/SharedPreferences;II)Ljava/lang/Boolean;
 
     move-result-object v0
 
-    .line 277
+    .line 284
+    invoke-static {v1, v3}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyGuard;->paused(Landroid/content/Context;Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyKind;)Z
+
+    move-result v9
+
+    if-eqz v9, :cond_6
+
+    return-void
+
+    .line 285
+    :cond_6
     const-string v9, " \u6761\u964d\u5230 "
 
     const-string v10, "\u8bcd\u6761\u6570\u4ece "
 
     const-wide/16 v11, 0x0
 
-    if-nez v0, :cond_6
+    if-nez v0, :cond_8
 
-    .line 280
+    .line 288
     invoke-static {v1, v3}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore;->mainDictionarySize(Landroid/content/Context;Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyKind;)J
 
     move-result-wide p1
 
-    .line 281
+    .line 289
     cmp-long v0, p1, v11
 
-    if-lez v0, :cond_5
+    if-lez v0, :cond_7
 
-    .line 282
+    .line 290
     invoke-interface {p0}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
 
     move-result-object p0
 
-    .line 283
+    .line 291
     const-string v0, "known_dictionary_file_size"
 
     invoke-interface {p0, v0, p1, p2}, Landroid/content/SharedPreferences$Editor;->putLong(Ljava/lang/String;J)Landroid/content/SharedPreferences$Editor;
@@ -2092,8 +2204,8 @@
 
     invoke-interface {p0}, Landroid/content/SharedPreferences$Editor;->apply()V
 
-    .line 285
-    :cond_5
+    .line 293
+    :cond_7
     new-instance p0, Ljava/lang/StringBuilder;
 
     invoke-direct {p0}, Ljava/lang/StringBuilder;-><init>()V
@@ -2126,36 +2238,36 @@
 
     invoke-static {v2, p0}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyGuard;->record(Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore;Ljava/lang/String;)V
 
-    .line 286
+    .line 294
     return-void
 
-    .line 288
-    :cond_6
+    .line 296
+    :cond_8
     invoke-virtual {v0}, Ljava/lang/Boolean;->booleanValue()Z
 
     move-result v0
 
-    if-nez v0, :cond_7
+    if-nez v0, :cond_9
 
-    .line 292
+    .line 300
     invoke-interface {p0}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
 
     move-result-object p0
 
-    .line 293
+    .line 301
     invoke-interface {p0, v8, p2}, Landroid/content/SharedPreferences$Editor;->putInt(Ljava/lang/String;I)Landroid/content/SharedPreferences$Editor;
 
     move-result-object p0
 
-    .line 294
+    .line 302
     invoke-interface {p0, p1, v5}, Landroid/content/SharedPreferences$Editor;->putInt(Ljava/lang/String;I)Landroid/content/SharedPreferences$Editor;
 
     move-result-object p0
 
-    .line 295
+    .line 303
     invoke-interface {p0}, Landroid/content/SharedPreferences$Editor;->apply()V
 
-    .line 296
+    .line 304
     new-instance p0, Ljava/lang/StringBuilder;
 
     invoke-direct {p0}, Ljava/lang/StringBuilder;-><init>()V
@@ -2182,26 +2294,26 @@
 
     invoke-static {v2, p0}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyGuard;->record(Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore;Ljava/lang/String;)V
 
-    .line 297
+    .line 305
     move v6, v5
 
     invoke-static/range {v1 .. v6}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyGuard;->capture(Landroid/content/Context;Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore;Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyKind;Ljava/lang/Object;II)V
 
-    .line 298
+    .line 306
     invoke-virtual {v2, v7}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore;->rotate(Z)V
 
-    .line 299
+    .line 307
     return-void
 
-    .line 302
-    :cond_7
+    .line 310
+    :cond_9
     invoke-interface {p0, v8, p2}, Landroid/content/SharedPreferences;->getInt(Ljava/lang/String;I)I
 
     move-result p1
 
     add-int/2addr p1, v7
 
-    .line 303
+    .line 311
     invoke-interface {p0}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
 
     move-result-object p2
@@ -2212,12 +2324,12 @@
 
     invoke-interface {p2}, Landroid/content/SharedPreferences$Editor;->apply()V
 
-    .line 304
+    .line 312
     const/4 p2, 0x2
 
-    if-ge p1, p2, :cond_8
+    if-ge p1, p2, :cond_a
 
-    .line 305
+    .line 313
     new-instance p0, Ljava/lang/StringBuilder;
 
     invoke-direct {p0}, Ljava/lang/StringBuilder;-><init>()V
@@ -2250,11 +2362,11 @@
 
     invoke-static {v2, p0}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyGuard;->record(Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore;Ljava/lang/String;)V
 
-    .line 306
+    .line 314
     return-void
 
-    .line 308
-    :cond_8
+    .line 316
+    :cond_a
     invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
 
     move-result-wide p1
@@ -2271,18 +2383,18 @@
 
     cmp-long v9, p1, v7
 
-    if-gez v9, :cond_9
+    if-gez v9, :cond_b
 
-    .line 310
+    .line 318
     return-void
 
-    .line 312
-    :cond_9
+    .line 320
+    :cond_b
     invoke-interface {p0}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
 
     move-result-object p0
 
-    .line 313
+    .line 321
     invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
 
     move-result-wide p1
@@ -2291,13 +2403,18 @@
 
     move-result-object p0
 
-    .line 314
+    .line 322
     invoke-interface {p0}, Landroid/content/SharedPreferences$Editor;->apply()V
 
-    .line 315
+    .line 323
     invoke-static/range {v1 .. v6}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyGuard;->repair(Landroid/content/Context;Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore;Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyKind;Ljava/lang/Object;II)V
 
-    .line 316
+    .line 324
+    return-void
+
+    .line 250
+    :cond_c
+    :goto_0
     return-void
 .end method
 
@@ -2548,7 +2665,7 @@
 .method private static saveLock()Ljava/lang/Object;
     .locals 3
 
-    .line 519
+    .line 531
     const/4 v0, 0x0
 
     :try_start_0
@@ -2572,10 +2689,10 @@
 
     return-object v0
 
-    .line 520
+    .line 532
     :catchall_0
     move-exception v1
 
-    .line 521
+    .line 533
     return-object v0
 .end method

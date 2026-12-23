@@ -138,7 +138,7 @@
 .method private static delete(Ljava/io/File;)V
     .locals 1
 
-    .line 197
+    .line 198
     if-eqz p0, :cond_0
 
     invoke-virtual {p0}, Ljava/io/File;->exists()Z
@@ -149,7 +149,7 @@
 
     invoke-virtual {p0}, Ljava/io/File;->delete()Z
 
-    .line 198
+    .line 199
     :cond_0
     return-void
 .end method
@@ -197,12 +197,12 @@
 .method public static fingerprint(Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetySnapshot;)J
     .locals 3
 
-    .line 154
+    .line 155
     new-instance v0, Ljava/util/zip/CRC32;
 
     invoke-direct {v0}, Ljava/util/zip/CRC32;-><init>()V
 
-    .line 155
+    .line 156
     iget v1, p0, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetySnapshot;->totalEntryCount:I
 
     iget-object p0, p0, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetySnapshot;->entries:Ljava/util/List;
@@ -213,19 +213,19 @@
 
     sget-object v1, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore;->UTF_8:Ljava/nio/charset/Charset;
 
-    .line 156
+    .line 157
     invoke-virtual {p0, v1}, Ljava/lang/String;->getBytes(Ljava/nio/charset/Charset;)[B
 
     move-result-object p0
 
-    .line 157
+    .line 158
     const/4 v1, 0x0
 
     array-length v2, p0
 
     invoke-virtual {v0, p0, v1, v2}, Ljava/util/zip/CRC32;->update([BII)V
 
-    .line 158
+    .line 159
     invoke-virtual {v0}, Ljava/util/zip/CRC32;->getValue()J
 
     move-result-wide v0
@@ -270,10 +270,10 @@
 .method private static read(Ljava/io/File;)Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetySnapshot;
     .locals 6
 
-    .line 172
+    .line 173
     nop
 
-    .line 174
+    .line 175
     const/4 v0, 0x0
 
     :try_start_0
@@ -284,32 +284,32 @@
     .catch Ljava/io/IOException; {:try_start_0 .. :try_end_0} :catch_3
     .catchall {:try_start_0 .. :try_end_0} :catchall_1
 
-    .line 175
+    .line 176
     :try_start_1
     new-instance p0, Ljava/util/zip/GZIPInputStream;
 
     invoke-direct {p0, v1}, Ljava/util/zip/GZIPInputStream;-><init>(Ljava/io/InputStream;)V
 
-    .line 176
+    .line 177
     new-instance v2, Ljava/io/InputStreamReader;
 
     sget-object v3, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore;->UTF_8:Ljava/nio/charset/Charset;
 
     invoke-direct {v2, p0, v3}, Ljava/io/InputStreamReader;-><init>(Ljava/io/InputStream;Ljava/nio/charset/Charset;)V
 
-    .line 177
+    .line 178
     new-instance p0, Ljava/lang/StringBuilder;
 
     const/high16 v3, 0x10000
 
     invoke-direct {p0, v3}, Ljava/lang/StringBuilder;-><init>(I)V
 
-    .line 178
+    .line 179
     const/16 v3, 0x2000
 
     new-array v3, v3, [C
 
-    .line 180
+    .line 181
     :goto_0
     invoke-virtual {v2, v3}, Ljava/io/Reader;->read([C)I
 
@@ -325,11 +325,11 @@
 
     goto :goto_0
 
-    .line 181
+    .line 182
     :cond_0
     invoke-virtual {v2}, Ljava/io/Reader;->close()V
 
-    .line 182
+    .line 183
     invoke-virtual {p0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
     move-result-object p0
@@ -341,27 +341,27 @@
     .catch Ljava/io/IOException; {:try_start_1 .. :try_end_1} :catch_1
     .catchall {:try_start_1 .. :try_end_1} :catchall_0
 
-    .line 186
+    .line 187
     nop
 
-    .line 188
+    .line 189
     :try_start_2
     invoke-virtual {v1}, Ljava/io/FileInputStream;->close()V
     :try_end_2
     .catch Ljava/io/IOException; {:try_start_2 .. :try_end_2} :catch_0
 
-    .line 191
+    .line 192
     goto :goto_1
 
-    .line 189
+    .line 190
     :catch_0
     move-exception v0
 
-    .line 182
+    .line 183
     :goto_1
     return-object p0
 
-    .line 186
+    .line 187
     :catchall_0
     move-exception p0
 
@@ -369,64 +369,64 @@
 
     goto :goto_2
 
-    .line 183
+    .line 184
     :catch_1
     move-exception p0
 
     goto :goto_4
 
-    .line 186
+    .line 187
     :catchall_1
     move-exception p0
 
     :goto_2
     if-eqz v0, :cond_1
 
-    .line 188
+    .line 189
     :try_start_3
     invoke-virtual {v0}, Ljava/io/FileInputStream;->close()V
     :try_end_3
     .catch Ljava/io/IOException; {:try_start_3 .. :try_end_3} :catch_2
 
-    .line 191
+    .line 192
     goto :goto_3
 
-    .line 189
+    .line 190
     :catch_2
     move-exception v0
 
-    .line 193
+    .line 194
     :cond_1
     :goto_3
     throw p0
 
-    .line 183
+    .line 184
     :catch_3
     move-exception p0
 
     move-object v1, v0
 
-    .line 184
+    .line 185
     :goto_4
     nop
 
-    .line 186
+    .line 187
     if-eqz v1, :cond_2
 
-    .line 188
+    .line 189
     :try_start_4
     invoke-virtual {v1}, Ljava/io/FileInputStream;->close()V
     :try_end_4
     .catch Ljava/io/IOException; {:try_start_4 .. :try_end_4} :catch_4
 
-    .line 191
+    .line 192
     goto :goto_5
 
-    .line 189
+    .line 190
     :catch_4
     move-exception p0
 
-    .line 184
+    .line 185
     :cond_2
     :goto_5
     return-object v0
@@ -440,7 +440,7 @@
         }
     .end annotation
 
-    .line 162
+    .line 163
     new-instance v0, Ljava/io/OutputStreamWriter;
 
     new-instance v1, Ljava/util/zip/GZIPOutputStream;
@@ -455,28 +455,28 @@
 
     invoke-direct {v0, v1, p0}, Ljava/io/OutputStreamWriter;-><init>(Ljava/io/OutputStream;Ljava/nio/charset/Charset;)V
 
-    .line 165
+    .line 166
     :try_start_0
     invoke-virtual {v0, p1}, Ljava/io/Writer;->write(Ljava/lang/String;)V
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
-    .line 167
+    .line 168
     invoke-virtual {v0}, Ljava/io/Writer;->close()V
 
-    .line 168
+    .line 169
     nop
 
-    .line 169
+    .line 170
     return-void
 
-    .line 167
+    .line 168
     :catchall_0
     move-exception p0
 
     invoke-virtual {v0}, Ljava/io/Writer;->close()V
 
-    .line 168
+    .line 169
     throw p0
 .end method
 
@@ -552,7 +552,7 @@
 .end method
 
 .method public rotate(Z)V
-    .locals 3
+    .locals 4
 
     .line 142
     if-nez p1, :cond_0
@@ -585,7 +585,7 @@
 
     move-result v0
 
-    if-ge v1, v0, :cond_3
+    if-ge v1, v0, :cond_4
 
     .line 146
     invoke-interface {p1, v1}, Ljava/util/List;->get(I)Ljava/lang/Object;
@@ -607,6 +607,20 @@
 
     .line 148
     :cond_2
+    iget-object v2, p0, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore;->context:Landroid/content/Context;
+
+    iget-object v3, p0, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore;->kind:Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyKind;
+
+    invoke-static {v2, v3}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyGuard;->paused(Landroid/content/Context;Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyKind;)Z
+
+    move-result v2
+
+    if-eqz v2, :cond_3
+
+    return-void
+
+    .line 149
+    :cond_3
     iget-object v0, v0, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore$StoredSnapshot;->file:Ljava/io/File;
 
     invoke-static {v0}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyStore;->delete(Ljava/io/File;)V
@@ -617,8 +631,8 @@
 
     goto :goto_0
 
-    .line 150
-    :cond_3
+    .line 151
+    :cond_4
     return-void
 .end method
 

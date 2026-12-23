@@ -9,4 +9,6 @@
     <string name="modern_settings_rime_auto_paused">The last sync did not finish and automatic sync is off. Run a manual sync to review the issue.</string>
     <string name="modern_settings_rime_auto_consent">Automatically synchronize added, deleted and re-added entries between Google Pinyin and the selected directory.\n\nAfter a system interruption or a temporary file access failure, the app will try again later. Entries already confirmed as Rime-only remain in Rime. Issues requiring your attention are shown in synchronization status.</string>
     <string name="modern_settings_rime_auto_enable">Enable automatic synchronization</string>
+    <string name="modern_settings_rime_sync_compaction_warning">Google Pinyin may have removed entries while compacting its dictionary. Continuing will delete those entries from Rime. Cancel to skip this sync.</string>
+    <string name="modern_settings_rime_sync_error_compaction_review">Automatic sync paused after dictionary compaction. Tap Synchronize now to review deletions from Rime.</string>
 </resources>

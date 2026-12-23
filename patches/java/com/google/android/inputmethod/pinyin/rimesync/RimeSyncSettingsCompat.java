@@ -42,6 +42,7 @@ public final class RimeSyncSettingsCompat {
     public static final int ERROR_DIRECTORY_IDENTITY = 17;
     public static final int ERROR_BRIDGE_SNAPSHOT_MISSING = 18;
     public static final int ERROR_COMPATIBILITY_CONSENT = 19;
+    public static final int ERROR_COMPACTION_REVIEW = 20;
 
     public static final int NATIVE_FAILURE_NONE = RimeSyncStateStore.NATIVE_FAILURE_NONE;
     public static final int NATIVE_FAILURE_PERSISTENCE =
@@ -188,12 +189,18 @@ public final class RimeSyncSettingsCompat {
                     if (automatic && !RimeAutoSync.read(context).enabled) {
                         return Result.success(read(context));
                     }
+                    if (automatic && !RimeSyncSessionPlan.automaticAllowed(preview.confirmationToken)) {
+                        return Result.error(read(context), ERROR_COMPACTION_REVIEW);
+                    }
                     if (!automatic && preview.requiresDeletionConfirmation) {
                         return Result.preview(read(context), preview);
                     }
                     RimeSyncCoordinator.Result result = handle.coordinator.synchronize(
                             preview.confirmationToken, automatic, settings.compatibilityAccepted);
                     return Result.completed(read(context), result);
+                } catch (RimeSyncCoordinator.CompactionReviewException failure) {
+                    if (automatic || failure.preview == null) throw failure;
+                    return Result.preview(read(context), failure.preview);
                 } finally {
                     handle.close();
                 }
@@ -359,6 +366,8 @@ public final class RimeSyncSettingsCompat {
                 Result result;
                 try {
                     result = operation.run(context);
+                } catch (RimeSyncCoordinator.CompactionReviewException failure) {
+                    result = Result.error(read(context), ERROR_COMPACTION_REVIEW);
                 } catch (RimeSyncCoordinator.CompatibilityConsentException failure) {
                     result = Result.error(read(context), ERROR_COMPATIBILITY_CONSENT);
                 } catch (RimeSyncCoordinator.PreviewStageException failure) {

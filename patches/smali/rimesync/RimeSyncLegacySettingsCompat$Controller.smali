@@ -55,7 +55,7 @@
 .method constructor <init>(Landroid/preference/PreferenceFragment;)V
     .locals 0
 
-    .line 203
+    .line 205
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     iput-object p1, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->fragment:Landroid/preference/PreferenceFragment;
@@ -66,17 +66,17 @@
 .method private acceptCompatibility()V
     .locals 2
 
-    .line 551
+    .line 553
     invoke-direct {p0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->context()Landroid/content/Context;
 
     move-result-object v0
 
-    .line 552
+    .line 554
     if-nez v0, :cond_0
 
     return-void
 
-    .line 553
+    .line 555
     :cond_0
     new-instance v1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller$9;
 
@@ -84,14 +84,14 @@
 
     invoke-static {v0, v1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat;->acceptCompatibilityAsync(Landroid/content/Context;Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Callback;)V
 
-    .line 567
+    .line 569
     return-void
 .end method
 
 .method static synthetic access$100(Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;)I
     .locals 0
 
-    .line 185
+    .line 187
     iget p0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->statusGeneration:I
 
     return p0
@@ -100,7 +100,7 @@
 .method static synthetic access$1000(Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;Ljava/lang/String;Ljava/lang/String;)V
     .locals 0
 
-    .line 185
+    .line 187
     invoke-direct {p0, p1, p2}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->saveConfiguration(Ljava/lang/String;Ljava/lang/String;)V
 
     return-void
@@ -109,7 +109,7 @@
 .method static synthetic access$1102(Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;Z)Z
     .locals 0
 
-    .line 185
+    .line 187
     iput-boolean p1, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->editing:Z
 
     return p1
@@ -118,7 +118,7 @@
 .method static synthetic access$1200(Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;)V
     .locals 0
 
-    .line 185
+    .line 187
     invoke-direct {p0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->showKeepRejectedDialog()V
 
     return-void
@@ -127,7 +127,7 @@
 .method static synthetic access$1300(Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Result;)V
     .locals 0
 
-    .line 185
+    .line 187
     invoke-direct {p0, p1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->showPreviewDialog(Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Result;)V
 
     return-void
@@ -136,7 +136,7 @@
 .method static synthetic access$1400(Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;)V
     .locals 0
 
-    .line 185
+    .line 187
     invoke-direct {p0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->acceptCompatibility()V
 
     return-void
@@ -145,7 +145,7 @@
 .method static synthetic access$1500(Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;)V
     .locals 0
 
-    .line 185
+    .line 187
     invoke-direct {p0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->synchronize()V
 
     return-void
@@ -154,7 +154,7 @@
 .method static synthetic access$1600(Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;Ljava/lang/String;Z)V
     .locals 0
 
-    .line 185
+    .line 187
     invoke-direct {p0, p1, p2}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->execute(Ljava/lang/String;Z)V
 
     return-void
@@ -163,7 +163,7 @@
 .method static synthetic access$1700(Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;)V
     .locals 0
 
-    .line 185
+    .line 187
     invoke-direct {p0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->reset()V
 
     return-void
@@ -172,7 +172,7 @@
 .method static synthetic access$1800(Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;ZI)V
     .locals 0
 
-    .line 185
+    .line 187
     invoke-direct {p0, p1, p2}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->configureAutomatic(ZI)V
 
     return-void
@@ -181,7 +181,7 @@
 .method static synthetic access$200(Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;)Landroid/preference/PreferenceFragment;
     .locals 0
 
-    .line 185
+    .line 187
     iget-object p0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->fragment:Landroid/preference/PreferenceFragment;
 
     return-object p0
@@ -190,7 +190,7 @@
 .method static synthetic access$302(Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;)Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;
     .locals 0
 
-    .line 185
+    .line 187
     iput-object p1, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->latest:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;
 
     return-object p1
@@ -199,7 +199,7 @@
 .method static synthetic access$500(Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;)Landroid/content/Context;
     .locals 0
 
-    .line 185
+    .line 187
     invoke-direct {p0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->context()Landroid/content/Context;
 
     move-result-object p0
@@ -210,7 +210,7 @@
 .method static synthetic access$600(Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)V
     .locals 0
 
-    .line 185
+    .line 187
     invoke-direct {p0, p1, p2, p3}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->releaseRoot(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)V
 
     return-void
@@ -219,10 +219,10 @@
 .method private automaticText(Landroid/content/Context;Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;)Ljava/lang/String;
     .locals 6
 
-    .line 822
+    .line 831
     iget-object v0, p2, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;->automatic:Lcom/google/android/inputmethod/pinyin/rimesync/RimeAutoSync$Settings;
 
-    .line 823
+    .line 832
     iget-boolean v1, p2, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;->operationInProgress:Z
 
     const/4 v2, 0x0
@@ -239,17 +239,40 @@
 
     return-object p1
 
-    .line 824
+    .line 833
     :cond_0
     iget v1, v0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeAutoSync$Settings;->lastError:I
 
-    if-eqz v1, :cond_1
+    const/16 v3, 0x14
+
+    if-ne v1, v3, :cond_1
+
+    .line 834
+    iget p2, v0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeAutoSync$Settings;->lastError:I
+
+    invoke-static {p2}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat;->access$700(I)Ljava/lang/String;
+
+    move-result-object p2
+
+    new-array v0, v2, [Ljava/lang/Object;
+
+    invoke-static {p1, p2, v0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat;->access$800(Landroid/content/Context;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
+
+    move-result-object p1
+
+    return-object p1
+
+    .line 836
+    :cond_1
+    iget v1, v0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeAutoSync$Settings;->lastError:I
+
+    if-eqz v1, :cond_2
 
     iget-boolean v1, v0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeAutoSync$Settings;->enabled:Z
 
-    if-nez v1, :cond_1
+    if-nez v1, :cond_2
 
-    .line 825
+    .line 837
     const-string p2, "rime_sync_status_auto_paused"
 
     new-array v0, v2, [Ljava/lang/Object;
@@ -260,11 +283,11 @@
 
     return-object p1
 
-    .line 827
-    :cond_1
+    .line 839
+    :cond_2
     iget v1, v0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeAutoSync$Settings;->lastError:I
 
-    if-eqz v1, :cond_2
+    if-eqz v1, :cond_3
 
     const-string p2, "rime_sync_status_auto_retry"
 
@@ -276,13 +299,13 @@
 
     return-object p1
 
-    .line 828
-    :cond_2
+    .line 840
+    :cond_3
     iget-boolean v1, p2, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;->canEnableAutomatic:Z
 
-    if-nez v1, :cond_3
+    if-nez v1, :cond_4
 
-    .line 829
+    .line 841
     const-string p2, "rime_sync_auto_prerequisite"
 
     new-array v0, v2, [Ljava/lang/Object;
@@ -293,11 +316,11 @@
 
     return-object p1
 
-    .line 831
-    :cond_3
+    .line 843
+    :cond_4
     iget-boolean v0, v0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeAutoSync$Settings;->enabled:Z
 
-    if-eqz v0, :cond_4
+    if-eqz v0, :cond_5
 
     iget-wide v0, p2, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;->lastSuccess:J
 
@@ -305,9 +328,9 @@
 
     cmp-long v5, v0, v3
 
-    if-lez v5, :cond_4
+    if-lez v5, :cond_5
 
-    .line 832
+    .line 844
     iget-wide v0, p2, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;->lastSuccess:J
 
     invoke-direct {p0, p1, v0, v1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->lastSuccessText(Landroid/content/Context;J)Ljava/lang/String;
@@ -316,8 +339,8 @@
 
     return-object p1
 
-    .line 834
-    :cond_4
+    .line 846
+    :cond_5
     const-string p2, "rime_sync_auto_summary"
 
     new-array v0, v2, [Ljava/lang/Object;
@@ -332,17 +355,17 @@
 .method private configureAutomatic(ZI)V
     .locals 2
 
-    .line 693
+    .line 699
     invoke-direct {p0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->context()Landroid/content/Context;
 
     move-result-object v0
 
-    .line 694
+    .line 700
     if-nez v0, :cond_0
 
     return-void
 
-    .line 695
+    .line 701
     :cond_0
     new-instance v1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller$18;
 
@@ -350,14 +373,14 @@
 
     invoke-static {v0, p1, p2, v1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat;->configureAutomaticAsync(Landroid/content/Context;ZILcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Callback;)V
 
-    .line 705
+    .line 711
     return-void
 .end method
 
 .method private context()Landroid/content/Context;
     .locals 1
 
-    .line 258
+    .line 260
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->fragment:Landroid/preference/PreferenceFragment;
 
     if-eqz v0, :cond_1
@@ -372,7 +395,7 @@
 
     goto :goto_0
 
-    .line 259
+    .line 261
     :cond_0
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->fragment:Landroid/preference/PreferenceFragment;
 
@@ -386,7 +409,7 @@
 
     goto :goto_1
 
-    .line 258
+    .line 260
     :cond_1
     :goto_0
     const/4 v0, 0x0
@@ -398,17 +421,17 @@
 .method private execute(Ljava/lang/String;Z)V
     .locals 2
 
-    .line 600
+    .line 606
     invoke-direct {p0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->context()Landroid/content/Context;
 
     move-result-object v0
 
-    .line 601
+    .line 607
     if-nez v0, :cond_0
 
     return-void
 
-    .line 602
+    .line 608
     :cond_0
     new-instance v1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller$12;
 
@@ -416,14 +439,14 @@
 
     invoke-static {v0, p1, p2, v1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat;->executeAsync(Landroid/content/Context;Ljava/lang/String;ZLcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Callback;)V
 
-    .line 616
+    .line 622
     return-void
 .end method
 
 .method private initialTree()Landroid/net/Uri;
     .locals 2
 
-    .line 347
+    .line 349
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->latest:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;
 
     if-nez v0, :cond_0
@@ -437,7 +460,7 @@
 
     iget-object v0, v0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;->rootUri:Ljava/lang/String;
 
-    .line 348
+    .line 350
     :goto_0
     invoke-virtual {v0}, Ljava/lang/String;->length()I
 
@@ -445,21 +468,21 @@
 
     if-lez v1, :cond_1
 
-    .line 350
+    .line 352
     :try_start_0
     invoke-static {v0}, Landroid/net/Uri;->parse(Ljava/lang/String;)Landroid/net/Uri;
 
     move-result-object v0
 
-    .line 351
+    .line 353
     nop
 
-    .line 352
+    .line 354
     invoke-static {v0}, Landroid/provider/DocumentsContract;->getTreeDocumentId(Landroid/net/Uri;)Ljava/lang/String;
 
     move-result-object v1
 
-    .line 351
+    .line 353
     invoke-static {v0, v1}, Landroid/provider/DocumentsContract;->buildDocumentUriUsingTree(Landroid/net/Uri;Ljava/lang/String;)Landroid/net/Uri;
 
     move-result-object v0
@@ -468,11 +491,11 @@
 
     return-object v0
 
-    .line 353
+    .line 355
     :catch_0
     move-exception v0
 
-    .line 356
+    .line 358
     :cond_1
     const-string v0, "com.android.externalstorage.documents"
 
@@ -488,7 +511,7 @@
 .method private intervalLabel(Landroid/content/Context;I)Ljava/lang/String;
     .locals 4
 
-    .line 729
+    .line 735
     const/4 v0, 0x0
 
     const/4 v1, 0x1
@@ -501,7 +524,7 @@
 
     if-nez v3, :cond_0
 
-    .line 730
+    .line 736
     div-int/2addr p2, v2
 
     invoke-static {p2}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
@@ -520,7 +543,7 @@
 
     return-object p1
 
-    .line 732
+    .line 738
     :cond_0
     invoke-static {p2}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
 
@@ -542,10 +565,10 @@
 .method private lastSuccessText(Landroid/content/Context;J)Ljava/lang/String;
     .locals 2
 
-    .line 838
+    .line 850
     nop
 
-    .line 839
+    .line 851
     invoke-static {p1}, Landroid/text/format/DateFormat;->getDateFormat(Landroid/content/Context;)Ljava/text/DateFormat;
 
     move-result-object v0
@@ -558,7 +581,7 @@
 
     move-result-object v0
 
-    .line 840
+    .line 852
     invoke-static {p1}, Landroid/text/format/DateFormat;->getTimeFormat(Landroid/content/Context;)Ljava/text/DateFormat;
 
     move-result-object v1
@@ -583,7 +606,7 @@
 
     aput-object p2, p3, v0
 
-    .line 838
+    .line 850
     const-string p2, "rime_sync_status_last_success"
 
     invoke-static {p1, p2, p3}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat;->access$800(Landroid/content/Context;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
@@ -596,7 +619,7 @@
 .method private openTreePicker()V
     .locals 3
 
-    .line 328
+    .line 330
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->fragment:Landroid/preference/PreferenceFragment;
 
     if-eqz v0, :cond_2
@@ -619,27 +642,27 @@
 
     goto :goto_1
 
-    .line 329
+    .line 331
     :cond_0
     const/4 v0, 0x1
 
     iput-boolean v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->picking:Z
 
-    .line 330
+    .line 332
     new-instance v0, Landroid/content/Intent;
 
     const-string v1, "android.intent.action.OPEN_DOCUMENT_TREE"
 
     invoke-direct {v0, v1}, Landroid/content/Intent;-><init>(Ljava/lang/String;)V
 
-    .line 331
+    .line 333
     sget v1, Landroid/os/Build$VERSION;->SDK_INT:I
 
     const/16 v2, 0x1a
 
     if-lt v1, v2, :cond_1
 
-    .line 332
+    .line 334
     const-string v1, "android.provider.extra.INITIAL_URI"
 
     invoke-direct {p0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->initialTree()Landroid/net/Uri;
@@ -648,13 +671,13 @@
 
     invoke-virtual {v0, v1, v2}, Landroid/content/Intent;->putExtra(Ljava/lang/String;Landroid/os/Parcelable;)Landroid/content/Intent;
 
-    .line 334
+    .line 336
     :cond_1
     const/16 v1, 0xc3
 
     invoke-virtual {v0, v1}, Landroid/content/Intent;->addFlags(I)Landroid/content/Intent;
 
-    .line 339
+    .line 341
     :try_start_0
     iget-object v1, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->fragment:Landroid/preference/PreferenceFragment;
 
@@ -664,19 +687,19 @@
     :try_end_0
     .catch Ljava/lang/RuntimeException; {:try_start_0 .. :try_end_0} :catch_0
 
-    .line 343
+    .line 345
     goto :goto_0
 
-    .line 340
+    .line 342
     :catch_0
     move-exception v0
 
-    .line 341
+    .line 343
     const/4 v0, 0x0
 
     iput-boolean v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->picking:Z
 
-    .line 342
+    .line 344
     invoke-direct {p0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->context()Landroid/content/Context;
 
     move-result-object v0
@@ -685,11 +708,11 @@
 
     invoke-static {v0, v1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat;->access$000(Landroid/content/Context;Ljava/lang/String;)V
 
-    .line 344
+    .line 346
     :goto_0
     return-void
 
-    .line 328
+    .line 330
     :cond_2
     :goto_1
     return-void
@@ -698,7 +721,7 @@
 .method private populateIntervalOptions(Landroid/content/Context;Lcom/google/android/inputmethod/pinyin/rimesync/RimeAutoSync$Settings;)V
     .locals 4
 
-    .line 712
+    .line 718
     if-eqz p1, :cond_3
 
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->intervalPreference:Landroid/preference/ListPreference;
@@ -707,11 +730,11 @@
 
     goto :goto_1
 
-    .line 713
+    .line 719
     :cond_0
     iget-object p2, p2, Lcom/google/android/inputmethod/pinyin/rimesync/RimeAutoSync$Settings;->intervalOptions:[I
 
-    .line 714
+    .line 720
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->populatedOptions:[I
 
     if-eqz v0, :cond_1
@@ -724,21 +747,21 @@
 
     if-eqz v0, :cond_1
 
-    .line 715
+    .line 721
     return-void
 
-    .line 717
+    .line 723
     :cond_1
     array-length v0, p2
 
     new-array v0, v0, [Ljava/lang/CharSequence;
 
-    .line 718
+    .line 724
     array-length v1, p2
 
     new-array v1, v1, [Ljava/lang/CharSequence;
 
-    .line 719
+    .line 725
     const/4 v2, 0x0
 
     :goto_0
@@ -746,7 +769,7 @@
 
     if-ge v2, v3, :cond_2
 
-    .line 720
+    .line 726
     aget v3, p2, v2
 
     invoke-direct {p0, p1, v3}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->intervalLabel(Landroid/content/Context;I)Ljava/lang/String;
@@ -755,7 +778,7 @@
 
     aput-object v3, v0, v2
 
-    .line 721
+    .line 727
     aget v3, p2, v2
 
     invoke-static {v3}, Ljava/lang/String;->valueOf(I)Ljava/lang/String;
@@ -764,23 +787,23 @@
 
     aput-object v3, v1, v2
 
-    .line 719
+    .line 725
     add-int/lit8 v2, v2, 0x1
 
     goto :goto_0
 
-    .line 723
+    .line 729
     :cond_2
     iget-object p1, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->intervalPreference:Landroid/preference/ListPreference;
 
     invoke-virtual {p1, v0}, Landroid/preference/ListPreference;->setEntries([Ljava/lang/CharSequence;)V
 
-    .line 724
+    .line 730
     iget-object p1, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->intervalPreference:Landroid/preference/ListPreference;
 
     invoke-virtual {p1, v1}, Landroid/preference/ListPreference;->setEntryValues([Ljava/lang/CharSequence;)V
 
-    .line 725
+    .line 731
     invoke-virtual {p2}, [I->clone()Ljava/lang/Object;
 
     move-result-object p1
@@ -789,10 +812,10 @@
 
     iput-object p1, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->populatedOptions:[I
 
-    .line 726
+    .line 732
     return-void
 
-    .line 712
+    .line 718
     :cond_3
     :goto_1
     return-void
@@ -801,7 +824,7 @@
 .method private releaseRoot(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)V
     .locals 1
 
-    .line 407
+    .line 409
     if-eqz p2, :cond_1
 
     invoke-virtual {p2}, Ljava/lang/String;->length()I
@@ -818,7 +841,7 @@
 
     goto :goto_1
 
-    .line 409
+    .line 411
     :cond_0
     :try_start_0
     invoke-virtual {p1}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
@@ -835,18 +858,18 @@
     :try_end_0
     .catch Ljava/lang/RuntimeException; {:try_start_0 .. :try_end_0} :catch_0
 
-    .line 413
+    .line 415
     goto :goto_0
 
-    .line 412
+    .line 414
     :catch_0
     move-exception p1
 
-    .line 414
+    .line 416
     :goto_0
     return-void
 
-    .line 407
+    .line 409
     :cond_1
     :goto_1
     return-void
@@ -855,10 +878,10 @@
 .method private requestSynchronization()V
     .locals 2
 
-    .line 484
+    .line 486
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->latest:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;
 
-    .line 485
+    .line 487
     iget-object v1, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->fragment:Landroid/preference/PreferenceFragment;
 
     if-eqz v1, :cond_2
@@ -871,26 +894,26 @@
 
     goto :goto_0
 
-    .line 486
+    .line 488
     :cond_0
     iget-boolean v0, v0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;->compatibilityAccepted:Z
 
     if-nez v0, :cond_1
 
-    .line 487
+    .line 489
     invoke-direct {p0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->showKeepRejectedDialog()V
 
-    .line 488
+    .line 490
     return-void
 
-    .line 490
+    .line 492
     :cond_1
     invoke-direct {p0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->synchronize()V
 
-    .line 491
+    .line 493
     return-void
 
-    .line 485
+    .line 487
     :cond_2
     :goto_0
     return-void
@@ -899,17 +922,17 @@
 .method private reset()V
     .locals 2
 
-    .line 650
+    .line 656
     invoke-direct {p0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->context()Landroid/content/Context;
 
     move-result-object v0
 
-    .line 651
+    .line 657
     if-nez v0, :cond_0
 
     return-void
 
-    .line 652
+    .line 658
     :cond_0
     new-instance v1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller$15;
 
@@ -917,14 +940,14 @@
 
     invoke-static {v0, v1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat;->resetBaselineAsync(Landroid/content/Context;Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Callback;)V
 
-    .line 666
+    .line 672
     return-void
 .end method
 
 .method private rootText(Landroid/content/Context;Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;)Ljava/lang/String;
     .locals 2
 
-    .line 794
+    .line 800
     iget-object v0, p2, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;->rootUri:Ljava/lang/String;
 
     invoke-virtual {v0}, Ljava/lang/String;->length()I
@@ -945,13 +968,13 @@
 
     return-object p1
 
-    .line 795
+    .line 801
     :cond_0
     iget-boolean v0, p2, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;->locationAccessible:Z
 
     if-nez v0, :cond_1
 
-    .line 796
+    .line 802
     const-string p2, "rime_sync_root_inaccessible"
 
     new-array v0, v1, [Ljava/lang/Object;
@@ -962,7 +985,7 @@
 
     return-object p1
 
-    .line 798
+    .line 804
     :cond_1
     iget-object v0, p2, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;->rootLabel:Ljava/lang/String;
 
@@ -976,7 +999,7 @@
 
     return-object p1
 
-    .line 799
+    .line 805
     :cond_2
     const-string p2, "rime_sync_root_selected"
 
@@ -992,22 +1015,22 @@
 .method private saveConfiguration(Ljava/lang/String;Ljava/lang/String;)V
     .locals 2
 
-    .line 462
+    .line 464
     invoke-direct {p0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->context()Landroid/content/Context;
 
     move-result-object v0
 
-    .line 463
+    .line 465
     iget-object v1, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->latest:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;
 
-    .line 464
+    .line 466
     if-eqz v0, :cond_3
 
     if-nez v1, :cond_0
 
     goto :goto_2
 
-    .line 465
+    .line 467
     :cond_0
     if-eqz p1, :cond_1
 
@@ -1016,7 +1039,7 @@
     :cond_1
     iget-object p1, v1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;->deviceDirectory:Ljava/lang/String;
 
-    .line 466
+    .line 468
     :goto_0
     if-eqz p2, :cond_2
 
@@ -1025,7 +1048,7 @@
     :cond_2
     iget-object p2, v1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;->snapshotFile:Ljava/lang/String;
 
-    .line 467
+    .line 469
     :goto_1
     new-instance v1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller$5;
 
@@ -1033,10 +1056,10 @@
 
     invoke-static {v0, p1, p2, v1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat;->saveConfigurationAsync(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Callback;)V
 
-    .line 477
+    .line 479
     return-void
 
-    .line 464
+    .line 466
     :cond_3
     :goto_2
     return-void
@@ -1045,7 +1068,7 @@
 .method private showAutomaticConsentDialog(I)V
     .locals 5
 
-    .line 670
+    .line 676
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->fragment:Landroid/preference/PreferenceFragment;
 
     if-eqz v0, :cond_1
@@ -1064,7 +1087,7 @@
 
     goto :goto_0
 
-    .line 671
+    .line 677
     :cond_0
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->fragment:Landroid/preference/PreferenceFragment;
 
@@ -1072,12 +1095,12 @@
 
     move-result-object v0
 
-    .line 672
+    .line 678
     const/4 v1, 0x1
 
     iput-boolean v1, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->editing:Z
 
-    .line 673
+    .line 679
     new-instance v1, Landroid/app/AlertDialog$Builder;
 
     invoke-direct {v1, v0}, Landroid/app/AlertDialog$Builder;-><init>(Landroid/content/Context;)V
@@ -1086,7 +1109,7 @@
 
     new-array v3, v2, [Ljava/lang/Object;
 
-    .line 674
+    .line 680
     const-string v4, "rime_sync_auto_title"
 
     invoke-static {v0, v4, v3}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat;->access$800(Landroid/content/Context;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
@@ -1099,7 +1122,7 @@
 
     new-array v3, v2, [Ljava/lang/Object;
 
-    .line 675
+    .line 681
     const-string v4, "rime_sync_auto_consent"
 
     invoke-static {v0, v4, v3}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat;->access$800(Landroid/content/Context;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
@@ -1112,7 +1135,7 @@
 
     new-array v2, v2, [Ljava/lang/Object;
 
-    .line 676
+    .line 682
     const-string v3, "rime_sync_auto_enable"
 
     invoke-static {v0, v3, v2}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat;->access$800(Landroid/content/Context;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
@@ -1127,7 +1150,7 @@
 
     move-result-object p1
 
-    .line 682
+    .line 688
     const/high16 v0, 0x1040000
 
     const/4 v1, 0x0
@@ -1140,18 +1163,18 @@
 
     invoke-direct {v0, p0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller$16;-><init>(Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;)V
 
-    .line 683
+    .line 689
     invoke-virtual {p1, v0}, Landroid/app/AlertDialog$Builder;->setOnDismissListener(Landroid/content/DialogInterface$OnDismissListener;)Landroid/app/AlertDialog$Builder;
 
     move-result-object p1
 
-    .line 689
+    .line 695
     invoke-virtual {p1}, Landroid/app/AlertDialog$Builder;->show()Landroid/app/AlertDialog;
 
-    .line 690
+    .line 696
     return-void
 
-    .line 670
+    .line 676
     :cond_1
     :goto_0
     return-void
@@ -1160,7 +1183,7 @@
 .method private showEditDialog(Z)V
     .locals 6
 
-    .line 417
+    .line 419
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->fragment:Landroid/preference/PreferenceFragment;
 
     if-eqz v0, :cond_4
@@ -1183,7 +1206,7 @@
 
     goto :goto_2
 
-    .line 418
+    .line 420
     :cond_0
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->fragment:Landroid/preference/PreferenceFragment;
 
@@ -1191,26 +1214,26 @@
 
     move-result-object v0
 
-    .line 419
+    .line 421
     iget-object v1, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->latest:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;
 
-    .line 420
+    .line 422
     if-nez v1, :cond_1
 
     return-void
 
-    .line 421
+    .line 423
     :cond_1
     new-instance v2, Landroid/widget/EditText;
 
     invoke-direct {v2, v0}, Landroid/widget/EditText;-><init>(Landroid/content/Context;)V
 
-    .line 422
+    .line 424
     const/4 v3, 0x1
 
     invoke-virtual {v2, v3}, Landroid/widget/EditText;->setSingleLine(Z)V
 
-    .line 423
+    .line 425
     if-eqz p1, :cond_2
 
     iget-object v1, v1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;->deviceDirectory:Ljava/lang/String;
@@ -1223,7 +1246,7 @@
     :goto_0
     invoke-virtual {v2, v1}, Landroid/widget/EditText;->setText(Ljava/lang/CharSequence;)V
 
-    .line 424
+    .line 426
     invoke-virtual {v2}, Landroid/widget/EditText;->getText()Landroid/text/Editable;
 
     move-result-object v1
@@ -1234,19 +1257,19 @@
 
     invoke-virtual {v2, v1}, Landroid/widget/EditText;->setSelection(I)V
 
-    .line 425
+    .line 427
     new-instance v1, Landroid/app/AlertDialog$Builder;
 
     invoke-direct {v1, v0}, Landroid/app/AlertDialog$Builder;-><init>(Landroid/content/Context;)V
 
-    .line 426
+    .line 428
     if-eqz p1, :cond_3
 
     const-string v4, "rime_sync_device_title"
 
     goto :goto_1
 
-    .line 427
+    .line 429
     :cond_3
     const-string v4, "rime_sync_snapshot_title"
 
@@ -1255,7 +1278,7 @@
 
     new-array v5, v5, [Ljava/lang/Object;
 
-    .line 426
+    .line 428
     invoke-static {v0, v4, v5}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat;->access$800(Landroid/content/Context;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
 
     move-result-object v0
@@ -1264,12 +1287,12 @@
 
     move-result-object v0
 
-    .line 428
+    .line 430
     invoke-virtual {v0, v2}, Landroid/app/AlertDialog$Builder;->setView(Landroid/view/View;)Landroid/app/AlertDialog$Builder;
 
     move-result-object v0
 
-    .line 429
+    .line 431
     const v1, 0x104000a
 
     const/4 v4, 0x0
@@ -1278,42 +1301,42 @@
 
     move-result-object v0
 
-    .line 430
+    .line 432
     const/high16 v1, 0x1040000
 
     invoke-virtual {v0, v1, v4}, Landroid/app/AlertDialog$Builder;->setNegativeButton(ILandroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
 
     move-result-object v0
 
-    .line 431
+    .line 433
     invoke-virtual {v0}, Landroid/app/AlertDialog$Builder;->create()Landroid/app/AlertDialog;
 
     move-result-object v0
 
-    .line 432
+    .line 434
     new-instance v1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller$3;
 
     invoke-direct {v1, p0, v0, v2, p1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller$3;-><init>(Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;Landroid/app/AlertDialog;Landroid/widget/EditText;Z)V
 
     invoke-virtual {v0, v1}, Landroid/app/AlertDialog;->setOnShowListener(Landroid/content/DialogInterface$OnShowListener;)V
 
-    .line 454
+    .line 456
     new-instance p1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller$4;
 
     invoke-direct {p1, p0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller$4;-><init>(Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;)V
 
     invoke-virtual {v0, p1}, Landroid/app/AlertDialog;->setOnDismissListener(Landroid/content/DialogInterface$OnDismissListener;)V
 
-    .line 457
+    .line 459
     iput-boolean v3, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->editing:Z
 
-    .line 458
+    .line 460
     invoke-virtual {v0}, Landroid/app/AlertDialog;->show()V
 
-    .line 459
+    .line 461
     return-void
 
-    .line 417
+    .line 419
     :cond_4
     :goto_2
     return-void
@@ -1322,7 +1345,7 @@
 .method private showKeepRejectedDialog()V
     .locals 5
 
-    .line 525
+    .line 527
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->fragment:Landroid/preference/PreferenceFragment;
 
     if-eqz v0, :cond_1
@@ -1341,7 +1364,7 @@
 
     goto :goto_0
 
-    .line 526
+    .line 528
     :cond_0
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->fragment:Landroid/preference/PreferenceFragment;
 
@@ -1349,12 +1372,12 @@
 
     move-result-object v0
 
-    .line 527
+    .line 529
     const/4 v1, 0x1
 
     iput-boolean v1, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->editing:Z
 
-    .line 528
+    .line 530
     new-instance v1, Landroid/app/AlertDialog$Builder;
 
     invoke-direct {v1, v0}, Landroid/app/AlertDialog$Builder;-><init>(Landroid/content/Context;)V
@@ -1363,7 +1386,7 @@
 
     new-array v3, v2, [Ljava/lang/Object;
 
-    .line 529
+    .line 531
     const-string v4, "rime_sync_keep_rejected_title"
 
     invoke-static {v0, v4, v3}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat;->access$800(Landroid/content/Context;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
@@ -1376,7 +1399,7 @@
 
     new-array v3, v2, [Ljava/lang/Object;
 
-    .line 530
+    .line 532
     const-string v4, "rime_sync_keep_rejected_message"
 
     invoke-static {v0, v4, v3}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat;->access$800(Landroid/content/Context;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
@@ -1389,7 +1412,7 @@
 
     new-array v2, v2, [Ljava/lang/Object;
 
-    .line 531
+    .line 533
     const-string v3, "rime_sync_keep_rejected_action"
 
     invoke-static {v0, v3, v2}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat;->access$800(Landroid/content/Context;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
@@ -1404,7 +1427,7 @@
 
     move-result-object v0
 
-    .line 540
+    .line 542
     const/high16 v1, 0x1040000
 
     const/4 v2, 0x0
@@ -1417,30 +1440,30 @@
 
     invoke-direct {v1, p0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller$7;-><init>(Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;)V
 
-    .line 541
+    .line 543
     invoke-virtual {v0, v1}, Landroid/app/AlertDialog$Builder;->setOnDismissListener(Landroid/content/DialogInterface$OnDismissListener;)Landroid/app/AlertDialog$Builder;
 
     move-result-object v0
 
-    .line 547
+    .line 549
     invoke-virtual {v0}, Landroid/app/AlertDialog$Builder;->show()Landroid/app/AlertDialog;
 
-    .line 548
+    .line 550
     return-void
 
-    .line 525
+    .line 527
     :cond_1
     :goto_0
     return-void
 .end method
 
 .method private showPreviewDialog(Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Result;)V
-    .locals 10
+    .locals 8
 
-    .line 571
+    .line 573
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->fragment:Landroid/preference/PreferenceFragment;
 
-    if-eqz v0, :cond_2
+    if-eqz v0, :cond_3
 
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->fragment:Landroid/preference/PreferenceFragment;
 
@@ -1452,7 +1475,7 @@
 
     goto/16 :goto_1
 
-    .line 572
+    .line 574
     :cond_0
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->fragment:Landroid/preference/PreferenceFragment;
 
@@ -1460,112 +1483,157 @@
 
     move-result-object v0
 
-    .line 573
-    const/4 v1, 0x1
-
-    iput-boolean v1, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->editing:Z
-
-    .line 574
-    new-instance v2, Landroid/app/AlertDialog$Builder;
-
-    invoke-direct {v2, v0}, Landroid/app/AlertDialog$Builder;-><init>(Landroid/content/Context;)V
-
-    const/4 v3, 0x0
-
-    new-array v4, v3, [Ljava/lang/Object;
-
     .line 575
-    const-string v5, "rime_sync_preview_title"
+    iget v1, p1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Result;->googleAdditionCount:I
 
-    invoke-static {v0, v5, v4}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat;->access$800(Landroid/content/Context;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
+    .line 576
+    invoke-static {v1}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
 
-    move-result-object v4
+    move-result-object v1
 
-    invoke-virtual {v2, v4}, Landroid/app/AlertDialog$Builder;->setTitle(Ljava/lang/CharSequence;)Landroid/app/AlertDialog$Builder;
+    iget v2, p1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Result;->googleDeletionCount:I
+
+    invoke-static {v2}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
 
     move-result-object v2
 
-    iget v4, p1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Result;->googleAdditionCount:I
+    iget v3, p1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Result;->rimeAdditionCount:I
 
     .line 577
+    invoke-static {v3}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+
+    move-result-object v3
+
+    iget v4, p1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Result;->rimeDeletionCount:I
+
     invoke-static {v4}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
 
     move-result-object v4
 
-    iget v5, p1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Result;->googleDeletionCount:I
+    iget v5, p1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Result;->rimeResurrectionCount:I
 
+    .line 578
     invoke-static {v5}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
 
     move-result-object v5
 
-    iget v6, p1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Result;->rimeAdditionCount:I
+    const/4 v6, 0x5
 
-    .line 578
-    invoke-static {v6}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+    new-array v6, v6, [Ljava/lang/Object;
 
-    move-result-object v6
+    const/4 v7, 0x0
 
-    iget v7, p1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Result;->rimeDeletionCount:I
+    aput-object v1, v6, v7
 
-    invoke-static {v7}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+    const/4 v1, 0x1
 
-    move-result-object v7
+    aput-object v2, v6, v1
 
-    iget v8, p1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Result;->rimeResurrectionCount:I
+    const/4 v2, 0x2
+
+    aput-object v3, v6, v2
+
+    const/4 v2, 0x3
+
+    aput-object v4, v6, v2
+
+    const/4 v2, 0x4
+
+    aput-object v5, v6, v2
+
+    .line 575
+    const-string v2, "rime_sync_preview_message"
+
+    invoke-static {v0, v2, v6}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat;->access$800(Landroid/content/Context;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
+
+    move-result-object v2
 
     .line 579
-    invoke-static {v8}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+    iget-object v3, p1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Result;->confirmationToken:Ljava/lang/String;
 
-    move-result-object v8
+    const-string v4, "compact:"
 
-    const/4 v9, 0x5
+    invoke-virtual {v3, v4}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
 
-    new-array v9, v9, [Ljava/lang/Object;
+    move-result v3
 
-    aput-object v4, v9, v3
-
-    aput-object v5, v9, v1
-
-    const/4 v1, 0x2
-
-    aput-object v6, v9, v1
-
-    const/4 v1, 0x3
-
-    aput-object v7, v9, v1
-
-    const/4 v1, 0x4
-
-    aput-object v8, v9, v1
-
-    .line 576
-    const-string v1, "rime_sync_preview_message"
-
-    invoke-static {v0, v1, v9}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat;->access$800(Landroid/content/Context;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
-
-    move-result-object v1
-
-    invoke-virtual {v2, v1}, Landroid/app/AlertDialog$Builder;->setMessage(Ljava/lang/CharSequence;)Landroid/app/AlertDialog$Builder;
-
-    move-result-object v1
+    if-eqz v3, :cond_1
 
     .line 580
+    new-instance v3, Ljava/lang/StringBuilder;
+
+    invoke-direct {v3}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v4, "rime_sync_compaction_warning"
+
+    new-array v5, v7, [Ljava/lang/Object;
+
+    invoke-static {v0, v4, v5}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat;->access$800(Landroid/content/Context;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
+
+    move-result-object v4
+
+    invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v3
+
+    const-string v4, "\n\n"
+
+    invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v3
+
+    invoke-virtual {v3, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v2
+
+    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v2
+
+    .line 582
+    :cond_1
+    iput-boolean v1, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->editing:Z
+
+    .line 583
+    new-instance v1, Landroid/app/AlertDialog$Builder;
+
+    invoke-direct {v1, v0}, Landroid/app/AlertDialog$Builder;-><init>(Landroid/content/Context;)V
+
+    new-array v3, v7, [Ljava/lang/Object;
+
+    .line 584
+    const-string v4, "rime_sync_preview_title"
+
+    invoke-static {v0, v4, v3}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat;->access$800(Landroid/content/Context;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
+
+    move-result-object v3
+
+    invoke-virtual {v1, v3}, Landroid/app/AlertDialog$Builder;->setTitle(Ljava/lang/CharSequence;)Landroid/app/AlertDialog$Builder;
+
+    move-result-object v1
+
+    .line 585
+    invoke-virtual {v1, v2}, Landroid/app/AlertDialog$Builder;->setMessage(Ljava/lang/CharSequence;)Landroid/app/AlertDialog$Builder;
+
+    move-result-object v1
+
+    .line 586
     iget-boolean v2, p1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Result;->requiresDeletionConfirmation:Z
 
-    if-eqz v2, :cond_1
+    if-eqz v2, :cond_2
 
-    .line 581
+    .line 587
     const-string v2, "rime_sync_confirm_deletions"
 
     goto :goto_0
 
-    :cond_1
+    :cond_2
     const-string v2, "rime_sync_confirm"
 
     :goto_0
-    new-array v3, v3, [Ljava/lang/Object;
+    new-array v3, v7, [Ljava/lang/Object;
 
-    .line 580
+    .line 586
     invoke-static {v0, v2, v3}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat;->access$800(Landroid/content/Context;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
 
     move-result-object v0
@@ -1578,7 +1646,7 @@
 
     move-result-object p1
 
-    .line 589
+    .line 595
     const/high16 v0, 0x1040000
 
     const/4 v1, 0x0
@@ -1591,19 +1659,19 @@
 
     invoke-direct {v0, p0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller$10;-><init>(Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;)V
 
-    .line 590
+    .line 596
     invoke-virtual {p1, v0}, Landroid/app/AlertDialog$Builder;->setOnDismissListener(Landroid/content/DialogInterface$OnDismissListener;)Landroid/app/AlertDialog$Builder;
 
     move-result-object p1
 
-    .line 596
+    .line 602
     invoke-virtual {p1}, Landroid/app/AlertDialog$Builder;->show()Landroid/app/AlertDialog;
 
-    .line 597
+    .line 603
     return-void
 
-    .line 571
-    :cond_2
+    .line 573
+    :cond_3
     :goto_1
     return-void
 .end method
@@ -1611,10 +1679,10 @@
 .method private showResetDialog()V
     .locals 5
 
-    .line 624
+    .line 630
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->latest:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;
 
-    .line 625
+    .line 631
     iget-object v1, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->fragment:Landroid/preference/PreferenceFragment;
 
     if-eqz v1, :cond_3
@@ -1627,7 +1695,7 @@
 
     goto :goto_1
 
-    .line 626
+    .line 632
     :cond_0
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->fragment:Landroid/preference/PreferenceFragment;
 
@@ -1635,7 +1703,7 @@
 
     move-result-object v0
 
-    .line 627
+    .line 633
     if-eqz v0, :cond_2
 
     iget-boolean v1, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->editing:Z
@@ -1644,13 +1712,13 @@
 
     goto :goto_0
 
-    .line 628
+    .line 634
     :cond_1
     const/4 v1, 0x1
 
     iput-boolean v1, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->editing:Z
 
-    .line 629
+    .line 635
     new-instance v1, Landroid/app/AlertDialog$Builder;
 
     invoke-direct {v1, v0}, Landroid/app/AlertDialog$Builder;-><init>(Landroid/content/Context;)V
@@ -1659,7 +1727,7 @@
 
     new-array v3, v2, [Ljava/lang/Object;
 
-    .line 630
+    .line 636
     const-string v4, "rime_sync_reset_confirm_title"
 
     invoke-static {v0, v4, v3}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat;->access$800(Landroid/content/Context;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
@@ -1672,7 +1740,7 @@
 
     new-array v3, v2, [Ljava/lang/Object;
 
-    .line 631
+    .line 637
     const-string v4, "rime_sync_reset_confirm_message"
 
     invoke-static {v0, v4, v3}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat;->access$800(Landroid/content/Context;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
@@ -1685,7 +1753,7 @@
 
     new-array v2, v2, [Ljava/lang/Object;
 
-    .line 632
+    .line 638
     const-string v3, "rime_sync_reset_action"
 
     invoke-static {v0, v3, v2}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat;->access$800(Landroid/content/Context;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
@@ -1700,7 +1768,7 @@
 
     move-result-object v0
 
-    .line 639
+    .line 645
     const/high16 v1, 0x1040000
 
     const/4 v2, 0x0
@@ -1713,23 +1781,23 @@
 
     invoke-direct {v1, p0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller$13;-><init>(Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;)V
 
-    .line 640
+    .line 646
     invoke-virtual {v0, v1}, Landroid/app/AlertDialog$Builder;->setOnDismissListener(Landroid/content/DialogInterface$OnDismissListener;)Landroid/app/AlertDialog$Builder;
 
     move-result-object v0
 
-    .line 646
+    .line 652
     invoke-virtual {v0}, Landroid/app/AlertDialog$Builder;->show()Landroid/app/AlertDialog;
 
-    .line 647
+    .line 653
     return-void
 
-    .line 627
+    .line 633
     :cond_2
     :goto_0
     return-void
 
-    .line 625
+    .line 631
     :cond_3
     :goto_1
     return-void
@@ -1738,7 +1806,7 @@
 .method private statusText(Landroid/content/Context;Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;ZZ)Ljava/lang/String;
     .locals 4
 
-    .line 804
+    .line 810
     iget-boolean v0, p2, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;->operationInProgress:Z
 
     const/4 v1, 0x0
@@ -1755,7 +1823,7 @@
 
     return-object p1
 
-    .line 805
+    .line 811
     :cond_0
     if-nez p3, :cond_1
 
@@ -1769,7 +1837,7 @@
 
     return-object p1
 
-    .line 806
+    .line 812
     :cond_1
     iget-boolean p3, p2, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;->locationAccessible:Z
 
@@ -1785,13 +1853,13 @@
 
     return-object p1
 
-    .line 807
+    .line 813
     :cond_2
     iget p3, p2, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;->nativeFailureKind:I
 
     if-eqz p3, :cond_3
 
-    .line 808
+    .line 814
     const-string p2, "rime_sync_status_paused"
 
     new-array p3, v1, [Ljava/lang/Object;
@@ -1802,42 +1870,69 @@
 
     return-object p1
 
-    .line 810
+    .line 816
     :cond_3
     iget-object p3, p2, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;->automatic:Lcom/google/android/inputmethod/pinyin/rimesync/RimeAutoSync$Settings;
 
     iget p3, p3, Lcom/google/android/inputmethod/pinyin/rimesync/RimeAutoSync$Settings;->lastError:I
 
-    if-eqz p3, :cond_5
+    const/16 v0, 0x14
 
-    .line 811
+    if-ne p3, v0, :cond_4
+
+    .line 817
     iget-object p2, p2, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;->automatic:Lcom/google/android/inputmethod/pinyin/rimesync/RimeAutoSync$Settings;
 
-    iget-boolean p2, p2, Lcom/google/android/inputmethod/pinyin/rimesync/RimeAutoSync$Settings;->enabled:Z
+    iget p2, p2, Lcom/google/android/inputmethod/pinyin/rimesync/RimeAutoSync$Settings;->lastError:I
 
-    if-eqz p2, :cond_4
+    invoke-static {p2}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat;->access$700(I)Ljava/lang/String;
 
-    .line 812
-    const-string p2, "rime_sync_status_auto_retry"
+    move-result-object p2
 
-    goto :goto_0
-
-    :cond_4
-    const-string p2, "rime_sync_status_auto_paused"
-
-    :goto_0
     new-array p3, v1, [Ljava/lang/Object;
 
-    .line 811
     invoke-static {p1, p2, p3}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat;->access$800(Landroid/content/Context;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
 
     move-result-object p1
 
     return-object p1
 
-    .line 814
+    .line 819
+    :cond_4
+    iget-object p3, p2, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;->automatic:Lcom/google/android/inputmethod/pinyin/rimesync/RimeAutoSync$Settings;
+
+    iget p3, p3, Lcom/google/android/inputmethod/pinyin/rimesync/RimeAutoSync$Settings;->lastError:I
+
+    if-eqz p3, :cond_6
+
+    .line 820
+    iget-object p2, p2, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;->automatic:Lcom/google/android/inputmethod/pinyin/rimesync/RimeAutoSync$Settings;
+
+    iget-boolean p2, p2, Lcom/google/android/inputmethod/pinyin/rimesync/RimeAutoSync$Settings;->enabled:Z
+
+    if-eqz p2, :cond_5
+
+    .line 821
+    const-string p2, "rime_sync_status_auto_retry"
+
+    goto :goto_0
+
     :cond_5
-    if-eqz p4, :cond_6
+    const-string p2, "rime_sync_status_auto_paused"
+
+    :goto_0
+    new-array p3, v1, [Ljava/lang/Object;
+
+    .line 820
+    invoke-static {p1, p2, p3}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat;->access$800(Landroid/content/Context;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
+
+    move-result-object p1
+
+    return-object p1
+
+    .line 823
+    :cond_6
+    if-eqz p4, :cond_7
 
     const-string p2, "rime_sync_status_unfinished"
 
@@ -1849,17 +1944,17 @@
 
     return-object p1
 
-    .line 815
-    :cond_6
+    .line 824
+    :cond_7
     iget-wide p3, p2, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;->lastSuccess:J
 
     const-wide/16 v2, 0x0
 
     cmp-long v0, p3, v2
 
-    if-lez v0, :cond_7
+    if-lez v0, :cond_8
 
-    .line 816
+    .line 825
     iget-wide p2, p2, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;->lastSuccess:J
 
     invoke-direct {p0, p1, p2, p3}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->lastSuccessText(Landroid/content/Context;J)Ljava/lang/String;
@@ -1868,8 +1963,8 @@
 
     return-object p1
 
-    .line 818
-    :cond_7
+    .line 827
+    :cond_8
     const-string p2, "rime_sync_status_not_run"
 
     new-array p3, v1, [Ljava/lang/Object;
@@ -1884,17 +1979,17 @@
 .method private synchronize()V
     .locals 2
 
-    .line 494
+    .line 496
     invoke-direct {p0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->context()Landroid/content/Context;
 
     move-result-object v0
 
-    .line 495
+    .line 497
     if-nez v0, :cond_0
 
     return-void
 
-    .line 496
+    .line 498
     :cond_0
     new-instance v1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller$6;
 
@@ -1902,7 +1997,7 @@
 
     invoke-static {v0, v1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat;->synchronizeAsync(Landroid/content/Context;Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Callback;)V
 
-    .line 522
+    .line 524
     return-void
 .end method
 
@@ -1911,29 +2006,29 @@
 .method applyState()V
     .locals 14
 
-    .line 736
+    .line 742
     invoke-direct {p0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->context()Landroid/content/Context;
 
     move-result-object v0
 
-    .line 737
+    .line 743
     iget-object v1, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->latest:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;
 
-    .line 738
+    .line 744
     if-eqz v0, :cond_16
 
     if-nez v1, :cond_0
 
     goto/16 :goto_b
 
-    .line 739
+    .line 745
     :cond_0
     iget-object v2, v1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;->automatic:Lcom/google/android/inputmethod/pinyin/rimesync/RimeAutoSync$Settings;
 
-    .line 740
+    .line 746
     iget-boolean v3, v1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;->operationInProgress:Z
 
-    .line 741
+    .line 747
     iget-object v4, v1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;->rootUri:Ljava/lang/String;
 
     invoke-virtual {v4}, Ljava/lang/String;->length()I
@@ -1948,7 +2043,7 @@
 
     iget-object v4, v1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;->deviceDirectory:Ljava/lang/String;
 
-    .line 742
+    .line 748
     invoke-virtual {v4}, Ljava/lang/String;->length()I
 
     move-result v4
@@ -1957,7 +2052,7 @@
 
     iget-object v4, v1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;->snapshotFile:Ljava/lang/String;
 
-    .line 743
+    .line 749
     invoke-virtual {v4}, Ljava/lang/String;->length()I
 
     move-result v4
@@ -1971,7 +2066,7 @@
     :cond_1
     const/4 v4, 0x0
 
-    .line 744
+    .line 750
     :goto_0
     iget v7, v1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;->phase:I
 
@@ -1984,18 +2079,18 @@
     :cond_2
     const/4 v7, 0x0
 
-    .line 746
+    .line 752
     :goto_1
     iget-object v8, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->statusPreference:Landroid/preference/Preference;
 
     if-eqz v8, :cond_4
 
-    .line 747
+    .line 753
     invoke-direct {p0, v0, v1, v4, v7}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->statusText(Landroid/content/Context;Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;ZZ)Ljava/lang/String;
 
     move-result-object v8
 
-    .line 748
+    .line 754
     iget-wide v9, v1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;->lastSuccess:J
 
     const-wide/16 v11, 0x0
@@ -2008,7 +2103,7 @@
 
     if-eqz v9, :cond_3
 
-    .line 749
+    .line 755
     new-instance v9, Ljava/lang/StringBuilder;
 
     invoke-direct {v9}, Ljava/lang/StringBuilder;-><init>()V
@@ -2027,7 +2122,7 @@
 
     iget v9, v9, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$BaselineCounts;->shared:I
 
-    .line 750
+    .line 756
     invoke-static {v9}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
 
     move-result-object v9
@@ -2048,7 +2143,7 @@
 
     aput-object v10, v11, v5
 
-    .line 749
+    .line 755
     const-string v9, "rime_sync_status_counts"
 
     invoke-static {v0, v9, v11}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat;->access$800(Landroid/content/Context;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
@@ -2063,18 +2158,18 @@
 
     move-result-object v8
 
-    .line 752
+    .line 758
     :cond_3
     iget-object v9, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->statusPreference:Landroid/preference/Preference;
 
     invoke-virtual {v9, v8}, Landroid/preference/Preference;->setSummary(Ljava/lang/CharSequence;)V
 
-    .line 753
+    .line 759
     iget-object v8, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->statusPreference:Landroid/preference/Preference;
 
     invoke-virtual {v8, v5}, Landroid/preference/Preference;->setEnabled(Z)V
 
-    .line 755
+    .line 761
     :cond_4
     iget-object v8, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->automaticPreference:Landroid/preference/TwoStatePreference;
 
@@ -2082,14 +2177,14 @@
 
     if-eqz v2, :cond_7
 
-    .line 756
+    .line 762
     iget-object v8, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->automaticPreference:Landroid/preference/TwoStatePreference;
 
     iget-boolean v9, v2, Lcom/google/android/inputmethod/pinyin/rimesync/RimeAutoSync$Settings;->enabled:Z
 
     invoke-virtual {v8, v9}, Landroid/preference/TwoStatePreference;->setChecked(Z)V
 
-    .line 757
+    .line 763
     iget-object v8, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->automaticPreference:Landroid/preference/TwoStatePreference;
 
     invoke-direct {p0, v0, v1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->automaticText(Landroid/content/Context;Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;)Ljava/lang/String;
@@ -2098,7 +2193,7 @@
 
     invoke-virtual {v8, v9}, Landroid/preference/TwoStatePreference;->setSummary(Ljava/lang/CharSequence;)V
 
-    .line 758
+    .line 764
     iget-object v8, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->automaticPreference:Landroid/preference/TwoStatePreference;
 
     iget-boolean v9, v2, Lcom/google/android/inputmethod/pinyin/rimesync/RimeAutoSync$Settings;->enabled:Z
@@ -2125,7 +2220,7 @@
     :goto_3
     invoke-virtual {v8, v9}, Landroid/preference/TwoStatePreference;->setEnabled(Z)V
 
-    .line 761
+    .line 767
     :cond_7
     iget-object v8, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->intervalPreference:Landroid/preference/ListPreference;
 
@@ -2133,17 +2228,17 @@
 
     if-eqz v2, :cond_a
 
-    .line 762
+    .line 768
     invoke-direct {p0, v0, v2}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->populateIntervalOptions(Landroid/content/Context;Lcom/google/android/inputmethod/pinyin/rimesync/RimeAutoSync$Settings;)V
 
-    .line 763
+    .line 769
     iget v8, v2, Lcom/google/android/inputmethod/pinyin/rimesync/RimeAutoSync$Settings;->intervalHours:I
 
     invoke-static {v8}, Ljava/lang/String;->valueOf(I)Ljava/lang/String;
 
     move-result-object v8
 
-    .line 764
+    .line 770
     iget-object v9, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->intervalPreference:Landroid/preference/ListPreference;
 
     invoke-virtual {v9}, Landroid/preference/ListPreference;->getValue()Ljava/lang/String;
@@ -2156,18 +2251,18 @@
 
     if-nez v9, :cond_8
 
-    .line 765
+    .line 771
     iput-boolean v5, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->applyingInterval:Z
 
-    .line 766
+    .line 772
     iget-object v9, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->intervalPreference:Landroid/preference/ListPreference;
 
     invoke-virtual {v9, v8}, Landroid/preference/ListPreference;->setValue(Ljava/lang/String;)V
 
-    .line 767
+    .line 773
     iput-boolean v6, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->applyingInterval:Z
 
-    .line 769
+    .line 775
     :cond_8
     iget-object v8, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->intervalPreference:Landroid/preference/ListPreference;
 
@@ -2179,7 +2274,7 @@
 
     invoke-virtual {v8, v9}, Landroid/preference/ListPreference;->setSummary(Ljava/lang/CharSequence;)V
 
-    .line 770
+    .line 776
     iget-object v8, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->intervalPreference:Landroid/preference/ListPreference;
 
     iget-boolean v2, v2, Lcom/google/android/inputmethod/pinyin/rimesync/RimeAutoSync$Settings;->enabled:Z
@@ -2198,13 +2293,13 @@
     :goto_4
     invoke-virtual {v8, v2}, Landroid/preference/ListPreference;->setEnabled(Z)V
 
-    .line 772
+    .line 778
     :cond_a
     iget-object v2, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->rootPreference:Landroid/preference/Preference;
 
     if-eqz v2, :cond_c
 
-    .line 773
+    .line 779
     iget-object v2, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->rootPreference:Landroid/preference/Preference;
 
     invoke-direct {p0, v0, v1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->rootText(Landroid/content/Context;Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;)Ljava/lang/String;
@@ -2213,7 +2308,7 @@
 
     invoke-virtual {v2, v8}, Landroid/preference/Preference;->setSummary(Ljava/lang/CharSequence;)V
 
-    .line 774
+    .line 780
     iget-object v2, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->rootPreference:Landroid/preference/Preference;
 
     if-nez v3, :cond_b
@@ -2230,13 +2325,13 @@
     :goto_5
     invoke-virtual {v2, v8}, Landroid/preference/Preference;->setEnabled(Z)V
 
-    .line 776
+    .line 782
     :cond_c
     iget-object v2, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->devicePreference:Landroid/preference/Preference;
 
     if-eqz v2, :cond_f
 
-    .line 777
+    .line 783
     iget-object v2, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->devicePreference:Landroid/preference/Preference;
 
     iget-object v8, v1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;->deviceDirectory:Ljava/lang/String;
@@ -2247,7 +2342,7 @@
 
     if-nez v8, :cond_d
 
-    .line 778
+    .line 784
     const-string v8, "rime_sync_device_unset"
 
     new-array v9, v6, [Ljava/lang/Object;
@@ -2261,11 +2356,11 @@
     :cond_d
     iget-object v0, v1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;->deviceDirectory:Ljava/lang/String;
 
-    .line 777
+    .line 783
     :goto_6
     invoke-virtual {v2, v0}, Landroid/preference/Preference;->setSummary(Ljava/lang/CharSequence;)V
 
-    .line 779
+    .line 785
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->devicePreference:Landroid/preference/Preference;
 
     if-nez v3, :cond_e
@@ -2282,20 +2377,20 @@
     :goto_7
     invoke-virtual {v0, v2}, Landroid/preference/Preference;->setEnabled(Z)V
 
-    .line 781
+    .line 787
     :cond_f
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->snapshotPreference:Landroid/preference/Preference;
 
     if-eqz v0, :cond_11
 
-    .line 782
+    .line 788
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->snapshotPreference:Landroid/preference/Preference;
 
     iget-object v2, v1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;->snapshotFile:Ljava/lang/String;
 
     invoke-virtual {v0, v2}, Landroid/preference/Preference;->setSummary(Ljava/lang/CharSequence;)V
 
-    .line 783
+    .line 789
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->snapshotPreference:Landroid/preference/Preference;
 
     if-nez v3, :cond_10
@@ -2312,13 +2407,13 @@
     :goto_8
     invoke-virtual {v0, v2}, Landroid/preference/Preference;->setEnabled(Z)V
 
-    .line 785
+    .line 791
     :cond_11
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->synchronizePreference:Landroid/preference/Preference;
 
     if-eqz v0, :cond_13
 
-    .line 786
+    .line 792
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->synchronizePreference:Landroid/preference/Preference;
 
     if-eqz v4, :cond_12
@@ -2339,13 +2434,13 @@
     :goto_9
     invoke-virtual {v0, v1}, Landroid/preference/Preference;->setEnabled(Z)V
 
-    .line 788
+    .line 794
     :cond_13
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->resetPreference:Landroid/preference/Preference;
 
     if-eqz v0, :cond_15
 
-    .line 789
+    .line 795
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->resetPreference:Landroid/preference/Preference;
 
     if-eqz v4, :cond_14
@@ -2362,11 +2457,11 @@
     :goto_a
     invoke-virtual {v0, v5}, Landroid/preference/Preference;->setEnabled(Z)V
 
-    .line 791
+    .line 797
     :cond_15
     return-void
 
-    .line 738
+    .line 744
     :cond_16
     :goto_b
     return-void
@@ -2375,7 +2470,7 @@
 .method bind()V
     .locals 2
 
-    .line 206
+    .line 208
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->fragment:Landroid/preference/PreferenceFragment;
 
     const-string v1, "rime_sync_current_status"
@@ -2386,7 +2481,7 @@
 
     iput-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->statusPreference:Landroid/preference/Preference;
 
-    .line 209
+    .line 211
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->fragment:Landroid/preference/PreferenceFragment;
 
     const-string v1, "rime_sync_auto_enabled"
@@ -2399,7 +2494,7 @@
 
     iput-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->automaticPreference:Landroid/preference/TwoStatePreference;
 
-    .line 210
+    .line 212
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->fragment:Landroid/preference/PreferenceFragment;
 
     const-string v1, "rime_sync_auto_interval_hours"
@@ -2412,7 +2507,7 @@
 
     iput-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->intervalPreference:Landroid/preference/ListPreference;
 
-    .line 211
+    .line 213
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->fragment:Landroid/preference/PreferenceFragment;
 
     const-string v1, "rime_sync_root"
@@ -2423,7 +2518,7 @@
 
     iput-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->rootPreference:Landroid/preference/Preference;
 
-    .line 212
+    .line 214
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->fragment:Landroid/preference/PreferenceFragment;
 
     const-string v1, "rime_sync_device"
@@ -2434,7 +2529,7 @@
 
     iput-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->devicePreference:Landroid/preference/Preference;
 
-    .line 213
+    .line 215
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->fragment:Landroid/preference/PreferenceFragment;
 
     const-string v1, "rime_sync_snapshot_file"
@@ -2445,7 +2540,7 @@
 
     iput-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->snapshotPreference:Landroid/preference/Preference;
 
-    .line 214
+    .line 216
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->fragment:Landroid/preference/PreferenceFragment;
 
     const-string v1, "rime_sync_now"
@@ -2456,7 +2551,7 @@
 
     iput-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->synchronizePreference:Landroid/preference/Preference;
 
-    .line 215
+    .line 217
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->fragment:Landroid/preference/PreferenceFragment;
 
     const-string v1, "rime_sync_reset"
@@ -2467,7 +2562,7 @@
 
     iput-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->resetPreference:Landroid/preference/Preference;
 
-    .line 217
+    .line 219
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->statusPreference:Landroid/preference/Preference;
 
     if-eqz v0, :cond_0
@@ -2476,7 +2571,7 @@
 
     invoke-virtual {v0, p0}, Landroid/preference/Preference;->setOnPreferenceClickListener(Landroid/preference/Preference$OnPreferenceClickListener;)V
 
-    .line 218
+    .line 220
     :cond_0
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->rootPreference:Landroid/preference/Preference;
 
@@ -2486,7 +2581,7 @@
 
     invoke-virtual {v0, p0}, Landroid/preference/Preference;->setOnPreferenceClickListener(Landroid/preference/Preference$OnPreferenceClickListener;)V
 
-    .line 219
+    .line 221
     :cond_1
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->devicePreference:Landroid/preference/Preference;
 
@@ -2496,7 +2591,7 @@
 
     invoke-virtual {v0, p0}, Landroid/preference/Preference;->setOnPreferenceClickListener(Landroid/preference/Preference$OnPreferenceClickListener;)V
 
-    .line 220
+    .line 222
     :cond_2
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->snapshotPreference:Landroid/preference/Preference;
 
@@ -2506,18 +2601,18 @@
 
     invoke-virtual {v0, p0}, Landroid/preference/Preference;->setOnPreferenceClickListener(Landroid/preference/Preference$OnPreferenceClickListener;)V
 
-    .line 221
+    .line 223
     :cond_3
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->synchronizePreference:Landroid/preference/Preference;
 
     if-eqz v0, :cond_4
 
-    .line 222
+    .line 224
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->synchronizePreference:Landroid/preference/Preference;
 
     invoke-virtual {v0, p0}, Landroid/preference/Preference;->setOnPreferenceClickListener(Landroid/preference/Preference$OnPreferenceClickListener;)V
 
-    .line 224
+    .line 226
     :cond_4
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->resetPreference:Landroid/preference/Preference;
 
@@ -2527,113 +2622,113 @@
 
     invoke-virtual {v0, p0}, Landroid/preference/Preference;->setOnPreferenceClickListener(Landroid/preference/Preference$OnPreferenceClickListener;)V
 
-    .line 227
+    .line 229
     :cond_5
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->automaticPreference:Landroid/preference/TwoStatePreference;
 
     if-eqz v0, :cond_6
 
-    .line 228
+    .line 230
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->automaticPreference:Landroid/preference/TwoStatePreference;
 
     invoke-virtual {v0, p0}, Landroid/preference/TwoStatePreference;->setOnPreferenceChangeListener(Landroid/preference/Preference$OnPreferenceChangeListener;)V
 
-    .line 230
+    .line 232
     :cond_6
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->intervalPreference:Landroid/preference/ListPreference;
 
     if-eqz v0, :cond_7
 
-    .line 231
+    .line 233
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->intervalPreference:Landroid/preference/ListPreference;
 
     invoke-virtual {v0, p0}, Landroid/preference/ListPreference;->setOnPreferenceChangeListener(Landroid/preference/Preference$OnPreferenceChangeListener;)V
 
-    .line 234
+    .line 236
     :cond_7
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat;->addStateListener(Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$StateListener;)V
 
-    .line 235
+    .line 237
     invoke-virtual {p0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->reload()V
 
-    .line 236
+    .line 238
     return-void
 .end method
 
 .method destroy()V
     .locals 1
 
-    .line 239
+    .line 241
     iget v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->statusGeneration:I
 
     add-int/lit8 v0, v0, 0x1
 
     iput v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->statusGeneration:I
 
-    .line 240
+    .line 242
     const/4 v0, 0x0
 
     iput-boolean v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->picking:Z
 
-    .line 241
+    .line 243
     iput-boolean v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->editing:Z
 
-    .line 242
+    .line 244
     iput-boolean v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->applyingInterval:Z
 
-    .line 243
+    .line 245
     const/4 v0, 0x0
 
     iput-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->populatedOptions:[I
 
-    .line 244
+    .line 246
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat;->removeStateListener(Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$StateListener;)V
 
-    .line 245
+    .line 247
     iput-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->fragment:Landroid/preference/PreferenceFragment;
 
-    .line 246
+    .line 248
     iput-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->statusPreference:Landroid/preference/Preference;
 
-    .line 247
+    .line 249
     iput-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->automaticPreference:Landroid/preference/TwoStatePreference;
 
-    .line 248
+    .line 250
     iput-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->intervalPreference:Landroid/preference/ListPreference;
 
-    .line 249
+    .line 251
     iput-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->rootPreference:Landroid/preference/Preference;
 
-    .line 250
+    .line 252
     iput-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->devicePreference:Landroid/preference/Preference;
 
-    .line 251
+    .line 253
     iput-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->snapshotPreference:Landroid/preference/Preference;
 
-    .line 252
+    .line 254
     iput-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->synchronizePreference:Landroid/preference/Preference;
 
-    .line 253
+    .line 255
     iput-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->resetPreference:Landroid/preference/Preference;
 
-    .line 254
+    .line 256
     iput-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->latest:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;
 
-    .line 255
+    .line 257
     return-void
 .end method
 
 .method public onChanged(Z)V
     .locals 0
 
-    .line 311
+    .line 313
     iget-object p1, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->fragment:Landroid/preference/PreferenceFragment;
 
     if-eqz p1, :cond_0
 
     invoke-virtual {p0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->reload()V
 
-    .line 312
+    .line 314
     :cond_0
     return-void
 .end method
@@ -2641,17 +2736,17 @@
 .method public onPreferenceChange(Landroid/preference/Preference;Ljava/lang/Object;)Z
     .locals 4
 
-    .line 280
+    .line 282
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->latest:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;
 
-    .line 281
+    .line 283
     const/4 v1, 0x0
 
     if-nez v0, :cond_0
 
     return v1
 
-    .line 282
+    .line 284
     :cond_0
     iget-object v2, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->automaticPreference:Landroid/preference/TwoStatePreference;
 
@@ -2659,7 +2754,7 @@
 
     if-ne p1, v2, :cond_3
 
-    .line 283
+    .line 285
     sget-object p1, Ljava/lang/Boolean;->TRUE:Ljava/lang/Boolean;
 
     invoke-virtual {p1, p2}, Ljava/lang/Boolean;->equals(Ljava/lang/Object;)Z
@@ -2668,23 +2763,23 @@
 
     if-nez p1, :cond_1
 
-    .line 284
+    .line 286
     iget-object p1, v0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;->automatic:Lcom/google/android/inputmethod/pinyin/rimesync/RimeAutoSync$Settings;
 
     iget p1, p1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeAutoSync$Settings;->intervalHours:I
 
     invoke-direct {p0, v1, p1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->configureAutomatic(ZI)V
 
-    .line 285
+    .line 287
     return v3
 
-    .line 287
+    .line 289
     :cond_1
     iget-boolean p1, v0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;->canEnableAutomatic:Z
 
     if-nez p1, :cond_2
 
-    .line 288
+    .line 290
     invoke-direct {p0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->context()Landroid/content/Context;
 
     move-result-object p1
@@ -2693,10 +2788,10 @@
 
     invoke-static {p1, p2}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat;->access$000(Landroid/content/Context;Ljava/lang/String;)V
 
-    .line 289
+    .line 291
     return v1
 
-    .line 292
+    .line 294
     :cond_2
     iget-object p1, v0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;->automatic:Lcom/google/android/inputmethod/pinyin/rimesync/RimeAutoSync$Settings;
 
@@ -2704,23 +2799,23 @@
 
     invoke-direct {p0, p1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->showAutomaticConsentDialog(I)V
 
-    .line 293
+    .line 295
     return v1
 
-    .line 295
+    .line 297
     :cond_3
     iget-object v2, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->intervalPreference:Landroid/preference/ListPreference;
 
     if-ne p1, v2, :cond_6
 
-    .line 296
+    .line 298
     iget-boolean p1, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->applyingInterval:Z
 
     if-eqz p1, :cond_4
 
     return v3
 
-    .line 299
+    .line 301
     :cond_4
     :try_start_0
     invoke-static {p2}, Ljava/lang/String;->valueOf(Ljava/lang/Object;)Ljava/lang/String;
@@ -2733,10 +2828,10 @@
     :try_end_0
     .catch Ljava/lang/NumberFormatException; {:try_start_0 .. :try_end_0} :catch_0
 
-    .line 302
+    .line 304
     nop
 
-    .line 303
+    .line 305
     iget-object p2, v0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;->automatic:Lcom/google/android/inputmethod/pinyin/rimesync/RimeAutoSync$Settings;
 
     iget p2, p2, Lcom/google/android/inputmethod/pinyin/rimesync/RimeAutoSync$Settings;->intervalHours:I
@@ -2745,7 +2840,7 @@
 
     return v3
 
-    .line 304
+    .line 306
     :cond_5
     iget-object p2, v0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;->automatic:Lcom/google/android/inputmethod/pinyin/rimesync/RimeAutoSync$Settings;
 
@@ -2753,17 +2848,17 @@
 
     invoke-direct {p0, p2, p1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->configureAutomatic(ZI)V
 
-    .line 305
+    .line 307
     return v3
 
-    .line 300
+    .line 302
     :catch_0
     move-exception p1
 
-    .line 301
+    .line 303
     return v1
 
-    .line 307
+    .line 309
     :cond_6
     return v3
 .end method
@@ -2771,74 +2866,74 @@
 .method public onPreferenceClick(Landroid/preference/Preference;)Z
     .locals 2
 
-    .line 263
+    .line 265
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->statusPreference:Landroid/preference/Preference;
 
     const/4 v1, 0x1
 
     if-ne p1, v0, :cond_0
 
-    .line 264
+    .line 266
     invoke-virtual {p0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->reload()V
 
     goto :goto_0
 
-    .line 265
+    .line 267
     :cond_0
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->rootPreference:Landroid/preference/Preference;
 
     if-ne p1, v0, :cond_1
 
-    .line 266
+    .line 268
     invoke-direct {p0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->openTreePicker()V
 
     goto :goto_0
 
-    .line 267
+    .line 269
     :cond_1
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->devicePreference:Landroid/preference/Preference;
 
     if-ne p1, v0, :cond_2
 
-    .line 268
+    .line 270
     invoke-direct {p0, v1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->showEditDialog(Z)V
 
     goto :goto_0
 
-    .line 269
+    .line 271
     :cond_2
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->snapshotPreference:Landroid/preference/Preference;
 
     if-ne p1, v0, :cond_3
 
-    .line 270
+    .line 272
     const/4 p1, 0x0
 
     invoke-direct {p0, p1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->showEditDialog(Z)V
 
     goto :goto_0
 
-    .line 271
+    .line 273
     :cond_3
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->synchronizePreference:Landroid/preference/Preference;
 
     if-ne p1, v0, :cond_4
 
-    .line 272
+    .line 274
     invoke-direct {p0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->requestSynchronization()V
 
     goto :goto_0
 
-    .line 273
+    .line 275
     :cond_4
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->resetPreference:Landroid/preference/Preference;
 
     if-ne p1, v0, :cond_5
 
-    .line 274
+    .line 276
     invoke-direct {p0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->showResetDialog()V
 
-    .line 276
+    .line 278
     :cond_5
     :goto_0
     return v1
@@ -2847,17 +2942,17 @@
 .method onTreeResult(ILandroid/content/Intent;)V
     .locals 4
 
-    .line 361
+    .line 363
     const/4 v0, 0x0
 
     iput-boolean v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->picking:Z
 
-    .line 362
+    .line 364
     invoke-direct {p0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->context()Landroid/content/Context;
 
     move-result-object v0
 
-    .line 363
+    .line 365
     if-eqz v0, :cond_5
 
     iget-object v1, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->fragment:Landroid/preference/PreferenceFragment;
@@ -2866,7 +2961,7 @@
 
     goto :goto_2
 
-    .line 364
+    .line 366
     :cond_0
     const/4 v1, -0x1
 
@@ -2882,13 +2977,13 @@
 
     goto :goto_1
 
-    .line 368
+    .line 370
     :cond_1
     invoke-virtual {p2}, Landroid/content/Intent;->getData()Landroid/net/Uri;
 
     move-result-object p1
 
-    .line 369
+    .line 371
     invoke-virtual {p2}, Landroid/content/Intent;->getFlags()I
 
     move-result p2
@@ -2897,21 +2992,21 @@
 
     and-int/2addr p2, v1
 
-    .line 371
+    .line 373
     const-string v2, "rime_sync_error_location"
 
     if-eq p2, v1, :cond_2
 
-    .line 373
+    .line 375
     invoke-static {v0, v2}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat;->access$000(Landroid/content/Context;Ljava/lang/String;)V
 
-    .line 374
+    .line 376
     invoke-virtual {p0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->reload()V
 
-    .line 375
+    .line 377
     return-void
 
-    .line 378
+    .line 380
     :cond_2
     :try_start_0
     invoke-virtual {v0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
@@ -2922,10 +3017,10 @@
     :try_end_0
     .catch Ljava/lang/RuntimeException; {:try_start_0 .. :try_end_0} :catch_0
 
-    .line 383
+    .line 385
     nop
 
-    .line 384
+    .line 386
     iget-object p2, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->latest:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;
 
     if-nez p2, :cond_3
@@ -2939,49 +3034,49 @@
 
     iget-object p2, p2, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;->rootUri:Ljava/lang/String;
 
-    .line 385
+    .line 387
     :goto_0
     invoke-virtual {p1}, Landroid/net/Uri;->toString()Ljava/lang/String;
 
     move-result-object v1
 
-    .line 386
+    .line 388
     invoke-static {v0, p1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat;->access$400(Landroid/content/Context;Landroid/net/Uri;)Ljava/lang/String;
 
     move-result-object v2
 
-    .line 387
+    .line 389
     new-instance v3, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller$2;
 
     invoke-direct {v3, p0, p2, v1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller$2;-><init>(Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;Ljava/lang/String;Ljava/lang/String;)V
 
     invoke-static {v0, p1, v2, v3}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat;->acceptRootAsync(Landroid/content/Context;Landroid/net/Uri;Ljava/lang/String;Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Callback;)V
 
-    .line 403
+    .line 405
     return-void
 
-    .line 379
+    .line 381
     :catch_0
     move-exception p1
 
-    .line 380
+    .line 382
     invoke-static {v0, v2}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat;->access$000(Landroid/content/Context;Ljava/lang/String;)V
 
-    .line 381
+    .line 383
     invoke-virtual {p0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->reload()V
 
-    .line 382
+    .line 384
     return-void
 
-    .line 365
+    .line 367
     :cond_4
     :goto_1
     invoke-virtual {p0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->reload()V
 
-    .line 366
+    .line 368
     return-void
 
-    .line 363
+    .line 365
     :cond_5
     :goto_2
     return-void
@@ -2990,17 +3085,17 @@
 .method reload()V
     .locals 3
 
-    .line 315
+    .line 317
     invoke-direct {p0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->context()Landroid/content/Context;
 
     move-result-object v0
 
-    .line 316
+    .line 318
     if-nez v0, :cond_0
 
     return-void
 
-    .line 317
+    .line 319
     :cond_0
     iget v1, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->statusGeneration:I
 
@@ -3008,13 +3103,13 @@
 
     iput v1, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;->statusGeneration:I
 
-    .line 318
+    .line 320
     new-instance v2, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller$1;
 
     invoke-direct {v2, p0, v1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller$1;-><init>(Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncLegacySettingsCompat$Controller;I)V
 
     invoke-static {v0, v2}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat;->readAsync(Landroid/content/Context;Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Callback;)V
 
-    .line 325
+    .line 327
     return-void
 .end method

@@ -154,6 +154,18 @@ public final class RimeSyncSessionPlan {
         return committedPresent >= SNAPSHOT_TRUST_FLOOR && observed < committedPresent / 2;
     }
 
+    public String reviewToken(String event) {
+        return reviewToken(event, rimeDeletionCount, confirmationToken);
+    }
+
+    public static String reviewToken(String event, int rimeDeletes, String token) {
+        return event.isEmpty() || rimeDeletes == 0 ? token : "compact:" + event + ":" + token;
+    }
+
+    public static boolean automaticAllowed(String token) {
+        return !token.startsWith("compact:");
+    }
+
     public boolean requiresDeletionConfirmation() {
         return googleDeletionCount > 0 || rimeDeletionCount > 0;
     }

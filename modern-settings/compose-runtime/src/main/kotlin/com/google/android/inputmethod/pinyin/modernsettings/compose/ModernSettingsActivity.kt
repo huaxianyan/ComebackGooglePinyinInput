@@ -737,7 +737,8 @@ class ModernSettingsActivity : ComponentActivity() {
         if (enabled) setRimeBusy()
         else rimeSync.settings.automatic?.let { auto ->
             rimeSync = rimeSync.copy(settings = rimeSync.settings.copy(
-                automatic = auto.copy(enabled = false, intervalHours = hours, lastError = 0),
+                automatic = auto.copy(enabled = false, intervalHours = hours, lastError = 0,
+                    compactionReviewRequired = false),
             ))
         }
         rimeRepository.configureAutomatic(enabled, hours) { response ->
@@ -858,6 +859,9 @@ class ModernSettingsActivity : ComponentActivity() {
             )
             RimeSyncError.DeletionConfirmationRequired -> getString(
                 R.string.modern_settings_rime_sync_error_confirmation,
+            )
+            RimeSyncError.CompactionReview -> getString(
+                R.string.modern_settings_rime_sync_error_compaction_review,
             )
             RimeSyncError.CapacityExceeded -> getString(
                 R.string.modern_settings_rime_sync_error_capacity,

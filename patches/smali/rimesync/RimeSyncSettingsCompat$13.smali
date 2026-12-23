@@ -34,7 +34,7 @@
         }
     .end annotation
 
-    .line 357
+    .line 364
     iput-object p1, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$13;->val$operation:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Operation;
 
     iput-object p2, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$13;->val$context:Landroid/content/Context;
@@ -51,7 +51,7 @@
 .method public run()V
     .locals 5
 
-    .line 361
+    .line 368
     const/4 v0, 0x7
 
     const/16 v1, 0x11
@@ -67,6 +67,7 @@
 
     move-result-object v0
     :try_end_0
+    .catch Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator$CompactionReviewException; {:try_start_0 .. :try_end_0} :catch_d
     .catch Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator$CompatibilityConsentException; {:try_start_0 .. :try_end_0} :catch_c
     .catch Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator$PreviewStageException; {:try_start_0 .. :try_end_0} :catch_b
     .catch Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator$DeletionConfirmationException; {:try_start_0 .. :try_end_0} :catch_a
@@ -84,11 +85,11 @@
 
     goto/16 :goto_1
 
-    .line 391
+    .line 400
     :catchall_0
     move-exception v1
 
-    .line 392
+    .line 401
     iget-object v1, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$13;->val$context:Landroid/content/Context;
 
     invoke-static {v1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat;->read(Landroid/content/Context;)Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;
@@ -101,11 +102,11 @@
 
     goto/16 :goto_2
 
-    .line 389
+    .line 398
     :catch_0
     move-exception v1
 
-    .line 390
+    .line 399
     iget-object v1, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$13;->val$context:Landroid/content/Context;
 
     invoke-static {v1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat;->read(Landroid/content/Context;)Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;
@@ -118,18 +119,18 @@
 
     goto/16 :goto_1
 
-    .line 385
+    .line 394
     :catch_1
     move-exception v0
 
-    .line 386
+    .line 395
     iget-object v2, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$13;->val$context:Landroid/content/Context;
 
     invoke-static {v2}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat;->read(Landroid/content/Context;)Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;
 
     move-result-object v2
 
-    .line 387
+    .line 396
     invoke-virtual {v0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$LocationException;->getCause()Ljava/lang/Throwable;
 
     move-result-object v0
@@ -138,13 +139,13 @@
 
     if-eqz v0, :cond_0
 
-    .line 388
+    .line 397
     goto :goto_0
 
     :cond_0
     const/4 v1, 0x2
 
-    .line 386
+    .line 395
     :goto_0
     invoke-static {v2, v1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Result;->error(Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;I)Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Result;
 
@@ -152,11 +153,11 @@
 
     goto/16 :goto_1
 
-    .line 383
+    .line 392
     :catch_2
     move-exception v0
 
-    .line 384
+    .line 393
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$13;->val$context:Landroid/content/Context;
 
     invoke-static {v0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat;->read(Landroid/content/Context;)Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;
@@ -171,11 +172,11 @@
 
     goto/16 :goto_1
 
-    .line 381
+    .line 390
     :catch_3
     move-exception v0
 
-    .line 382
+    .line 391
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$13;->val$context:Landroid/content/Context;
 
     invoke-static {v0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat;->read(Landroid/content/Context;)Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;
@@ -190,11 +191,11 @@
 
     goto/16 :goto_1
 
-    .line 379
+    .line 388
     :catch_4
     move-exception v0
 
-    .line 380
+    .line 389
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$13;->val$context:Landroid/content/Context;
 
     invoke-static {v0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat;->read(Landroid/content/Context;)Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;
@@ -205,13 +206,13 @@
 
     move-result-object v0
 
-    goto :goto_1
+    goto/16 :goto_1
 
-    .line 377
+    .line 386
     :catch_5
     move-exception v0
 
-    .line 378
+    .line 387
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$13;->val$context:Landroid/content/Context;
 
     invoke-static {v0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat;->read(Landroid/content/Context;)Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;
@@ -224,11 +225,11 @@
 
     goto :goto_1
 
-    .line 375
+    .line 384
     :catch_6
     move-exception v0
 
-    .line 376
+    .line 385
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$13;->val$context:Landroid/content/Context;
 
     invoke-static {v0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat;->read(Landroid/content/Context;)Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;
@@ -241,11 +242,11 @@
 
     goto :goto_1
 
-    .line 373
+    .line 382
     :catch_7
     move-exception v0
 
-    .line 374
+    .line 383
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$13;->val$context:Landroid/content/Context;
 
     invoke-static {v0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat;->read(Landroid/content/Context;)Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;
@@ -258,11 +259,11 @@
 
     goto :goto_1
 
-    .line 371
+    .line 380
     :catch_8
     move-exception v0
 
-    .line 372
+    .line 381
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$13;->val$context:Landroid/content/Context;
 
     invoke-static {v0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat;->read(Landroid/content/Context;)Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;
@@ -277,11 +278,11 @@
 
     goto :goto_1
 
-    .line 369
+    .line 378
     :catch_9
     move-exception v0
 
-    .line 370
+    .line 379
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$13;->val$context:Landroid/content/Context;
 
     invoke-static {v0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat;->read(Landroid/content/Context;)Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;
@@ -296,11 +297,11 @@
 
     goto :goto_1
 
-    .line 366
+    .line 375
     :catch_a
     move-exception v0
 
-    .line 367
+    .line 376
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$13;->val$context:Landroid/content/Context;
 
     invoke-static {v0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat;->read(Landroid/content/Context;)Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;
@@ -315,11 +316,11 @@
 
     goto :goto_1
 
-    .line 364
+    .line 373
     :catch_b
     move-exception v0
 
-    .line 365
+    .line 374
     iget-object v1, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$13;->val$context:Landroid/content/Context;
 
     invoke-static {v1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat;->read(Landroid/content/Context;)Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;
@@ -338,11 +339,11 @@
 
     goto :goto_1
 
-    .line 362
+    .line 371
     :catch_c
     move-exception v0
 
-    .line 363
+    .line 372
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$13;->val$context:Landroid/content/Context;
 
     invoke-static {v0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat;->read(Landroid/content/Context;)Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;
@@ -355,11 +356,30 @@
 
     move-result-object v0
 
-    .line 393
+    goto :goto_1
+
+    .line 369
+    :catch_d
+    move-exception v0
+
+    .line 370
+    iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$13;->val$context:Landroid/content/Context;
+
+    invoke-static {v0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat;->read(Landroid/content/Context;)Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;
+
+    move-result-object v0
+
+    const/16 v1, 0x14
+
+    invoke-static {v0, v1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Result;->error(Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;I)Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Result;
+
+    move-result-object v0
+
+    .line 402
     :goto_1
     nop
 
-    .line 394
+    .line 403
     :goto_2
     iget-object v1, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$13;->val$operation:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Operation;
 
@@ -375,13 +395,13 @@
 
     if-eqz v1, :cond_2
 
-    .line 395
+    .line 404
     :cond_1
     iget-object v1, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$13;->val$context:Landroid/content/Context;
 
     invoke-static {v1, v0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeAutoSync;->recordResult(Landroid/content/Context;Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Result;)V
 
-    .line 397
+    .line 406
     :cond_2
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat;->access$100()Ljava/util/concurrent/atomic/AtomicBoolean;
 
@@ -391,10 +411,10 @@
 
     invoke-virtual {v1, v2}, Ljava/util/concurrent/atomic/AtomicBoolean;->set(Z)V
 
-    .line 398
+    .line 407
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat;->notifyStateChanged()V
 
-    .line 399
+    .line 408
     iget-object v1, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$13;->val$callback:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Callback;
 
     iget-object v2, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$13;->val$context:Landroid/content/Context;
@@ -409,6 +429,6 @@
 
     invoke-static {v1, v0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat;->access$200(Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Callback;Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Result;)V
 
-    .line 400
+    .line 409
     return-void
 .end method

@@ -89,6 +89,7 @@ final class DictionaryFileSnapshot {
             byte[] newest = load(existing.get(0));
             if (newest != null && java.util.Arrays.equals(newest, data)) return true;
         }
+        if (DictionarySafetyGuard.paused(context, kind)) return false;
         File target = new File(directory, PREFIX + data.length + "-"
                 + System.currentTimeMillis() + SUFFIX);
         FileOutputStream out = null;
@@ -137,7 +138,7 @@ final class DictionaryFileSnapshot {
             out.getFD().sync();
             out.close();
             out = null;
-            return staging.renameTo(target);
+            return !DictionarySafetyGuard.paused(context, kind) && staging.renameTo(target);
         } catch (IOException unwritable) {
             return false;
         } finally {
@@ -186,6 +187,7 @@ final class DictionaryFileSnapshot {
     private void prune() {
         List<File> snapshots = snapshots();
         for (int index = KEEP; index < snapshots.size(); index++) {
+            if (DictionarySafetyGuard.paused(context, kind)) return;
             snapshots.get(index).delete();
         }
     }

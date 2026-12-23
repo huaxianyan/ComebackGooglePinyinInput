@@ -185,6 +185,7 @@ public final class DictionarySafetyGuard {
         for (final DictionarySafetyKind kind : DictionarySafetyKind.values()) {
             final DictionarySafetyStore store = new DictionarySafetyStore(app, kind);
             sampleSave(app, store, kind, now);
+            if (paused(app, kind)) continue;
             if (now - store.preferences().getLong(
                     DictionarySafetyStore.KEY_LAST_CHECK, 0L) < CHECK_INTERVAL_MS) {
                 continue;
@@ -235,9 +236,14 @@ public final class DictionarySafetyGuard {
         }
     }
 
+    static boolean paused(Context context, DictionarySafetyKind kind) {
+        if (kind != DictionarySafetyKind.CHINESE) return false;
+        return DictionarySafetyPolicy.pauseSafety(kind, DictionaryCompactionGuard.isPending(context));
+    }
+
     private static void runOnce(Context context, DictionarySafetyStore store,
             DictionarySafetyKind kind) {
-        if (protectFile(context, store, kind)) {
+        if (paused(context, kind) || protectFile(context, store, kind)) {
             // The engine still holds the file that was on disk before the repair, so whatever it
             // reports now describes the old dictionary. Leave every baseline alone and let the
             // repair note stand instead of overwriting it with a stale count.
@@ -255,6 +261,7 @@ public final class DictionarySafetyGuard {
             return;
         }
         int readable = readableCount(context, factory);
+        if (paused(context, kind)) return;
         if (readable < 0) {
             record(store, "暂时读不出条目数，本次跳过");
             return;
@@ -274,6 +281,7 @@ public final class DictionarySafetyGuard {
         markCollapse(store, "count-collapsed " + readable + "/" + known);
         Boolean stillOnDisk = entriesCouldStillBeOnDisk(
                 context, kind, preferences, readable, known);
+        if (paused(context, kind)) return;
         if (stillOnDisk == null) {
             // Nothing recorded to compare against yet. Learn the current file size and leave the
             // dictionary alone this round rather than guessing in either direction.
@@ -337,6 +345,7 @@ public final class DictionarySafetyGuard {
             record(store, "词库文件读取失败，已跳过本次检查");
             return false;
         }
+        if (paused(context, kind)) return true;
         long size = current == null ? 0L : current.length;
         long high = preferences.getLong(DictionarySafetyStore.KEY_FILE_HIGH_WATER, 0L);
 
@@ -351,6 +360,7 @@ public final class DictionarySafetyGuard {
         }
         markCollapse(store, "file-collapsed " + size + "/" + high);
         byte[] recovered = files.newestAtLeast(high / 2L);
+        if (paused(context, kind)) return true;
         if (recovered != null && files.restore(recovered)) {
             record(store, "词库文件从 " + size + " 字节恢复到 " + recovered.length + " 字节，"
                     + "重启输入法后生效");
@@ -418,6 +428,7 @@ public final class DictionarySafetyGuard {
     private static void capture(Context context, DictionarySafetyStore store,
             DictionarySafetyKind kind, Object factory,
             int readable, int known) {
+        if (paused(context, kind)) return;
         // Every kind records its file size, which is what looksCollapsed needs before anything
         // can be compared; only the Chinese dictionary also stores an entry snapshot.
         store.preferences().edit()
@@ -437,7 +448,7 @@ public final class DictionarySafetyGuard {
                 == DictionarySafetyStore.fingerprint(snapshot)) {
             return;
         }
-        store.write(snapshot);
+        if (!paused(context, kind)) store.write(snapshot);
     }
 
     /** Puts back entries the readable view lost. Never deletes anything. */
@@ -458,6 +469,7 @@ public final class DictionarySafetyGuard {
         }
         Object lock = saveLock();
         synchronized (lock == null ? REPAIR_LOCK : lock) {
+            if (paused(context, kind)) return;
             try {
                 GoogleNativeDictionaryBridge.recover(
                         context, (AbstractHmmEngineFactory) factory, changes);

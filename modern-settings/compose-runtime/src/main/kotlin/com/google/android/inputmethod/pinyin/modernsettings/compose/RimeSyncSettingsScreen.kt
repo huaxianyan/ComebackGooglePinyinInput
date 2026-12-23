@@ -29,6 +29,9 @@ internal fun rimeStatusText(settings: RimeSyncSettingsSnapshot): String = when {
     !settings.configurationComplete -> stringResource(R.string.modern_settings_rime_health_unconfigured)
     !settings.locationAccessible -> stringResource(R.string.modern_settings_rime_health_location)
     settings.nativeFailureKind != NativeFailureKind.None -> stringResource(R.string.modern_settings_rime_health_paused)
+    settings.automatic?.compactionReviewRequired == true -> stringResource(
+        R.string.modern_settings_rime_sync_error_compaction_review,
+    )
     settings.automatic?.lastError != null && settings.automatic.lastError != 0 -> stringResource(
         if (settings.automatic.enabled) R.string.modern_settings_rime_auto_retry
         else R.string.modern_settings_rime_auto_paused,
@@ -93,6 +96,9 @@ internal fun LazyListScope.rimeSyncSettingsItems(
                 title = stringResource(R.string.modern_settings_rime_auto_title),
                 supporting = when {
                     settings.operationInProgress -> stringResource(R.string.modern_settings_rime_sync_in_progress)
+                    auto.compactionReviewRequired -> stringResource(
+                        R.string.modern_settings_rime_sync_error_compaction_review,
+                    )
                     auto.lastError != 0 && !auto.enabled -> stringResource(R.string.modern_settings_rime_auto_paused)
                     auto.lastError != 0 -> stringResource(R.string.modern_settings_rime_auto_retry)
                     !ready -> stringResource(R.string.modern_settings_rime_auto_prerequisite)
@@ -280,14 +286,18 @@ internal fun RimeSyncDialogs(state: RimeSyncUiState, actions: RimeSyncActions) {
             onDismissRequest = actions.onDismissPreview,
             title = { Text(stringResource(R.string.modern_settings_rime_sync_preview_title)) },
             text = {
-                Text(stringResource(
+                val warning = if (preview.confirmationToken.startsWith("compact:")) {
+                    stringResource(R.string.modern_settings_rime_sync_compaction_warning) + "\n\n"
+                } else ""
+                val message = stringResource(
                     R.string.modern_settings_rime_sync_preview_message,
                     preview.googleAdditionCount,
                     preview.googleDeletionCount,
                     preview.rimeAdditionCount,
                     preview.rimeDeletionCount,
                     preview.rimeResurrectionCount,
-                ))
+                )
+                Text(warning + message, modifier = Modifier.verticalScroll(rememberScrollState()))
             },
             confirmButton = {
                 TextButton(onClick = {

@@ -29,6 +29,8 @@
     <string name="rime_sync_keep_rejected_action">同意并同步</string>
     <string name="rime_sync_preview_title">同步这些变更？</string>
     <string name="rime_sync_preview_message">加入 Google 拼音：%1$d\n从 Google 拼音删除：%2$d\n加入 Rime：%3$d\n从 Rime 删除：%4$d\n在 Rime 中恢复：%5$d</string>
+    <string name="rime_sync_compaction_warning">Google 拼音压缩词典时可能移除了部分词条。继续同步将从 Rime 删除这些词条。点击「取消」将不执行本次同步。</string>
+    <string name="rime_sync_error_compaction_review">词典压缩后，自动同步已暂停。请点击「立即同步」核对将从 Rime 删除的词条数量</string>
     <string name="rime_sync_confirm">同步</string>
     <string name="rime_sync_confirm_deletions">同步并删除</string>
     <string name="rime_sync_success">词典同步已完成</string>

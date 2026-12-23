@@ -29,6 +29,8 @@
     <string name="rime_sync_keep_rejected_action">Agree and synchronize</string>
     <string name="rime_sync_preview_title">Synchronize these changes?</string>
     <string name="rime_sync_preview_message">Add to Google Pinyin: %1$d\nDelete from Google Pinyin: %2$d\nAdd to Rime: %3$d\nDelete from Rime: %4$d\nRestore in Rime: %5$d</string>
+    <string name="rime_sync_compaction_warning">Google Pinyin may have removed entries while compacting its dictionary. Continuing will delete those entries from Rime. Cancel to skip this sync.</string>
+    <string name="rime_sync_error_compaction_review">Automatic sync paused after dictionary compaction. Tap Synchronize now to review deletions from Rime.</string>
     <string name="rime_sync_confirm">Synchronize</string>
     <string name="rime_sync_confirm_deletions">Synchronize and delete</string>
     <string name="rime_sync_success">Dictionary synchronization completed</string>

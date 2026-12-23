@@ -16,14 +16,14 @@
 .method public static acceptsSnapshot(II)Z
     .locals 1
 
-    .line 60
+    .line 68
     if-gtz p0, :cond_0
 
     const/4 p0, 0x0
 
     return p0
 
-    .line 61
+    .line 69
     :cond_0
     const/4 v0, 0x1
 
@@ -31,7 +31,7 @@
 
     return v0
 
-    .line 62
+    .line 70
     :cond_1
     invoke-static {p0, p1}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyPolicy;->isCollapsed(II)Z
 
@@ -45,7 +45,7 @@
 .method public static canRepairWith(II)Z
     .locals 0
 
-    .line 67
+    .line 75
     invoke-static {p0, p1}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyPolicy;->acceptsSnapshot(II)Z
 
     move-result p0
@@ -56,20 +56,20 @@
 .method public static isCollapsed(II)Z
     .locals 5
 
-    .line 48
+    .line 56
     const/4 v0, 0x0
 
     if-gez p0, :cond_0
 
     return v0
 
-    .line 49
+    .line 57
     :cond_0
     if-gtz p1, :cond_1
 
     return v0
 
-    .line 50
+    .line 58
     :cond_1
     int-to-long v1, p0
 
@@ -92,7 +92,7 @@
 .method public static isFileCollapsed(JJ)Z
     .locals 3
 
-    .line 24
+    .line 32
     const-wide/16 v0, 0x0
 
     cmp-long v2, p2, v0
@@ -118,10 +118,37 @@
     return p0
 .end method
 
+.method public static keepBackupWindow(IIZ)Z
+    .locals 0
+
+    .line 22
+    if-nez p2, :cond_1
+
+    invoke-static {p0, p1}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyPolicy;->isCollapsed(II)Z
+
+    move-result p0
+
+    if-eqz p0, :cond_0
+
+    goto :goto_0
+
+    :cond_0
+    const/4 p0, 0x0
+
+    goto :goto_1
+
+    :cond_1
+    :goto_0
+    const/4 p0, 0x1
+
+    :goto_1
+    return p0
+.end method
+
 .method public static nextKnownCount(II)I
     .locals 1
 
-    .line 55
+    .line 63
     const/4 v0, 0x0
 
     invoke-static {p1, v0}, Ljava/lang/Math;->max(II)I
@@ -135,10 +162,31 @@
     return p0
 .end method
 
+.method public static pauseSafety(Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyKind;Z)Z
+    .locals 1
+
+    .line 18
+    sget-object v0, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyKind;->CHINESE:Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyKind;
+
+    if-ne p0, v0, :cond_0
+
+    if-eqz p1, :cond_0
+
+    const/4 p0, 0x1
+
+    goto :goto_0
+
+    :cond_0
+    const/4 p0, 0x0
+
+    :goto_0
+    return p0
+.end method
+
 .method public static wordsLikelyStillOnDisk(JJII)Ljava/lang/Boolean;
     .locals 4
 
-    .line 36
+    .line 44
     const/4 v0, 0x0
 
     const-wide/16 v1, 0x0
@@ -153,22 +201,22 @@
 
     goto :goto_1
 
-    .line 37
+    .line 45
     :cond_0
     if-gtz p4, :cond_1
 
-    .line 40
+    .line 48
     sget-object p0, Ljava/lang/Boolean;->TRUE:Ljava/lang/Boolean;
 
     return-object p0
 
-    .line 42
+    .line 50
     :cond_1
     if-gtz p5, :cond_2
 
     return-object v0
 
-    .line 43
+    .line 51
     :cond_2
     int-to-long v0, p4
 
@@ -178,7 +226,7 @@
 
     div-long/2addr p0, p4
 
-    .line 44
+    .line 52
     const-wide/16 p4, 0x2
 
     mul-long p0, p0, p4
@@ -201,7 +249,7 @@
 
     return-object p0
 
-    .line 36
+    .line 44
     :cond_4
     :goto_1
     return-object v0

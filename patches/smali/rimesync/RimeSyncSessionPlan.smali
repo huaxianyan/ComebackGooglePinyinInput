@@ -109,6 +109,21 @@
     return-void
 .end method
 
+.method public static automaticAllowed(Ljava/lang/String;)Z
+    .locals 1
+
+    .line 166
+    const-string v0, "compact:"
+
+    invoke-virtual {p0, v0}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
+
+    move-result p0
+
+    xor-int/lit8 p0, p0, 0x1
+
+    return p0
+.end method
+
 .method public static build(Ljava/util/Map;Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Snapshot;Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSessionPlan$BaselineLookup;)Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSessionPlan;
     .locals 1
     .annotation system Ldalvik/annotation/Signature;
@@ -804,19 +819,19 @@
 .method private static checkedMagnitude(I)I
     .locals 1
 
-    .line 185
+    .line 197
     const/high16 v0, -0x80000000
 
     if-eq p0, v0, :cond_0
 
-    .line 188
+    .line 200
     invoke-static {p0}, Ljava/lang/Math;->abs(I)I
 
     move-result p0
 
     return p0
 
-    .line 186
+    .line 198
     :cond_0
     new-instance p0, Ljava/lang/IllegalArgumentException;
 
@@ -830,7 +845,7 @@
 .method private static hex([B)Ljava/lang/String;
     .locals 6
 
-    .line 220
+    .line 232
     new-instance v0, Ljava/lang/StringBuilder;
 
     array-length v1, p0
@@ -839,7 +854,7 @@
 
     invoke-direct {v0, v1}, Ljava/lang/StringBuilder;-><init>(I)V
 
-    .line 221
+    .line 233
     array-length v1, p0
 
     const/4 v2, 0x0
@@ -875,7 +890,7 @@
 
     goto :goto_0
 
-    .line 222
+    .line 234
     :cond_0
     invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
@@ -918,10 +933,58 @@
     return v0
 .end method
 
+.method public static reviewToken(Ljava/lang/String;ILjava/lang/String;)Ljava/lang/String;
+    .locals 1
+
+    .line 162
+    invoke-virtual {p0}, Ljava/lang/String;->isEmpty()Z
+
+    move-result v0
+
+    if-nez v0, :cond_1
+
+    if-nez p1, :cond_0
+
+    goto :goto_0
+
+    :cond_0
+    new-instance p1, Ljava/lang/StringBuilder;
+
+    invoke-direct {p1}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v0, "compact:"
+
+    invoke-virtual {p1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object p1
+
+    invoke-virtual {p1, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object p0
+
+    const-string p1, ":"
+
+    invoke-virtual {p0, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object p0
+
+    invoke-virtual {p0, p2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object p0
+
+    invoke-virtual {p0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object p2
+
+    :cond_1
+    :goto_0
+    return-object p2
+.end method
+
 .method private static sha256()Ljava/security/MessageDigest;
     .locals 3
 
-    .line 193
+    .line 205
     :try_start_0
     const-string v0, "SHA-256"
 
@@ -933,11 +996,11 @@
 
     return-object v0
 
-    .line 194
+    .line 206
     :catch_0
     move-exception v0
 
-    .line 195
+    .line 207
     new-instance v1, Ljava/lang/IllegalStateException;
 
     const-string v2, "SHA-256 is unavailable"
@@ -950,14 +1013,14 @@
 .method private static updateDigest(Ljava/security/MessageDigest;Ljava/lang/String;)V
     .locals 1
 
-    .line 211
+    .line 223
     sget-object v0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSessionPlan;->UTF_8:Ljava/nio/charset/Charset;
 
     invoke-virtual {p1, v0}, Ljava/lang/String;->getBytes(Ljava/nio/charset/Charset;)[B
 
     move-result-object p1
 
-    .line 212
+    .line 224
     array-length v0, p1
 
     ushr-int/lit8 v0, v0, 0x18
@@ -966,7 +1029,7 @@
 
     invoke-virtual {p0, v0}, Ljava/security/MessageDigest;->update(B)V
 
-    .line 213
+    .line 225
     array-length v0, p1
 
     ushr-int/lit8 v0, v0, 0x10
@@ -975,7 +1038,7 @@
 
     invoke-virtual {p0, v0}, Ljava/security/MessageDigest;->update(B)V
 
-    .line 214
+    .line 226
     array-length v0, p1
 
     ushr-int/lit8 v0, v0, 0x8
@@ -984,27 +1047,27 @@
 
     invoke-virtual {p0, v0}, Ljava/security/MessageDigest;->update(B)V
 
-    .line 215
+    .line 227
     array-length v0, p1
 
     int-to-byte v0, v0
 
     invoke-virtual {p0, v0}, Ljava/security/MessageDigest;->update(B)V
 
-    .line 216
+    .line 228
     invoke-virtual {p0, p1}, Ljava/security/MessageDigest;->update([B)V
 
-    .line 217
+    .line 229
     return-void
 .end method
 
 .method private static updateDigest(Ljava/security/MessageDigest;Ljava/lang/String;Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$Plan;I)V
     .locals 0
 
-    .line 201
+    .line 213
     invoke-static {p0, p1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSessionPlan;->updateDigest(Ljava/security/MessageDigest;Ljava/lang/String;)V
 
-    .line 202
+    .line 214
     iget-object p1, p2, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$Plan;->googleAction:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$GoogleAction;
 
     invoke-virtual {p1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$GoogleAction;->name()Ljava/lang/String;
@@ -1013,7 +1076,7 @@
 
     invoke-static {p0, p1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSessionPlan;->updateDigest(Ljava/security/MessageDigest;Ljava/lang/String;)V
 
-    .line 203
+    .line 215
     iget-object p1, p2, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$Plan;->rimeAction:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$RimeAction;
 
     invoke-virtual {p1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$RimeAction;->name()Ljava/lang/String;
@@ -1022,7 +1085,7 @@
 
     invoke-static {p0, p1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSessionPlan;->updateDigest(Ljava/security/MessageDigest;Ljava/lang/String;)V
 
-    .line 204
+    .line 216
     iget p1, p2, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$Plan;->rimeCommitValue:I
 
     invoke-static {p1}, Ljava/lang/Integer;->toString(I)Ljava/lang/String;
@@ -1031,7 +1094,7 @@
 
     invoke-static {p0, p1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSessionPlan;->updateDigest(Ljava/security/MessageDigest;Ljava/lang/String;)V
 
-    .line 205
+    .line 217
     iget-object p1, p2, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$Plan;->nextHistory:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$History;
 
     invoke-virtual {p1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$History;->name()Ljava/lang/String;
@@ -1040,7 +1103,7 @@
 
     invoke-static {p0, p1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSessionPlan;->updateDigest(Ljava/security/MessageDigest;Ljava/lang/String;)V
 
-    .line 206
+    .line 218
     iget-object p1, p2, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$Plan;->nextGoogleProjection:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$GoogleProjection;
 
     invoke-virtual {p1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$GoogleProjection;->name()Ljava/lang/String;
@@ -1049,14 +1112,14 @@
 
     invoke-static {p0, p1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSessionPlan;->updateDigest(Ljava/security/MessageDigest;Ljava/lang/String;)V
 
-    .line 207
+    .line 219
     invoke-static {p3}, Ljava/lang/Integer;->toString(I)Ljava/lang/String;
 
     move-result-object p1
 
     invoke-static {p0, p1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSessionPlan;->updateDigest(Ljava/security/MessageDigest;Ljava/lang/String;)V
 
-    .line 208
+    .line 220
     return-void
 .end method
 
@@ -1073,12 +1136,12 @@
         }
     .end annotation
 
-    .line 162
+    .line 174
     new-instance v0, Ljava/util/ArrayList;
 
     invoke-direct {v0}, Ljava/util/ArrayList;-><init>()V
 
-    .line 164
+    .line 176
     iget-object v1, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSessionPlan;->entries:Ljava/util/List;
 
     invoke-interface {v1}, Ljava/util/List;->iterator()Ljava/util/Iterator;
@@ -1098,14 +1161,14 @@
 
     check-cast v2, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSessionPlan$EntryPlan;
 
-    .line 165
+    .line 177
     iget-object v3, v2, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSessionPlan$EntryPlan;->googleAction:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$GoogleAction;
 
     sget-object v4, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$GoogleAction;->NONE:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$GoogleAction;
 
     if-eq v3, v4, :cond_0
 
-    .line 166
+    .line 178
     new-instance v3, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Change;
 
     iget-object v4, v2, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSessionPlan$EntryPlan;->code:Ljava/lang/String;
@@ -1118,11 +1181,11 @@
 
     invoke-interface {v0, v3}, Ljava/util/List;->add(Ljava/lang/Object;)Z
 
-    .line 169
+    .line 181
     :cond_0
     goto :goto_0
 
-    .line 170
+    .line 182
     :cond_1
     return-object v0
 .end method
@@ -1130,7 +1193,7 @@
 .method public requiresDeletionConfirmation()Z
     .locals 1
 
-    .line 158
+    .line 170
     iget v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSessionPlan;->googleDeletionCount:I
 
     if-gtz v0, :cond_1
@@ -1154,6 +1217,21 @@
     return v0
 .end method
 
+.method public reviewToken(Ljava/lang/String;)Ljava/lang/String;
+    .locals 2
+
+    .line 158
+    iget v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSessionPlan;->rimeDeletionCount:I
+
+    iget-object v1, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSessionPlan;->confirmationToken:Ljava/lang/String;
+
+    invoke-static {p1, v0, v1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSessionPlan;->reviewToken(Ljava/lang/String;ILjava/lang/String;)Ljava/lang/String;
+
+    move-result-object p1
+
+    return-object p1
+.end method
+
 .method public rimeChanges()Ljava/util/List;
     .locals 7
     .annotation system Ldalvik/annotation/Signature;
@@ -1165,12 +1243,12 @@
         }
     .end annotation
 
-    .line 174
+    .line 186
     new-instance v0, Ljava/util/ArrayList;
 
     invoke-direct {v0}, Ljava/util/ArrayList;-><init>()V
 
-    .line 175
+    .line 187
     iget-object v1, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSessionPlan;->entries:Ljava/util/List;
 
     invoke-interface {v1}, Ljava/util/List;->iterator()Ljava/util/Iterator;
@@ -1190,14 +1268,14 @@
 
     check-cast v2, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSessionPlan$EntryPlan;
 
-    .line 176
+    .line 188
     iget-object v3, v2, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSessionPlan$EntryPlan;->rimeAction:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$RimeAction;
 
     sget-object v4, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$RimeAction;->NONE:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$RimeAction;
 
     if-eq v3, v4, :cond_0
 
-    .line 177
+    .line 189
     new-instance v3, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCore$RimeChange;
 
     iget-object v4, v2, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSessionPlan$EntryPlan;->code:Ljava/lang/String;
@@ -1212,11 +1290,11 @@
 
     invoke-interface {v0, v3}, Ljava/util/List;->add(Ljava/lang/Object;)Z
 
-    .line 180
+    .line 192
     :cond_0
     goto :goto_0
 
-    .line 181
+    .line 193
     :cond_1
     return-object v0
 .end method

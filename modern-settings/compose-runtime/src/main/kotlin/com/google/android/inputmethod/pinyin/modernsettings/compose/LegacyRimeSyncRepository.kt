@@ -12,6 +12,7 @@ data class RimeAutomaticSettings(
     val intervalHours: Int,
     val intervalOptions: List<Int>,
     val lastError: Int,
+    val compactionReviewRequired: Boolean = false,
 )
 
 data class RimeSyncSettingsSnapshot(
@@ -82,6 +83,7 @@ internal enum class RimeSyncError {
     CapacityExceeded,
     NativePersistence,
     CompatibilityConsent,
+    CompactionReview,
     PreviewSourceList,
     PreviewSourceOpen,
     PreviewSourceParse,
@@ -282,6 +284,7 @@ internal class LegacyRimeSyncRepository(private val activity: Activity) {
         val auto = requireNotNull(valueType.getField("automatic").get(value))
         val autoType = auto.javaClass
         val counts = requireNotNull(valueType.getField("counts").get(value))
+        val lastError = autoType.getField("lastError").getInt(auto)
         val snapshot = RimeSyncSettingsSnapshot(
             canEnableAutomatic = valueType.getField("canEnableAutomatic").getBoolean(value),
             compatibilityAccepted = valueType.getField("compatibilityAccepted").getBoolean(value),
@@ -289,7 +292,8 @@ internal class LegacyRimeSyncRepository(private val activity: Activity) {
                 enabled = autoType.getField("enabled").getBoolean(auto),
                 intervalHours = autoType.getField("intervalHours").getInt(auto),
                 intervalOptions = (autoType.getField("intervalOptions").get(auto) as IntArray).toList(),
-                lastError = autoType.getField("lastError").getInt(auto),
+                lastError = lastError,
+                compactionReviewRequired = lastError == staticInt("ERROR_COMPACTION_REVIEW"),
             ),            rootUri = valueType.getField("rootUri").get(value) as String,
             rootLabel = valueType.getField("rootLabel").get(value) as String,
             deviceDirectory = valueType.getField("deviceDirectory").get(value) as String,
@@ -337,6 +341,7 @@ internal class LegacyRimeSyncRepository(private val activity: Activity) {
         staticInt("ERROR_PREVIEW_CHANGED") -> RimeSyncError.PreviewChanged
         staticInt("ERROR_DELETION_CONFIRMATION_REQUIRED") ->
             RimeSyncError.DeletionConfirmationRequired
+        staticInt("ERROR_COMPACTION_REVIEW") -> RimeSyncError.CompactionReview
         staticInt("ERROR_CAPACITY_EXCEEDED") -> RimeSyncError.CapacityExceeded
         staticInt("ERROR_NATIVE_PERSISTENCE") -> RimeSyncError.NativePersistence
         staticInt("ERROR_COMPATIBILITY_CONSENT") -> RimeSyncError.CompatibilityConsent

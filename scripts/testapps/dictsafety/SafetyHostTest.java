@@ -1,4 +1,5 @@
 import com.google.android.inputmethod.pinyin.dictsafety.DictionaryBackupText;
+import com.google.android.inputmethod.pinyin.dictsafety.DictionarySafetyKind;
 import com.google.android.inputmethod.pinyin.dictsafety.DictionarySafetyPolicy;
 import com.google.android.inputmethod.pinyin.dictsafety.DictionarySafetySnapshot;
 import java.util.ArrayList;
@@ -28,6 +29,20 @@ public final class SafetyHostTest {
         require(!DictionarySafetyPolicy.acceptsSnapshot(0, 900), "empty snapshot is rejected");
         require(DictionarySafetyPolicy.acceptsSnapshot(900, 900), "full snapshot is accepted");
         require(!DictionarySafetyPolicy.canRepairWith(120, 100_000), "a collapsed snapshot cannot repair");
+
+        for (DictionarySafetyKind kind : DictionarySafetyKind.values()) {
+            require(!DictionarySafetyPolicy.pauseSafety(kind, false), "normal checks continue");
+            require(DictionarySafetyPolicy.pauseSafety(kind, true) == (kind == DictionarySafetyKind.CHINESE),
+                    "only Chinese snapshots and automatic repairs pause during compaction");
+        }
+        require(DictionarySafetyPolicy.keepBackupWindow(900, 1000, true),
+                "a modest loss during compaction must not evict healthy exports");
+        require(DictionarySafetyPolicy.keepBackupWindow(900, 0, true),
+                "compaction protects exports without a local baseline");
+        require(!DictionarySafetyPolicy.keepBackupWindow(900, 1000, false),
+                "normal exports rotate again after compaction is resolved");
+        require(DictionarySafetyPolicy.keepBackupWindow(300, 1000, false),
+                "a collapsed export still protects the window independently");
 
         List<DictionarySafetySnapshot.Entry> entries = new ArrayList<>();
         entries.add(new DictionarySafetySnapshot.Entry("以撒", "yi sa", 139));

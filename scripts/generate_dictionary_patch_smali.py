@@ -153,6 +153,8 @@ def main() -> int:
             target = OUTPUT_DIR / path.name
             payload = path.read_bytes()
             if target.exists() and target.read_bytes() == payload:
+                if path.stem in TARGETS:
+                    target.touch()
                 continue
             shutil.copyfile(path, target)
             written += 1

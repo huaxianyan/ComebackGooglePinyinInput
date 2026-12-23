@@ -79,6 +79,43 @@ def patch_native_dictionary_refresh(decoded: Path, replace_once) -> None:
         f"invoke-virtual {{v4, v5}}, {FACTORY}->notifyMutableDictionaryDataChanged({TYPE})V",
         f"invoke-virtual {{v4, v5}}, {FACTORY}->refreshMutableDictionaryData({TYPE})V",
     )
+    accessor = "Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;"
+    task = "Lcom/google/android/apps/inputmethod/libs/hmm/SaveDictionaryTask;"
+    compact = f"    invoke-virtual {{v1, v0}}, {accessor}->compact(I)V"
+    persist = f"    invoke-virtual {{v1}}, {accessor}->persist()Z"
+    replace_once(
+        directory / "SaveDictionaryTask.smali",
+        f"    double-to-int v0, v2\n\n{compact}\n\n    .line 28\n{persist}",
+        f'''    double-to-int v0, v2
+
+    const/4 v2, 0x0
+    const/4 v3, 0x0
+    sget-object v4, {TYPE}->USER_DICTIONARY:{TYPE}
+    if-ne p1, v4, :compact_dictionary
+    iget-object v4, p0, {task}->mEngineFactory:{FACTORY}
+    instance-of v2, v4, Lbdt;
+    if-eqz v2, :compact_dictionary
+    invoke-virtual {{v1}}, {accessor}->getDictionaryCount()I
+    move-result v3
+
+    :compact_dictionary
+{compact}
+
+    if-eqz v2, :persist_dictionary
+    invoke-virtual {{v1}}, {accessor}->getDictionaryCount()I
+    move-result v4
+    if-ge v4, v3, :persist_dictionary
+    iget-object v0, p0, {task}->mContext:Landroid/content/Context;
+    invoke-static {{v0, v3, v4}}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionaryCompactionGuard;->record(Landroid/content/Context;II)Z
+    move-result v2
+    if-nez v2, :persist_dictionary
+    invoke-virtual {{v1}}, {accessor}->close()V
+    goto :goto_0
+
+    :persist_dictionary
+    .line 28
+{persist}''',
+    )
     replace_once(
         directory / "SaveDictionaryTask.smali",
         f"    .line 29\n"

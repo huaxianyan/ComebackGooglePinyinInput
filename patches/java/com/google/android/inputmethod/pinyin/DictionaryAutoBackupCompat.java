@@ -13,6 +13,7 @@ import android.provider.DocumentsContract;
 import android.widget.Toast;
 
 import com.google.android.apps.inputmethod.libs.framework.core.TaskListener;
+import com.google.android.inputmethod.pinyin.dictsafety.DictionaryCompactionGuard;
 import com.google.android.inputmethod.pinyin.dictsafety.DictionarySafetyGuard;
 import com.google.android.inputmethod.pinyin.dictsafety.DictionarySafetyPolicy;
 
@@ -115,7 +116,23 @@ public final class DictionaryAutoBackupCompat {
         return false;
     }
 
+    public static String pauseSummary(Context context) {
+        if (!DictionaryCompactionGuard.isPending(context)) return null;
+        SharedPreferences p = prefs(context);
+        String failure = p.getInt(KEY_FAILURES, 0) > 0 ? p.getString(KEY_LAST_STATUS, "") : "";
+        String pause = "词典压缩后已暂停自动备份。点击「立即备份」，成功后恢复。";
+        return failure.isEmpty() ? pause : failure + "\n" + pause;
+    }
+
+    public static void requestNow(Context source) {
+        request(source, true, true);
+    }
+
     public static void request(Context source, boolean force) {
+        request(source, force, false);
+    }
+
+    private static void request(Context source, boolean force, boolean manual) {
         if (source == null) return;
         final Context context = source.getApplicationContext();
         if (context == null || isUserLocked(context)) return;
@@ -133,6 +150,7 @@ public final class DictionaryAutoBackupCompat {
                 return;
             }
             if (!force && !preferences.getBoolean(KEY_ENABLED, false)) return;
+            if (!manual && DictionaryCompactionGuard.isPending(context)) return;
             if (!force && DictionarySafetyPolicy.isCollapsed(
                     DictionarySafetyGuard.readableEntryCount(context),
                     preferences.getInt(KEY_HIGH_WATER_ENTRY_COUNT, 0))) {
@@ -178,7 +196,7 @@ public final class DictionaryAutoBackupCompat {
         DictionaryAutoBackupSettingsCompat.refreshAll();
         IO.execute(new Runnable() {
             @Override public void run() {
-                prepareAndStart(context, tree, force);
+                prepareAndStart(context, tree, force, manual);
             }
         });
     }
@@ -193,9 +211,10 @@ public final class DictionaryAutoBackupCompat {
     }
 
     private static void prepareAndStart(final Context context, final Uri tree,
-            final boolean force) {
+            final boolean force, boolean manual) {
         Uri partial = null;
         try {
+            final String event = manual ? DictionaryCompactionGuard.backupEvent(context) : "";
             cleanupOldPartials(context, tree);
             String stamp = new SimpleDateFormat("yyyy-MM-dd_HH-mm-ss-SSS", Locale.US)
                     .format(new Date());
@@ -209,7 +228,7 @@ public final class DictionaryAutoBackupCompat {
             final String outputName = finalName;
             MAIN.post(new Runnable() {
                 @Override public void run() {
-                    enqueueNativeExport(context, tree, created, outputName, force);
+                    enqueueNativeExport(context, tree, created, outputName, force, event);
                 }
             });
         } catch (Throwable t) {
@@ -219,7 +238,7 @@ public final class DictionaryAutoBackupCompat {
     }
 
     private static void enqueueNativeExport(Context context, Uri tree, Uri partial,
-            String finalName, boolean force) {
+            String finalName, boolean force, String event) {
         try {
             Class<?> managerClass = Class.forName("aib");
             Object manager = managerClass.getMethod("a").invoke(null);
@@ -228,7 +247,7 @@ public final class DictionaryAutoBackupCompat {
             Class<?> factoryClass = Class.forName("beg");
             Constructor<?> constructor = factoryClass.getConstructor(Context.class,
                     TaskListener.class, Uri.class);
-            TaskListener listener = new ExportListener(context, tree, partial, finalName, force);
+            TaskListener listener = new ExportListener(context, tree, partial, finalName, force, event);
             Object factory = constructor.newInstance(context, listener, partial);
             Method schedule = managerClass.getMethod("a", String.class, factoryInterface,
                     Long.TYPE);
@@ -245,14 +264,19 @@ public final class DictionaryAutoBackupCompat {
         private final Uri partial;
         private final String finalName;
         private final boolean force;
+        private final String event;
+        private final boolean pendingAtStart;
         private int taskError;
 
-        ExportListener(Context context, Uri tree, Uri partial, String finalName, boolean force) {
+        ExportListener(Context context, Uri tree, Uri partial, String finalName, boolean force,
+                String event) {
             this.context = context.getApplicationContext();
             this.tree = tree;
             this.partial = partial;
             this.finalName = finalName;
             this.force = force;
+            this.event = event;
+            this.pendingAtStart = DictionaryCompactionGuard.isPending(context);
         }
 
         @Override public void onTaskStart() {}
@@ -262,21 +286,21 @@ public final class DictionaryAutoBackupCompat {
         @Override public void onTaskFinished(final boolean success, Object result) {
             IO.execute(new Runnable() {
                 @Override public void run() {
-                    if (!success) {
+                    if (!success || taskError != 0) {
                         deleteQuietly(context, partial);
                         finishFailure(context, force,
                                 taskError == 0 ? "原生用户词典导出失败" :
                                         "原生用户词典导出失败（" + taskError + "）", null);
                         return;
                     }
-                    finalizeExport(context, tree, partial, finalName, force);
+                    finalizeExport(context, tree, partial, finalName, force, event, pendingAtStart);
                 }
             });
         }
     }
 
     private static void finalizeExport(Context context, Uri tree, Uri partial,
-            String finalName, boolean force) {
+            String finalName, boolean force, String event, boolean pendingAtStart) {
         try {
             ExportFile exported = validateAndHash(context, partial);
             if (exported.entryCount == 0) {
@@ -300,10 +324,14 @@ public final class DictionaryAutoBackupCompat {
                     .putInt(KEY_HIGH_WATER_ENTRY_COUNT, Math.max(
                             p.getInt(KEY_HIGH_WATER_ENTRY_COUNT, 0), exported.entryCount))
                     .putInt(KEY_FAILURES, 0).apply();
-            boolean cleanupOk = rotate(context, tree, completed,
+            boolean protectWindow = !event.isEmpty() || pendingAtStart
+                    || DictionaryCompactionGuard.isPending(context);
+            boolean cleanupOk = protectWindow || rotate(context, tree, completed,
                     clamp(p.getInt(KEY_RETENTION, 10), 1, 100, 10));
             if (!cleanupOk) {
                 p.edit().putString(KEY_LAST_STATUS, "备份成功，但旧版本清理失败").apply();
+            } else if (!event.isEmpty()) {
+                DictionaryCompactionGuard.acknowledgeBackup(context, event);
             }
             finishSuccess(context, force);
         } catch (Throwable t) {
@@ -473,7 +501,7 @@ public final class DictionaryAutoBackupCompat {
         boolean ok = true;
         try {
             SharedPreferences p = prefs(context);
-            if (keepWholeWindow(p)) return true;
+            if (keepWholeWindow(p, DictionaryCompactionGuard.isPending(context))) return true;
             List<BackupEntry> backups = listBackups(context, tree);
             ContentResolver resolver = context.getContentResolver();
             String latest = DocumentsContract.getDocumentId(completed);
@@ -482,6 +510,7 @@ public final class DictionaryAutoBackupCompat {
                 if (latest.equals(DocumentsContract.getDocumentId(entry.uri))
                         || !managedName(entry.name, FINAL_SUFFIX)) continue;
                 if (kept++ < retention) continue;
+                if (DictionaryCompactionGuard.isPending(context)) return ok;
                 try {
                     if (!DocumentsContract.deleteDocument(resolver, entry.uri)) ok = false;
                 } catch (Throwable ignored) {
@@ -499,10 +528,10 @@ public final class DictionaryAutoBackupCompat {
      * the engine could not read the whole dictionary when it was written. Rotating then would throw
      * away the last good copies, so the window is kept whole until an export reads normally again.
      */
-    private static boolean keepWholeWindow(SharedPreferences p) {
+    private static boolean keepWholeWindow(SharedPreferences p, boolean compactionPending) {
         int last = p.getInt(KEY_LAST_ENTRY_COUNT, 0);
         int highWater = p.getInt(KEY_HIGH_WATER_ENTRY_COUNT, 0);
-        boolean collapsed = DictionarySafetyPolicy.isCollapsed(last, highWater);
+        boolean collapsed = DictionarySafetyPolicy.keepBackupWindow(last, highWater, compactionPending);
         if (collapsed && !p.getBoolean(KEY_KEPT_WHILE_COLLAPSED, false)) {
             p.edit().putBoolean(KEY_KEPT_WHILE_COLLAPSED, true).apply();
         } else if (!collapsed && p.getBoolean(KEY_KEPT_WHILE_COLLAPSED, false)) {

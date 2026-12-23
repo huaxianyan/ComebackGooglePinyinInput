@@ -24,17 +24,17 @@
 .method constructor <init>(II)V
     .locals 1
 
-    .line 476
+    .line 566
     const-string v0, "Rime synchronization deletion confirmation is required"
 
     invoke-direct {p0, v0}, Ljava/io/IOException;-><init>(Ljava/lang/String;)V
 
-    .line 477
+    .line 567
     iput p1, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator$DeletionConfirmationException;->googleDeletionCount:I
 
-    .line 478
+    .line 568
     iput p2, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator$DeletionConfirmationException;->rimeDeletionCount:I
 
-    .line 479
+    .line 569
     return-void
 .end method

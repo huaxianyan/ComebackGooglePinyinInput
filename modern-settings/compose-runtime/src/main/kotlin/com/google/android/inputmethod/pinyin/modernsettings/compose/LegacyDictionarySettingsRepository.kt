@@ -27,8 +27,13 @@ internal class LegacyDictionarySettingsRepository(private val activity: Activity
         val inProgress = legacyBoolean("isInProgress")
         val status = preferences.getString(DictionarySettingContracts.lastStatusKey, null)
         val lastSuccess = preferences.getLong(DictionarySettingContracts.lastSuccessKey, 0L)
+        val pause = if (enabled && !inProgress) runCatching {
+            Class.forName("com.google.android.inputmethod.pinyin.DictionaryAutoBackupCompat")
+                .getMethod("pauseSummary", Context::class.java).invoke(null, context) as? String
+        }.getOrNull() else null
         val backupSummary = when {
             inProgress -> activity.getString(R.string.modern_settings_dictionary_backup_in_progress)
+            pause != null -> pause
             !status.isNullOrEmpty() && status != activity.getString(
                 R.string.modern_settings_dictionary_legacy_success_status,
             ) -> status
@@ -133,7 +138,7 @@ internal class LegacyDictionarySettingsRepository(private val activity: Activity
     fun enableAutomaticBackup() {
         require(read().locationAccessible) { "Backup location is unavailable" }
         preferences.edit().putBoolean(DictionarySettingContracts.enabledKey, true).apply()
-        requestBackup()
+        requestConfiguredBackup()
     }
 
     fun setInterval(index: Int) {
@@ -153,6 +158,12 @@ internal class LegacyDictionarySettingsRepository(private val activity: Activity
     }
 
     fun requestBackup() {
+        require(read().locationAccessible && !read().backupInProgress)
+        Class.forName("com.google.android.inputmethod.pinyin.DictionaryAutoBackupCompat")
+            .getMethod("requestNow", Context::class.java).invoke(null, context)
+    }
+
+    private fun requestConfiguredBackup() {
         require(read().locationAccessible && !read().backupInProgress)
         val type = Class.forName("com.google.android.inputmethod.pinyin.DictionaryAutoBackupCompat")
         type.getMethod("request", Context::class.java, Boolean::class.javaPrimitiveType)
@@ -306,7 +317,7 @@ internal class LegacyDictionarySettingsRepository(private val activity: Activity
             )
             .apply()
         if (old != null && old != uri) releaseGrant(old)
-        if (shouldEnable) requestBackup()
+        if (shouldEnable) requestConfiguredBackup()
     }
 
     private fun configuredTree(): Uri? = preferences

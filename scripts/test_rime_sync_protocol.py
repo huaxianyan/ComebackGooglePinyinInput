@@ -600,6 +600,18 @@ public final class RimeUserDbSnapshotTest {
             && deletePlan.rimeDeletionCount == 1
             && deletePlan.requiresDeletionConfirmation(),
         "session planning must expose all deletion counts for confirmation");
+    String review = deletePlan.reviewToken("first");
+    require(review.startsWith("compact:first:") && !RimeSyncSessionPlan.automaticAllowed(review),
+        "automatic sync must not approve compaction losses");
+    require(!review.equals(deletePlan.reviewToken("second"))
+            && !review.equals(RimeSyncSessionPlan.reviewToken("first", 1, "pending:1"))
+            && !RimeSyncSessionPlan.automaticAllowed(
+                    RimeSyncSessionPlan.reviewToken("first", 1, "pending:1")),
+        "approvals must not transfer to a newer event or a recovered journal");
+    require(deletePlan.reviewToken("").equals(deletePlan.confirmationToken)
+            && RimeSyncSessionPlan.automaticAllowed(deletePlan.reviewToken(""))
+            && RimeSyncSessionPlan.reviewToken("first", 0, "add").equals("add"),
+        "ordinary deletion and non-destructive planning remain available");
     boolean dominatingDeleteFound = false;
     for (RimeSyncSessionPlan.EntryPlan entry : deletePlan.entries) {
       if (entry.rimeAction == RimeSyncPlanner.RimeAction.DELETE) {
@@ -900,7 +912,8 @@ def main() -> int:
          "-bootclasspath", str(android_jar), "-d", str(android_classes),
          *(str(source) for source in SOURCES),
          *(str(source) for source in ANDROID_SOURCES), str(NATIVE_BRIDGE_SOURCE),
-         str(BACKUP_TEXT_SOURCE), str(SESSION_PLAN_SOURCE), str(COORDINATOR_SOURCE), str(SETTINGS_SOURCE),
+         str(BACKUP_TEXT_SOURCE), str(BACKUP_TEXT_SOURCE.with_name("DictionaryCompactionGuard.java")),
+         str(SESSION_PLAN_SOURCE), str(COORDINATOR_SOURCE), str(SETTINGS_SOURCE),
          *(str(path) for path in android_stub_paths)],
         cwd=ROOT,
         check=True,
