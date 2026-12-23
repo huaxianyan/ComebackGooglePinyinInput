@@ -559,17 +559,23 @@
 
     const/4 v5, 0x0
 
-    invoke-interface {v2, v4, v5}, Lcom/google/android/apps/inputmethod/libs/framework/core/IImeContextDelegate;->getTextBeforeCursor(II)Ljava/lang/CharSequence;
+    invoke-interface {v2, v4, v4, v5}, Lcom/google/android/apps/inputmethod/libs/framework/core/IImeContextDelegate;->getSurroundingText(III)Lcom/google/android/apps/inputmethod/libs/framework/core/SurroundingText;
 
-    move-result-object v4
+    move-result-object v7
 
-    const/4 v5, 0x1
+    if-eqz v7, :cond_intent
 
-    const/4 v7, 0x0
+    iget-object v4, v7, Lcom/google/android/apps/inputmethod/libs/framework/core/SurroundingText;->c:Ljava/lang/CharSequence;
 
-    invoke-interface {v2, v5, v7}, Lcom/google/android/apps/inputmethod/libs/framework/core/IImeContextDelegate;->getTextAfterCursor(II)Ljava/lang/CharSequence;
+    invoke-static {v4}, Landroid/text/TextUtils;->isEmpty(Ljava/lang/CharSequence;)Z
 
-    move-result-object v5
+    move-result v4
+
+    if-eqz v4, :cond_intent
+
+    iget-object v4, v7, Lcom/google/android/apps/inputmethod/libs/framework/core/SurroundingText;->a:Ljava/lang/CharSequence;
+
+    iget-object v5, v7, Lcom/google/android/apps/inputmethod/libs/framework/core/SurroundingText;->b:Ljava/lang/CharSequence;
 
     if-eqz v4, :cond_intent
 

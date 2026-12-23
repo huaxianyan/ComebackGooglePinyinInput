@@ -186,7 +186,7 @@ def main() -> int:
         r"IImeDecodeProcessor;->isComposing\(\)Z\s+move-result (v\d+)\s+"
         r"if-nez \1, (:\w+)", process,
     )
-    if composing is None or composing.start() > process.index("IImeContextDelegate;->getTextBeforeCursor"):
+    if composing is None or composing.start() > process.find("IImeContextDelegate;->getSurroundingText"):
         fail("paired deletion must yield to pending decoder composition")
     target = re.search(r"^\s*" + re.escape(composing.group(2)) + r"\s*\n(.*)", process, re.M | re.S)
     if target is None or "KeyData$a;" not in target.group(1)[:300]:
@@ -382,6 +382,15 @@ def main() -> int:
         fail("the shared hook does not recognise the DEL key code")
     if "IImeDelegate;->replaceText(IILjava/lang/CharSequence;Z)V" not in hook_text:
         fail("the shared hook does not delete both halves on DEL")
+
+    for path, body in (("processor", process), ("hook", hook_text)):
+        deletion = body.split("->replaceText(", 1)[0]
+        if not re.search(
+            r"->getSurroundingText\(III\).*?SurroundingText;->c:Ljava/lang/CharSequence;"
+            r".*?TextUtils;->isEmpty\(Ljava/lang/CharSequence;\)Z\s+move-result (v\d+)\s+if-eqz \1,",
+            deletion, re.S,
+        ):
+            fail(f"{path} must decline paired deletion with a selection")
 
     # The context has to survive from initialize() to handle(). AbstractIme keeps
     # it in a field that is still null on the English path, so the hook holds its
