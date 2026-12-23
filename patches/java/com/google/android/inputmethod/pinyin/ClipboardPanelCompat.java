@@ -56,6 +56,7 @@ import java.util.regex.Pattern;
  */
 public final class ClipboardPanelCompat {
     private static final String TAG = "ClipboardPanel";
+    private static final int HEADER_TRAILING_SPACING_DP = 56;
 
     private static java.lang.ref.WeakReference<InputMethodService> serviceRef;
     private static View host;
@@ -514,7 +515,7 @@ public final class ClipboardPanelCompat {
         FrameLayout.LayoutParams trashParams = new FrameLayout.LayoutParams(
                 dp(context, 40), dp(context, 40));
         trashParams.gravity = Gravity.END | Gravity.CENTER_VERTICAL;
-        trashParams.rightMargin = dp(context, 6 + 44);
+        trashParams.rightMargin = dp(context, 6 + HEADER_TRAILING_SPACING_DP);
         header.addView(trash, trashParams);
 
         ImageButton close = iconButton(context, "ic_clipboard_panel_close",
@@ -723,7 +724,7 @@ public final class ClipboardPanelCompat {
                     close.setLayoutParams(closeParams);
                     if (trashParams != null) {
                         trashParams.gravity = Gravity.END | Gravity.CENTER_VERTICAL;
-                        trashParams.rightMargin = dp(context, 6 + 44);
+                        trashParams.rightMargin = dp(context, 6 + HEADER_TRAILING_SPACING_DP);
                         trash.setLayoutParams(trashParams);
                     }
                     return;
@@ -733,19 +734,20 @@ public final class ClipboardPanelCompat {
                 close.setLayoutParams(closeParams);
                 if (trashParams != null) {
                     trashParams.gravity = Gravity.LEFT | Gravity.CENTER_VERTICAL;
-                    trashParams.leftMargin = closeParams.leftMargin - dp(context, 44);
+                    trashParams.leftMargin = closeParams.leftMargin
+                            - dp(context, HEADER_TRAILING_SPACING_DP);
                     trash.setLayoutParams(trashParams);
                 }
             }
         });
     }
 
-    /** Same reference chain as ClipboardCandidateCompat: hide key, delete, cursor, header voice. */
+    /** Prefers the header trailing slot where prime layouts place hide keyboard; other keys are fallbacks. */
     private static View findRightColumnReference(View root) {
         View decor = root.getRootView();
         if (decor == null) decor = root;
         String[] names = {
-                "softkey_hide_keyboard", "key_pos_del", "key_pos_move_cursor", "key_pos_header_voice"
+                "key_pos_header_voice", "softkey_hide_keyboard", "key_pos_del", "key_pos_move_cursor"
         };
         Resources resources = decor.getResources();
         String pkg = decor.getContext().getPackageName();
@@ -1175,7 +1177,7 @@ public final class ClipboardPanelCompat {
         column.setOrientation(LinearLayout.VERTICAL);
         header = new FrameLayout(context);
         column.addView(header, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(context, 48)));
+                ViewGroup.LayoutParams.MATCH_PARENT, headerHeight(context)));
 
         View rule = new View(context);
         rule.setBackgroundColor(dividerColor(context));
@@ -1368,6 +1370,16 @@ public final class ClipboardPanelCompat {
 
     private static int dp(Context context, float value) {
         return (int) (value * context.getResources().getDisplayMetrics().density + 0.5f);
+    }
+
+    private static int headerHeight(Context context) {
+        int id = context.getResources().getIdentifier("keyboard_header_height", "dimen",
+                context.getPackageName());
+        if (id != 0) {
+            int height = context.getResources().getDimensionPixelSize(id);
+            if (height > 0) return height;
+        }
+        return dp(context, 40);
     }
 
     private static View findKeyboardArea(View decor) {

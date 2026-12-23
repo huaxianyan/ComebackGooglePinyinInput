@@ -21,7 +21,7 @@
 .method constructor <init>()V
     .locals 0
 
-    .line 196
+    .line 197
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
@@ -32,9 +32,9 @@
 .method public onLayoutChange(Landroid/view/View;IIIIIIII)V
     .locals 0
 
-    .line 199
+    .line 200
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->access$000()V
 
-    .line 200
+    .line 201
     return-void
 .end method

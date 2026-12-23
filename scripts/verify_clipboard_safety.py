@@ -188,10 +188,12 @@ def check_sensitive_rules(
         problems.append("ClipboardPanelCompat has a long-click listener outside the feedback wrapper")
     for fragment in (
         "trashParams.gravity = Gravity.END | Gravity.CENTER_VERTICAL",
-        "trashParams.rightMargin = dp(context, 6 + 44)",
+        "trashParams.rightMargin = dp(context, 6 + HEADER_TRAILING_SPACING_DP)",
         "closeParams.gravity = Gravity.END | Gravity.CENTER_VERTICAL",
         "closeParams.rightMargin = dp(context, 6)",
         "if (ClipboardHistoryCompat.snapshot().isEmpty()) return;",
+        '"key_pos_header_voice", "softkey_hide_keyboard", "key_pos_del", "key_pos_move_cursor"',
+        '"keyboard_header_height", "dimen"',
     ):
         if fragment not in panel:
             problems.append(f"ClipboardPanelCompat header layout or empty trash guard regressed: {fragment}")
