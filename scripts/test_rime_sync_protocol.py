@@ -285,6 +285,11 @@ public final class RimeUserDbSnapshotTest {
     bridgeMerged.put(new RimeUserDbSnapshot.Entry("dan", "X", 100, 9.0, 120));
     require(RimeSyncCore.translationEntries(bridgeMerged).size() == 3,
         "single-code-point entries must remain in the full snapshot but leave translation");
+    RimeUserDbSnapshot.Entry external = bridgeMerged.entries().get("xin ci \tfixture-gamma");
+    RimeSyncCore.apply(bridgeMerged, new RimeSyncCore.RimeChange(
+        "xin ci", "fixture-gamma", RimeSyncPlanner.RimeAction.ADD, 0));
+    require(bridgeMerged.entries().get("xin ci \tfixture-gamma") == external,
+        "replaying ADD must preserve external learning");
     RimeSyncCore.apply(bridgeMerged, new RimeSyncCore.RimeChange(
         "xin ci", "fixture-gamma", RimeSyncPlanner.RimeAction.DELETE, -4));
     require(bridgeMerged.entries().get("xin ci \tfixture-gamma").commits == -4,

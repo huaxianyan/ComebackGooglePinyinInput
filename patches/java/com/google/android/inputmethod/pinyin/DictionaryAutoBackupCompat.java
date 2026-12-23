@@ -300,7 +300,7 @@ public final class DictionaryAutoBackupCompat {
                     .putInt(KEY_HIGH_WATER_ENTRY_COUNT, Math.max(
                             p.getInt(KEY_HIGH_WATER_ENTRY_COUNT, 0), exported.entryCount))
                     .putInt(KEY_FAILURES, 0).apply();
-            boolean cleanupOk = rotate(context, tree,
+            boolean cleanupOk = rotate(context, tree, completed,
                     clamp(p.getInt(KEY_RETENTION, 10), 1, 100, 10));
             if (!cleanupOk) {
                 p.edit().putString(KEY_LAST_STATUS, "备份成功，但旧版本清理失败").apply();
@@ -426,14 +426,15 @@ public final class DictionaryAutoBackupCompat {
                     DocumentsContract.getTreeDocumentId(tree));
             String[] projection = {
                     DocumentsContract.Document.COLUMN_DOCUMENT_ID,
-                    DocumentsContract.Document.COLUMN_DISPLAY_NAME
+                    DocumentsContract.Document.COLUMN_DISPLAY_NAME,
+                    DocumentsContract.Document.COLUMN_MIME_TYPE
             };
             cursor = context.getContentResolver().query(children, projection, null, null, null);
             if (cursor == null) throw new IllegalStateException("backup directory query failed");
             while (cursor.moveToNext()) {
                 String name = cursor.getString(1);
                 if (name != null && name.startsWith(PREFIX) && name.endsWith(FINAL_SUFFIX)
-                        && !name.endsWith(PARTIAL_SUFFIX)) {
+                        && !cursor.isNull(2) && !DocumentsContract.Document.MIME_TYPE_DIR.equals(cursor.getString(2))) {
                     backups.add(new BackupEntry(name,
                             DocumentsContract.buildDocumentUriUsingTree(tree, cursor.getString(0))));
                 }
@@ -457,16 +458,32 @@ public final class DictionaryAutoBackupCompat {
         public Uri getUri() { return uri; }
     }
 
-    private static boolean rotate(Context context, Uri tree, int retention) {
+    private static boolean managedName(String name, String suffix) {
+        if (name == null || !name.startsWith(PREFIX) || !name.endsWith(suffix)
+                || name.length() != PREFIX.length() + 23 + suffix.length()) return false;
+        String stamp = name.substring(PREFIX.length(), name.length() - suffix.length());
+        SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd_HH-mm-ss-SSS", Locale.US);
+        format.setTimeZone(java.util.TimeZone.getTimeZone("UTC"));
+        format.setLenient(false);
+        Date parsed = format.parse(stamp, new java.text.ParsePosition(0));
+        return parsed != null && stamp.equals(format.format(parsed));
+    }
+
+    private static boolean rotate(Context context, Uri tree, Uri completed, int retention) {
         boolean ok = true;
         try {
             SharedPreferences p = prefs(context);
             if (keepWholeWindow(p)) return true;
             List<BackupEntry> backups = listBackups(context, tree);
             ContentResolver resolver = context.getContentResolver();
-            for (int i = retention; i < backups.size(); i++) {
+            String latest = DocumentsContract.getDocumentId(completed);
+            int kept = 1;
+            for (BackupEntry entry : backups) {
+                if (latest.equals(DocumentsContract.getDocumentId(entry.uri))
+                        || !managedName(entry.name, FINAL_SUFFIX)) continue;
+                if (kept++ < retention) continue;
                 try {
-                    if (!DocumentsContract.deleteDocument(resolver, backups.get(i).uri)) ok = false;
+                    if (!DocumentsContract.deleteDocument(resolver, entry.uri)) ok = false;
                 } catch (Throwable ignored) {
                     ok = false;
                 }
@@ -503,7 +520,8 @@ public final class DictionaryAutoBackupCompat {
             String[] projection = {
                     DocumentsContract.Document.COLUMN_DOCUMENT_ID,
                     DocumentsContract.Document.COLUMN_DISPLAY_NAME,
-                    DocumentsContract.Document.COLUMN_LAST_MODIFIED
+                    DocumentsContract.Document.COLUMN_LAST_MODIFIED,
+                    DocumentsContract.Document.COLUMN_MIME_TYPE
             };
             cursor = resolver.query(children, projection, null, null, null);
             if (cursor == null) return;
@@ -511,7 +529,8 @@ public final class DictionaryAutoBackupCompat {
             while (cursor.moveToNext()) {
                 String name = cursor.getString(1);
                 long modified = cursor.isNull(2) ? 0L : cursor.getLong(2);
-                if (name != null && name.startsWith(PREFIX) && name.endsWith(PARTIAL_SUFFIX)
+                if (managedName(name, PARTIAL_SUFFIX) && !cursor.isNull(3)
+                        && !DocumentsContract.Document.MIME_TYPE_DIR.equals(cursor.getString(3))
                         && modified > 0L && now >= modified
                         && now - modified >= PARTIAL_MAX_AGE_MS) {
                     Uri child = DocumentsContract.buildDocumentUriUsingTree(tree,

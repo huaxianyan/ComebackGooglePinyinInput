@@ -150,9 +150,8 @@ public final class RimeSyncCore {
         long tick = current == null ? 0L : current.tick;
         int commits;
         if (change.action == RimeSyncPlanner.RimeAction.ADD) {
+            if (current != null) return;
             commits = 0;
-            dee = NEW_ENTRY_DEE;
-            tick = 0L;
         } else if (change.action == RimeSyncPlanner.RimeAction.DELETE
                 || change.action == RimeSyncPlanner.RimeAction.RESURRECT) {
             commits = change.commitValue;
