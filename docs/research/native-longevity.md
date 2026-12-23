@@ -4,7 +4,7 @@
 
 ## 结论与优先级
 
-1. **优先跟踪 Android 17 QPR2 的 RELRO 判定。** 正式包六个库都通过仓库审计。四个旧库未满足 Android 官方列出的程序头条件。AndroidX 另有一个段尾填充特例。不能据此给出统一的系统警告名单，更不能将其计作五个加载失败。
+1. **优先跟踪 Android 17 QPR2 的 RELRO 判定。** 正式包六个库都通过仓库审计。四个旧库未满足 Android 官方列出的程序头条件。[QPR2 原判定函数复核](android17-qpr2-relro.md) 确认四库触发 RELRO 标志，AndroidX 因包含节相同而通过。扫描结果与实际加载应分别记录。
 2. **核心依赖集中在 HMM 合并库和拼音数据包。** GNU STL 只在独立手写库的直接依赖中出现。若手写异常，先核实实际加载的库，再决定影响范围。直接删掉看似冗余的库或替换 C++ 运行时都有风险。
 3. **没有查到使这套引擎整体失效的明确系统版本。** 已知边界是 ARM64、系统库接口、页布局和运行时行为。当前原生 4 KiB 仍有实测依据。原生 ARM64 16 KiB 待有设备再验。更大页的静态推演表明现有改写不能原样沿用。
 4. **保护用户数据与维持引擎运行分开处理。** 即使能加载原生库，词典仍可能只读到部分条目。读回异常时，应先保住现有备份，再判断是数据、JNI、桥接还是界面统计问题。
@@ -35,12 +35,12 @@
 
 以 HMM 为例，`0x69a000` 到 `0x69c000` 之间是填充。16 KiB 向上取整刚好停在 `.data` 开始处，仓库通过。程序头仍显示该可写段延伸到 `0x6aa048`，且 RELRO 末端除以 `0x4000` 余 `0x2000`，文档的两条末端条件都不成立。
 
-AndroidX 的 RELRO 比对应 LOAD 多 `0x30` 字节，后续 `.bss` 在另一个 LOAD，超过取整后的 `0x8000`。按严格等式也不命中，但同段已经没有后续可写数据。需区分检查器用等号、范围覆盖或其他规则。不要直接套用旧库的修复策略。
+AndroidX 的 RELRO 比对应 LOAD 多 `0x30` 字节，后续 `.bss` 在另一个 LOAD，超过取整后的 `0x8000`。按严格等式也不命中，但同段已经没有后续可写数据。QPR2 以完整节头集合相同判定通过。不要直接套用旧库的修复策略。
 
 ### 2. 系统扫描和警告
 
 - [Android 17 初版 NativeLibraryHelper](https://android.googlesource.com/platform/frameworks/base/+/android17-release/core/jni/com_android_internal_content_NativeLibraryHelper.cpp#670) 的这条路径检查 `PT_LOAD.p_align == 0x1000`。六库均不命中。
-- [QPR2 NativeLibraryHelper](https://android.googlesource.com/platform/frameworks/base/+/008444ab4b0b846a884dcbe6de97d8d5cd4e7451/core/jni/com_android_internal_content_NativeLibraryHelper.cpp#680) 分别调用 `VerifyLoadSegmentsAlignment` 与 `VerifyRelroSegments`，后者有独立标志 `1 << 8`。按 ABI 枚举打包库，不要求业务已经加载该库。启用解压时检查提取的文件。未取得该版本 `libelfpolicy` 函数实现，以上表格不冒充其输出。
+- [QPR2 NativeLibraryHelper](https://android.googlesource.com/platform/frameworks/base/+/008444ab4b0b846a884dcbe6de97d8d5cd4e7451/core/jni/com_android_internal_content_NativeLibraryHelper.cpp#680) 分别调用 `VerifyLoadSegmentsAlignment` 与 `VerifyRelroSegments`，后者有独立标志 `1 << 8`。按 ABI 枚举打包库，不要求业务已经加载该库。启用解压时检查提取的文件。上表比较文档条件，`libelfpolicy` 源码及 11 个样本的复核结果见 [QPR2 判定记录](android17-qpr2-relro.md)。
 - [ScanPackageUtils](https://android.googlesource.com/platform/frameworks/base/+/008444ab4b0b846a884dcbe6de97d8d5cd4e7451/services/core/java/com/android/server/pm/ScanPackageUtils.java#436) 区分 16 KiB 设备和额外开启检查的设备。在这版 AOSP 的 [4 KiB 检查入口](https://android.googlesource.com/platform/frameworks/base/+/008444ab4b0b846a884dcbe6de97d8d5cd4e7451/services/core/java/com/android/server/pm/ScanPackageUtils.java#1113)，还要满足平台开关、64 位支持、普通应用、`SCAN_NEW_INSTALL`、可调试、ADB 安装及开发者模式等条件。正式包不满足可调试条件。16 KiB 设备走另一分支。
 - [PackageSetting](https://android.googlesource.com/platform/frameworks/base/+/008444ab4b0b846a884dcbe6de97d8d5cd4e7451/services/core/java/com/android/server/pm/PackageSetting.java#1989) 按标志、页大小和用户设置生成警告文本。用户手动指定开启或关闭兼容模式时，该函数都返回空值。[AppWarnings](https://android.googlesource.com/platform/frameworks/base/+/008444ab4b0b846a884dcbe6de97d8d5cd4e7451/services/core/java/com/android/server/wm/AppWarnings.java#263) 还检查系统兼容开关。仓库中未找到能将一次历史弹窗与具体包、系统构建和库名对应的原始记录。
 
