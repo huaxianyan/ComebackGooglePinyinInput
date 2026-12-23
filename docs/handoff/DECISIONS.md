@@ -135,6 +135,10 @@
 - 构建入口是 `scripts/build.ps1`，传 `-ApplicationId <隔离包名>`；需 `run-as` / JDWP 时加 `-Debuggable`，`apply_patches.py` 会拒绝让正式 ID 变 debuggable。
 - **本地构建版本号会漂**：`build.ps1` 不读 `version.properties`，`apply_patches.py` 默认版本与之一致性靠人传参。正式发布的版本一致性由 GitHub Actions（`build-release.yml` 校验 tag 与 `version.properties` 相符）保证，本地构建只适合做测试包。
 
+## 词典压缩与后台保存
+
+- 2026-12-23 用户接受大型未压缩词典首次后台压缩的耗时（10 万条普通后台线程约 64 秒，AsyncTask 后台优先级约 176.6 秒），按低频操作处理，不为此继续优化压缩调度。后续仅在用户反馈卡顿、耗电或发热时另开分支研究。
+
 ## 验证边界
 
 - 系统备份/迁移对词库和剪贴板偏好的排除只保留静态门禁，不作为发布阻碍，也不要求做真机备份通道复测；仅在用户反馈相关问题时再专项研究。2026-12-18 用户定稿。

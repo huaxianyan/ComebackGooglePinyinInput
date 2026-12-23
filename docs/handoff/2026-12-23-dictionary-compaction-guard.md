@@ -127,3 +127,5 @@ Pixel 10 Pro，API 37，隔离包 `com.google.android.inputmethod.pinyin.floatin
 首轮复验发现 `forgetHistory` 与 `DictionarySafetyGuard.forget` 使用异步 `apply()`，隔离探针进程立即结束时偏好文件尚未落盘。两处已改为同步 `commit()` 并检查失败记录，重新组装隔离包后自动备份与安全偏好文件均实测落盘。
 
 本轮没有执行真实关机或锁屏，也没有调用 `PinyinIME.onDestroy()` 实体服务；使用主线程 Looper 复现同步保存入口，退出路径的完整服务销毁时序仍未验证。验证后已恢复正式默认输入法并卸载两个隔离测试包。
+
+用户接受大型未压缩词典的首次后台压缩耗时，按低频操作处理；后续有用户反馈时再另开分支研究。长期决定同步记录在 `docs/handoff/DECISIONS.md`。
