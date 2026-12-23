@@ -125,7 +125,7 @@ Recommended narrow correction: guard `SaveDictionaryTask.saveDictionaries()` wit
 This audit does not propose changing:
 
 - the native Trie format;
-- the 500,000-entry user-dictionary capacity;
+- the native importer’s `getDictionarySize()` threshold of 500,000 (not an entry count);
 - the 90% compaction target;
 - import/export file formats;
 - contact dictionary generation;

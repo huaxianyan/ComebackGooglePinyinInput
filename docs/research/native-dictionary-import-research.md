@@ -19,8 +19,7 @@
 ### 上限
 
 `DictionaryImporter.write()` 里写死比较：`getDictionarySize() >= 0x7a120`（500000）时抛
-`DictionaryImportExportException`（字符串资源 `0x7f11033f`）。所以**导入上限是 50 万条**，
-之前 10 万条没触发是正常的。
+`DictionaryImportExportException`（字符串资源 `0x7f11033f`）。该阈值以写入前的 `size` 为准。实测新增 1,000 个中文三字词后，`size` 增加 6,000。历史样本能否触发检查，取决于导入路径及当时的 `size`。详见[真机记录](../handoff/2026-12-23-native-stability.md)。
 
 ### 关键疑点
 
