@@ -7,6 +7,17 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ClipboardHistoryPrunerTest {
+    @Test
+    fun preservesLiteralNullAndTruncatesBetweenCodePoints() {
+        val prefix = "x".repeat(MAX_CLIPBOARD_TEXT_LENGTH - 1)
+        val raw = payload(listOf(
+            entry(3, "null", 1, pinned = true),
+            entry(2, "", 1).put("text", JSONObject.NULL),
+            entry(1, prefix + "😀", 1),
+        ))
+        assertEquals(listOf("null", prefix), texts(pruneClipboardEntries(raw, 0L, 20, 2)))
+    }
+
     private fun entry(
         id: Long,
         text: String,

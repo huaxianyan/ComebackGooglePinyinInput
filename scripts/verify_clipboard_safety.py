@@ -125,8 +125,8 @@ def check_sensitive_rules(
         )
     if "getExtras(" in history or "EXTRA_IS_SENSITIVE" in history:
         problems.append("ClipboardHistoryCompat reads ClipDescription extras without an API guard")
-    if "capture skip sensitive" not in history:
-        problems.append("ClipboardHistoryCompat no longer skips source-marked sensitive clips")
+    if re.search(r"Log\.\w+\([^;]*\.length\(", history):
+        problems.append("ClipboardHistoryCompat logs clipboard length")
     if not re.search(r"if \(sensitive\)\s*\{\s*(//[^\n]*\n\s*)*[\s\S]{0,240}?return;", history):
         problems.append("source-marked sensitive clips are not rejected before capture")
     if "if (!enabled" not in history:

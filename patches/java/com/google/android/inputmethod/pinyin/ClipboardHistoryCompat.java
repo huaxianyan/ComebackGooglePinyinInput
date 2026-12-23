@@ -255,10 +255,9 @@ public final class ClipboardHistoryCompat {
         if (sensitive) {
             // Source-marked clips stay out of the on-disk history; the stock candidate path
             // already offers one-tap paste for the current clip.
-            android.util.Log.i(TAG, "capture skip sensitive length=" + value.length());
             return;
         }
-        if (value.length() > MAX_TEXT_LENGTH) value = value.substring(0, MAX_TEXT_LENGTH);
+        value = limitText(value);
         long now = System.currentTimeMillis();
         synchronized (this) {
             for (int index = 0; index < entries.size(); index++) {
@@ -267,16 +266,19 @@ public final class ClipboardHistoryCompat {
                     entries.remove(index);
                     entries.add(0, new Entry(existing.id, value, now, existing.pinned, sensitive));
                     if (!prune(now)) save();
-                    android.util.Log.i(TAG, "capture dedupe length=" + value.length()
-                            + " total=" + entries.size());
                     return;
                 }
             }
             entries.add(0, new Entry(nextId(now), value, now, false, sensitive));
             if (!prune(now)) save();
-            android.util.Log.i(TAG, "capture length=" + value.length()
-                    + " sensitive=" + sensitive + " total=" + entries.size());
         }
+    }
+
+    private static String limitText(String text) {
+        if (text.length() <= MAX_TEXT_LENGTH) return text;
+        int end = MAX_TEXT_LENGTH;
+        if (Character.isHighSurrogate(text.charAt(end - 1))) end--;
+        return text.substring(0, end);
     }
 
     private long nextId(long now) {
@@ -292,7 +294,7 @@ public final class ClipboardHistoryCompat {
             Entry entry = entries.get(index);
             if (entry.text.length() > MAX_TEXT_LENGTH) {
                 entries.set(index, new Entry(entry.id,
-                        entry.text.substring(0, MAX_TEXT_LENGTH), entry.time,
+                        limitText(entry.text), entry.time,
                         entry.pinned, entry.sensitive));
                 changed = true;
             }
@@ -338,8 +340,10 @@ public final class ClipboardHistoryCompat {
             for (int index = 0; index < array.length(); index++) {
                 JSONObject item = array.optJSONObject(index);
                 if (item == null) continue;
-                String text = item.optString("text");
-                if (text.isEmpty() || "null".equals(text)) continue;
+                Object rawText = item.opt("text");
+                if (!(rawText instanceof String)) continue;
+                String text = (String) rawText;
+                if (text.isEmpty()) continue;
                 long id = item.optLong("id");
                 entries.add(new Entry(
                         id,

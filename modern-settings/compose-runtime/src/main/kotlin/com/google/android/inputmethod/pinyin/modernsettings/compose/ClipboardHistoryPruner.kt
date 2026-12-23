@@ -28,13 +28,14 @@ internal fun pruneClipboardEntries(
     val kept = ArrayList<JSONObject>(array.length())
     for (index in 0 until array.length()) {
         val item = array.optJSONObject(index) ?: continue
-        val text = item.optString("text")
-        if (text.isEmpty() || text == "null") continue
+        val text = item.opt("text") as? String ?: continue
+        if (text.isEmpty()) continue
         val pinned = item.optBoolean("pinned")
         val time = item.optLong("time")
         if (retention > 0 && !pinned && now - time > retention) continue
         if (text.length > MAX_CLIPBOARD_TEXT_LENGTH) {
-            item.put("text", text.substring(0, MAX_CLIPBOARD_TEXT_LENGTH))
+            val end = MAX_CLIPBOARD_TEXT_LENGTH
+            item.put("text", text.take(if (text[end - 1].isHighSurrogate()) end - 1 else end))
         }
         kept.add(item)
     }
