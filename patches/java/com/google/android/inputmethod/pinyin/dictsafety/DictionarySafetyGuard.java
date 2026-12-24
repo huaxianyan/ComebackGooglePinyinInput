@@ -5,6 +5,7 @@ import android.content.SharedPreferences;
 import android.util.Log;
 
 import com.google.android.apps.inputmethod.libs.hmm.AbstractHmmEngineFactory;
+import com.google.android.apps.inputmethod.libs.hmm.SaveDictionaryTask;
 import com.google.android.inputmethod.pinyin.rimesync.GoogleNativeDictionaryBridge;
 
 import java.util.ArrayList;
@@ -60,6 +61,8 @@ public final class DictionarySafetyGuard {
      */
     private static final long BUSY_TIMEOUT_MS = 2L * 60L * 1000L;
     private static final Object REPAIR_LOCK = new Object();
+    private static final Object RESET_LOCK = new Object();
+    private static long sResetGeneration;
     /** How often an unchanged size is worth journaling again. */
     private static final long SAMPLE_INTERVAL_MS = 30L * 1000L;
     /** Sizes kept in the save journal. */
@@ -102,11 +105,15 @@ public final class DictionarySafetyGuard {
     }
 
     /** Puts the save history next to a collapse, where it survives the next check. */
-    private static void markCollapse(DictionarySafetyStore store, String detail) {
-        store.preferences().edit()
-                .putString(DictionarySafetyStore.KEY_DEBUG, detail + " journal="
-                        + store.preferences().getString(DictionarySafetyStore.KEY_SAVE_JOURNAL, ""))
-                .apply();
+    private static void markCollapse(long generation, DictionarySafetyStore store, String detail) {
+        synchronized (RESET_LOCK) {
+            if (generation != sResetGeneration) return;
+            store.preferences().edit()
+                    .putString(DictionarySafetyStore.KEY_DEBUG, detail + " journal="
+                            + store.preferences().getString(
+                                    DictionarySafetyStore.KEY_SAVE_JOURNAL, ""))
+                    .apply();
+        }
     }
 
     /** Entries the engine can read right now, or -1 when it cannot be asked. */
@@ -204,29 +211,44 @@ public final class DictionarySafetyGuard {
                 // beat us to it, and keep the old claim object so it can never clear our mark.
                 if (!BUSY.replace(kind, running, claim)) continue;
             }
+            final long resetGeneration;
+            synchronized (RESET_LOCK) {
+                resetGeneration = sResetGeneration;
+            }
             Thread worker = new Thread(new Runnable() {
                 @Override public void run() {
-                    store.preferences().edit()
-                            .putString(DictionarySafetyStore.KEY_DEBUG, "worker-started")
-                            .apply();
-                    try {
-                        runOnce(app, store, kind);
-                    } catch (Throwable unrecoverable) {
-                        record(store, "检查未完成：" + unrecoverable.getClass().getSimpleName());
-                    } finally {
-                        store.preferences().edit()
-                                .putLong(DictionarySafetyStore.KEY_LAST_CHECK,
-                                        System.currentTimeMillis())
-                                .apply();
-                        // Keep a collapse record: it carries the save journal that explains when
-                        // the dictionary last shrank, and the ordinary finish marker would erase it.
-                        String debug = store.preferences().getString(
-                                DictionarySafetyStore.KEY_DEBUG, "");
-                        if (!debug.startsWith("file-collapsed")
-                                && !debug.startsWith("count-collapsed")) {
+                    synchronized (RESET_LOCK) {
+                        if (resetGeneration == sResetGeneration) {
                             store.preferences().edit()
-                                    .putString(DictionarySafetyStore.KEY_DEBUG, "worker-finished")
+                                    .putString(DictionarySafetyStore.KEY_DEBUG, "worker-started")
                                     .apply();
+                        }
+                    }
+                    try {
+                        runOnce(app, store, kind, resetGeneration);
+                    } catch (Throwable unrecoverable) {
+                        record(resetGeneration, store,
+                                "检查未完成：" + unrecoverable.getClass().getSimpleName());
+                    } finally {
+                        synchronized (RESET_LOCK) {
+                            if (resetGeneration == sResetGeneration) {
+                                store.preferences().edit()
+                                        .putLong(DictionarySafetyStore.KEY_LAST_CHECK,
+                                                System.currentTimeMillis())
+                                        .apply();
+                                // Keep a collapse record: it carries the save journal that explains
+                                // when the dictionary last shrank, and the ordinary finish marker
+                                // would erase it.
+                                String debug = store.preferences().getString(
+                                        DictionarySafetyStore.KEY_DEBUG, "");
+                                if (!debug.startsWith("file-collapsed")
+                                        && !debug.startsWith("count-collapsed")) {
+                                    store.preferences().edit()
+                                            .putString(DictionarySafetyStore.KEY_DEBUG,
+                                                    "worker-finished")
+                                            .apply();
+                                }
+                            }
                         }
                         BUSY.remove(kind, claim);
                     }
@@ -264,85 +286,124 @@ public final class DictionarySafetyGuard {
     }
 
     private static void runOnce(Context context, DictionarySafetyStore store,
-            DictionarySafetyKind kind) {
-        if (paused(context, kind) || protectFile(context, store, kind)) {
+            DictionarySafetyKind kind, long generation) {
+        if (!isCurrent(generation)) return;
+        if (paused(context, kind) || protectFile(context, store, kind, generation)) {
             // The engine still holds the file that was on disk before the repair, so whatever it
             // reports now describes the old dictionary. Leave every baseline alone and let the
             // repair note stand instead of overwriting it with a stale count.
             return;
         }
+        if (!isCurrent(generation)) return;
         Object factory = engineFactory(context, kind);
         if (factory == null) {
-            record(store, "引擎尚未就绪，本次跳过");
+            record(generation, store, "引擎尚未就绪，本次跳过");
             return;
         }
         if (!kind.entryCounts) {
             // The factory does not list this file's entries, so only the bytes can be watched.
-            capture(context, store, kind, factory, -1, 0);
-            store.rotate(true);
+            capture(context, store, kind, factory, -1, 0, generation);
+            rotate(generation, store);
             return;
         }
         int readable = readableCount(context, factory);
-        if (paused(context, kind)) return;
+        if (!isCurrent(generation) || paused(context, kind)) return;
         if (readable < 0) {
-            record(store, "暂时读不出条目数，本次跳过");
+            record(generation, store, "暂时读不出条目数，本次跳过");
             return;
         }
 
         SharedPreferences preferences = store.preferences();
-        int known = DictionarySafetyPolicy.nextKnownCount(
-                preferences.getInt(DictionarySafetyStore.KEY_KNOWN_COUNT, 0), readable);
-        preferences.edit().putInt(DictionarySafetyStore.KEY_KNOWN_COUNT, known).apply();
+        final int known;
+        synchronized (RESET_LOCK) {
+            if (generation != sResetGeneration) return;
+            known = DictionarySafetyPolicy.nextKnownCount(
+                    preferences.getInt(DictionarySafetyStore.KEY_KNOWN_COUNT, 0), readable);
+            preferences.edit().putInt(DictionarySafetyStore.KEY_KNOWN_COUNT, known).apply();
+        }
 
         if (!DictionarySafetyPolicy.isCollapsed(readable, known)) {
-            preferences.edit().putInt(DictionarySafetyStore.KEY_STRIKES, 0).apply();
-            capture(context, store, kind, factory, readable, known);
-            store.rotate(true);
+            synchronized (RESET_LOCK) {
+                if (generation != sResetGeneration) return;
+                preferences.edit().putInt(DictionarySafetyStore.KEY_STRIKES, 0).apply();
+            }
+            capture(context, store, kind, factory, readable, known, generation);
+            rotate(generation, store);
             return;
         }
-        markCollapse(store, "count-collapsed " + readable + "/" + known);
+        if (!isCurrent(generation)) return;
+        markCollapse(generation, store, "count-collapsed " + readable + "/" + known);
         Boolean stillOnDisk = entriesCouldStillBeOnDisk(
                 context, kind, preferences, readable, known);
-        if (paused(context, kind)) return;
+        if (!isCurrent(generation) || paused(context, kind)) return;
         if (stillOnDisk == null) {
             // Nothing recorded to compare against yet. Learn the current file size and leave the
             // dictionary alone this round rather than guessing in either direction.
             long size = DictionarySafetyStore.mainDictionarySize(context, kind);
             if (size > 0L) {
-                preferences.edit()
-                        .putLong(DictionarySafetyStore.KEY_KNOWN_FILE_SIZE, size).apply();
+                synchronized (RESET_LOCK) {
+                    if (generation != sResetGeneration) return;
+                    preferences.edit()
+                            .putLong(DictionarySafetyStore.KEY_KNOWN_FILE_SIZE, size).apply();
+                }
             }
-            record(store, "词条数从 " + known + " 条降到 " + readable + " 条，缺少文件大小基线");
+            record(generation, store,
+                    "词条数从 " + known + " 条降到 " + readable + " 条，缺少文件大小基线");
             return;
         }
         if (!stillOnDisk.booleanValue()) {
             // The file shrank with the count, so the words really are gone: the user deleted them,
             // or something else did. Adopt the smaller dictionary instead of resurrecting words
             // nobody asked for.
-            preferences.edit()
-                    .putInt(DictionarySafetyStore.KEY_STRIKES, 0)
-                    .putInt(DictionarySafetyStore.KEY_KNOWN_COUNT, readable)
-                    .apply();
-            record(store, "词条数降到 " + readable + " 条，文件同步变小，按删除处理");
-            capture(context, store, kind, factory, readable, readable);
-            store.rotate(true);
+            synchronized (RESET_LOCK) {
+                if (generation != sResetGeneration) return;
+                preferences.edit()
+                        .putInt(DictionarySafetyStore.KEY_STRIKES, 0)
+                        .putInt(DictionarySafetyStore.KEY_KNOWN_COUNT, readable)
+                        .apply();
+            }
+            record(generation, store,
+                    "词条数降到 " + readable + " 条，文件同步变小，按删除处理");
+            capture(context, store, kind, factory, readable, readable, generation);
+            rotate(generation, store);
             return;
         }
 
-        int strikes = preferences.getInt(DictionarySafetyStore.KEY_STRIKES, 0) + 1;
-        preferences.edit().putInt(DictionarySafetyStore.KEY_STRIKES, strikes).apply();
+        final int strikes;
+        synchronized (RESET_LOCK) {
+            if (generation != sResetGeneration) return;
+            strikes = preferences.getInt(DictionarySafetyStore.KEY_STRIKES, 0) + 1;
+            preferences.edit().putInt(DictionarySafetyStore.KEY_STRIKES, strikes).apply();
+        }
         if (strikes < STRIKES_BEFORE_REPAIR) {
-            record(store, "词条数从 " + known + " 条降到 " + readable + " 条，等待复核");
+            record(generation, store,
+                    "词条数从 " + known + " 条降到 " + readable + " 条，等待复核");
             return;
         }
-        if (System.currentTimeMillis() - preferences.getLong(
-                DictionarySafetyStore.KEY_LAST_REPAIR, 0L) < REPAIR_INTERVAL_MS) {
-            return;
+        synchronized (RESET_LOCK) {
+            if (generation != sResetGeneration) return;
+            if (System.currentTimeMillis() - preferences.getLong(
+                    DictionarySafetyStore.KEY_LAST_REPAIR, 0L) < REPAIR_INTERVAL_MS) {
+                return;
+            }
+            preferences.edit()
+                    .putLong(DictionarySafetyStore.KEY_LAST_REPAIR, System.currentTimeMillis())
+                    .apply();
         }
-        preferences.edit()
-                .putLong(DictionarySafetyStore.KEY_LAST_REPAIR, System.currentTimeMillis())
-                .apply();
-        repair(context, store, kind, factory, readable, known);
+        repair(context, store, kind, factory, readable, known, generation);
+    }
+
+    private static boolean isCurrent(long generation) {
+        synchronized (RESET_LOCK) {
+            return generation == sResetGeneration;
+        }
+    }
+
+    private static void rotate(long generation, DictionarySafetyStore store) {
+        synchronized (RESET_LOCK) {
+            if (generation != sResetGeneration) return;
+            store.rotate(true);
+        }
     }
 
     /**
@@ -354,42 +415,55 @@ public final class DictionarySafetyGuard {
      * not depend on the engine at all.
      */
     private static boolean protectFile(Context context, DictionarySafetyStore store,
-            DictionarySafetyKind kind) {
+            DictionarySafetyKind kind, long generation) {
         SharedPreferences preferences = store.preferences();
         DictionaryFileSnapshot files = new DictionaryFileSnapshot(context, kind);
+        if (!isCurrent(generation)) return true;
         byte[] current;
         try {
-            current = files.readOrThrow();
+            synchronized (SaveDictionaryTask.sSaveLock) {
+                current = files.readOrThrow();
+            }
         } catch (java.io.IOException unreadable) {
             // A failed read is not an empty file. Permissions, transient I/O errors and handle
             // exhaustion all land here; updating the baseline or restoring a copy from here would
             // turn one failed read into a real rollback.
-            record(store, "词库文件读取失败，已跳过本次检查");
+            record(generation, store, "词库文件读取失败，已跳过本次检查");
             return false;
         }
-        if (paused(context, kind)) return true;
+        if (!isCurrent(generation) || paused(context, kind)) return true;
         long size = current == null ? 0L : current.length;
-        long high = preferences.getLong(DictionarySafetyStore.KEY_FILE_HIGH_WATER, 0L);
-
-        if (size > high) {
-            preferences.edit()
-                    .putLong(DictionarySafetyStore.KEY_FILE_HIGH_WATER, size)
-                    .apply();
+        final long high;
+        synchronized (RESET_LOCK) {
+            if (generation != sResetGeneration) return true;
+            high = preferences.getLong(DictionarySafetyStore.KEY_FILE_HIGH_WATER, 0L);
+            if (size > high) {
+                preferences.edit()
+                        .putLong(DictionarySafetyStore.KEY_FILE_HIGH_WATER, size)
+                        .apply();
+            }
         }
         if (!DictionarySafetyPolicy.isFileCollapsed(size, high)) {
-            files.keep(current);
+            synchronized (RESET_LOCK) {
+                if (generation != sResetGeneration) return true;
+                files.keep(current);
+            }
             return false;
         }
-        markCollapse(store, "file-collapsed " + size + "/" + high);
-        byte[] recovered = files.newestAtLeast(high / 2L);
-        if (paused(context, kind)) return true;
-        if (recovered != null && files.restore(recovered, current)) {
-            record(store, "词库文件从 " + size + " 字节恢复到 " + recovered.length + " 字节，"
-                    + "重启输入法后生效");
-            return true;
+        markCollapse(generation, store, "file-collapsed " + size + "/" + high);
+        synchronized (RESET_LOCK) {
+            if (generation != sResetGeneration) return true;
+            byte[] recovered = files.newestAtLeast(high / 2L);
+            if (paused(context, kind)) return true;
+            if (recovered != null && files.restore(recovered, current)) {
+                record(generation, store,
+                        "词库文件从 " + size + " 字节恢复到 " + recovered.length + " 字节，"
+                        + "重启输入法后生效");
+                return true;
+            }
         }
-        if (paused(context, kind)) return true;
-        record(store, "词库文件只剩 " + size + " 字节，暂时没有可用的完整副本");
+        if (!isCurrent(generation) || paused(context, kind)) return true;
+        record(generation, store, "词库文件只剩 " + size + " 字节，暂时没有可用的完整副本");
         return false;
     }
 
@@ -420,16 +494,18 @@ public final class DictionarySafetyGuard {
         if (context == null) return;
         Context app = context.getApplicationContext();
         if (app == null) app = context;
-        // The clear action only empties the pinyin dictionary; the English copies stay usable.
-        for (DictionarySafetyKind kind : new DictionarySafetyKind[] {DictionarySafetyKind.CHINESE}) {
-            DictionarySafetyStore store = new DictionarySafetyStore(app, kind);
-            new DictionaryFileSnapshot(app, kind).forget();
-            if (!store.preferences().edit()
-                    .putLong(DictionarySafetyStore.KEY_FILE_HIGH_WATER, 0L)
-                    .putInt(DictionarySafetyStore.KEY_KNOWN_COUNT, 0)
-                    .putInt(DictionarySafetyStore.KEY_STRIKES, 0)
-                    .commit()) {
-                Log.e("DictionarySafety", "Could not reset safety history");
+        synchronized (RESET_LOCK) {
+            sResetGeneration++;
+            // The clear task empties USER_DICTIONARY for both pinyin and English; the learned
+            // Personal.en.dict dictionary is not part of that action.
+            for (DictionarySafetyKind kind : new DictionarySafetyKind[] {
+                    DictionarySafetyKind.CHINESE, DictionarySafetyKind.ENGLISH_USER}) {
+                DictionarySafetyStore store = new DictionarySafetyStore(app, kind);
+                store.forget();
+                new DictionaryFileSnapshot(app, kind).forget();
+                if (!store.preferences().edit().clear().commit()) {
+                    Log.e("DictionarySafety", "Could not reset safety history");
+                }
             }
         }
         DictionaryCompactionGuard.acknowledgeBackup(
@@ -454,37 +530,49 @@ public final class DictionarySafetyGuard {
     /** Writes a snapshot of a dictionary that currently reads as healthy. */
     private static void capture(Context context, DictionarySafetyStore store,
             DictionarySafetyKind kind, Object factory,
-            int readable, int known) {
-        if (paused(context, kind)) return;
-        // Every kind records its file size, which is what looksCollapsed needs before anything
-        // can be compared; only the Chinese dictionary also stores an entry snapshot.
-        store.preferences().edit()
-                .putLong(DictionarySafetyStore.KEY_KNOWN_FILE_SIZE,
-                        DictionarySafetyStore.mainDictionarySize(context, kind))
-                .apply();
+            int readable, int known, long generation) {
+        synchronized (RESET_LOCK) {
+            if (generation != sResetGeneration || paused(context, kind)) return;
+            // Every kind records its file size, which is what looksCollapsed needs before anything
+            // can be compared; only the Chinese dictionary also stores an entry snapshot.
+            store.preferences().edit()
+                    .putLong(DictionarySafetyStore.KEY_KNOWN_FILE_SIZE,
+                            DictionarySafetyStore.mainDictionarySize(context, kind))
+                    .apply();
+        }
         if (kind != DictionarySafetyKind.CHINESE) return;
         if (!DictionarySafetyPolicy.acceptsSnapshot(readable, known)) return;
-        List<DictionarySafetySnapshot.Entry> entries = entries(store, context, factory);
+        List<DictionarySafetySnapshot.Entry> entries = entries(
+                generation, store, context, factory);
+        if (!isCurrent(generation)) return;
         if (entries == null || entries.isEmpty()) {
-            record(store, "词条明细暂时读不出（计数 " + readable + " 条），本次跳过快照");
+            record(generation, store,
+                    "词条明细暂时读不出（计数 " + readable + " 条），本次跳过快照");
             return;
         }
         DictionarySafetySnapshot snapshot = DictionarySafetySnapshot.of(readable, entries);
-        List<DictionarySafetyStore.StoredSnapshot> stored = store.snapshots();
-        if (!stored.isEmpty() && DictionarySafetyStore.fingerprint(stored.get(0).snapshot)
-                == DictionarySafetyStore.fingerprint(snapshot)) {
-            return;
+        synchronized (RESET_LOCK) {
+            if (generation != sResetGeneration || paused(context, kind)) return;
+            List<DictionarySafetyStore.StoredSnapshot> stored = store.snapshots();
+            if (!stored.isEmpty() && DictionarySafetyStore.fingerprint(stored.get(0).snapshot)
+                    == DictionarySafetyStore.fingerprint(snapshot)) {
+                return;
+            }
+            store.write(snapshot);
         }
-        if (!paused(context, kind)) store.write(snapshot);
     }
 
     /** Puts back entries the readable view lost. Never deletes anything. */
     private static void repair(Context context, DictionarySafetyStore store,
             DictionarySafetyKind kind, Object factory,
-            int readable, int known) {
-        DictionarySafetyStore.StoredSnapshot source = store.newestRepairable(known);
+            int readable, int known, long generation) {
+        DictionarySafetyStore.StoredSnapshot source;
+        synchronized (RESET_LOCK) {
+            if (generation != sResetGeneration) return;
+            source = store.newestRepairable(known);
+        }
         if (source == null) {
-            record(store, "词条数降到 " + readable + " 条，但没有可用的安全快照");
+            record(generation, store, "词条数降到 " + readable + " 条，但没有可用的安全快照");
             return;
         }
         List<GoogleNativeDictionaryBridge.Change> changes =
@@ -494,25 +582,35 @@ public final class DictionarySafetyGuard {
             changes.add(GoogleNativeDictionaryBridge.Change.addition(
                     entry.code, entry.phrase, entry.count));
         }
-        Object lock = saveLock();
-        synchronized (lock == null ? REPAIR_LOCK : lock) {
-            if (paused(context, kind)) return;
-            try {
-                GoogleNativeDictionaryBridge.recover(
-                        context, (AbstractHmmEngineFactory) factory, changes);
-            } catch (Throwable failed) {
-                record(store, "恢复未完成：" + failed.getClass().getSimpleName());
-                return;
+        synchronized (RESET_LOCK) {
+            if (generation != sResetGeneration) return;
+            Object lock = saveLock();
+            synchronized (lock == null ? REPAIR_LOCK : lock) {
+                if (paused(context, kind)) return;
+                try {
+                    GoogleNativeDictionaryBridge.recover(
+                            context, (AbstractHmmEngineFactory) factory, changes);
+                } catch (Throwable failed) {
+                    record(generation, store,
+                            "恢复未完成：" + failed.getClass().getSimpleName());
+                    return;
+                }
             }
         }
+        if (!isCurrent(generation)) return;
         int restored = readableCount(context, factory);
+        if (!isCurrent(generation)) return;
         if (DictionarySafetyPolicy.isCollapsed(restored, known)) {
-            record(store, "恢复后仍只有 " + restored + " 条，快照 " + source.file.getName());
+            record(generation, store,
+                    "恢复后仍只有 " + restored + " 条，快照 " + source.file.getName());
             return;
         }
-        record(store, "已从安全快照恢复，词条数回到 " + restored + " 条");
-        store.preferences().edit().putInt(DictionarySafetyStore.KEY_STRIKES, 0).apply();
-        capture(context, store, kind, factory, restored, known);
+        record(generation, store, "已从安全快照恢复，词条数回到 " + restored + " 条");
+        synchronized (RESET_LOCK) {
+            if (generation != sResetGeneration) return;
+            store.preferences().edit().putInt(DictionarySafetyStore.KEY_STRIKES, 0).apply();
+        }
+        capture(context, store, kind, factory, restored, known, generation);
     }
 
     private static int readableCount(Context context, Object factory) {
@@ -525,7 +623,7 @@ public final class DictionarySafetyGuard {
     }
 
     private static List<DictionarySafetySnapshot.Entry> entries(
-            DictionarySafetyStore store, Context context, Object factory) {
+            long generation, DictionarySafetyStore store, Context context, Object factory) {
         try {
             Collection<GoogleNativeDictionaryBridge.GoogleEntry> readable =
                     GoogleNativeDictionaryBridge.read(
@@ -538,7 +636,7 @@ public final class DictionarySafetyGuard {
             }
             return entries;
         } catch (Throwable unavailable) {
-            record(store, "读取词条失败：" + unavailable);
+            record(generation, store, "读取词条失败：" + unavailable);
             return null;
         }
     }
@@ -561,10 +659,13 @@ public final class DictionarySafetyGuard {
         }
     }
 
-    private static void record(DictionarySafetyStore store, String note) {
-        store.preferences().edit()
-                .putString(DictionarySafetyStore.KEY_NOTE, note)
-                .putLong(DictionarySafetyStore.KEY_LAST_CHECK, System.currentTimeMillis())
-                .apply();
+    private static void record(long generation, DictionarySafetyStore store, String note) {
+        synchronized (RESET_LOCK) {
+            if (generation != sResetGeneration) return;
+            store.preferences().edit()
+                    .putString(DictionarySafetyStore.KEY_NOTE, note)
+                    .putLong(DictionarySafetyStore.KEY_LAST_CHECK, System.currentTimeMillis())
+                    .apply();
+        }
     }
 }

@@ -2,6 +2,7 @@ package com.google.android.inputmethod.pinyin.dictsafety;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.util.Log;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -70,6 +71,22 @@ public final class DictionarySafetyStore {
 
     public SharedPreferences preferences() {
         return context.getSharedPreferences(kind.preferencesName, Context.MODE_PRIVATE);
+    }
+
+    /** Drops every text snapshot and partial file for this dictionary. */
+    void forget() {
+        File directory = directory();
+        if (directory == null) return;
+        File[] files = directory.listFiles();
+        if (files == null) return;
+        for (File file : files) {
+            String name = file.getName();
+            if (!name.startsWith(PREFIX)) continue;
+            if (!name.endsWith(SUFFIX) && !name.endsWith(PARTIAL_SUFFIX)) continue;
+            if (!file.delete() && file.exists()) {
+                Log.e("DictionarySafety", "Could not delete snapshot " + name);
+            }
+        }
     }
 
     private File directory() {

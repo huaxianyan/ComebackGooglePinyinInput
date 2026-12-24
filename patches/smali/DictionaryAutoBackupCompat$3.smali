@@ -8,7 +8,7 @@
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->listBackupsAsync(Landroid/content/Context;Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$BackupListCallback;)V
+    value = Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->prepareAndStart(Landroid/content/Context;Landroid/net/Uri;ZLjava/lang/String;)V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -18,13 +18,21 @@
 
 
 # instance fields
-.field final synthetic val$callback:Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$BackupListCallback;
-
 .field final synthetic val$context:Landroid/content/Context;
+
+.field final synthetic val$created:Landroid/net/Uri;
+
+.field final synthetic val$event:Ljava/lang/String;
+
+.field final synthetic val$force:Z
+
+.field final synthetic val$outputName:Ljava/lang/String;
+
+.field final synthetic val$tree:Landroid/net/Uri;
 
 
 # direct methods
-.method constructor <init>(Landroid/content/Context;Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$BackupListCallback;)V
+.method constructor <init>(Landroid/content/Context;Landroid/net/Uri;Landroid/net/Uri;Ljava/lang/String;ZLjava/lang/String;)V
     .locals 0
     .annotation system Ldalvik/annotation/Signature;
         value = {
@@ -32,10 +40,18 @@
         }
     .end annotation
 
-    .line 447
+    .line 257
     iput-object p1, p0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$3;->val$context:Landroid/content/Context;
 
-    iput-object p2, p0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$3;->val$callback:Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$BackupListCallback;
+    iput-object p2, p0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$3;->val$tree:Landroid/net/Uri;
+
+    iput-object p3, p0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$3;->val$created:Landroid/net/Uri;
+
+    iput-object p4, p0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$3;->val$outputName:Ljava/lang/String;
+
+    iput-boolean p5, p0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$3;->val$force:Z
+
+    iput-object p6, p0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$3;->val$event:Ljava/lang/String;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -45,26 +61,23 @@
 
 # virtual methods
 .method public run()V
-    .locals 3
+    .locals 6
 
-    .line 449
+    .line 259
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$3;->val$context:Landroid/content/Context;
 
-    invoke-static {v0}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->access$1400(Landroid/content/Context;)Ljava/util/List;
+    iget-object v1, p0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$3;->val$tree:Landroid/net/Uri;
 
-    move-result-object v0
+    iget-object v2, p0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$3;->val$created:Landroid/net/Uri;
 
-    .line 450
-    invoke-static {}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->access$1500()Landroid/os/Handler;
+    iget-object v3, p0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$3;->val$outputName:Ljava/lang/String;
 
-    move-result-object v1
+    iget-boolean v4, p0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$3;->val$force:Z
 
-    new-instance v2, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$3$1;
+    iget-object v5, p0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$3;->val$event:Ljava/lang/String;
 
-    invoke-direct {v2, p0, v0}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$3$1;-><init>(Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$3;Ljava/util/List;)V
+    invoke-static/range {v0 .. v5}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->access$300(Landroid/content/Context;Landroid/net/Uri;Landroid/net/Uri;Ljava/lang/String;ZLjava/lang/String;)V
 
-    invoke-virtual {v1, v2}, Landroid/os/Handler;->post(Ljava/lang/Runnable;)Z
-
-    .line 453
+    .line 260
     return-void
 .end method

@@ -68,6 +68,15 @@ class NativeDictionaryCompactionTest(unittest.TestCase):
         recovery = (decoded / "smali/com/google/android/inputmethod/pinyin/DictionaryRecoveryCompat.smali").read_text(encoding="utf-8")
         self.assertEqual(recovery.count("DictionarySaveCoordinator;->noteMutation()V"), 3)
 
+    def test_backup_collapse_check_is_background_only(self):
+        package = decoded / "smali/com/google/android/inputmethod/pinyin"
+        backup = (package / "DictionaryAutoBackupCompat.smali").read_text(encoding="utf-8")
+        request = backup.split(".method private static request(", 1)[1].split(".end method", 1)[0]
+        self.assertNotIn("readableEntryCount", request)
+        workers = [path.read_text(encoding="utf-8")
+                   for path in package.glob("DictionaryAutoBackupCompat$*.smali")]
+        self.assertTrue(any("readableEntryCount" in text for text in workers))
+
     def test_clear_resets_backup_history(self):
         package = decoded / "smali/com/google/android/inputmethod/pinyin"
         backup = (package / "DictionaryAutoBackupCompat.smali").read_text(encoding="utf-8")
@@ -85,8 +94,19 @@ class NativeDictionaryCompactionTest(unittest.TestCase):
         self.assertIn("isUnavailable", accept)
         forget = safety.split(" forget(", 1)[1].split(".end method", 1)[0]
         self.assertIn("acknowledgeBackup", forget)
+        self.assertIn("DictionarySafetyKind;->ENGLISH_USER", forget)
+        self.assertIn("DictionarySafetyStore;->forget()V", forget)
+        self.assertIn("DictionaryFileSnapshot;->forget()V", forget)
+        self.assertIn("SharedPreferences$Editor;->clear()", forget)
         self.assertIn("->commit()Z", forget)
         self.assertNotIn("->apply()V", forget)
+
+    def test_file_snapshot_read_uses_save_lock(self):
+        guard = (decoded / "smali/com/google/android/inputmethod/pinyin/dictsafety/"
+                 "DictionarySafetyGuard.smali").read_text(encoding="utf-8")
+        protect = guard.split(".method private static protectFile(", 1)[1].split(
+            ".end method", 1)[0]
+        self.assertIn("SaveDictionaryTask;->sSaveLock", protect)
 
 
 if __name__ == "__main__":

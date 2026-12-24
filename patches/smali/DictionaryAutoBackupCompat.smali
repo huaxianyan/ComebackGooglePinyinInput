@@ -101,7 +101,7 @@
 
     sput-object v0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->IO:Ljava/util/concurrent/ExecutorService;
 
-    .line 413
+    .line 423
     const/16 v0, 0xa
 
     invoke-static {v0}, Ljava/lang/Character;->toString(C)Ljava/lang/String;
@@ -110,7 +110,7 @@
 
     sput-object v0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->NEWLINE:Ljava/lang/String;
 
-    .line 414
+    .line 424
     const/16 v0, 0xd
 
     invoke-static {v0}, Ljava/lang/Character;->toString(C)Ljava/lang/String;
@@ -131,25 +131,25 @@
     return-void
 .end method
 
-.method static synthetic access$000(Landroid/content/Context;Landroid/net/Uri;ZLjava/lang/String;)V
+.method static synthetic access$002(Z)Z
     .locals 0
 
     .line 39
-    invoke-static {p0, p1, p2, p3}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->prepareAndStart(Landroid/content/Context;Landroid/net/Uri;ZLjava/lang/String;)V
+    sput-boolean p0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->sInProgress:Z
+
+    return p0
+.end method
+
+.method static synthetic access$100()V
+    .locals 0
+
+    .line 39
+    invoke-static {}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->refreshLater()V
 
     return-void
 .end method
 
-.method static synthetic access$100(Landroid/content/Context;Landroid/net/Uri;Landroid/net/Uri;Ljava/lang/String;ZLjava/lang/String;)V
-    .locals 0
-
-    .line 39
-    invoke-static/range {p0 .. p5}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->enqueueNativeExport(Landroid/content/Context;Landroid/net/Uri;Landroid/net/Uri;Ljava/lang/String;ZLjava/lang/String;)V
-
-    return-void
-.end method
-
-.method static synthetic access$1200(Landroid/content/Context;Landroid/net/Uri;Landroid/net/Uri;Ljava/lang/String;ZLjava/lang/String;Z)V
+.method static synthetic access$1400(Landroid/content/Context;Landroid/net/Uri;Landroid/net/Uri;Ljava/lang/String;ZLjava/lang/String;Z)V
     .locals 0
 
     .line 39
@@ -158,7 +158,7 @@
     return-void
 .end method
 
-.method static synthetic access$1300()Ljava/util/concurrent/ExecutorService;
+.method static synthetic access$1500()Ljava/util/concurrent/ExecutorService;
     .locals 1
 
     .line 39
@@ -167,7 +167,7 @@
     return-object v0
 .end method
 
-.method static synthetic access$1400(Landroid/content/Context;)Ljava/util/List;
+.method static synthetic access$1600(Landroid/content/Context;)Ljava/util/List;
     .locals 0
 
     .line 39
@@ -178,7 +178,7 @@
     return-object p0
 .end method
 
-.method static synthetic access$1500()Landroid/os/Handler;
+.method static synthetic access$1700()Landroid/os/Handler;
     .locals 1
 
     .line 39
@@ -187,7 +187,7 @@
     return-object v0
 .end method
 
-.method static synthetic access$1600(Landroid/content/Context;Landroid/net/Uri;)Ljava/lang/String;
+.method static synthetic access$1800(Landroid/content/Context;Landroid/net/Uri;)Ljava/lang/String;
     .locals 0
 
     .line 39
@@ -198,7 +198,7 @@
     return-object p0
 .end method
 
-.method static synthetic access$1700(Landroid/content/Context;Ljava/lang/String;)V
+.method static synthetic access$1900(Landroid/content/Context;Ljava/lang/String;)V
     .locals 0
 
     .line 39
@@ -207,7 +207,25 @@
     return-void
 .end method
 
-.method static synthetic access$500(Landroid/content/Context;Landroid/net/Uri;)V
+.method static synthetic access$200(Landroid/content/Context;Landroid/net/Uri;ZLjava/lang/String;)V
+    .locals 0
+
+    .line 39
+    invoke-static {p0, p1, p2, p3}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->prepareAndStart(Landroid/content/Context;Landroid/net/Uri;ZLjava/lang/String;)V
+
+    return-void
+.end method
+
+.method static synthetic access$300(Landroid/content/Context;Landroid/net/Uri;Landroid/net/Uri;Ljava/lang/String;ZLjava/lang/String;)V
+    .locals 0
+
+    .line 39
+    invoke-static/range {p0 .. p5}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->enqueueNativeExport(Landroid/content/Context;Landroid/net/Uri;Landroid/net/Uri;Ljava/lang/String;ZLjava/lang/String;)V
+
+    return-void
+.end method
+
+.method static synthetic access$700(Landroid/content/Context;Landroid/net/Uri;)V
     .locals 0
 
     .line 39
@@ -216,7 +234,7 @@
     return-void
 .end method
 
-.method static synthetic access$700(Landroid/content/Context;ZLjava/lang/String;Ljava/lang/Throwable;)V
+.method static synthetic access$900(Landroid/content/Context;ZLjava/lang/String;Ljava/lang/Throwable;)V
     .locals 0
 
     .line 39
@@ -228,7 +246,7 @@
 .method private static clamp(IIII)I
     .locals 0
 
-    .line 714
+    .line 724
     if-lt p0, p1, :cond_0
 
     if-le p0, p2, :cond_1
@@ -243,10 +261,10 @@
 .method private static cleanupOldPartials(Landroid/content/Context;Landroid/net/Uri;)V
     .locals 14
 
-    .line 565
+    .line 575
     nop
 
-    .line 567
+    .line 577
     const/4 v1, 0x0
 
     :try_start_0
@@ -254,20 +272,20 @@
 
     move-result-object v2
 
-    .line 568
+    .line 578
     nop
 
-    .line 569
+    .line 579
     invoke-static {p1}, Landroid/provider/DocumentsContract;->getTreeDocumentId(Landroid/net/Uri;)Ljava/lang/String;
 
     move-result-object p0
 
-    .line 568
+    .line 578
     invoke-static {p1, p0}, Landroid/provider/DocumentsContract;->buildChildDocumentsUriUsingTree(Landroid/net/Uri;Ljava/lang/String;)Landroid/net/Uri;
 
     move-result-object v3
 
-    .line 570
+    .line 580
     const/4 p0, 0x4
 
     new-array v4, p0, [Ljava/lang/String;
@@ -296,7 +314,7 @@
 
     aput-object p0, v4, v11
 
-    .line 576
+    .line 586
     const/4 v6, 0x0
 
     const/4 v7, 0x0
@@ -309,26 +327,26 @@
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_1
 
-    .line 577
+    .line 587
     if-nez v1, :cond_1
 
-    .line 594
+    .line 604
     if-eqz v1, :cond_0
 
     invoke-interface {v1}, Landroid/database/Cursor;->close()V
 
-    .line 577
+    .line 587
     :cond_0
     return-void
 
-    .line 578
+    .line 588
     :cond_1
     :try_start_1
     invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
 
     move-result-wide v3
 
-    .line 579
+    .line 589
     :goto_0
     invoke-interface {v1}, Landroid/database/Cursor;->moveToNext()Z
 
@@ -336,12 +354,12 @@
 
     if-eqz p0, :cond_4
 
-    .line 580
+    .line 590
     invoke-interface {v1, v9}, Landroid/database/Cursor;->getString(I)Ljava/lang/String;
 
     move-result-object p0
 
-    .line 581
+    .line 591
     invoke-interface {v1, v10}, Landroid/database/Cursor;->isNull(I)Z
 
     move-result v0
@@ -359,7 +377,7 @@
 
     move-result-wide v12
 
-    .line 582
+    .line 592
     :goto_1
     const-string v0, ".txt.partial"
 
@@ -377,7 +395,7 @@
 
     const-string p0, "vnd.android.document/directory"
 
-    .line 583
+    .line 593
     invoke-interface {v1, v11}, Landroid/database/Cursor;->getString(I)Ljava/lang/String;
 
     move-result-object v0
@@ -404,28 +422,28 @@
 
     if-ltz p0, :cond_3
 
-    .line 586
+    .line 596
     nop
 
-    .line 587
+    .line 597
     invoke-interface {v1, v8}, Landroid/database/Cursor;->getString(I)Ljava/lang/String;
 
     move-result-object p0
 
-    .line 586
+    .line 596
     invoke-static {p1, p0}, Landroid/provider/DocumentsContract;->buildDocumentUriUsingTree(Landroid/net/Uri;Ljava/lang/String;)Landroid/net/Uri;
 
     move-result-object p0
     :try_end_1
     .catchall {:try_start_1 .. :try_end_1} :catchall_1
 
-    .line 588
+    .line 598
     :try_start_2
     invoke-static {v2, p0}, Landroid/provider/DocumentsContract;->deleteDocument(Landroid/content/ContentResolver;Landroid/net/Uri;)Z
     :try_end_2
     .catchall {:try_start_2 .. :try_end_2} :catchall_0
 
-    .line 589
+    .line 599
     :goto_2
     goto :goto_3
 
@@ -434,28 +452,28 @@
 
     goto :goto_2
 
-    .line 591
+    .line 601
     :cond_3
     :goto_3
     goto :goto_0
 
-    .line 594
+    .line 604
     :cond_4
     if-eqz v1, :cond_5
 
     goto :goto_4
 
-    .line 592
+    .line 602
     :catchall_1
     move-exception v0
 
-    .line 594
+    .line 604
     if-eqz v1, :cond_5
 
     :goto_4
     invoke-interface {v1}, Landroid/database/Cursor;->close()V
 
-    .line 596
+    .line 606
     :cond_5
     return-void
 .end method
@@ -463,7 +481,7 @@
 .method private static countEntries([B)I
     .locals 8
 
-    .line 420
+    .line 430
     const/4 v0, 0x0
 
     :try_start_0
@@ -475,18 +493,18 @@
     :try_end_0
     .catch Ljava/io/UnsupportedEncodingException; {:try_start_0 .. :try_end_0} :catch_0
 
-    .line 423
+    .line 433
     nop
 
-    .line 424
+    .line 434
     nop
 
-    .line 425
+    .line 435
     const/4 p0, 0x0
 
     const/4 v2, 0x0
 
-    .line 426
+    .line 436
     :goto_0
     invoke-virtual {v1}, Ljava/lang/String;->length()I
 
@@ -494,21 +512,21 @@
 
     if-ge p0, v3, :cond_6
 
-    .line 427
+    .line 437
     sget-object v3, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->NEWLINE:Ljava/lang/String;
 
     invoke-virtual {v1, v3, p0}, Ljava/lang/String;->indexOf(Ljava/lang/String;I)I
 
     move-result v3
 
-    .line 428
+    .line 438
     if-gez v3, :cond_0
 
     invoke-virtual {v1}, Ljava/lang/String;->length()I
 
     move-result v3
 
-    .line 429
+    .line 439
     :cond_0
     invoke-virtual {v1, p0, v3}, Ljava/lang/String;->substring(II)Ljava/lang/String;
 
@@ -522,10 +540,10 @@
 
     move-result-object p0
 
-    .line 430
+    .line 440
     add-int/lit8 v3, v3, 0x1
 
-    .line 431
+    .line 441
     invoke-virtual {p0}, Ljava/lang/String;->isEmpty()Z
 
     move-result v4
@@ -550,11 +568,11 @@
 
     goto :goto_2
 
-    .line 432
+    .line 442
     :cond_1
     nop
 
-    .line 433
+    .line 443
     const/4 v4, 0x0
 
     const/4 v5, 0x0
@@ -566,7 +584,7 @@
 
     if-ge v4, v6, :cond_3
 
-    .line 434
+    .line 444
     invoke-virtual {p0, v4}, Ljava/lang/String;->charAt(I)C
 
     move-result v6
@@ -577,13 +595,13 @@
 
     add-int/lit8 v5, v5, 0x1
 
-    .line 433
+    .line 443
     :cond_2
     add-int/lit8 v4, v4, 0x1
 
     goto :goto_1
 
-    .line 436
+    .line 446
     :cond_3
     const/4 p0, 0x2
 
@@ -591,35 +609,35 @@
 
     add-int/lit8 v2, v2, 0x1
 
-    .line 437
+    .line 447
     :cond_4
     move p0, v3
 
     goto :goto_0
 
-    .line 426
+    .line 436
     :cond_5
     :goto_2
     move p0, v3
 
     goto :goto_0
 
-    .line 438
+    .line 448
     :cond_6
     return v2
 
-    .line 421
+    .line 431
     :catch_0
     move-exception p0
 
-    .line 422
+    .line 432
     return v0
 .end method
 
 .method private static deleteQuietly(Landroid/content/Context;Landroid/net/Uri;)V
     .locals 0
 
-    .line 697
+    .line 707
     :try_start_0
     invoke-virtual {p0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
 
@@ -631,39 +649,39 @@
 
     goto :goto_0
 
-    .line 698
+    .line 708
     :catchall_0
     move-exception p0
 
     :goto_0
     nop
 
-    .line 699
+    .line 709
     return-void
 .end method
 
 .method private static describe(Ljava/lang/Throwable;)Ljava/lang/String;
     .locals 3
 
-    .line 672
+    .line 682
     if-nez p0, :cond_0
 
     const-string p0, ""
 
     return-object p0
 
-    .line 673
+    .line 683
     :cond_0
     invoke-virtual {p0}, Ljava/lang/Throwable;->toString()Ljava/lang/String;
 
     move-result-object v0
 
-    .line 674
+    .line 684
     invoke-virtual {p0}, Ljava/lang/Throwable;->getStackTrace()[Ljava/lang/StackTraceElement;
 
     move-result-object p0
 
-    .line 675
+    .line 685
     const/4 v1, 0x0
 
     if-eqz p0, :cond_1
@@ -672,7 +690,7 @@
 
     if-lez v2, :cond_1
 
-    .line 676
+    .line 686
     new-instance v2, Ljava/lang/StringBuilder;
 
     invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
@@ -697,7 +715,7 @@
 
     move-result-object v0
 
-    .line 678
+    .line 688
     :cond_1
     invoke-virtual {v0}, Ljava/lang/String;->length()I
 
@@ -718,7 +736,7 @@
 .method private static enqueueNativeExport(Landroid/content/Context;Landroid/net/Uri;Landroid/net/Uri;Ljava/lang/String;ZLjava/lang/String;)V
     .locals 16
 
-    .line 261
+    .line 271
     const-string v7, "a"
 
     :try_start_0
@@ -728,7 +746,7 @@
 
     move-result-object v8
 
-    .line 262
+    .line 272
     const/4 v9, 0x0
 
     new-array v0, v9, [Ljava/lang/Class;
@@ -745,21 +763,21 @@
 
     move-result-object v10
 
-    .line 263
+    .line 273
     const-string v0, "com.google.android.apps.inputmethod.libs.framework.core.TaskFactory"
 
     invoke-static {v0}, Ljava/lang/Class;->forName(Ljava/lang/String;)Ljava/lang/Class;
 
     move-result-object v11
 
-    .line 265
+    .line 275
     const-string v0, "beg"
 
     invoke-static {v0}, Ljava/lang/Class;->forName(Ljava/lang/String;)Ljava/lang/Class;
 
     move-result-object v0
 
-    .line 266
+    .line 276
     const/4 v12, 0x3
 
     new-array v1, v12, [Ljava/lang/Class;
@@ -784,7 +802,7 @@
 
     move-result-object v15
 
-    .line 268
+    .line 278
     new-instance v0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$ExportListener;
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_1
@@ -804,7 +822,7 @@
     :try_start_1
     invoke-direct/range {v0 .. v6}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$ExportListener;-><init>(Landroid/content/Context;Landroid/net/Uri;Landroid/net/Uri;Ljava/lang/String;ZLjava/lang/String;)V
 
-    .line 269
+    .line 279
     new-array v2, v12, [Ljava/lang/Object;
 
     aput-object v1, v2, v9
@@ -817,7 +835,7 @@
 
     move-result-object v0
 
-    .line 270
+    .line 280
     new-array v2, v12, [Ljava/lang/Class;
 
     const-class v4, Ljava/lang/String;
@@ -834,7 +852,7 @@
 
     move-result-object v2
 
-    .line 272
+    .line 282
     const-wide/16 v4, 0x0
 
     invoke-static {v4, v5}, Ljava/lang/Long;->valueOf(J)Ljava/lang/Long;
@@ -855,10 +873,10 @@
     :try_end_1
     .catchall {:try_start_1 .. :try_end_1} :catchall_0
 
-    .line 276
+    .line 286
     goto :goto_1
 
-    .line 273
+    .line 283
     :catchall_0
     move-exception v0
 
@@ -871,18 +889,18 @@
 
     move-object/from16 v3, p2
 
-    .line 274
+    .line 284
     :goto_0
     invoke-static {v1, v3}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->deleteQuietly(Landroid/content/Context;Landroid/net/Uri;)V
 
-    .line 275
+    .line 285
     const-string v2, "\u65e0\u6cd5\u542f\u52a8\u539f\u751f\u7528\u6237\u8bcd\u5178\u5bfc\u51fa"
 
     move/from16 v5, p4
 
     invoke-static {v1, v5, v2, v0}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->finishFailure(Landroid/content/Context;ZLjava/lang/String;Ljava/lang/Throwable;)V
 
-    .line 277
+    .line 287
     :goto_1
     return-void
 .end method
@@ -890,12 +908,12 @@
 .method private static failWithoutStarting(Landroid/content/Context;ZLjava/lang/String;)V
     .locals 5
 
-    .line 224
+    .line 234
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->prefs(Landroid/content/Context;)Landroid/content/SharedPreferences;
 
     move-result-object v0
 
-    .line 225
+    .line 235
     invoke-interface {v0}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
 
     move-result-object v1
@@ -910,14 +928,14 @@
 
     move-result-object v1
 
-    .line 226
+    .line 236
     const-string v2, "dictionary_auto_backup_last_status"
 
     invoke-interface {v1, v2, p2}, Landroid/content/SharedPreferences$Editor;->putString(Ljava/lang/String;Ljava/lang/String;)Landroid/content/SharedPreferences$Editor;
 
     move-result-object v1
 
-    .line 227
+    .line 237
     const-string v2, "dictionary_auto_backup_consecutive_failures"
 
     const/4 v3, 0x0
@@ -934,23 +952,23 @@
 
     invoke-interface {v0}, Landroid/content/SharedPreferences$Editor;->apply()V
 
-    .line 228
+    .line 238
     if-eqz p1, :cond_0
 
     invoke-static {p0, p2}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->showToast(Landroid/content/Context;Ljava/lang/String;)V
 
-    .line 229
+    .line 239
     :cond_0
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupSettingsCompat;->refreshAll()V
 
-    .line 230
+    .line 240
     return-void
 .end method
 
 .method private static finalizeExport(Landroid/content/Context;Landroid/net/Uri;Landroid/net/Uri;Ljava/lang/String;ZLjava/lang/String;Z)V
     .locals 9
 
-    .line 323
+    .line 333
     const-string v0, "dictionary_auto_backup_last_status"
 
     const-string v1, "dictionary_auto_backup_high_water_entry_count"
@@ -960,29 +978,29 @@
 
     move-result-object v2
 
-    .line 324
+    .line 334
     iget v3, v2, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$ExportFile;->entryCount:I
 
     if-nez v3, :cond_0
 
-    .line 327
+    .line 337
     invoke-static {p0, p2}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->deleteQuietly(Landroid/content/Context;Landroid/net/Uri;)V
 
-    .line 328
+    .line 338
     const-string p1, "\u5f15\u64ce\u6682\u65f6\u8bfb\u4e0d\u5230\u8bcd\u6761\uff0c\u672c\u6b21\u6ca1\u6709\u751f\u6210\u5907\u4efd"
 
     const/4 p3, 0x0
 
     invoke-static {p0, p4, p1, p3}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->finishFailure(Landroid/content/Context;ZLjava/lang/String;Ljava/lang/Throwable;)V
 
-    .line 329
+    .line 339
     return-void
 
-    .line 331
+    .line 341
     :cond_0
     iget-object v3, v2, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$ExportFile;->sha256:Ljava/lang/String;
 
-    .line 332
+    .line 342
     invoke-virtual {p0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
 
     move-result-object v4
@@ -991,20 +1009,20 @@
 
     move-result-object p3
 
-    .line 334
+    .line 344
     if-eqz p3, :cond_7
 
-    .line 335
+    .line 345
     invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
 
     move-result-wide v4
 
-    .line 336
+    .line 346
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->prefs(Landroid/content/Context;)Landroid/content/SharedPreferences;
 
     move-result-object v6
 
-    .line 337
+    .line 347
     invoke-interface {v6}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
 
     move-result-object v7
@@ -1017,14 +1035,14 @@
 
     const-string v5, "\u5907\u4efd\u6210\u529f"
 
-    .line 338
+    .line 348
     invoke-interface {v4, v0, v5}, Landroid/content/SharedPreferences$Editor;->putString(Ljava/lang/String;Ljava/lang/String;)Landroid/content/SharedPreferences$Editor;
 
     move-result-object v4
 
     const-string v5, "dictionary_auto_backup_last_document_uri"
 
-    .line 339
+    .line 349
     invoke-virtual {p3}, Landroid/net/Uri;->toString()Ljava/lang/String;
 
     move-result-object v7
@@ -1035,7 +1053,7 @@
 
     const-string v5, "dictionary_auto_backup_last_sha256"
 
-    .line 340
+    .line 350
     invoke-interface {v4, v5, v3}, Landroid/content/SharedPreferences$Editor;->putString(Ljava/lang/String;Ljava/lang/String;)Landroid/content/SharedPreferences$Editor;
 
     move-result-object v3
@@ -1044,12 +1062,12 @@
 
     iget v5, v2, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$ExportFile;->entryCount:I
 
-    .line 341
+    .line 351
     invoke-interface {v3, v4, v5}, Landroid/content/SharedPreferences$Editor;->putInt(Ljava/lang/String;I)Landroid/content/SharedPreferences$Editor;
 
     move-result-object v3
 
-    .line 343
+    .line 353
     const/4 v4, 0x0
 
     invoke-interface {v6, v1, v4}, Landroid/content/SharedPreferences;->getInt(Ljava/lang/String;I)I
@@ -1058,7 +1076,7 @@
 
     iget v7, v2, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$ExportFile;->entryCount:I
 
-    .line 342
+    .line 352
     invoke-static {v5, v7}, Ljava/lang/Math;->max(II)I
 
     move-result v5
@@ -1069,14 +1087,14 @@
 
     const-string v5, "dictionary_auto_backup_consecutive_failures"
 
-    .line 344
+    .line 354
     invoke-interface {v3, v5, v4}, Landroid/content/SharedPreferences$Editor;->putInt(Ljava/lang/String;I)Landroid/content/SharedPreferences$Editor;
 
     move-result-object v3
 
     invoke-interface {v3}, Landroid/content/SharedPreferences$Editor;->apply()V
 
-    .line 345
+    .line 355
     invoke-virtual {p5}, Ljava/lang/String;->isEmpty()Z
 
     move-result v3
@@ -1087,7 +1105,7 @@
 
     if-nez p6, :cond_2
 
-    .line 346
+    .line 356
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionaryCompactionGuard;->isPending(Landroid/content/Context;)Z
 
     move-result p6
@@ -1105,13 +1123,13 @@
     :goto_0
     const/4 p6, 0x1
 
-    .line 347
+    .line 357
     :goto_1
     if-nez p6, :cond_4
 
     const-string p6, "dictionary_auto_backup_retention_count"
 
-    .line 348
+    .line 358
     const/16 v3, 0xa
 
     invoke-interface {v6, p6, v3}, Landroid/content/SharedPreferences;->getInt(Ljava/lang/String;I)I
@@ -1124,7 +1142,7 @@
 
     move-result p6
 
-    .line 347
+    .line 357
     invoke-static {p0, p1, p3, p6}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->rotate(Landroid/content/Context;Landroid/net/Uri;Landroid/net/Uri;I)Z
 
     move-result p1
@@ -1136,12 +1154,12 @@
     :cond_3
     const/4 v5, 0x0
 
-    .line 349
+    .line 359
     :cond_4
     :goto_2
     if-nez v5, :cond_5
 
-    .line 350
+    .line 360
     invoke-interface {v6}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
 
     move-result-object p1
@@ -1156,7 +1174,7 @@
 
     goto :goto_3
 
-    .line 351
+    .line 361
     :cond_5
     invoke-virtual {p5}, Ljava/lang/String;->isEmpty()Z
 
@@ -1164,14 +1182,14 @@
 
     if-nez p1, :cond_6
 
-    .line 352
+    .line 362
     invoke-static {p0, p5}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyGuard;->acceptManualBackup(Landroid/content/Context;Ljava/lang/String;)Z
 
     move-result p1
 
     if-eqz p1, :cond_6
 
-    .line 353
+    .line 363
     invoke-interface {v6}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
 
     move-result-object p1
@@ -1184,22 +1202,22 @@
 
     const-string p3, "dictionary_auto_backup_kept_while_collapsed"
 
-    .line 354
+    .line 364
     invoke-interface {p1, p3, v4}, Landroid/content/SharedPreferences$Editor;->putBoolean(Ljava/lang/String;Z)Landroid/content/SharedPreferences$Editor;
 
     move-result-object p1
 
     invoke-interface {p1}, Landroid/content/SharedPreferences$Editor;->apply()V
 
-    .line 357
+    .line 367
     :cond_6
     :goto_3
     invoke-static {p0, p4}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->finishSuccess(Landroid/content/Context;Z)V
 
-    .line 361
+    .line 371
     goto :goto_4
 
-    .line 334
+    .line 344
     :cond_7
     new-instance p1, Ljava/lang/IllegalStateException;
 
@@ -1211,19 +1229,19 @@
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
-    .line 358
+    .line 368
     :catchall_0
     move-exception p1
 
-    .line 359
+    .line 369
     invoke-static {p0, p2}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->deleteQuietly(Landroid/content/Context;Landroid/net/Uri;)V
 
-    .line 360
+    .line 370
     const-string p2, "\u5907\u4efd\u6821\u9a8c\u6216\u53d1\u5e03\u5931\u8d25"
 
     invoke-static {p0, p4, p2, p1}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->finishFailure(Landroid/content/Context;ZLjava/lang/String;Ljava/lang/Throwable;)V
 
-    .line 362
+    .line 372
     :goto_4
     return-void
 .end method
@@ -1231,12 +1249,12 @@
 .method private static finishFailure(Landroid/content/Context;ZLjava/lang/String;Ljava/lang/Throwable;)V
     .locals 4
 
-    .line 683
+    .line 693
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->prefs(Landroid/content/Context;)Landroid/content/SharedPreferences;
 
     move-result-object v0
 
-    .line 684
+    .line 694
     invoke-interface {v0}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
 
     move-result-object v1
@@ -1249,7 +1267,7 @@
 
     const-string v2, "dictionary_auto_backup_last_error"
 
-    .line 685
+    .line 695
     invoke-static {p3}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->describe(Ljava/lang/Throwable;)Ljava/lang/String;
 
     move-result-object p3
@@ -1262,7 +1280,7 @@
 
     const-string v2, "dictionary_auto_backup_consecutive_failures"
 
-    .line 686
+    .line 696
     const/4 v3, 0x0
 
     invoke-interface {v0, v2, v3}, Landroid/content/SharedPreferences;->getInt(Ljava/lang/String;I)I
@@ -1277,7 +1295,7 @@
 
     invoke-interface {p3}, Landroid/content/SharedPreferences$Editor;->apply()V
 
-    .line 687
+    .line 697
     const-class p3, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;
 
     monitor-enter p3
@@ -1289,19 +1307,19 @@
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
-    .line 688
+    .line 698
     sget-object p3, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->MAIN:Landroid/os/Handler;
 
-    new-instance v0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$7;
+    new-instance v0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$8;
 
-    invoke-direct {v0, p1, p0, p2}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$7;-><init>(ZLandroid/content/Context;Ljava/lang/String;)V
+    invoke-direct {v0, p1, p0, p2}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$8;-><init>(ZLandroid/content/Context;Ljava/lang/String;)V
 
     invoke-virtual {p3, v0}, Landroid/os/Handler;->post(Ljava/lang/Runnable;)Z
 
-    .line 694
+    .line 704
     return-void
 
-    .line 687
+    .line 697
     :catchall_0
     move-exception p0
 
@@ -1316,7 +1334,7 @@
 .method private static finishSuccess(Landroid/content/Context;Z)V
     .locals 2
 
-    .line 662
+    .line 672
     const-class v0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;
 
     monitor-enter v0
@@ -1330,19 +1348,19 @@
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
-    .line 663
+    .line 673
     sget-object v0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->MAIN:Landroid/os/Handler;
 
-    new-instance v1, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$6;
+    new-instance v1, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$7;
 
-    invoke-direct {v1, p1, p0}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$6;-><init>(ZLandroid/content/Context;)V
+    invoke-direct {v1, p1, p0}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$7;-><init>(ZLandroid/content/Context;)V
 
     invoke-virtual {v0, v1}, Landroid/os/Handler;->post(Ljava/lang/Runnable;)Z
 
-    .line 669
+    .line 679
     return-void
 
-    .line 662
+    .line 672
     :catchall_0
     move-exception p0
 
@@ -1663,7 +1681,7 @@
 .method private static keepWholeWindow(Landroid/content/SharedPreferences;Z)Z
     .locals 3
 
-    .line 553
+    .line 563
     const-string v0, "dictionary_auto_backup_last_entry_count"
 
     const/4 v1, 0x0
@@ -1672,19 +1690,19 @@
 
     move-result v0
 
-    .line 554
+    .line 564
     const-string v2, "dictionary_auto_backup_high_water_entry_count"
 
     invoke-interface {p0, v2, v1}, Landroid/content/SharedPreferences;->getInt(Ljava/lang/String;I)I
 
     move-result v2
 
-    .line 555
+    .line 565
     invoke-static {v0, v2, p1}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyPolicy;->keepBackupWindow(IIZ)Z
 
     move-result p1
 
-    .line 556
+    .line 566
     const-string v0, "dictionary_auto_backup_kept_while_collapsed"
 
     if-eqz p1, :cond_0
@@ -1695,7 +1713,7 @@
 
     if-nez v2, :cond_0
 
-    .line 557
+    .line 567
     invoke-interface {p0}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
 
     move-result-object p0
@@ -1710,7 +1728,7 @@
 
     goto :goto_0
 
-    .line 558
+    .line 568
     :cond_0
     if-nez p1, :cond_1
 
@@ -1720,7 +1738,7 @@
 
     if-eqz v2, :cond_1
 
-    .line 559
+    .line 569
     invoke-interface {p0}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
 
     move-result-object p0
@@ -1731,7 +1749,7 @@
 
     invoke-interface {p0}, Landroid/content/SharedPreferences$Editor;->apply()V
 
-    .line 561
+    .line 571
     :cond_1
     :goto_0
     return p1
@@ -1757,18 +1775,18 @@
         }
     .end annotation
 
-    .line 471
+    .line 481
     new-instance v0, Ljava/util/ArrayList;
 
     invoke-direct {v0}, Ljava/util/ArrayList;-><init>()V
 
-    .line 472
+    .line 482
     nop
 
-    .line 474
+    .line 484
     nop
 
-    .line 475
+    .line 485
     const/4 v1, 0x0
 
     :try_start_0
@@ -1776,12 +1794,12 @@
 
     move-result-object v2
 
-    .line 474
+    .line 484
     invoke-static {p1, v2}, Landroid/provider/DocumentsContract;->buildChildDocumentsUriUsingTree(Landroid/net/Uri;Ljava/lang/String;)Landroid/net/Uri;
 
     move-result-object v4
 
-    .line 476
+    .line 486
     const/4 v2, 0x3
 
     new-array v5, v2, [Ljava/lang/String;
@@ -1804,7 +1822,7 @@
 
     aput-object v2, v5, v11
 
-    .line 481
+    .line 491
     invoke-virtual {p0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
 
     move-result-object v3
@@ -1819,10 +1837,10 @@
 
     move-result-object v1
 
-    .line 482
+    .line 492
     if-eqz v1, :cond_3
 
-    .line 483
+    .line 493
     :goto_0
     invoke-interface {v1}, Landroid/database/Cursor;->moveToNext()Z
 
@@ -1830,12 +1848,12 @@
 
     if-eqz p0, :cond_1
 
-    .line 484
+    .line 494
     invoke-interface {v1, v10}, Landroid/database/Cursor;->getString(I)Ljava/lang/String;
 
     move-result-object p0
 
-    .line 485
+    .line 495
     if-eqz p0, :cond_0
 
     const-string v2, "google-pinyin-user-dictionary-"
@@ -1854,7 +1872,7 @@
 
     if-eqz v2, :cond_0
 
-    .line 486
+    .line 496
     invoke-interface {v1, v11}, Landroid/database/Cursor;->isNull(I)Z
 
     move-result v2
@@ -1873,10 +1891,10 @@
 
     if-nez v2, :cond_0
 
-    .line 487
+    .line 497
     new-instance v2, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$BackupEntry;
 
-    .line 488
+    .line 498
     invoke-interface {v1, v9}, Landroid/database/Cursor;->getString(I)Ljava/lang/String;
 
     move-result-object v3
@@ -1887,33 +1905,33 @@
 
     invoke-direct {v2, p0, v3}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$BackupEntry;-><init>(Ljava/lang/String;Landroid/net/Uri;)V
 
-    .line 487
+    .line 497
     invoke-interface {v0, v2}, Ljava/util/List;->add(Ljava/lang/Object;)Z
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
-    .line 490
+    .line 500
     :cond_0
     goto :goto_0
 
-    .line 492
+    .line 502
     :cond_1
     if-eqz v1, :cond_2
 
     invoke-interface {v1}, Landroid/database/Cursor;->close()V
 
-    .line 494
+    .line 504
     :cond_2
-    new-instance p0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$4;
+    new-instance p0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$5;
 
-    invoke-direct {p0}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$4;-><init>()V
+    invoke-direct {p0}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$5;-><init>()V
 
     invoke-static {v0, p0}, Ljava/util/Collections;->sort(Ljava/util/List;Ljava/util/Comparator;)V
 
-    .line 499
+    .line 509
     return-object v0
 
-    .line 482
+    .line 492
     :cond_3
     :try_start_1
     new-instance p0, Ljava/lang/IllegalStateException;
@@ -1926,7 +1944,7 @@
     :try_end_1
     .catchall {:try_start_1 .. :try_end_1} :catchall_0
 
-    .line 492
+    .line 502
     :catchall_0
     move-exception v0
 
@@ -1936,7 +1954,7 @@
 
     invoke-interface {v1}, Landroid/database/Cursor;->close()V
 
-    .line 493
+    .line 503
     :cond_4
     goto :goto_2
 
@@ -1950,21 +1968,21 @@
 .method public static listBackupsAsync(Landroid/content/Context;Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$BackupListCallback;)V
     .locals 2
 
-    .line 446
+    .line 456
     invoke-virtual {p0}, Landroid/content/Context;->getApplicationContext()Landroid/content/Context;
 
     move-result-object p0
 
-    .line 447
+    .line 457
     sget-object v0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->IO:Ljava/util/concurrent/ExecutorService;
 
-    new-instance v1, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$3;
+    new-instance v1, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$4;
 
-    invoke-direct {v1, p0, p1}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$3;-><init>(Landroid/content/Context;Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$BackupListCallback;)V
+    invoke-direct {v1, p0, p1}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$4;-><init>(Landroid/content/Context;Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$BackupListCallback;)V
 
     invoke-interface {v0, v1}, Ljava/util/concurrent/ExecutorService;->execute(Ljava/lang/Runnable;)V
 
-    .line 455
+    .line 465
     return-void
 .end method
 
@@ -1981,12 +1999,12 @@
         }
     .end annotation
 
-    .line 458
+    .line 468
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->prefs(Landroid/content/Context;)Landroid/content/SharedPreferences;
 
     move-result-object v0
 
-    .line 459
+    .line 469
     const-string v1, "dictionary_auto_backup_tree_uri"
 
     const/4 v2, 0x0
@@ -1995,7 +2013,7 @@
 
     move-result-object v0
 
-    .line 460
+    .line 470
     if-eqz v0, :cond_2
 
     invoke-virtual {v0}, Ljava/lang/String;->length()I
@@ -2006,14 +2024,14 @@
 
     goto :goto_0
 
-    .line 462
+    .line 472
     :cond_0
     :try_start_0
     invoke-static {v0}, Landroid/net/Uri;->parse(Ljava/lang/String;)Landroid/net/Uri;
 
     move-result-object v0
 
-    .line 463
+    .line 473
     invoke-static {p0, v0}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->hasPersistedAccess(Landroid/content/Context;Landroid/net/Uri;)Z
 
     move-result v1
@@ -2026,7 +2044,7 @@
 
     return-object p0
 
-    .line 464
+    .line 474
     :cond_1
     invoke-static {p0, v0}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->listBackups(Landroid/content/Context;Landroid/net/Uri;)Ljava/util/List;
 
@@ -2036,18 +2054,18 @@
 
     return-object p0
 
-    .line 465
+    .line 475
     :catchall_0
     move-exception p0
 
-    .line 466
+    .line 476
     new-instance p0, Ljava/util/ArrayList;
 
     invoke-direct {p0}, Ljava/util/ArrayList;-><init>()V
 
     return-object p0
 
-    .line 460
+    .line 470
     :cond_2
     :goto_0
     new-instance p0, Ljava/util/ArrayList;
@@ -2060,7 +2078,7 @@
 .method private static managedName(Ljava/lang/String;Ljava/lang/String;)Z
     .locals 5
 
-    .line 511
+    .line 521
     const/4 v0, 0x0
 
     if-eqz p0, :cond_2
@@ -2079,7 +2097,7 @@
 
     if-eqz v2, :cond_2
 
-    .line 512
+    .line 522
     invoke-virtual {p0}, Ljava/lang/String;->length()I
 
     move-result v2
@@ -2100,7 +2118,7 @@
 
     goto :goto_0
 
-    .line 513
+    .line 523
     :cond_0
     invoke-virtual {v1}, Ljava/lang/String;->length()I
 
@@ -2120,7 +2138,7 @@
 
     move-result-object p0
 
-    .line 514
+    .line 524
     new-instance p1, Ljava/text/SimpleDateFormat;
 
     const-string v1, "yyyy-MM-dd_HH-mm-ss-SSS"
@@ -2129,7 +2147,7 @@
 
     invoke-direct {p1, v1, v2}, Ljava/text/SimpleDateFormat;-><init>(Ljava/lang/String;Ljava/util/Locale;)V
 
-    .line 515
+    .line 525
     const-string v1, "UTC"
 
     invoke-static {v1}, Ljava/util/TimeZone;->getTimeZone(Ljava/lang/String;)Ljava/util/TimeZone;
@@ -2138,10 +2156,10 @@
 
     invoke-virtual {p1, v1}, Ljava/text/SimpleDateFormat;->setTimeZone(Ljava/util/TimeZone;)V
 
-    .line 516
+    .line 526
     invoke-virtual {p1, v0}, Ljava/text/SimpleDateFormat;->setLenient(Z)V
 
-    .line 517
+    .line 527
     new-instance v1, Ljava/text/ParsePosition;
 
     invoke-direct {v1, v0}, Ljava/text/ParsePosition;-><init>(I)V
@@ -2150,7 +2168,7 @@
 
     move-result-object v1
 
-    .line 518
+    .line 528
     if-eqz v1, :cond_1
 
     invoke-virtual {p1, v1}, Ljava/text/SimpleDateFormat;->format(Ljava/util/Date;)Ljava/lang/String;
@@ -2168,7 +2186,7 @@
     :cond_1
     return v0
 
-    .line 512
+    .line 522
     :cond_2
     :goto_0
     return v0
@@ -2285,16 +2303,16 @@
 .method private static prepareAndStart(Landroid/content/Context;Landroid/net/Uri;ZLjava/lang/String;)V
     .locals 9
 
-    .line 234
+    .line 244
     nop
 
-    .line 236
+    .line 246
     const/4 v1, 0x0
 
     :try_start_0
     invoke-static {p0, p1}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->cleanupOldPartials(Landroid/content/Context;Landroid/net/Uri;)V
 
-    .line 237
+    .line 247
     new-instance v0, Ljava/text/SimpleDateFormat;
 
     const-string v2, "yyyy-MM-dd_HH-mm-ss-SSS"
@@ -2307,12 +2325,12 @@
 
     invoke-direct {v2}, Ljava/util/Date;-><init>()V
 
-    .line 238
+    .line 248
     invoke-virtual {v0, v2}, Ljava/text/SimpleDateFormat;->format(Ljava/util/Date;)Ljava/lang/String;
 
     move-result-object v0
 
-    .line 239
+    .line 249
     new-instance v2, Ljava/lang/StringBuilder;
 
     invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
@@ -2337,7 +2355,7 @@
 
     move-result-object v6
 
-    .line 240
+    .line 250
     new-instance v0, Ljava/lang/StringBuilder;
 
     invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
@@ -2356,12 +2374,12 @@
 
     move-result-object v0
 
-    .line 241
+    .line 251
     invoke-static {p1}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->treeDocumentUri(Landroid/net/Uri;)Landroid/net/Uri;
 
     move-result-object v2
 
-    .line 242
+    .line 252
     invoke-virtual {p0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
 
     move-result-object v3
@@ -2374,20 +2392,20 @@
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_2
 
-    .line 244
+    .line 254
     if-eqz v5, :cond_0
 
-    .line 245
+    .line 255
     nop
 
-    .line 246
+    .line 256
     nop
 
-    .line 247
+    .line 257
     :try_start_1
     sget-object v0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->MAIN:Landroid/os/Handler;
 
-    new-instance v2, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$2;
+    new-instance v2, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$3;
     :try_end_1
     .catchall {:try_start_1 .. :try_end_1} :catchall_0
 
@@ -2400,14 +2418,14 @@
     move-object v8, p3
 
     :try_start_2
-    invoke-direct/range {v2 .. v8}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$2;-><init>(Landroid/content/Context;Landroid/net/Uri;Landroid/net/Uri;Ljava/lang/String;ZLjava/lang/String;)V
+    invoke-direct/range {v2 .. v8}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$3;-><init>(Landroid/content/Context;Landroid/net/Uri;Landroid/net/Uri;Ljava/lang/String;ZLjava/lang/String;)V
 
     invoke-virtual {v0, v2}, Landroid/os/Handler;->post(Ljava/lang/Runnable;)Z
 
-    .line 255
+    .line 265
     goto :goto_2
 
-    .line 252
+    .line 262
     :catchall_0
     move-exception v0
 
@@ -2422,7 +2440,7 @@
 
     goto :goto_1
 
-    .line 244
+    .line 254
     :cond_0
     move-object v3, p0
 
@@ -2438,7 +2456,7 @@
     :try_end_2
     .catchall {:try_start_2 .. :try_end_2} :catchall_1
 
-    .line 252
+    .line 262
     :catchall_1
     move-exception v0
 
@@ -2453,20 +2471,36 @@
 
     move-object p0, v0
 
-    .line 253
+    .line 263
     :goto_1
     if-eqz v1, :cond_1
 
     invoke-static {v3, v1}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->deleteQuietly(Landroid/content/Context;Landroid/net/Uri;)V
 
-    .line 254
+    .line 264
     :cond_1
     const-string p1, "\u65e0\u6cd5\u5728\u6240\u9009\u5907\u4efd\u76ee\u5f55\u521b\u5efa\u6587\u4ef6"
 
     invoke-static {v3, v7, p1, p0}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->finishFailure(Landroid/content/Context;ZLjava/lang/String;Ljava/lang/Throwable;)V
 
-    .line 256
+    .line 266
     :goto_2
+    return-void
+.end method
+
+.method private static refreshLater()V
+    .locals 2
+
+    .line 226
+    sget-object v0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->MAIN:Landroid/os/Handler;
+
+    new-instance v1, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$2;
+
+    invoke-direct {v1}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$2;-><init>()V
+
+    invoke-virtual {v0, v1}, Landroid/os/Handler;->post(Ljava/lang/Runnable;)Z
+
+    .line 231
     return-void
 .end method
 
@@ -2499,7 +2533,7 @@
     move-result-object v2
 
     .line 156
-    if-eqz v2, :cond_11
+    if-eqz v2, :cond_10
 
     invoke-static {v2}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->isUserLocked(Landroid/content/Context;)Z
 
@@ -2522,8 +2556,10 @@
     :cond_2
     const-string v0, ""
 
-    .line 158
     :goto_0
+    move-object v7, v0
+
+    .line 158
     invoke-static {v2}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->prefs(Landroid/content/Context;)Landroid/content/SharedPreferences;
 
     move-result-object v3
@@ -2540,9 +2576,9 @@
 
     .line 163
     :try_start_0
-    sget-boolean v7, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->sInProgress:Z
+    sget-boolean v0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->sInProgress:Z
 
-    if-eqz v7, :cond_4
+    if-eqz v0, :cond_4
 
     .line 164
     if-eqz v1, :cond_3
@@ -2559,11 +2595,11 @@
 
     .line 167
     :cond_4
-    sget v7, Landroid/os/Build$VERSION;->SDK_INT:I
+    sget v0, Landroid/os/Build$VERSION;->SDK_INT:I
 
     const/16 v8, 0x15
 
-    if-ge v7, v8, :cond_6
+    if-ge v0, v8, :cond_6
 
     .line 168
     if-eqz v1, :cond_5
@@ -2580,13 +2616,13 @@
 
     .line 171
     :cond_6
-    const/4 v7, 0x0
+    const/4 v0, 0x0
 
     if-nez v1, :cond_7
 
     const-string v8, "dictionary_auto_backup_enabled"
 
-    invoke-interface {v3, v8, v7}, Landroid/content/SharedPreferences;->getBoolean(Ljava/lang/String;Z)Z
+    invoke-interface {v3, v8, v0}, Landroid/content/SharedPreferences;->getBoolean(Ljava/lang/String;Z)Z
 
     move-result v8
 
@@ -2612,56 +2648,11 @@
 
     .line 173
     :cond_8
-    if-nez v1, :cond_9
-
-    .line 174
-    invoke-static {v2}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyGuard;->readableEntryCount(Landroid/content/Context;)I
-
-    move-result v8
-
-    const-string v9, "dictionary_auto_backup_high_water_entry_count"
-
-    .line 175
-    invoke-interface {v3, v9, v7}, Landroid/content/SharedPreferences;->getInt(Ljava/lang/String;I)I
-
-    move-result v9
-
-    .line 173
-    invoke-static {v8, v9}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyPolicy;->isCollapsed(II)Z
-
-    move-result v8
-
-    if-eqz v8, :cond_9
-
-    .line 178
-    invoke-interface {v3}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
-
-    move-result-object v0
-
-    const-string v1, "dictionary_auto_backup_last_status"
-
-    const-string v2, "\u8bcd\u6761\u6570\u6bd4\u5f80\u5e74\u5c11\uff0c\u672c\u6b21\u672a\u81ea\u52a8\u5907\u4efd"
-
-    .line 179
-    invoke-interface {v0, v1, v2}, Landroid/content/SharedPreferences$Editor;->putString(Ljava/lang/String;Ljava/lang/String;)Landroid/content/SharedPreferences$Editor;
-
-    move-result-object v0
-
-    .line 180
-    invoke-interface {v0}, Landroid/content/SharedPreferences$Editor;->apply()V
-
-    .line 181
-    monitor-exit v6
-
-    return-void
-
-    .line 183
-    :cond_9
     const/4 v8, 0x1
 
-    if-nez v1, :cond_d
+    if-nez v1, :cond_c
 
-    .line 184
+    .line 174
     const-string v9, "dictionary_auto_backup_interval_days"
 
     const/4 v10, 0x7
@@ -2676,7 +2667,7 @@
 
     move-result v9
 
-    .line 185
+    .line 175
     const-string v10, "dictionary_auto_backup_last_success_time"
 
     const-wide/16 v11, 0x0
@@ -2685,14 +2676,14 @@
 
     move-result-wide v13
 
-    .line 186
+    .line 176
     cmp-long v10, v13, v11
 
-    if-lez v10, :cond_b
+    if-lez v10, :cond_a
 
     cmp-long v10, v4, v13
 
-    if-ltz v10, :cond_b
+    if-ltz v10, :cond_a
 
     sub-long v13, v4, v13
 
@@ -2704,43 +2695,43 @@
 
     cmp-long v15, v13, v9
 
-    if-ltz v15, :cond_a
+    if-ltz v15, :cond_9
 
     goto :goto_1
 
-    :cond_a
+    :cond_9
     const/4 v9, 0x0
 
     goto :goto_2
 
-    :cond_b
+    :cond_a
     :goto_1
     const/4 v9, 0x1
 
-    .line 188
+    .line 178
     :goto_2
-    if-nez v9, :cond_c
+    if-nez v9, :cond_b
 
     monitor-exit v6
 
     return-void
 
-    .line 189
-    :cond_c
+    .line 179
+    :cond_b
     const-string v9, "dictionary_auto_backup_last_attempt_time"
 
     invoke-interface {v3, v9, v11, v12}, Landroid/content/SharedPreferences;->getLong(Ljava/lang/String;J)J
 
     move-result-wide v9
 
-    .line 190
+    .line 180
     cmp-long v13, v9, v11
 
-    if-lez v13, :cond_d
+    if-lez v13, :cond_c
 
     cmp-long v11, v4, v9
 
-    if-ltz v11, :cond_d
+    if-ltz v11, :cond_c
 
     sub-long v9, v4, v9
 
@@ -2748,141 +2739,68 @@
 
     cmp-long v13, v9, v11
 
-    if-gez v13, :cond_d
+    if-gez v13, :cond_c
 
     const-string v9, "dictionary_auto_backup_consecutive_failures"
 
-    .line 191
-    invoke-interface {v3, v9, v7}, Landroid/content/SharedPreferences;->getInt(Ljava/lang/String;I)I
+    .line 181
+    invoke-interface {v3, v9, v0}, Landroid/content/SharedPreferences;->getInt(Ljava/lang/String;I)I
 
-    move-result v7
+    move-result v0
 
-    if-lez v7, :cond_d
+    if-lez v0, :cond_c
 
-    .line 192
+    .line 182
     monitor-exit v6
 
     return-void
 
-    .line 195
-    :cond_d
-    const-string v7, "dictionary_auto_backup_tree_uri"
+    .line 185
+    :cond_c
+    const-string v0, "dictionary_auto_backup_tree_uri"
 
     const/4 v9, 0x0
 
-    invoke-interface {v3, v7, v9}, Landroid/content/SharedPreferences;->getString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    invoke-interface {v3, v0, v9}, Landroid/content/SharedPreferences;->getString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
-    move-result-object v7
+    move-result-object v0
 
-    .line 196
-    if-eqz v7, :cond_10
+    .line 186
+    if-eqz v0, :cond_f
 
-    invoke-virtual {v7}, Ljava/lang/String;->length()I
+    invoke-virtual {v0}, Ljava/lang/String;->length()I
 
     move-result v9
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
-    if-nez v9, :cond_e
+    if-nez v9, :cond_d
 
     goto :goto_3
 
-    .line 201
-    :cond_e
+    .line 191
+    :cond_d
     :try_start_1
-    invoke-static {v7}, Landroid/net/Uri;->parse(Ljava/lang/String;)Landroid/net/Uri;
+    invoke-static {v0}, Landroid/net/Uri;->parse(Ljava/lang/String;)Landroid/net/Uri;
 
-    move-result-object v7
+    move-result-object v0
     :try_end_1
     .catch Ljava/lang/RuntimeException; {:try_start_1 .. :try_end_1} :catch_0
     .catchall {:try_start_1 .. :try_end_1} :catchall_0
 
-    .line 205
+    .line 195
     nop
 
-    .line 206
+    .line 196
     :try_start_2
-    invoke-static {v2, v7}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->hasPersistedAccess(Landroid/content/Context;Landroid/net/Uri;)Z
+    invoke-static {v2, v0}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->hasPersistedAccess(Landroid/content/Context;Landroid/net/Uri;)Z
 
     move-result v9
 
-    if-nez v9, :cond_f
-
-    .line 207
-    const-string v0, "\u5907\u4efd\u548c\u5bfc\u5165\u4f4d\u7f6e\u4e0d\u53ef\u8bbf\u95ee\uff0c\u8bf7\u91cd\u65b0\u9009\u62e9"
-
-    invoke-static {v2, v1, v0}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->failWithoutStarting(Landroid/content/Context;ZLjava/lang/String;)V
-
-    .line 208
-    monitor-exit v6
-
-    return-void
-
-    .line 210
-    :cond_f
-    sput-boolean v8, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->sInProgress:Z
-
-    .line 211
-    invoke-interface {v3}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
-
-    move-result-object v3
-
-    const-string v8, "dictionary_auto_backup_last_attempt_time"
-
-    invoke-interface {v3, v8, v4, v5}, Landroid/content/SharedPreferences$Editor;->putLong(Ljava/lang/String;J)Landroid/content/SharedPreferences$Editor;
-
-    move-result-object v3
-
-    const-string v4, "dictionary_auto_backup_last_status"
-
-    const-string v5, "\u6b63\u5728\u5907\u4efd"
-
-    .line 212
-    invoke-interface {v3, v4, v5}, Landroid/content/SharedPreferences$Editor;->putString(Ljava/lang/String;Ljava/lang/String;)Landroid/content/SharedPreferences$Editor;
-
-    move-result-object v3
-
-    invoke-interface {v3}, Landroid/content/SharedPreferences$Editor;->apply()V
-
-    .line 213
-    monitor-exit v6
-    :try_end_2
-    .catchall {:try_start_2 .. :try_end_2} :catchall_0
-
-    .line 215
-    invoke-static {}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupSettingsCompat;->refreshAll()V
-
-    .line 216
-    sget-object v3, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->IO:Ljava/util/concurrent/ExecutorService;
-
-    new-instance v4, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$1;
-
-    invoke-direct {v4, v2, v7, v1, v0}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$1;-><init>(Landroid/content/Context;Landroid/net/Uri;ZLjava/lang/String;)V
-
-    invoke-interface {v3, v4}, Ljava/util/concurrent/ExecutorService;->execute(Ljava/lang/Runnable;)V
-
-    .line 221
-    return-void
-
-    .line 202
-    :catch_0
-    move-exception v0
-
-    .line 203
-    :try_start_3
-    const-string v0, "\u5907\u4efd\u548c\u5bfc\u5165\u4f4d\u7f6e\u65e0\u6548"
-
-    invoke-static {v2, v1, v0}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->failWithoutStarting(Landroid/content/Context;ZLjava/lang/String;)V
-
-    .line 204
-    monitor-exit v6
-
-    return-void
+    if-nez v9, :cond_e
 
     .line 197
-    :cond_10
-    :goto_3
-    const-string v0, "\u672a\u9009\u62e9\u5907\u4efd\u548c\u5bfc\u5165\u4f4d\u7f6e"
+    const-string v0, "\u5907\u4efd\u548c\u5bfc\u5165\u4f4d\u7f6e\u4e0d\u53ef\u8bbf\u95ee\uff0c\u8bf7\u91cd\u65b0\u9009\u62e9"
 
     invoke-static {v2, v1, v0}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->failWithoutStarting(Landroid/content/Context;ZLjava/lang/String;)V
 
@@ -2891,7 +2809,57 @@
 
     return-void
 
-    .line 213
+    .line 200
+    :cond_e
+    sput-boolean v8, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->sInProgress:Z
+
+    .line 201
+    monitor-exit v6
+    :try_end_2
+    .catchall {:try_start_2 .. :try_end_2} :catchall_0
+
+    .line 203
+    sget-object v8, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->IO:Ljava/util/concurrent/ExecutorService;
+
+    move-object v6, v0
+
+    new-instance v0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$1;
+
+    invoke-direct/range {v0 .. v7}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$1;-><init>(ZLandroid/content/Context;Landroid/content/SharedPreferences;JLandroid/net/Uri;Ljava/lang/String;)V
+
+    invoke-interface {v8, v0}, Ljava/util/concurrent/ExecutorService;->execute(Ljava/lang/Runnable;)V
+
+    .line 223
+    return-void
+
+    .line 192
+    :catch_0
+    move-exception v0
+
+    .line 193
+    :try_start_3
+    const-string v0, "\u5907\u4efd\u548c\u5bfc\u5165\u4f4d\u7f6e\u65e0\u6548"
+
+    invoke-static {v2, v1, v0}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->failWithoutStarting(Landroid/content/Context;ZLjava/lang/String;)V
+
+    .line 194
+    monitor-exit v6
+
+    return-void
+
+    .line 187
+    :cond_f
+    :goto_3
+    const-string v0, "\u672a\u9009\u62e9\u5907\u4efd\u548c\u5bfc\u5165\u4f4d\u7f6e"
+
+    invoke-static {v2, v1, v0}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->failWithoutStarting(Landroid/content/Context;ZLjava/lang/String;)V
+
+    .line 188
+    monitor-exit v6
+
+    return-void
+
+    .line 201
     :catchall_0
     move-exception v0
 
@@ -2902,7 +2870,7 @@
     throw v0
 
     .line 156
-    :cond_11
+    :cond_10
     :goto_4
     return-void
 .end method
@@ -2922,10 +2890,10 @@
 .method private static rotate(Landroid/content/Context;Landroid/net/Uri;Landroid/net/Uri;I)Z
     .locals 7
 
-    .line 522
+    .line 532
     nop
 
-    .line 524
+    .line 534
     const/4 v0, 0x0
 
     :try_start_0
@@ -2933,7 +2901,7 @@
 
     move-result-object v1
 
-    .line 525
+    .line 535
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionaryCompactionGuard;->isPending(Landroid/content/Context;)Z
 
     move-result v2
@@ -2948,26 +2916,26 @@
 
     return v2
 
-    .line 526
+    .line 536
     :cond_0
     invoke-static {p0, p1}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->listBackups(Landroid/content/Context;Landroid/net/Uri;)Ljava/util/List;
 
     move-result-object p1
 
-    .line 527
+    .line 537
     invoke-virtual {p0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
 
     move-result-object v1
 
-    .line 528
+    .line 538
     invoke-static {p2}, Landroid/provider/DocumentsContract;->getDocumentId(Landroid/net/Uri;)Ljava/lang/String;
 
     move-result-object p2
 
-    .line 529
+    .line 539
     nop
 
-    .line 530
+    .line 540
     invoke-interface {p1}, Ljava/util/List;->iterator()Ljava/util/Iterator;
 
     move-result-object p1
@@ -2988,7 +2956,7 @@
 
     check-cast v4, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$BackupEntry;
 
-    .line 531
+    .line 541
     iget-object v5, v4, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$BackupEntry;->uri:Landroid/net/Uri;
 
     invoke-static {v5}, Landroid/provider/DocumentsContract;->getDocumentId(Landroid/net/Uri;)Ljava/lang/String;
@@ -3005,7 +2973,7 @@
 
     const-string v6, ".txt"
 
-    .line 532
+    .line 542
     invoke-static {v5, v6}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->managedName(Ljava/lang/String;Ljava/lang/String;)Z
 
     move-result v5
@@ -3014,7 +2982,7 @@
 
     goto :goto_0
 
-    .line 533
+    .line 543
     :cond_2
     add-int/lit8 v5, v3, 0x1
 
@@ -3024,7 +2992,7 @@
 
     goto :goto_0
 
-    .line 534
+    .line 544
     :cond_3
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionaryCompactionGuard;->isPending(Landroid/content/Context;)Z
 
@@ -3036,7 +3004,7 @@
 
     return v2
 
-    .line 536
+    .line 546
     :cond_4
     :try_start_1
     iget-object v3, v4, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$BackupEntry;->uri:Landroid/net/Uri;
@@ -3051,37 +3019,37 @@
 
     const/4 v2, 0x0
 
-    .line 539
+    .line 549
     :cond_5
     goto :goto_1
 
-    .line 537
+    .line 547
     :catchall_0
     move-exception v2
 
-    .line 538
+    .line 548
     const/4 v2, 0x0
 
-    .line 540
+    .line 550
     :goto_1
     move v3, v5
 
     goto :goto_0
 
-    .line 543
+    .line 553
     :cond_6
     move v0, v2
 
     goto :goto_2
 
-    .line 541
+    .line 551
     :catchall_1
     move-exception p0
 
-    .line 542
+    .line 552
     nop
 
-    .line 544
+    .line 554
     :goto_2
     return v0
 .end method
@@ -3089,7 +3057,7 @@
 .method private static showToast(Landroid/content/Context;Ljava/lang/String;)V
     .locals 2
 
-    .line 702
+    .line 712
     invoke-static {}, Landroid/os/Looper;->myLooper()Landroid/os/Looper;
 
     move-result-object v0
@@ -3100,7 +3068,7 @@
 
     if-ne v0, v1, :cond_0
 
-    .line 703
+    .line 713
     const/4 v0, 0x0
 
     invoke-static {p0, p1, v0}, Landroid/widget/Toast;->makeText(Landroid/content/Context;Ljava/lang/CharSequence;I)Landroid/widget/Toast;
@@ -3111,17 +3079,17 @@
 
     goto :goto_0
 
-    .line 705
+    .line 715
     :cond_0
     sget-object v0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->MAIN:Landroid/os/Handler;
 
-    new-instance v1, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$8;
+    new-instance v1, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$9;
 
-    invoke-direct {v1, p0, p1}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$8;-><init>(Landroid/content/Context;Ljava/lang/String;)V
+    invoke-direct {v1, p0, p1}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$9;-><init>(Landroid/content/Context;Ljava/lang/String;)V
 
     invoke-virtual {v0, v1}, Landroid/os/Handler;->post(Ljava/lang/Runnable;)Z
 
-    .line 711
+    .line 721
     :goto_0
     return-void
 .end method
@@ -3129,15 +3097,15 @@
 .method private static treeDocumentUri(Landroid/net/Uri;)Landroid/net/Uri;
     .locals 1
 
-    .line 657
+    .line 667
     nop
 
-    .line 658
+    .line 668
     invoke-static {p0}, Landroid/provider/DocumentsContract;->getTreeDocumentId(Landroid/net/Uri;)Ljava/lang/String;
 
     move-result-object v0
 
-    .line 657
+    .line 667
     invoke-static {p0, v0}, Landroid/provider/DocumentsContract;->buildDocumentUriUsingTree(Landroid/net/Uri;Ljava/lang/String;)Landroid/net/Uri;
 
     move-result-object p0
@@ -3153,15 +3121,15 @@
         }
     .end annotation
 
-    .line 376
+    .line 386
     nop
 
-    .line 377
+    .line 387
     new-instance v0, Ljava/io/ByteArrayOutputStream;
 
     invoke-direct {v0}, Ljava/io/ByteArrayOutputStream;-><init>()V
 
-    .line 379
+    .line 389
     const/4 v1, 0x0
 
     :try_start_0
@@ -3173,18 +3141,18 @@
 
     move-result-object v1
 
-    .line 380
+    .line 390
     if-eqz v1, :cond_7
 
-    .line 381
+    .line 391
     const/16 p0, 0x2000
 
     new-array p0, p0, [B
 
-    .line 383
+    .line 393
     const-wide/16 v2, 0x0
 
-    .line 384
+    .line 394
     :goto_0
     invoke-virtual {v1, p0}, Ljava/io/InputStream;->read([B)I
 
@@ -3196,24 +3164,24 @@
 
     if-eq p1, v4, :cond_1
 
-    .line 385
+    .line 395
     int-to-long v6, p1
 
     add-long/2addr v2, v6
 
-    .line 388
+    .line 398
     const-wide/32 v6, 0x4000000
 
     cmp-long v4, v2, v6
 
     if-gtz v4, :cond_0
 
-    .line 391
+    .line 401
     invoke-virtual {v0, p0, v5, p1}, Ljava/io/ByteArrayOutputStream;->write([BII)V
 
     goto :goto_0
 
-    .line 389
+    .line 399
     :cond_0
     new-instance p0, Ljava/lang/IllegalStateException;
 
@@ -3225,22 +3193,22 @@
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
-    .line 394
+    .line 404
     :cond_1
     if-eqz v1, :cond_2
 
     invoke-virtual {v1}, Ljava/io/InputStream;->close()V
 
-    .line 396
+    .line 406
     :cond_2
     invoke-virtual {v0}, Ljava/io/ByteArrayOutputStream;->toByteArray()[B
 
     move-result-object p0
 
-    .line 397
+    .line 407
     nop
 
-    .line 398
+    .line 408
     const-string p1, "\ufeff# User dictionary for Google Pinyin Input\n"
 
     const-string v0, "UTF-16LE"
@@ -3249,14 +3217,14 @@
 
     move-result-object p1
 
-    .line 399
+    .line 409
     array-length v0, p0
 
     array-length v1, p1
 
     if-lt v0, v1, :cond_6
 
-    .line 400
+    .line 410
     const/4 v0, 0x0
 
     :goto_1
@@ -3264,19 +3232,19 @@
 
     if-ge v0, v1, :cond_4
 
-    .line 401
+    .line 411
     aget-byte v1, p0, v0
 
     aget-byte v2, p1, v0
 
     if-ne v1, v2, :cond_3
 
-    .line 400
+    .line 410
     add-int/lit8 v0, v0, 0x1
 
     goto :goto_1
 
-    .line 401
+    .line 411
     :cond_3
     new-instance p0, Ljava/lang/IllegalStateException;
 
@@ -3286,7 +3254,7 @@
 
     throw p0
 
-    .line 403
+    .line 413
     :cond_4
     const-string p1, "SHA-256"
 
@@ -3294,12 +3262,12 @@
 
     move-result-object p1
 
-    .line 404
+    .line 414
     invoke-virtual {p1, p0}, Ljava/security/MessageDigest;->digest([B)[B
 
     move-result-object p1
 
-    .line 405
+    .line 415
     new-instance v0, Ljava/lang/StringBuilder;
 
     array-length v1, p1
@@ -3308,7 +3276,7 @@
 
     invoke-direct {v0, v1}, Ljava/lang/StringBuilder;-><init>(I)V
 
-    .line 406
+    .line 416
     array-length v1, p1
 
     const/4 v2, 0x0
@@ -3344,7 +3312,7 @@
 
     goto :goto_2
 
-    .line 407
+    .line 417
     :cond_5
     new-instance p1, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$ExportFile;
 
@@ -3360,7 +3328,7 @@
 
     return-object p1
 
-    .line 399
+    .line 409
     :cond_6
     new-instance p0, Ljava/lang/IllegalStateException;
 
@@ -3370,7 +3338,7 @@
 
     throw p0
 
-    .line 380
+    .line 390
     :cond_7
     :try_start_1
     new-instance p0, Ljava/lang/IllegalStateException;
@@ -3383,7 +3351,7 @@
     :try_end_1
     .catchall {:try_start_1 .. :try_end_1} :catchall_0
 
-    .line 394
+    .line 404
     :catchall_0
     move-exception p0
 
@@ -3391,7 +3359,7 @@
 
     invoke-virtual {v1}, Ljava/io/InputStream;->close()V
 
-    .line 395
+    .line 405
     :cond_8
     goto :goto_4
 
@@ -3405,7 +3373,7 @@
 .method private static validateTree(Landroid/content/Context;Landroid/net/Uri;)Ljava/lang/String;
     .locals 7
 
-    .line 618
+    .line 628
     const-string v0, ".tmp"
 
     invoke-static {p1}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->isSupportedTree(Landroid/net/Uri;)Z
@@ -3418,7 +3386,7 @@
 
     return-object p0
 
-    .line 619
+    .line 629
     :cond_0
     invoke-static {p0, p1}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->hasPersistedAccess(Landroid/content/Context;Landroid/net/Uri;)Z
 
@@ -3430,14 +3398,14 @@
 
     return-object p0
 
-    .line 620
+    .line 630
     :cond_1
     nop
 
-    .line 621
+    .line 631
     nop
 
-    .line 623
+    .line 633
     const/4 v1, 0x0
 
     :try_start_0
@@ -3445,12 +3413,12 @@
 
     move-result-object v2
 
-    .line 624
+    .line 634
     invoke-static {p1}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->treeDocumentUri(Landroid/net/Uri;)Landroid/net/Uri;
 
     move-result-object p1
 
-    .line 625
+    .line 635
     invoke-static {}, Ljava/util/UUID;->randomUUID()Ljava/util/UUID;
 
     move-result-object v3
@@ -3459,7 +3427,7 @@
 
     move-result-object v3
 
-    .line 626
+    .line 636
     const-string v4, "text/plain"
 
     new-instance v5, Ljava/lang/StringBuilder;
@@ -3490,7 +3458,7 @@
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_3
 
-    .line 628
+    .line 638
     if-nez p1, :cond_3
 
     :try_start_1
@@ -3498,19 +3466,19 @@
     :try_end_1
     .catchall {:try_start_1 .. :try_end_1} :catchall_2
 
-    .line 651
+    .line 661
     if-eqz p1, :cond_2
 
     invoke-static {p0, p1}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->deleteQuietly(Landroid/content/Context;Landroid/net/Uri;)V
 
-    .line 652
+    .line 662
     :cond_2
     nop
 
-    .line 628
+    .line 638
     return-object v0
 
-    .line 629
+    .line 639
     :cond_3
     :try_start_2
     const-string v4, "w"
@@ -3519,26 +3487,26 @@
 
     move-result-object v4
 
-    .line 630
+    .line 640
     if-nez v4, :cond_5
 
     const-string v0, "\u8be5\u76ee\u5f55\u4e0d\u652f\u6301\u5199\u5165\u5907\u4efd\u6587\u4ef6"
     :try_end_2
     .catchall {:try_start_2 .. :try_end_2} :catchall_2
 
-    .line 651
+    .line 661
     if-eqz p1, :cond_4
 
     invoke-static {p0, p1}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->deleteQuietly(Landroid/content/Context;Landroid/net/Uri;)V
 
-    .line 652
+    .line 662
     :cond_4
     nop
 
-    .line 630
+    .line 640
     return-object v0
 
-    .line 631
+    .line 641
     :cond_5
     const/4 v5, 0x3
 
@@ -3549,15 +3517,15 @@
 
     invoke-virtual {v4, v5}, Ljava/io/OutputStream;->write([B)V
 
-    .line 632
+    .line 642
     invoke-virtual {v4}, Ljava/io/OutputStream;->close()V
 
-    .line 633
+    .line 643
     invoke-virtual {v2, p1}, Landroid/content/ContentResolver;->openInputStream(Landroid/net/Uri;)Ljava/io/InputStream;
 
     move-result-object v4
 
-    .line 634
+    .line 644
     if-eqz v4, :cond_c
 
     invoke-virtual {v4}, Ljava/io/InputStream;->read()I
@@ -3586,11 +3554,11 @@
 
     goto :goto_0
 
-    .line 638
+    .line 648
     :cond_6
     invoke-virtual {v4}, Ljava/io/InputStream;->close()V
 
-    .line 639
+    .line 649
     new-instance v4, Ljava/lang/StringBuilder;
 
     invoke-direct {v4}, Ljava/lang/StringBuilder;-><init>()V
@@ -3619,7 +3587,7 @@
     :try_end_3
     .catchall {:try_start_3 .. :try_end_3} :catchall_2
 
-    .line 641
+    .line 651
     if-nez v0, :cond_9
 
     :try_start_4
@@ -3627,32 +3595,32 @@
     :try_end_4
     .catchall {:try_start_4 .. :try_end_4} :catchall_0
 
-    .line 651
+    .line 661
     if-eqz p1, :cond_7
 
     invoke-static {p0, p1}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->deleteQuietly(Landroid/content/Context;Landroid/net/Uri;)V
 
-    .line 652
+    .line 662
     :cond_7
     if-eqz v0, :cond_8
 
     invoke-static {p0, v0}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->deleteQuietly(Landroid/content/Context;Landroid/net/Uri;)V
 
-    .line 641
+    .line 651
     :cond_8
     return-object v1
 
-    .line 648
+    .line 658
     :catchall_0
     move-exception v1
 
     goto :goto_1
 
-    .line 642
+    .line 652
     :cond_9
     nop
 
-    .line 643
+    .line 653
     :try_start_5
     invoke-static {v2, v0}, Landroid/provider/DocumentsContract;->deleteDocument(Landroid/content/ContentResolver;Landroid/net/Uri;)Z
 
@@ -3660,46 +3628,46 @@
 
     if-nez p1, :cond_b
 
-    .line 644
+    .line 654
     const-string p1, "\u8be5\u76ee\u5f55\u4e0d\u652f\u6301\u5220\u9664\u65e7\u5907\u4efd\u7248\u672c"
     :try_end_5
     .catchall {:try_start_5 .. :try_end_5} :catchall_1
 
-    .line 651
+    .line 661
     nop
 
-    .line 652
+    .line 662
     if-eqz v0, :cond_a
 
     invoke-static {p0, v0}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->deleteQuietly(Landroid/content/Context;Landroid/net/Uri;)V
 
-    .line 644
+    .line 654
     :cond_a
     return-object p1
 
-    .line 646
+    .line 656
     :cond_b
     nop
 
-    .line 647
+    .line 657
     nop
 
-    .line 651
+    .line 661
     nop
 
-    .line 652
+    .line 662
     nop
 
-    .line 647
+    .line 657
     return-object v1
 
-    .line 648
+    .line 658
     :catchall_1
     move-exception p1
 
     goto :goto_2
 
-    .line 635
+    .line 645
     :cond_c
     :goto_0
     if-eqz v4, :cond_d
@@ -3707,25 +3675,25 @@
     :try_start_6
     invoke-virtual {v4}, Ljava/io/InputStream;->close()V
 
-    .line 636
+    .line 646
     :cond_d
     const-string v0, "\u8be5\u76ee\u5f55\u4e0d\u652f\u6301\u53ef\u9760\u8bfb\u53d6\u5907\u4efd\u6587\u4ef6"
     :try_end_6
     .catchall {:try_start_6 .. :try_end_6} :catchall_2
 
-    .line 651
+    .line 661
     if-eqz p1, :cond_e
 
     invoke-static {p0, p1}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->deleteQuietly(Landroid/content/Context;Landroid/net/Uri;)V
 
-    .line 652
+    .line 662
     :cond_e
     nop
 
-    .line 636
+    .line 646
     return-object v0
 
-    .line 648
+    .line 658
     :catchall_2
     move-exception v0
 
@@ -3741,29 +3709,29 @@
 
     move-object v0, v1
 
-    .line 649
+    .line 659
     :goto_2
     :try_start_7
     const-string p1, "\u6240\u9009\u5b58\u50a8\u4f4d\u7f6e\u4e0d\u652f\u6301\u5b89\u5168\u81ea\u52a8\u5907\u4efd"
     :try_end_7
     .catchall {:try_start_7 .. :try_end_7} :catchall_4
 
-    .line 651
+    .line 661
     if-eqz v1, :cond_f
 
     invoke-static {p0, v1}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->deleteQuietly(Landroid/content/Context;Landroid/net/Uri;)V
 
-    .line 652
+    .line 662
     :cond_f
     if-eqz v0, :cond_10
 
     invoke-static {p0, v0}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->deleteQuietly(Landroid/content/Context;Landroid/net/Uri;)V
 
-    .line 649
+    .line 659
     :cond_10
     return-object p1
 
-    .line 651
+    .line 661
     :catchall_4
     move-exception p1
 
@@ -3771,13 +3739,13 @@
 
     invoke-static {p0, v1}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->deleteQuietly(Landroid/content/Context;Landroid/net/Uri;)V
 
-    .line 652
+    .line 662
     :cond_11
     if-eqz v0, :cond_12
 
     invoke-static {p0, v0}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->deleteQuietly(Landroid/content/Context;Landroid/net/Uri;)V
 
-    .line 653
+    .line 663
     :cond_12
     throw p1
 
@@ -3792,20 +3760,20 @@
 .method static validateTreeAsync(Landroid/content/Context;Landroid/net/Uri;Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$ValidationCallback;)V
     .locals 2
 
-    .line 604
+    .line 614
     invoke-virtual {p0}, Landroid/content/Context;->getApplicationContext()Landroid/content/Context;
 
     move-result-object p0
 
-    .line 605
+    .line 615
     sget-object v0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->IO:Ljava/util/concurrent/ExecutorService;
 
-    new-instance v1, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$5;
+    new-instance v1, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$6;
 
-    invoke-direct {v1, p0, p1, p2}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$5;-><init>(Landroid/content/Context;Landroid/net/Uri;Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$ValidationCallback;)V
+    invoke-direct {v1, p0, p1, p2}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$6;-><init>(Landroid/content/Context;Landroid/net/Uri;Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$ValidationCallback;)V
 
     invoke-interface {v0, v1}, Ljava/util/concurrent/ExecutorService;->execute(Ljava/lang/Runnable;)V
 
-    .line 615
+    .line 625
     return-void
 .end method

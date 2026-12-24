@@ -170,16 +170,6 @@ public final class DictionaryAutoBackupCompat {
             }
             if (!force && !preferences.getBoolean(KEY_ENABLED, false)) return;
             if (!manual && DictionaryCompactionGuard.isPending(context)) return;
-            if (!force && DictionarySafetyPolicy.isCollapsed(
-                    DictionarySafetyGuard.readableEntryCount(context),
-                    preferences.getInt(KEY_HIGH_WATER_ENTRY_COUNT, 0))) {
-                // Writing this copy would only record the words the engine still reads, and it
-                // would push a healthy copy out of the window. Wait for the dictionary to recover.
-                preferences.edit()
-                        .putString(KEY_LAST_STATUS, "词条数比往年少，本次未自动备份")
-                        .apply();
-                return;
-            }
             if (!force) {
                 int intervalDays = clamp(preferences.getInt(KEY_INTERVAL, 7), 1, 365, 7);
                 long lastSuccess = preferences.getLong(KEY_LAST_SUCCESS, 0L);
@@ -208,14 +198,34 @@ public final class DictionaryAutoBackupCompat {
                 return;
             }
             sInProgress = true;
-            preferences.edit().putLong(KEY_LAST_ATTEMPT, now)
-                    .putString(KEY_LAST_STATUS, "正在备份").apply();
         }
 
-        DictionaryAutoBackupSettingsCompat.refreshAll();
         IO.execute(new Runnable() {
             @Override public void run() {
+                if (!force && DictionarySafetyPolicy.isCollapsed(
+                        DictionarySafetyGuard.readableEntryCount(context),
+                        preferences.getInt(KEY_HIGH_WATER_ENTRY_COUNT, 0))) {
+                    // Writing this copy would only record the words the engine still reads, and
+                    // it would push a healthy copy out of the window. Wait for recovery.
+                    preferences.edit()
+                            .putString(KEY_LAST_STATUS, "词条数比往年少，本次未自动备份")
+                            .apply();
+                    synchronized (DictionaryAutoBackupCompat.class) { sInProgress = false; }
+                    refreshLater();
+                    return;
+                }
+                preferences.edit().putLong(KEY_LAST_ATTEMPT, now)
+                        .putString(KEY_LAST_STATUS, "正在备份").apply();
+                refreshLater();
                 prepareAndStart(context, tree, force, event);
+            }
+        });
+    }
+
+    private static void refreshLater() {
+        MAIN.post(new Runnable() {
+            @Override public void run() {
+                DictionaryAutoBackupSettingsCompat.refreshAll();
             }
         });
     }

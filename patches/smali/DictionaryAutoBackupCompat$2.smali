@@ -8,7 +8,7 @@
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->prepareAndStart(Landroid/content/Context;Landroid/net/Uri;ZLjava/lang/String;)V
+    value = Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->refreshLater()V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -17,42 +17,11 @@
 .end annotation
 
 
-# instance fields
-.field final synthetic val$context:Landroid/content/Context;
-
-.field final synthetic val$created:Landroid/net/Uri;
-
-.field final synthetic val$event:Ljava/lang/String;
-
-.field final synthetic val$force:Z
-
-.field final synthetic val$outputName:Ljava/lang/String;
-
-.field final synthetic val$tree:Landroid/net/Uri;
-
-
 # direct methods
-.method constructor <init>(Landroid/content/Context;Landroid/net/Uri;Landroid/net/Uri;Ljava/lang/String;ZLjava/lang/String;)V
+.method constructor <init>()V
     .locals 0
-    .annotation system Ldalvik/annotation/Signature;
-        value = {
-            "()V"
-        }
-    .end annotation
 
-    .line 247
-    iput-object p1, p0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$2;->val$context:Landroid/content/Context;
-
-    iput-object p2, p0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$2;->val$tree:Landroid/net/Uri;
-
-    iput-object p3, p0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$2;->val$created:Landroid/net/Uri;
-
-    iput-object p4, p0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$2;->val$outputName:Ljava/lang/String;
-
-    iput-boolean p5, p0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$2;->val$force:Z
-
-    iput-object p6, p0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$2;->val$event:Ljava/lang/String;
-
+    .line 226
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
@@ -61,23 +30,11 @@
 
 # virtual methods
 .method public run()V
-    .locals 6
+    .locals 0
 
-    .line 249
-    iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$2;->val$context:Landroid/content/Context;
+    .line 228
+    invoke-static {}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupSettingsCompat;->refreshAll()V
 
-    iget-object v1, p0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$2;->val$tree:Landroid/net/Uri;
-
-    iget-object v2, p0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$2;->val$created:Landroid/net/Uri;
-
-    iget-object v3, p0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$2;->val$outputName:Ljava/lang/String;
-
-    iget-boolean v4, p0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$2;->val$force:Z
-
-    iget-object v5, p0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$2;->val$event:Ljava/lang/String;
-
-    invoke-static/range {v0 .. v5}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->access$100(Landroid/content/Context;Landroid/net/Uri;Landroid/net/Uri;Ljava/lang/String;ZLjava/lang/String;)V
-
-    .line 250
+    .line 229
     return-void
 .end method

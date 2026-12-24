@@ -24,13 +24,13 @@
 .method constructor <init>(J)V
     .locals 0
 
-    .line 51
+    .line 52
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    .line 52
+    .line 53
     iput-wide p1, p0, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyGuard$Claim;->started:J
 
-    .line 53
+    .line 54
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyGuard;->access$000()Ljava/util/concurrent/atomic/AtomicLong;
 
     move-result-object p1
@@ -41,6 +41,6 @@
 
     iput-wide p1, p0, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionarySafetyGuard$Claim;->id:J
 
-    .line 54
+    .line 55
     return-void
 .end method
