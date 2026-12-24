@@ -8,8 +8,21 @@ import unittest
 import zipfile
 from pathlib import Path
 
-from audit_elf_page_size import audit, audit_relro_layout, parse_load_segments, qpr2_relro_errors
-from rewrite_elf_16kb import LIBRARY_SPECS, PT_GNU_RELRO, transform
+from audit_elf_page_size import (
+    audit,
+    audit_relro_layout,
+    parse_load_segments,
+    qpr2_min_alignment_errors,
+    qpr2_relro_errors,
+)
+from rewrite_elf_16kb import (
+    LIBRARY_SPECS,
+    PT_GNU_RELRO,
+    move_post_relro_data,
+    pad_writable_load,
+    shift_relro_prefix,
+    transform,
+)
 
 ORIGINAL = Path(__file__).resolve().parents[1] / "original/google-pinyin-input-4.5.2.193126728-arm64-v8a.apk"
 PREVIOUS = {
@@ -33,20 +46,46 @@ class RelroTest(unittest.TestCase):
                     _, loads = parse_load_segments(data, name)
                     self.assertTrue(audit_relro_layout(data, name)[0])
                     self.assertEqual(qpr2_relro_errors(data, loads), [])
-                    phoff = struct.unpack_from("<Q", data, 32)[0]
-                    size, count = struct.unpack_from("<HH", data, 54)
+                    self.assertEqual(qpr2_min_alignment_errors(data, loads), [])
+                    extended = move_post_relro_data(
+                        pad_writable_load(raw) if spec.pad_load_offset else raw, spec
+                    )
+                    self.assertEqual(shift_relro_prefix(extended, spec), data)
+                    _, extended_loads = parse_load_segments(extended, name)
+                    phoff = struct.unpack_from("<Q", extended, 32)[0]
+                    size, count = struct.unpack_from("<HH", extended, 54)
                     pos, = (i for i in range(phoff, phoff + size * count, size)
-                            if struct.unpack_from("<I", data, i)[0] == PT_GNU_RELRO)
-                    _, _, offset, start, _, filesz, memsz, _ = struct.unpack_from("<IIQQQQQQ", data, pos)
-                    self.assertEqual(start + filesz, spec.move_vaddr)
-                    self.assertEqual(memsz - filesz, spec.move_padding)
-                    self.assertEqual(data[offset + filesz:offset + memsz], bytes(spec.move_padding))
+                            if struct.unpack_from("<I", extended, i)[0] == PT_GNU_RELRO)
+                    _, _, offset, start, _, filesz, memsz, _ = struct.unpack_from("<IIQQQQQQ", extended, pos)
+                    shift = spec.relro_shift
+                    if shift:
+                        self.assertNotEqual(qpr2_min_alignment_errors(extended, extended_loads), [])
+                        self.assertEqual(qpr2_relro_errors(extended, extended_loads), [])
+                        shifted = bytearray(data)
+                        new_pos = pos
+                        _, _, new_offset, new_start, _, new_filesz, new_memsz, _ = struct.unpack_from(
+                            "<IIQQQQQQ", shifted, new_pos
+                        )
+                        self.assertEqual(new_offset, offset + shift)
+                        self.assertEqual(new_start, start + shift)
+                        self.assertEqual(new_filesz, filesz)
+                        self.assertEqual(new_memsz, memsz - shift)
+                        self.assertEqual(new_start + new_filesz, spec.move_vaddr + shift)
+                        self.assertEqual(new_memsz - new_filesz, spec.move_padding - shift)
+                        self.assertEqual(
+                            shifted[new_offset + new_filesz:new_offset + new_memsz],
+                            bytes(spec.move_padding - shift),
+                        )
+                    else:
+                        self.assertEqual(start + filesz, spec.move_vaddr)
+                        self.assertEqual(memsz - filesz, spec.move_padding)
+                        self.assertEqual(data[offset + filesz:offset + memsz], bytes(spec.move_padding))
 
-                    previous = bytearray(data)
+                    previous = bytearray(extended)
                     struct.pack_into("<Q", previous, pos + 40, filesz)
                     self.assertEqual(hashlib.sha256(previous).hexdigest(), digest)
                     self.assertTrue(audit_relro_layout(previous, name)[0])
-                    self.assertIn("end ", qpr2_relro_errors(previous, loads)[0])
+                    self.assertIn("end ", qpr2_relro_errors(previous, extended_loads)[0])
                     with self.assertRaises(RuntimeError):
                         transform(name, raw[:-1])
 

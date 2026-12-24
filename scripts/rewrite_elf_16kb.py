@@ -12,7 +12,9 @@ in the 16 KiB page to which PT_GNU_RELRO rounds up. The transformation therefore
 1. fixes the HMM library's writable PT_LOAD file offset and alignment;
 2. moves post-RELRO .data/.bss to the next 16 KiB virtual page;
 3. updates section/symbol/relocation addresses and AArch64 ADRP references;
-4. extends PT_GNU_RELRO memory coverage through the new zero padding.
+4. extends PT_GNU_RELRO memory coverage through the new zero padding;
+5. moves HMM's RELRO prefix up one 4 KiB page so its 16 KiB page no longer
+   overlaps the preceding executable PT_LOAD.
 
 Exact input/output hashes and structural counts make the operation fail closed
 if the source binary or expected layout changes.
@@ -30,10 +32,17 @@ PT_LOAD = 1
 PT_GNU_RELRO = 0x6474E552
 SHT_SYMTAB = 2
 SHT_RELA = 4
+SHT_DYNAMIC = 6
 SHT_DYNSYM = 11
 SHF_EXECINSTR = 4
 R_AARCH64_RELATIVE = 1027
 PAGE_16K = 0x4000
+PAGE_4K = 0x1000
+DYNAMIC_POINTER_TAGS = frozenset({
+    3, 4, 5, 6, 7, 12, 13, 17, 23, 25, 26, 32,
+    0x6FFFFEF5, 0x6FFFFFF0, 0x6FFFFFFC, 0x6FFFFFFE,
+    0x6000000F, 0x60000011,
+})
 
 SECOND_LOAD_OFFSET = 0x6767F0
 SECOND_LOAD_VADDR = 0x6777F0
@@ -50,6 +59,8 @@ class LibrarySpec:
     move_padding: int
     patch_counts: tuple[int, int, int, int]
     pad_load_offset: bool = False
+    relro_shift: int = 0
+    relro_shift_patch_counts: tuple[int, int, int, int, int] = (0, 0, 0, 0, 0)
 
 
 LIBRARY_SPECS = {
@@ -65,8 +76,9 @@ LIBRARY_SPECS = {
     ),
     "libhmm_gesture_hwr_zh.so": LibrarySpec(
         "273c69c25124fbdbdc80a44acfd74b057494dcb91e563e5df511986566deadcf",
-        "8d5f3a0c9763135684ce8b539cad32162180df4cf384d57ff7463c7511f3bc65",
+        "e3660acfb565fcebbd1067ea69f6a8a2d8f961a8dcd891060a8cc0dbcbfac146",
         0x69B178, 0x69E178, 0x69A000, 0x2000, (2312, 10, 738, 123), True,
+        0x1000, (5497, 330, 14798, 2781, 3),
     ),
     "libhwrword.so": LibrarySpec(
         "2e83a783516bed796e4700cb9587433330b287c53005de830f11783d6922544f",
@@ -296,6 +308,165 @@ def move_post_relro_data(original: bytes, spec: LibrarySpec) -> bytes:
     return bytes(output)
 
 
+def shift_relro_prefix(original: bytes, spec: LibrarySpec) -> bytes:
+    delta = spec.relro_shift
+    if not delta:
+        return original
+    if delta <= 0 or delta % PAGE_4K:
+        raise RuntimeError("RELRO prefix shift must be a positive multiple of 4 KiB")
+    phoff, shoff, phentsize, phnum, shentsize, shnum = elf_layout(original)
+    phdrs = read_program_headers(original)
+    sections = read_section_headers(original)
+    loads = [p for p in phdrs if p[0] == PT_LOAD]
+    relros = [p for p in phdrs if p[0] == PT_GNU_RELRO]
+    if len(loads) != 2 or len(relros) != 1:
+        raise RuntimeError("Expected two PT_LOADs and one PT_GNU_RELRO before shifting")
+    executable, writable = loads
+    relro = relros[0]
+    start = writable[3]
+    prefix_end = spec.move_vaddr
+    data_start = spec.move_vaddr + spec.move_padding
+    if delta > spec.move_padding:
+        raise RuntimeError("RELRO prefix shift exceeds the available zero padding")
+    if not (writable[2] == start and relro[2] == start and relro[3] == start):
+        raise RuntimeError("Expected the writable PT_LOAD and RELRO prefix to share a start")
+    if relro[5] != prefix_end - start or relro[3] + relro[6] != data_start:
+        raise RuntimeError("Unexpected RELRO prefix extents before shifting")
+    if shoff < data_start or any(original[prefix_end:data_start]):
+        raise RuntimeError("Expected trailing zero padding before the section table")
+    new_start = start + delta
+    if (new_start & ~(PAGE_16K - 1)) < executable[3] + executable[6]:
+        raise RuntimeError("Shifted writable PT_LOAD still overlaps the preceding 16 KiB page")
+
+    output = bytearray(
+        original[:start]
+        + b"\0" * delta
+        + original[start:prefix_end]
+        + b"\0" * (data_start - prefix_end - delta)
+        + original[data_start:]
+    )
+    if len(output) != len(original):
+        raise RuntimeError("RELRO prefix shift changed the ELF file size")
+
+    for i, p in enumerate(phdrs):
+        if p is writable:
+            p[2] += delta
+            p[3] += delta
+            p[5] -= delta
+            p[6] -= delta
+        elif p is relro:
+            p[2] += delta
+            p[3] += delta
+            p[6] -= delta
+        elif start <= p[2] < prefix_end or start <= p[3] < prefix_end:
+            if not (start <= p[2] < prefix_end and start <= p[3] < prefix_end):
+                raise RuntimeError("Only part of a program header starts inside the RELRO prefix")
+            p[2] += delta
+            p[3] += delta
+        elif (p[2] and start <= p[2] < data_start) or (p[3] and start <= p[3] < data_start):
+            raise RuntimeError("A program header starts inside the removed zero padding")
+        struct.pack_into("<IIQQQQQQ", output, phoff + i * phentsize, *p)
+
+    adjusted_sections: list[list[int]] = []
+    for i, section in enumerate(sections):
+        adjusted = section.copy()
+        if adjusted[3] and start <= adjusted[3] < prefix_end:
+            if not (start <= adjusted[4] < prefix_end) or adjusted[3] + adjusted[5] > prefix_end:
+                raise RuntimeError("Allocated section crosses the RELRO prefix boundary")
+            adjusted[3] += delta
+            adjusted[4] += delta
+        elif adjusted[4] and start <= adjusted[4] < prefix_end:
+            raise RuntimeError("Section file offset is inside the RELRO prefix without its address")
+        elif adjusted[4] and prefix_end <= adjusted[4] < data_start:
+            raise RuntimeError("Section starts inside the RELRO zero padding")
+        adjusted_sections.append(adjusted)
+        struct.pack_into(
+            "<IIQQQQIIQQ", output, shoff + i * shentsize, *adjusted
+        )
+
+    adrp_count = 0
+    page_lo = start & ~(PAGE_4K - 1)
+    page_hi = (prefix_end + PAGE_4K - 1) & ~(PAGE_4K - 1)
+    for section in sections:
+        if not (section[2] & SHF_EXECINSTR) or section[5] < 4:
+            continue
+        if section[4] + section[5] > start:
+            raise RuntimeError("Executable section overlaps the shifted RELRO prefix")
+        for relative in range(0, section[5] - 3, 4):
+            instruction = struct.unpack_from("<I", original, section[4] + relative)[0]
+            pc = section[3] + relative
+            target = decode_adrp_target(instruction, pc)
+            if target is not None and page_lo <= target < page_hi:
+                patched = encode_adrp_target(instruction, pc, target + delta)
+                struct.pack_into("<I", output, section[4] + relative, patched)
+                adrp_count += 1
+
+    symbol_count = 0
+    relocation_offset_count = 0
+    relocation_addend_count = 0
+    for section in sections:
+        size, entry_size, section_type = section[5], section[9], section[1]
+        offset = section[4]
+        if section_type in (SHT_SYMTAB, SHT_DYNSYM) and entry_size >= 24:
+            if offset < data_start and offset + size > start:
+                raise RuntimeError("Symbol table overlaps the shifted RELRO prefix")
+            for relative in range(0, size, entry_size):
+                value = struct.unpack_from("<Q", original, offset + relative + 8)[0]
+                if start <= value < prefix_end:
+                    struct.pack_into(
+                        "<Q", output, offset + relative + 8, value + delta
+                    )
+                    symbol_count += 1
+        elif section_type == SHT_RELA and entry_size >= 24:
+            if offset < data_start and offset + size > start:
+                raise RuntimeError("Relocation table overlaps the shifted RELRO prefix")
+            for relative in range(0, size, entry_size):
+                r_offset, r_info, addend = struct.unpack_from(
+                    "<QQq", original, offset + relative
+                )
+                if start <= r_offset < prefix_end:
+                    struct.pack_into(
+                        "<Q", output, offset + relative, r_offset + delta
+                    )
+                    relocation_offset_count += 1
+                if (
+                    (r_info & 0xFFFFFFFF) == R_AARCH64_RELATIVE
+                    and start <= addend < prefix_end
+                ):
+                    struct.pack_into(
+                        "<q", output, offset + relative + 16, addend + delta
+                    )
+                    relocation_addend_count += 1
+
+    dynamic_count = 0
+    for old, new in zip(sections, adjusted_sections):
+        if old[1] != SHT_DYNAMIC:
+            continue
+        if old[4] + old[5] > prefix_end or new[4] != old[4] + delta:
+            raise RuntimeError("Dynamic section is not inside the shifted RELRO prefix")
+        for relative in range(0, old[5], 16):
+            tag, value = struct.unpack_from("<qQ", original, old[4] + relative)
+            if tag in DYNAMIC_POINTER_TAGS and start <= value < prefix_end:
+                struct.pack_into(
+                    "<Q", output, new[4] + relative + 8, value + delta
+                )
+                dynamic_count += 1
+
+    actual_counts = (
+        adrp_count,
+        symbol_count,
+        relocation_offset_count,
+        relocation_addend_count,
+        dynamic_count,
+    )
+    expected_counts = spec.relro_shift_patch_counts
+    if actual_counts != expected_counts:
+        raise RuntimeError(
+            f"Unexpected RELRO prefix patch counts: {actual_counts}, expected {expected_counts}"
+        )
+    return bytes(output)
+
+
 def transform(library_name: str, data: bytes) -> bytes:
     try:
         spec = LIBRARY_SPECS[library_name]
@@ -310,6 +481,7 @@ def transform(library_name: str, data: bytes) -> bytes:
         )
     intermediate = pad_writable_load(data) if spec.pad_load_offset else data
     output = move_post_relro_data(intermediate, spec)
+    output = shift_relro_prefix(output, spec)
     output_digest = sha256(output)
     if len(output) != spec.output_size or output_digest != spec.output_sha256:
         raise RuntimeError(

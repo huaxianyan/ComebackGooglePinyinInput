@@ -102,6 +102,50 @@ def qpr2_relro_errors(data: bytes, loads: list[LoadSegment]) -> list[str]:
     return errors
 
 
+def qpr2_min_alignment_errors(data: bytes, loads: list[LoadSegment]) -> list[str]:
+    """Mirror ElfReader::FixMinAlignFor16KiB on a 16 KiB page system."""
+    phoff, _shoff = struct.unpack_from("<QQ", data, 32)
+    phsize, phnum = struct.unpack_from("<HH", data, 54)
+    phdrs = [struct.unpack_from("<IIQQQQQQ", data, phoff + i * phsize) for i in range(phnum)]
+    ordered_loads = [p for p in phdrs if p[0] == PT_LOAD]
+    min_align = min([PAGE_16K, *(p[7] for p in ordered_loads)])
+    initial_align = min_align
+    relros = [p for p in phdrs if p[0] == PT_GNU_RELRO]
+    relro_min_align = 0
+    if len(relros) <= 1 and relros:
+        relro = relros[0]
+        for load in ordered_loads:
+            if load[3] != relro[3]:
+                continue
+            if load[6] <= relro[6]:
+                relro_min_align = 0
+            else:
+                end = relro[3] + relro[6]
+                lowbit = end & -end if end else 0
+                relro_min_align = lowbit if lowbit >= 0x1000 else 0
+            break
+    if relro_min_align:
+        min_align = min(min_align, relro_min_align)
+    if min_align < PAGE_16K:
+        if initial_align >= PAGE_16K and 0x1000 <= relro_min_align < PAGE_16K:
+            return [
+                f"RELRO end resolves program alignment to 0x{min_align:x}, "
+                "smaller than 16 KiB page size"
+            ]
+        return [f"resolved program alignment 0x{min_align:x} is smaller than 16 KiB page size"]
+
+    prev_load_end = 0
+    for load in ordered_loads:
+        page_start = load[3] & ~(PAGE_16K - 1)
+        if prev_load_end > page_start:
+            return [
+                f"PT_LOAD pages overlap under 16 KiB pages: previous end 0x{prev_load_end:x} "
+                f"> page start 0x{page_start:x}"
+            ]
+        prev_load_end = load[3] + load[6]
+    return []
+
+
 def audit_relro_layout(data: bytes, name: str) -> tuple[bool, list[str]]:
     """Check that 16 KiB RELRO rounding neither covers writable data nor
     abandons a section explicitly linked as .data.rel.ro.
@@ -209,6 +253,7 @@ def audit(apk: Path) -> int:
             )
             relro_ready, relro_details = audit_relro_layout(data, info.filename)
             qpr2_errors = qpr2_relro_errors(data, loads)
+            qpr2_load_errors = qpr2_min_alignment_errors(data, loads)
             zip_ready = (not stored) or data_offset % PAGE_16K == 0
             ready = (
                 machine == EM_AARCH64
@@ -217,6 +262,7 @@ def audit(apk: Path) -> int:
                 and page_16k_congruent
                 and relro_ready
                 and not qpr2_errors
+                and not qpr2_load_errors
                 and zip_ready
             )
             if not ready:
@@ -249,9 +295,12 @@ def audit(apk: Path) -> int:
             for error in qpr2_errors:
                 print(f"  QPR2: {error}")
             print(f"  QPR2_RELRO_OK={not qpr2_errors}")
+            for error in qpr2_load_errors:
+                print(f"  QPR2_LOAD: {error}")
+            print(f"  QPR2_LOAD_OK={not qpr2_load_errors}")
             print(
                 f"  ELF_16K_READY="
-                f"{elf_ready and header_congruent and page_16k_congruent and relro_ready and not qpr2_errors}"
+                f"{elf_ready and header_congruent and page_16k_congruent and relro_ready and not qpr2_errors and not qpr2_load_errors}"
             )
             print(f"  OVERALL_STATIC_READY={ready}")
 
