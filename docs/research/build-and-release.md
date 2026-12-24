@@ -188,28 +188,36 @@ gh workflow run build-release.yml `
 
 ## 版本更新
 
-正式版本身份只在 `version.properties` 中定义：
+版本号分为正式版与内部迭代版，身份统一从 `version.properties` 读取：
 
 ```text
-VERSION_NAME=<x.y.z>
+VERSION_NAME=<x.y.z>            # 正式版；内部迭代为 <x.y.z>.<n>
 VERSION_CODE=<monotonic integer>
 TARGET_SDK=37
 SIGNING_MODE=migration
 ```
 
-版本号后缀可用于测试包，例如 `2.1.7-pre` 对应标签 `v2.1.7-pre`。Release 标题就是标签本身，不另设功能描述字段。
+- 正式版使用 `X.Y.Z`，只有正式标签 `vX.Y.Z` 能触发 Release。
+- 内部迭代基于最近一次正式发布的 `X.Y.Z`，从 `X.Y.Z.1` 开始，每次需要区分的内部构建递增 `.N`；内部版本不创建标签或 Release。
+
+示例：`2.2.4` 发布后，后续开发从 `2.2.4.1`、`2.2.4.2` 递增；这一批改动最终作为 `2.2.5` 发布时，把 `VERSION_NAME` 设为 `2.2.5`，不再带 `.N`，更新 CHANGELOG 与发布说明并打标签 `v2.2.5`。发布后下一轮再从 `2.2.5.1` 开始。
+
+- `VERSION_CODE` 每个发布周期只增加一次：周期开始时取高于上一正式版的值，内部迭代与最终正式版共用这个值。
+- 正式版的覆盖安装由 `VERSION_CODE` 和签名决定，`VERSION_NAME` 只用于显示与辨识。内部测试构建按既有约定使用隔离 application ID；正式标签只能使用正式包名和非 Debug 构建。
 
 同时更新：
 
 - `CHANGELOG.md`，包含完整实现、逐级验收记录和兼容边界
 - README 中面向用户的当前能力（如有变化）
-- `docs/releases/v$VERSION_NAME.md` 中的版本化 Release Notes
+- `docs/releases/v$VERSION_NAME.md` 中的版本化 Release Notes（仅正式版本发布准备时）
 
 Tag 必须精确等于：
 
 ```text
 v$VERSION_NAME
 ```
+
+Release 标题就是标签本身，不另设功能描述字段。
 
 ## 版本化 Release Notes 约定
 
@@ -225,7 +233,7 @@ Release 页面只保留开头概括、分类更新、升级注意事项、版本
 版本身份只保留一份，不重复：
 
 - 新版本不再手写「版本信息」，版本身份由发布工作流构建后追加的「构建信息」小节提供，此时 SHA-256 和源提交才是最终值。迁移版分别列出旧、新系统区间的证书，不使用单一证书行代替
-- 分支构建也生成并校验完整正文，作为 `release-notes.md` 放入 Actions 资产供发布前审阅。只有 Tag 发布步骤会创建 Release
+- 正式版本的分支构建也生成并校验完整正文，作为 `release-notes.md` 放入 Actions 资产供发布前审阅；内部 `X.Y.Z.N` 构建只上传 APK 与 `.sha256`。只有 Tag 发布步骤会创建 Release
 - `v1.0.0–v2.0.2` 的历史文件保留已有的「版本信息」，不回填工作流后来才追加的构建信息
 - 静态门禁 `scripts/verify_release_notes.py` 会拒绝同一文件里同时出现两份身份小节
 
@@ -246,7 +254,7 @@ Release 页面只保留开头概括、分类更新、升级注意事项、版本
 
 1. 功能分支 Actions 通过
 2. `--no-ff` 合并到 `master`
-3. push `master`，等待正式 Artifact 构建通过
+3. 正式发布准备：把 `VERSION_NAME` 改为目标正式版 `X.Y.Z`（默认小版本号加 1），确认 `VERSION_CODE` 高于上一正式版，更新 CHANGELOG、README 和 `docs/releases/vX.Y.Z.md`；push `master`，等待正式 Artifact 构建通过
 4. 下载 Artifact，复核：
    - package/versionCode/versionName/target SDK
    - non-debuggable
@@ -266,6 +274,7 @@ Release 页面只保留开头概括、分类更新、升级注意事项、版本
 7. 按 [中文文案与排版规范](chinese-copywriting-style.md) 核对 Release 标题和版本化正文，再检查资产名称
 8. 从 Release 页面重新下载资产，复核 SHA-256、签名和 alignment
 9. 只有全部一致时，记录发布完成
+10. 发布后开始下一轮内部迭代：将 `VERSION_NAME` 改为 `<刚发布版本>.1`，`VERSION_CODE` 加 1，提交并推送 `master`；该提交不创建标签
 
 不要手工复用本地未验证 APK 替代 Actions 产物。
 

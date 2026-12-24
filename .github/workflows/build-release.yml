@@ -92,6 +92,12 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Verify version identity rules
+        shell: pwsh
+        run: |
+          python scripts/test_verify_version_identity.py
+          if ($LASTEXITCODE -ne 0) { throw "Version identity regression failed" }
+
       - name: Resolve and validate release identity
         id: identity
         shell: pwsh
@@ -104,18 +110,6 @@ jobs:
               $properties[$name.Trim()] = $value.Trim()
             }
           }
-          foreach ($name in @("VERSION_NAME", "VERSION_CODE", "TARGET_SDK", "SIGNING_MODE")) {
-            if ([string]::IsNullOrWhiteSpace($properties[$name])) {
-              throw "Missing $name in version.properties"
-            }
-          }
-          if ($properties.VERSION_NAME -notmatch '^\d+\.\d+\.\d+([-.][0-9A-Za-z.-]+)?$') {
-            throw "Invalid VERSION_NAME: $($properties.VERSION_NAME)"
-          }
-          $versionCode = 0L
-          if (-not [long]::TryParse($properties.VERSION_CODE, [ref]$versionCode) -or $versionCode -le 0) {
-            throw "Invalid VERSION_CODE"
-          }
           $tags = git tag --list 'v*' --sort=-version:refname
           if ($LASTEXITCODE -ne 0) { throw "Cannot enumerate releases" }
           $baseline = $tags | Where-Object {
@@ -127,28 +121,20 @@ jobs:
           $match = [regex]::Match(($previous -join "`n"), '(?m)^VERSION_CODE\s*=\s*(\d+)\s*$')
           if (!$match.Success) { throw "Invalid $baseline version code" }
           $floor = [long]$match.Groups[1].Value
-          if ($versionCode -lt $floor -or ($versionCode -eq $floor -and "v$($properties.VERSION_NAME)" -ne $baseline)) {
-            throw "New versions must exceed $baseline ($floor)"
-          }
-          if ($env:GITHUB_REF -like 'refs/tags/*') {
-            $expectedTag = "v$($properties.VERSION_NAME)"
-            if ($env:GITHUB_REF_NAME -ne $expectedTag) {
-              throw "Tag $env:GITHUB_REF_NAME does not match version.properties ($expectedTag)"
-            }
-            if ($env:APPLICATION_ID -ne $env:FORMAL_APPLICATION_ID) {
-              throw "Version tags may only build the formal application ID"
-            }
-            if ($env:DEBUGGABLE -eq "true") {
-              throw "Version tags may not build a debuggable APK"
-            }
-          }
-          if ($env:OPERATION -eq "build_migration" -and
-              ($env:APPLICATION_ID -ne $env:FORMAL_APPLICATION_ID -or $env:DEBUGGABLE -eq "true")) {
-            throw "Migration acceptance requires the formal application ID and a non-debug build"
-          }
-          if ($properties.SIGNING_MODE -ne "migration") {
-            throw "This release requires the migration signing policy in version.properties"
-          }
+          $identityJson = python scripts/verify_version_identity.py `
+            --properties version.properties `
+            --git-ref $env:GITHUB_REF `
+            --baseline-tag $baseline `
+            --baseline-code $floor `
+            --application-id $env:APPLICATION_ID `
+            --formal-application-id $env:FORMAL_APPLICATION_ID `
+            --debuggable $env:DEBUGGABLE `
+            --operation $env:OPERATION
+          if ($LASTEXITCODE -ne 0) { throw "Invalid version identity" }
+          $identity = $identityJson | ConvertFrom-Json
+          $versionName = [string]$identity.versionName
+          $baseVersionName = [string]$identity.baseVersionName
+          $isInternal = [bool]$identity.isInternal
           # Isolated audit builds retain their existing legacy signer. Formal builds follow the version policy.
           $signingMode = if ($env:APPLICATION_ID -eq $env:FORMAL_APPLICATION_ID) { $properties.SIGNING_MODE } else { "legacy" }
           "SIGNING_MODE=$signingMode" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
@@ -156,11 +142,11 @@ jobs:
           # Isolated audit builds carry their commit and run number so two downloads never look
           # alike: the test package keeps the shipped version code, which makes a plain
           # "2.1.12" impossible to tell apart on a phone.
-          $effectiveVersionName = $properties.VERSION_NAME
+          $effectiveVersionName = $versionName
           $artifactSuffix = ""
           if ($env:APPLICATION_ID -ne $env:FORMAL_APPLICATION_ID) {
             $shortSha = $env:GITHUB_SHA.Substring(0, 8)
-            $effectiveVersionName = "$($properties.VERSION_NAME)-pt-$shortSha"
+            $effectiveVersionName = "$versionName-pt-$shortSha"
             $artifactSuffix = "-pt-$shortSha"
           }
           "artifact_suffix=$artifactSuffix" | Out-File $env:GITHUB_OUTPUT -Encoding utf8 -Append
@@ -176,7 +162,9 @@ jobs:
             "$($item[0])=$($item[1])" | Out-File $env:GITHUB_OUTPUT -Encoding utf8 -Append
           }
           "EXPECTED_VERSION_NAME=$effectiveVersionName" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
-          "BASE_VERSION_NAME=$($properties.VERSION_NAME)" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          "BASE_VERSION_NAME=$baseVersionName" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          "IS_INTERNAL=$($isInternal.ToString().ToLowerInvariant())" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          "is_internal=$($isInternal.ToString().ToLowerInvariant())" | Out-File $env:GITHUB_OUTPUT -Encoding utf8 -Append
           "EXPECTED_VERSION_CODE=$($properties.VERSION_CODE)" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
           "EXPECTED_TARGET_SDK=$($properties.TARGET_SDK)" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
           "RELEASE_APK_NAME=ComebackGooglePinyinInput-arm64-v8a-$effectiveVersionName.apk" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
@@ -586,6 +574,7 @@ jobs:
           }
 
       - name: Prepare versioned release body
+        if: steps.identity.outputs.is_internal != 'true'
         shell: pwsh
         env:
           APK_SHA256: ${{ steps.artifact.outputs.sha256 }}
@@ -614,15 +603,12 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ComebackGooglePinyinInput-${{ env.ARTIFACT_LABEL }}${{ steps.identity.outputs.artifact_suffix }}
-          path: |
-            dist/*.apk
-            dist/*.apk.sha256
-            dist/release-notes.md
+          path: dist/*
           if-no-files-found: error
           retention-days: 30
 
       - name: Publish GitHub Release for matching version tag
-        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && inputs.operation != 'build_migration'
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && inputs.operation != 'build_migration' && steps.identity.outputs.is_internal != 'true'
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
