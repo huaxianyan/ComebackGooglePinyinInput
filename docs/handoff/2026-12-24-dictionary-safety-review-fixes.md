@@ -18,7 +18,7 @@
 
 ## Pixel 10 Pro 真机复验（API 37，4 KiB 页）
 
-使用隔离包 `com.google.android.inputmethod.pinyin.floatingtest` 和测试夹具 `com.google.android.inputmethod.pinyin.floatingcardfixture`，正式包未覆盖。
+使用隔离包 `com.google.android.inputmethod.pinyin.floatingtest` 和测试应用 `com.google.android.inputmethod.pinyin.floatingcardfixture`，正式包未覆盖。
 
 - 最终包含 HMM 页重叠修复的隔离包在 4 KiB 页设备上：六库加载全部为 `true`，`page=4096`；现代设置页 `settings=true`。
 - 合成备份导入并跨进程核对：中文 `zhRaw=7`、`zhWeight=7`，英文 `enRaw=3`，双端 `total=1`。

@@ -113,7 +113,7 @@ AsyncTask 线程按后台优先级运行，10 万条长压缩在早一版同架�
 
 ### 修订后真机复验
 
-Pixel 10 Pro，API 37，隔离包 `com.google.android.inputmethod.pinyin.floatingtest` 与测试夹具 `com.google.android.inputmethod.pinyin.floatingcardtest`。正式包未覆盖，默认输入法保持 `com.google.android.inputmethod.pinyin.compat`。
+Pixel 10 Pro，API 37，隔离包 `com.google.android.inputmethod.pinyin.floatingtest` 与测试应用 `com.google.android.inputmethod.pinyin.floatingcardtest`。正式包未覆盖，默认输入法保持 `com.google.android.inputmethod.pinyin.compat`。
 
 | 场景 | 结果 |
 | --- | --- |

@@ -25,11 +25,11 @@
 
 ## Pixel 10 Pro 真机验证（API 37，4 KiB 页）
 
-使用隔离包 `work/final-review/fix-four.apk`、测试包 `com.google.android.inputmethod.pinyin.floatingtest` 和自建测试夹具 `com.google.android.inputmethod.pinyin.floatingcardfixture`，正式包与默认输入法未改动。
+使用隔离包 `work/final-review/fix-four.apk`、测试包 `com.google.android.inputmethod.pinyin.floatingtest` 和自建测试应用 `com.google.android.inputmethod.pinyin.floatingcardfixture`，正式包与默认输入法未改动。
 
 - 基础回归：六库加载全部为 `true`，`page=4096`；设置页冷启动 `settings=true`；合成备份导入 `imported=2`，中文 `zhRaw=7`、`zhTotal=1`、`zhWeight=7`，英文 `enRaw=3`、`enTotal=1`，未生成 `personal/Personal.en.dict`。
 - 压缩事件回滚：真实设备 `SharedPreferences` 上 `record`/`noop`/重复覆盖/`discard` 全部符合预期，`noopId` 为空，`stableAfterNoop=true`，`restoredSync=true`、`restoredBackup=true`；仅确认 `SYNC` 后覆盖并回滚时 `partialSyncCleared=true`、`partialBackupKept=true`，最终 `pendingClear=true`。
-- 备份读取与计数：通过测试夹具的 `ContentProvider` 提供 UTF-16LE 备份，`readAll` 得到 206 字节，`parseWithCounts` 与 `validateAndHash` 均得到 2 条可导入词条，`sameCount=true`；64 MiB+1 文件在 `readAll` 与 `validateAndHash` 均抛出 `java.io.IOException: backup exceeds 67108864 bytes`，导入后台路径日志记录 `PinyinImport: backup import failed` 及同一异常栈。
+- 备份读取与计数：通过测试应用的 `ContentProvider` 提供 UTF-16LE 备份，`readAll` 得到 206 字节，`parseWithCounts` 与 `validateAndHash` 均得到 2 条可导入词条，`sameCount=true`；64 MiB+1 文件在 `readAll` 与 `validateAndHash` 均抛出 `java.io.IOException: backup exceeds 67108864 bytes`，导入后台路径日志记录 `PinyinImport: backup import failed` 及同一异常栈。
 - Rime 自动同步：启用后 `enabled=true`、`error=0`、周期 Job 存在；记录 `ERROR_COMPACTION_REVIEW` 后 `enabled=false`、`error=20`、Job 已取消、`canEnableAutomatic=false`、界面映射状态为 `autoViewReview=true`；再次启用被拒绝且状态与 Job 保持暂停；成功结果清除 `lastError` 后可重新启用并恢复 Job；手动写入的 `enabled=true + lastError=20` 残留状态经 `reconcile` 关闭并取消 Job；清理后无残留 Job。
 - Compose 设置页：`RestoreSetup` 路由在 `enabled=false`、`lastError=20` 状态下显示「自动同步」开关关闭，并显示「词典压缩后，自动同步已暂停。请点击「立即同步」核对将从 Rime 删除的词条数量」。
 - 验证结束后默认输入法仍为 `com.google.android.inputmethod.pinyin.compat/com.google.android.inputmethod.pinyin.PinyinIME`，已卸载两个测试包。
