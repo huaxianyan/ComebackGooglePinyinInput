@@ -189,6 +189,11 @@ public final class RimeSyncSettingsCompat {
                     if (automatic && !RimeAutoSync.read(context).enabled) {
                         return Result.success(read(context));
                     }
+                    if (!RimeSyncSessionPlan.automaticAllowed(preview.confirmationToken)
+                            && RimeAutoSync.read(context).enabled) {
+                        RimeAutoSync.pauseForCompactionReview(context);
+                        if (automatic) return Result.error(read(context), ERROR_COMPACTION_REVIEW);
+                    }
                     if (automatic && !RimeSyncSessionPlan.automaticAllowed(preview.confirmationToken)) {
                         return Result.error(read(context), ERROR_COMPACTION_REVIEW);
                     }
@@ -200,6 +205,9 @@ public final class RimeSyncSettingsCompat {
                     return Result.completed(read(context), result);
                 } catch (RimeSyncCoordinator.CompactionReviewException failure) {
                     if (automatic || failure.preview == null) throw failure;
+                    if (RimeAutoSync.read(context).enabled) {
+                        RimeAutoSync.pauseForCompactionReview(context);
+                    }
                     return Result.preview(read(context), failure.preview);
                 } finally {
                     handle.close();
@@ -306,7 +314,12 @@ public final class RimeSyncSettingsCompat {
             @Override public Result run(Context context) throws Exception {
                 CoordinatorHandle handle = coordinator(context);
                 try {
-                    return Result.preview(read(context), handle.coordinator.preview());
+                    RimeSyncCoordinator.Preview preview = handle.coordinator.preview();
+                    if (!RimeSyncSessionPlan.automaticAllowed(preview.confirmationToken)
+                            && RimeAutoSync.read(context).enabled) {
+                        RimeAutoSync.pauseForCompactionReview(context);
+                    }
+                    return Result.preview(read(context), preview);
                 } finally {
                     handle.close();
                 }
@@ -401,7 +414,10 @@ public final class RimeSyncSettingsCompat {
                     result = Result.error(read(context), ERROR_OPERATION_FAILED);
                 }
                 if (operation.synchronization && (!result.success || result.completed)) {
-                    RimeAutoSync.recordResult(context, result);
+                    try {
+                        RimeAutoSync.recordResult(context, result);
+                    } catch (RuntimeException ignored) {
+                    }
                 }
                 BUSY.set(false);
                 notifyStateChanged();
@@ -579,7 +595,8 @@ public final class RimeSyncSettingsCompat {
             this.compatibilityAccepted = preferences(context).getBoolean(KEY_COMPATIBILITY_ACCEPTED, false);
             this.automatic = RimeAutoSync.read(context);
             this.canEnableAutomatic = locationAccessible && lastSuccess > 0L
-                    && phase == RimeSyncStateStore.PHASE_IDLE;
+                    && phase == RimeSyncStateStore.PHASE_IDLE
+                    && automatic.lastError != ERROR_COMPACTION_REVIEW;
             this.rootUri = rootUri;
             this.rootLabel = rootLabel;
             this.deviceDirectory = deviceDirectory;

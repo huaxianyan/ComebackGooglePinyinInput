@@ -13,20 +13,34 @@ public final class DictionaryCompactionGuard {
 
     private DictionaryCompactionGuard() {}
 
+    public static final class Recorded {
+        final String id;
+        final String previousSync;
+        final String previousBackup;
+
+        Recorded(String id, String previousSync, String previousBackup) {
+            this.id = id;
+            this.previousSync = previousSync;
+            this.previousBackup = previousBackup;
+        }
+    }
+
     private static SharedPreferences store(Context context) {
         if (Build.VERSION.SDK_INT >= 24) context = context.createDeviceProtectedStorageContext();
         return context.getSharedPreferences("dictionary_compaction", Context.MODE_PRIVATE);
     }
 
-    public static synchronized boolean record(Context context, int before, int after) {
-        if (after >= before) return true;
+    public static synchronized Recorded record(Context context, int before, int after) {
+        if (after >= before) return new Recorded("", "", "");
         String id = UUID.randomUUID().toString();
         try {
             SharedPreferences prefs = store(context);
             String previousSync = prefs.getString(SYNC, "");
             String previousBackup = prefs.getString(BACKUP, "");
             // The native save can reach disk before an asynchronous preference write.
-            if (prefs.edit().putString(SYNC, id).putString(BACKUP, id).commit()) return true;
+            if (prefs.edit().putString(SYNC, id).putString(BACKUP, id).commit()) {
+                return new Recorded(id, previousSync, previousBackup);
+            }
             SharedPreferences.Editor revert = prefs.edit().remove(SYNC).remove(BACKUP);
             if (!previousSync.isEmpty()) revert.putString(SYNC, previousSync);
             if (!previousBackup.isEmpty()) revert.putString(BACKUP, previousBackup);
@@ -34,7 +48,7 @@ public final class DictionaryCompactionGuard {
         } catch (RuntimeException ignored) {
         }
         Log.e("DictionaryGuard", "Could not persist dictionary compaction event");
-        return false;
+        return null;
     }
 
     private static synchronized String read(Context context, String key) {
@@ -82,5 +96,34 @@ public final class DictionaryCompactionGuard {
 
     public static void acknowledgeBackup(Context context, String id) {
         clear(context, BACKUP, id);
+    }
+
+    public static synchronized void discard(Context context, Recorded event) {
+        if (event == null || event.id == null || event.id.isEmpty() || isUnavailable(event.id)) {
+            return;
+        }
+        try {
+            SharedPreferences prefs = store(context);
+            String sync = prefs.getString(SYNC, "");
+            String backup = prefs.getString(BACKUP, "");
+            boolean restoreSync = event.id.equals(sync);
+            boolean restoreBackup = event.id.equals(backup);
+            if (!restoreSync && !restoreBackup) return;
+            SharedPreferences.Editor editor = prefs.edit();
+            if (restoreSync) putOrRemove(editor, SYNC, event.previousSync);
+            if (restoreBackup) putOrRemove(editor, BACKUP, event.previousBackup);
+            if (editor.commit()) return;
+            SharedPreferences.Editor revert = prefs.edit();
+            if (restoreSync) revert.putString(SYNC, sync);
+            if (restoreBackup) revert.putString(BACKUP, backup);
+            revert.commit();
+        } catch (RuntimeException unavailable) {
+        }
+        Log.e("DictionaryGuard", "Could not discard dictionary compaction event");
+    }
+
+    private static void putOrRemove(SharedPreferences.Editor editor, String key, String value) {
+        if (value == null || value.isEmpty()) editor.remove(key);
+        else editor.putString(key, value);
     }
 }

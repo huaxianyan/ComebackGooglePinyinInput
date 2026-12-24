@@ -22,7 +22,7 @@
 .method constructor <init>()V
     .locals 1
 
-    .line 529
+    .line 545
     const/4 v0, 0x0
 
     invoke-direct {p0, v0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Operation;-><init>(Z)V
@@ -33,7 +33,7 @@
 .method constructor <init>(Z)V
     .locals 0
 
-    .line 530
+    .line 546
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     iput-boolean p1, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Operation;->synchronization:Z

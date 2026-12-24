@@ -11,10 +11,14 @@ from pathlib import Path
 from audit_elf_page_size import (
     audit,
     audit_relro_layout,
+    packed_relocation_errors,
     parse_load_segments,
     qpr2_min_alignment_errors,
     qpr2_relro_errors,
 )
+from audit_elf_page_size import DT_ANDROID_REL, DT_ANDROID_RELA, DT_ANDROID_RELR, \
+    DT_ANDROID_RELRENT, DT_ANDROID_RELRSZ, DT_ANDROID_RELASZ, DT_ANDROID_RELSZ, \
+    DT_RELR, DT_RELRENT, DT_RELRSZ, PT_DYNAMIC
 from rewrite_elf_16kb import (
     LIBRARY_SPECS,
     PT_GNU_RELRO,
@@ -46,7 +50,7 @@ class RelroTest(unittest.TestCase):
                     _, loads = parse_load_segments(data, name)
                     self.assertTrue(audit_relro_layout(data, name)[0])
                     self.assertEqual(qpr2_relro_errors(data, loads), [])
-                    self.assertEqual(qpr2_min_alignment_errors(data, loads), [])
+                    self.assertEqual(qpr2_min_alignment_errors(data), [])
                     extended = move_post_relro_data(
                         pad_writable_load(raw) if spec.pad_load_offset else raw, spec
                     )
@@ -59,7 +63,7 @@ class RelroTest(unittest.TestCase):
                     _, _, offset, start, _, filesz, memsz, _ = struct.unpack_from("<IIQQQQQQ", extended, pos)
                     shift = spec.relro_shift
                     if shift:
-                        self.assertNotEqual(qpr2_min_alignment_errors(extended, extended_loads), [])
+                        self.assertNotEqual(qpr2_min_alignment_errors(extended), [])
                         self.assertEqual(qpr2_relro_errors(extended, extended_loads), [])
                         shifted = bytearray(data)
                         new_pos = pos
@@ -101,7 +105,7 @@ class RelroTest(unittest.TestCase):
         with tempfile.TemporaryDirectory(dir=Path(__file__).resolve().parents[1]) as tmp:
             target = Path(tmp) / "test.apk"
             for stage, field, fmt, value, status in (
-                ("aligned", pos, "I", PT_GNU_RELRO, 0),
+                ("control", pos, "I", PT_GNU_RELRO, 0),
                 ("removed", pos, "I", 0, 1),
                 ("old", pos + 40, "Q", struct.unpack_from("<Q", data, pos + 32)[0], 1),
                 ("cross-load", pos + 16, "Q", 0x11000, 1),
@@ -130,6 +134,70 @@ class RelroTest(unittest.TestCase):
         struct.pack_into("<Q", data, 120 + 40, 0x380)
         struct.pack_into("<Q", data, 120 + 16, 0x5C50)
         self.assertIn("start ", qpr2_relro_errors(data, loads)[0])
+
+    def test_qpr2_alignment_filter_and_packed_relocations(self):
+        data = bytearray(64 + 3 * 56)
+        struct.pack_into("<6s", data, 0, b"\x7fELF\x02\x01")
+        struct.pack_into("<QQ", data, 32, 64, 0)
+        struct.pack_into("<HHHH", data, 54, 56, 3, 0, 0)
+        struct.pack_into("<IIQQQQQQ", data, 64, 1, 6, 0, 0, 0, 16, 16, 0)
+        struct.pack_into("<IIQQQQQQ", data, 120, 1, 4, 0x4000, 0x4000, 0, 16, 16, 1)
+        struct.pack_into("<IIQQQQQQ", data, 176, 1, 4, 0x8000, 0x8000, 0, 16, 16, 3)
+        parse_load_segments(data, "alignment-filter")
+        self.assertEqual(qpr2_min_alignment_errors(data), [])
+
+        small = bytearray(64 + 56)
+        struct.pack_into("<6s", small, 0, b"\x7fELF\x02\x01")
+        struct.pack_into("<QQ", small, 32, 64, 0)
+        struct.pack_into("<HHHH", small, 54, 56, 1, 0, 0)
+        struct.pack_into("<IIQQQQQQ", small, 64, 1, 6, 0, 0, 0, 16, 16, 0x1000)
+        self.assertIn("0x1000", qpr2_min_alignment_errors(small)[0])
+
+        packed = bytearray(64 + 56 + 32)
+        struct.pack_into("<6s", packed, 0, b"\x7fELF\x02\x01")
+        struct.pack_into("<QQ", packed, 32, 64, 0)
+        struct.pack_into("<HHHH", packed, 54, 56, 1, 0, 0)
+        struct.pack_into("<IIQQQQQQ", packed, 64, 2, 4, 120, 0, 0, 32, 32, 8)
+        for tag in (DT_RELRSZ, DT_RELR, DT_RELRENT, DT_ANDROID_REL, DT_ANDROID_RELSZ,
+                    DT_ANDROID_RELA, DT_ANDROID_RELASZ, DT_ANDROID_RELR,
+                    DT_ANDROID_RELRSZ, DT_ANDROID_RELRENT):
+            with self.subTest(tag=hex(tag)):
+                struct.pack_into("<QQ", packed, 120, tag, 0x1000)
+                self.assertNotEqual(packed_relocation_errors(packed), [])
+                struct.pack_into("<QQ", packed, 120, tag, 0)
+                self.assertNotEqual(packed_relocation_errors(packed), [])
+        struct.pack_into("<QQ", packed, 120, 0, 0)
+        self.assertEqual(packed_relocation_errors(packed), [])
+
+        malformed = bytearray(64 + 56 + 32)
+        struct.pack_into("<6s", malformed, 0, b"\x7fELF\x02\x01")
+        struct.pack_into("<QQ", malformed, 32, 64, 0)
+        struct.pack_into("<HHHH", malformed, 54, 56, 1, 0, 0)
+        struct.pack_into("<IIQQQQQQ", malformed, 64, 1, 4, 0, 0, 0, 16, 16, 8)
+        self.assertIn("missing", packed_relocation_errors(malformed)[0])
+        struct.pack_into("<IIQQQQQQ", malformed, 64, 2, 4, 120, 0, 0, 8, 8, 8)
+        self.assertIn("size", packed_relocation_errors(malformed)[0])
+
+    def test_audit_rejects_android_relr_tag(self):
+        name = "liben_data_bundle.so"
+        path = "lib/arm64-v8a/" + name
+        with zipfile.ZipFile(ORIGINAL) as apk:
+            data = transform(name, apk.read(path))
+        phoff = struct.unpack_from("<Q", data, 32)[0]
+        size, count = struct.unpack_from("<HH", data, 54)
+        pos, = (i for i in range(phoff, phoff + size * count, size)
+                if struct.unpack_from("<I", data, i)[0] == PT_DYNAMIC)
+        offset = struct.unpack_from("<Q", data, pos + 8)[0]
+        trial = bytearray(data)
+        struct.pack_into("<QQ", trial, offset, DT_ANDROID_RELR, 0x40)
+        with tempfile.TemporaryDirectory(dir=Path(__file__).resolve().parents[1]) as tmp:
+            target = Path(tmp) / "relr.apk"
+            with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as out:
+                out.writestr(path, trial)
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                self.assertEqual(audit(target), 1)
+            self.assertIn("DT_RELR_OK=False", output.getvalue())
 
 
 if __name__ == "__main__":

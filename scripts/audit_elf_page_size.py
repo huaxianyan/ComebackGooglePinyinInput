@@ -16,6 +16,30 @@ from pathlib import Path
 
 from rewrite_elf_16kb import LIBRARY_SPECS, PAGE_16K, PT_LOAD, PT_GNU_RELRO
 
+PT_DYNAMIC = 2
+DT_NULL = 0
+DT_RELRSZ = 35
+DT_RELR = 36
+DT_RELRENT = 37
+DT_ANDROID_REL = 0x6000000F
+DT_ANDROID_RELSZ = 0x60000010
+DT_ANDROID_RELA = 0x60000011
+DT_ANDROID_RELASZ = 0x60000012
+DT_ANDROID_RELR = 0x6FFFE000
+DT_ANDROID_RELRSZ = 0x6FFFE001
+DT_ANDROID_RELRENT = 0x6FFFE003
+PACKED_RELOCATION_TAGS = frozenset({
+    DT_RELRSZ,
+    DT_RELR,
+    DT_RELRENT,
+    DT_ANDROID_REL,
+    DT_ANDROID_RELSZ,
+    DT_ANDROID_RELA,
+    DT_ANDROID_RELASZ,
+    DT_ANDROID_RELR,
+    DT_ANDROID_RELRSZ,
+    DT_ANDROID_RELRENT,
+})
 REQUIRE_RELRO = {*LIBRARY_SPECS, "libpinyin_data_bundle.so", "libandroidx.graphics.path.so"}
 SHF_WRITE = 0x1
 SHF_ALLOC = 0x2
@@ -102,13 +126,14 @@ def qpr2_relro_errors(data: bytes, loads: list[LoadSegment]) -> list[str]:
     return errors
 
 
-def qpr2_min_alignment_errors(data: bytes, loads: list[LoadSegment]) -> list[str]:
-    """Mirror ElfReader::FixMinAlignFor16KiB on a 16 KiB page system."""
+def qpr2_min_alignment_errors(data: bytes) -> list[str]:
+    """Mirror QPR2 CheckProgramHeaderAlignment and FixMinAlignFor16KiB."""
     phoff, _shoff = struct.unpack_from("<QQ", data, 32)
     phsize, phnum = struct.unpack_from("<HH", data, 54)
     phdrs = [struct.unpack_from("<IIQQQQQQ", data, phoff + i * phsize) for i in range(phnum)]
     ordered_loads = [p for p in phdrs if p[0] == PT_LOAD]
-    min_align = min([PAGE_16K, *(p[7] for p in ordered_loads)])
+    valid_aligns = [p[7] for p in ordered_loads if p[7] > 1 and (p[7] & (p[7] - 1)) == 0]
+    min_align = min([PAGE_16K, *valid_aligns])
     initial_align = min_align
     relros = [p for p in phdrs if p[0] == PT_GNU_RELRO]
     relro_min_align = 0
@@ -143,6 +168,41 @@ def qpr2_min_alignment_errors(data: bytes, loads: list[LoadSegment]) -> list[str
                 f"> page start 0x{page_start:x}"
             ]
         prev_load_end = load[3] + load[6]
+    return []
+
+
+def packed_relocation_errors(data: bytes) -> list[str]:
+    """Reject packed relocations that the RELA-oriented layout audit does not inspect."""
+    phoff, _shoff = struct.unpack_from("<QQ", data, 32)
+    phsize, phnum = struct.unpack_from("<HH", data, 54)
+    if phsize < 56 or phoff + phsize * phnum > len(data):
+        raise ValueError("invalid program-header table")
+    found_dynamic = False
+    found_packed = False
+    for index in range(phnum):
+        p_type, _flags, p_offset, _vaddr, _paddr, p_filesz, _memsz, _align = (
+            struct.unpack_from("<IIQQQQQQ", data, phoff + index * phsize)
+        )
+        if p_type != PT_DYNAMIC:
+            continue
+        found_dynamic = True
+        if p_offset + p_filesz > len(data):
+            raise ValueError("dynamic segment exceeds file")
+        if p_filesz < 16 or p_filesz % 16:
+            return ["PT_DYNAMIC has an invalid size"]
+        for pos in range(p_offset, p_offset + p_filesz, 16):
+            tag, _value = struct.unpack_from("<QQ", data, pos)
+            if tag == DT_NULL:
+                break
+            if tag in PACKED_RELOCATION_TAGS:
+                found_packed = True
+                break
+        if found_packed:
+            break
+    if not found_dynamic:
+        return ["PT_DYNAMIC segment is missing"]
+    if found_packed:
+        return ["packed relocations (DT_RELR/DT_ANDROID_REL*) are not covered by this audit"]
     return []
 
 
@@ -253,7 +313,8 @@ def audit(apk: Path) -> int:
             )
             relro_ready, relro_details = audit_relro_layout(data, info.filename)
             qpr2_errors = qpr2_relro_errors(data, loads)
-            qpr2_load_errors = qpr2_min_alignment_errors(data, loads)
+            qpr2_load_errors = qpr2_min_alignment_errors(data)
+            dt_relr_errors = packed_relocation_errors(data)
             zip_ready = (not stored) or data_offset % PAGE_16K == 0
             ready = (
                 machine == EM_AARCH64
@@ -263,6 +324,7 @@ def audit(apk: Path) -> int:
                 and relro_ready
                 and not qpr2_errors
                 and not qpr2_load_errors
+                and not dt_relr_errors
                 and zip_ready
             )
             if not ready:
@@ -298,9 +360,12 @@ def audit(apk: Path) -> int:
             for error in qpr2_load_errors:
                 print(f"  QPR2_LOAD: {error}")
             print(f"  QPR2_LOAD_OK={not qpr2_load_errors}")
+            for error in dt_relr_errors:
+                print(f"  DT_RELR: {error}")
+            print(f"  DT_RELR_OK={not dt_relr_errors}")
             print(
                 f"  ELF_16K_READY="
-                f"{elf_ready and header_congruent and page_16k_congruent and relro_ready and not qpr2_errors and not qpr2_load_errors}"
+                f"{elf_ready and header_congruent and page_16k_congruent and relro_ready and not qpr2_errors and not qpr2_load_errors and not dt_relr_errors}"
             )
             print(f"  OVERALL_STATIC_READY={ready}")
 

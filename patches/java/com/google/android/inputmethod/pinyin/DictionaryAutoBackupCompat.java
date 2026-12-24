@@ -14,11 +14,11 @@ import android.util.Log;
 import android.widget.Toast;
 
 import com.google.android.apps.inputmethod.libs.framework.core.TaskListener;
+import com.google.android.inputmethod.pinyin.dictsafety.DictionaryBackupText;
 import com.google.android.inputmethod.pinyin.dictsafety.DictionaryCompactionGuard;
 import com.google.android.inputmethod.pinyin.dictsafety.DictionarySafetyGuard;
 import com.google.android.inputmethod.pinyin.dictsafety.DictionarySafetyPolicy;
 
-import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.lang.reflect.Constructor;
@@ -383,27 +383,14 @@ public final class DictionaryAutoBackupCompat {
     }
 
     private static ExportFile validateAndHash(Context context, Uri uri) throws Exception {
-        InputStream in = null;
-        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        InputStream in = context.getContentResolver().openInputStream(uri);
+        byte[] data;
         try {
-            in = context.getContentResolver().openInputStream(uri);
             if (in == null) throw new IllegalStateException("openInputStream returned null");
-            byte[] buffer = new byte[8192];
-            int count;
-            long total = 0L;
-            while ((count = in.read(buffer)) != -1) {
-                total += count;
-                // Providers can lie about length and synced files can be huge; reading it all into
-                // memory first would run the process out of heap.
-                if (total > MAX_BACKUP_BYTES) {
-                    throw new IllegalStateException("backup exceeds " + MAX_BACKUP_BYTES + " bytes");
-                }
-                bytes.write(buffer, 0, count);
-            }
+            data = DictionaryBackupText.readLimited(in);
         } finally {
             if (in != null) in.close();
         }
-        byte[] data = bytes.toByteArray();
         byte[] header = ("\ufeff# User dictionary for Google Pinyin Input\n")
                 .getBytes("UTF-16LE");
         if (data.length < header.length) throw new IllegalStateException("backup too short");
@@ -414,38 +401,8 @@ public final class DictionaryAutoBackupCompat {
         byte[] hash = digest.digest(data);
         StringBuilder out = new StringBuilder(hash.length * 2);
         for (byte value : hash) out.append(String.format(Locale.US, "%02x", value & 0xff));
-        return new ExportFile(out.toString(), countEntries(data));
-    }
-
-    /** Refuse a backup this large instead of exhausting the heap reading it. */
-    private static final long MAX_BACKUP_BYTES = 64L * 1024L * 1024L;
-
-    private static final String NEWLINE = Character.toString((char) 10);
-    private static final String CR = Character.toString((char) 13);
-
-    /** Counts the entry lines the engine would read back from this export. */
-    private static int countEntries(byte[] data) {
-        String text;
-        try {
-            text = new String(data, "UTF-16LE");
-        } catch (java.io.UnsupportedEncodingException impossible) {
-            return 0;
-        }
-        int entries = 0;
-        int index = 0;
-        while (index < text.length()) {
-            int end = text.indexOf(NEWLINE, index);
-            if (end < 0) end = text.length();
-            String line = text.substring(index, end).replace(CR, "");
-            index = end + 1;
-            if (line.isEmpty() || line.charAt(0) == '﻿' || line.charAt(0) == '#') continue;
-            int tabs = 0;
-            for (int i = 0; i < line.length(); i++) {
-                if (line.charAt(i) == '	') tabs++;
-            }
-            if (tabs >= 2) entries++;
-        }
-        return entries;
+        return new ExportFile(out.toString(),
+                DictionaryBackupText.parseWithCounts(data).entries.size());
     }
 
     public interface BackupListCallback {

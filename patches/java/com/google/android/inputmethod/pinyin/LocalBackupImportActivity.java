@@ -11,6 +11,7 @@ import android.widget.Toast;
 
 import com.google.android.apps.inputmethod.libs.hmm.AbstractHmmEngineFactory;
 import com.google.android.inputmethod.pinyin.rimesync.GoogleNativeDictionaryBridge;
+import com.google.android.inputmethod.pinyin.dictsafety.DictionaryBackupText;
 import com.google.android.inputmethod.pinyin.dictsafety.DictionarySafetyGuard;
 import com.google.android.inputmethod.pinyin.dictsafety.DictionarySafetyKind;
 
@@ -145,11 +146,7 @@ public final class LocalBackupImportActivity extends Activity
         java.io.InputStream in = context.getContentResolver().openInputStream(uri);
         if (in == null) throw new java.io.IOException("backup cannot be opened");
         try {
-            java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
-            byte[] buffer = new byte[8192];
-            int read;
-            while ((read = in.read(buffer)) != -1) bytes.write(buffer, 0, read);
-            return bytes.toByteArray();
+            return DictionaryBackupText.readLimited(in);
         } finally {
             in.close();
         }

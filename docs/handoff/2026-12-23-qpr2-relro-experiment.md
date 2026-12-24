@@ -1,13 +1,13 @@
 # QPR2 RELRO 实验分支
 
-基线 `2e6b6bf8`，分支 `experiment/qpr2-relro`。依据 [QPR2 复核记录](../research/android17-qpr2-relro.md) 实施最小变更。实验隔离包与正式版本分开，合并前保持实验分支。
+基线 `2e6b6bf8`，实验分支 `experiment/qpr2-relro` 已按授权合并至 `master`（合并提交 `594e0071`），本地与远程分支均已删除。依据 [QPR2 复核记录](../research/android17-qpr2-relro.md) 实施最小变更。实验隔离包与正式版本分开。
 
 ## 已验证
 
 - 改写器将 `PT_GNU_RELRO.p_memsz` 扩展至已插入的零填充末端，保留 `p_filesz`、现有布局、输入哈希和引用改写计数。对照 GitHub 2.2.3 正式包，四库各变动 1 字节，拼音数据和 AndroidX 完全相同。
 - HMM 库在 16 KiB 页下还需完成后 RELRO 前缀移位：原版第二个 `PT_LOAD`（`vaddr=0x6777f0`，`memsz=0x32858`）与前一个可执行 `PT_LOAD` 末端 `0x675964` 落在同一个 16 KiB 页内，bionic 的 `ElfReader::FixMinAlignFor16KiB()` 会拒绝加载。改写器将该库 `[0x6777f0, 0x69a000)` 的 RELRO 前缀整体上移 `0x1000`，`.data` 保持 `0x69c000`，同步调整程序头、节头、符号、重定位、动态指针项和 ADRP 引用；文件总大小不变，输入/输出哈希与 `(5497, 330, 14798, 2781, 3)` 计数精确断言。
-- HMM 改写输出哈希为 `e3660acfb565fcebbd1067ea69f6a8a2d8f961a8dcd891060a8cc0dbcbfac146`。`python scripts/test_elf_relro.py` 的 3 项测试通过，覆盖原始 APK 四库改写、恢复旧长度后精确匹配 2.2.3 原生库哈希、AndroidX 等价节布局、异常程序头和审计退出码。
-- 静态审计新增 `qpr2_min_alignment_errors()`，按 `ElfReader::FixMinAlignFor16KiB()` 核对 RELRO 末端对齐和 16 KiB 页下 `PT_LOAD` 页重叠，输出 `QPR2_LOAD_OK` 并纳入 `ELF_16K_READY`。旧 16 KiB 实验包因 HMM 页重叠审计失败；新标准隔离包审计为 `SUMMARY libraries=6 failures=0`。
+- HMM 改写输出哈希为 `e3660acfb565fcebbd1067ea69f6a8a2d8f961a8dcd891060a8cc0dbcbfac146`。`python scripts/test_elf_relro.py` 的 4 项测试通过，覆盖原始 APK 四库改写、恢复旧长度后精确匹配 2.2.3 原生库哈希、AndroidX 等价节布局、异常程序头、程序对齐过滤、标准与 Android 打包重定位标签和审计退出码。
+- 静态审计新增 `qpr2_min_alignment_errors()`，按 `ElfReader::CheckProgramHeaderAlignment()` 与 `ElfReader::FixMinAlignFor16KiB()` 核对程序对齐、RELRO 末端对齐和 16 KiB 页下 `PT_LOAD` 页重叠，输出 `QPR2_LOAD_OK` 并纳入 `ELF_16K_READY`。`packed_relocation_errors()` 对未覆盖的 `DT_RELR` 与 `DT_ANDROID_REL*` 打包重定位 fail-closed，输出 `DT_RELR_OK` 并纳入 `ELF_16K_READY`。旧 16 KiB 实验包因 HMM 页重叠审计失败；新标准隔离包审计为 `SUMMARY libraries=6 failures=0`，六库 `QPR2_LOAD_OK=True`、`DT_RELR_OK=True`。
 - 隔离包 `com.google.android.inputmethod.pinyin.floatingtest`，目标 API 37，版本名 `2.2.3-relro-test`。已通过签名、对齐、成品解码、原生契约、设置运行时、目标 API 37、词典安全及 Rime 协议检查。构建参数只用于隔离测试，未修改版本文件。
 
 ## 4 KiB 真机验收
@@ -32,4 +32,4 @@
 
 ## 边界与后续
 
-本轮未覆盖完整手势轨迹、九键、笔画、Rime 同步、长时间连续运行和真正的 16 KiB ARM64 硬件；这些路径保持原结论。实验分支在得到维护者明确合并授权前不合入 `master`，下一版发布另行授权。
+本轮未覆盖完整手势轨迹、九键、笔画、Rime 同步、长时间连续运行和真正的 16 KiB ARM64 硬件；这些路径保持原结论。实验分支已按授权合并至 `master` 并删除，下一版发布另行授权。

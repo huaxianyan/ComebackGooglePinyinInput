@@ -40,15 +40,15 @@
         }
     .end annotation
 
-    .line 39
+    .line 43
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    .line 40
+    .line 44
     iput-object p1, p0, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionaryBackupText$Parsed;->entries:Ljava/util/List;
 
-    .line 41
+    .line 45
     iput p2, p0, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionaryBackupText$Parsed;->skippedCount:I
 
-    .line 42
+    .line 46
     return-void
 .end method

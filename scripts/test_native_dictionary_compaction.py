@@ -11,6 +11,9 @@ class NativeDictionaryCompactionTest(unittest.TestCase):
         clear = text.split(" clear(", 1)[1].split(".end method", 1)[0]
         self.assertIn("->commit()Z", clear)
         self.assertNotIn("->apply()V", clear)
+        self.assertIn("record(Landroid/content/Context;II)", text)
+        self.assertIn("DictionaryCompactionGuard$Recorded;", text)
+        self.assertIn("discard(Landroid/content/Context;", text)
         record = text.split(" record(", 1)[1].split(".end method", 1)[0]
         self.assertIn("->commit()Z", record)
         self.assertIn("isUnavailable", text)
@@ -54,6 +57,28 @@ class NativeDictionaryCompactionTest(unittest.TestCase):
         self.assertIn("COMPACTION_LOCK", background)
         self.assertIn("STATE_VERSION", background)
         self.assertIn("->clearPending(", background)
+        self.assertIn("->markPending(", background)
+        self.assertIn("DictionaryCompactionGuard;->discard(", background)
+        record_at = background.index("DictionaryCompactionGuard;->record(")
+        persist_at = background.index("->persist()Z", record_at)
+        discard_at = background.index("DictionaryCompactionGuard;->discard(", persist_at)
+        self.assertLess(record_at, persist_at)
+        self.assertLess(persist_at, discard_at)
+
+    def test_backup_validation_matches_import_parser(self):
+        package = decoded / "smali/com/google/android/inputmethod/pinyin"
+        backup = (package / "DictionaryAutoBackupCompat.smali").read_text(encoding="utf-8")
+        self.assertNotIn("countEntries", backup)
+        validate = backup.split(" validateAndHash(", 1)[1].split(".end method", 1)[0]
+        self.assertIn("DictionaryBackupText;->parseWithCounts(", validate)
+        self.assertIn("DictionaryBackupText;->readLimited(", validate)
+        importer = (package / "LocalBackupImportActivity.smali").read_text(encoding="utf-8")
+        read_all = importer.split(".method private static readAll(", 1)[1].split(".end method", 1)[0]
+        self.assertIn("DictionaryBackupText;->readLimited(", read_all)
+        self.assertNotIn("->read([B)I", read_all)
+        backup_text = (package / "dictsafety/DictionaryBackupText.smali").read_text(encoding="utf-8")
+        self.assertIn("0x4000000", backup_text)
+        self.assertIn("readLimited", backup_text)
 
     def test_state_version_hooks(self):
         impl = (decoded / "smali/com/google/android/apps/inputmethod/libs/hmm/MutableDictionaryAccessorInterfaceImpl.smali").read_text(encoding="utf-8")

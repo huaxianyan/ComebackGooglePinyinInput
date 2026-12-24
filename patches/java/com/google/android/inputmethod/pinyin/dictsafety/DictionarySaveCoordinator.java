@@ -186,11 +186,15 @@ public final class DictionarySaveCoordinator {
                         markPending(context, factory, type);
                         return;
                     }
+                    DictionaryCompactionGuard.Recorded event = null;
                     if (chineseUser) {
                         int after = accessor.getDictionaryCount();
-                        if (after < before
-                                && !DictionaryCompactionGuard.record(context, before, after)) {
-                            return;
+                        if (after < before) {
+                            event = DictionaryCompactionGuard.record(context, before, after);
+                            if (event == null) {
+                                markPending(context, factory, type);
+                                return;
+                            }
                         }
                     }
                     boolean persisted = false;
@@ -198,6 +202,9 @@ public final class DictionarySaveCoordinator {
                         persisted = accessor.persist();
                     } catch (RuntimeException failure) {
                         Log.e(TAG, "Could not persist dictionary");
+                    }
+                    if (!persisted && event != null && !event.id.isEmpty()) {
+                        DictionaryCompactionGuard.discard(context, event);
                     }
                     try {
                         accessor.close();

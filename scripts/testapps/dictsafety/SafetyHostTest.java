@@ -115,6 +115,45 @@ public final class SafetyHostTest {
         require("\ud842\udfb7".equals(parsedSupplementary.entries.get(0).phrase),
                 "the supplementary-plane character keeps its phrase");
         require(parsedSupplementary.skippedCount == 0, "nothing is dropped");
+        try {
+            byte[] exact = DictionaryBackupText.readLimited(
+                    new RepeatingInput(DictionaryBackupText.MAX_BACKUP_BYTES));
+            require(exact.length == DictionaryBackupText.MAX_BACKUP_BYTES,
+                    "a backup of exactly the limit is accepted");
+            exact = null;
+            boolean rejected = false;
+            try {
+                DictionaryBackupText.readLimited(
+                        new RepeatingInput(DictionaryBackupText.MAX_BACKUP_BYTES + 1L));
+            } catch (java.io.IOException expected) {
+                rejected = true;
+            }
+            require(rejected, "a backup one byte over the limit is rejected");
+        } catch (java.io.IOException impossible) {
+            throw new AssertionError(impossible);
+        }
         System.out.println("Dictionary safety host test passed");
+    }
+
+    private static final class RepeatingInput extends java.io.InputStream {
+        private long remaining;
+
+        RepeatingInput(long remaining) {
+            this.remaining = remaining;
+        }
+
+        @Override public int read() {
+            if (remaining <= 0L) return -1;
+            remaining--;
+            return 'a';
+        }
+
+        @Override public int read(byte[] buffer, int offset, int length) {
+            if (remaining <= 0L) return -1;
+            int count = (int) Math.min(length, remaining);
+            java.util.Arrays.fill(buffer, offset, offset + count, (byte) 'a');
+            remaining -= count;
+            return count;
+        }
     }
 }

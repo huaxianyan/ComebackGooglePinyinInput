@@ -45,11 +45,19 @@ public final class RimeAutoSync {
     static boolean configure(Context context, boolean enabled, int hours) {
         RimeAutoSyncPolicy.intervalMillis(hours);
         SharedPreferences p = preferences(context);
-        SharedPreferences.Editor editor = p.edit().putInt(INTERVAL, hours).putBoolean(ENABLED, enabled);
+        boolean blocked = enabled
+                && p.getInt(LAST_ERROR, 0) == RimeSyncSettingsCompat.ERROR_COMPACTION_REVIEW;
+        SharedPreferences.Editor editor = p.edit().putInt(INTERVAL, hours);
+        if (!blocked) editor.putBoolean(ENABLED, enabled);
         if (p.getInt(LAST_ERROR, 0) != RimeSyncSettingsCompat.ERROR_COMPACTION_REVIEW) {
             editor.putInt(LAST_ERROR, 0);
         }
         editor.apply();
+        if (blocked) {
+            reconcile(context);
+            RimeSyncSettingsCompat.notifyStateChanged();
+            return false;
+        }
         boolean scheduled = reconcile(context);
         RimeSyncSettingsCompat.notifyStateChanged();
         return scheduled;
@@ -59,6 +67,13 @@ public final class RimeAutoSync {
         if (Build.VERSION.SDK_INT < 21) return false;
         Settings settings = read(context);
         JobScheduler scheduler = (JobScheduler) context.getSystemService(Context.JOB_SCHEDULER_SERVICE);
+        if (settings.lastError == RimeSyncSettingsCompat.ERROR_COMPACTION_REVIEW) {
+            if (settings.enabled) {
+                preferences(context).edit().putBoolean(ENABLED, false).apply();
+            }
+            scheduler.cancel(JOB_ID);
+            return true;
+        }
         if (!settings.enabled) {
             scheduler.cancel(JOB_ID);
             return true;
@@ -85,16 +100,23 @@ public final class RimeAutoSync {
 
     /** One outcome source for manual and automatic synchronization, not previews/configuration. */
     static void recordResult(Context context, RimeSyncSettingsCompat.Result result) {
+        if (result.errorCode == RimeSyncSettingsCompat.ERROR_COMPACTION_REVIEW) {
+            pauseForCompactionReview(context);
+            return;
+        }
         preferences(context).edit().putInt(LAST_ERROR, result.errorCode).apply();
+    }
+
+    static void pauseForCompactionReview(Context context) {
+        preferences(context).edit()
+                .putInt(LAST_ERROR, RimeSyncSettingsCompat.ERROR_COMPACTION_REVIEW)
+                .putBoolean(ENABLED, false).commit();
+        reconcile(context);
     }
 
     /** Returns true only for a framework-managed, delayed retry, never a local retry loop. */
     static boolean completed(Context context, RimeSyncSettingsCompat.Result result) {
         if (!read(context).enabled) return false;
-        if (result.errorCode == RimeSyncSettingsCompat.ERROR_COMPACTION_REVIEW) {
-            RimeSyncSettingsCompat.notifyStateChanged();
-            return false;
-        }
         boolean pause = requiresAttention(result);
         if (pause) {
             preferences(context).edit().putBoolean(ENABLED, false).apply();
@@ -112,6 +134,7 @@ public final class RimeAutoSync {
             case RimeSyncSettingsCompat.ERROR_DELETION_CONFIRMATION_REQUIRED:
             case RimeSyncSettingsCompat.ERROR_NATIVE_PERSISTENCE:
             case RimeSyncSettingsCompat.ERROR_PREVIEW_SOURCE_DATABASE:
+            case RimeSyncSettingsCompat.ERROR_COMPACTION_REVIEW:
                 return true;
             case RimeSyncSettingsCompat.ERROR_LOCATION_UNAVAILABLE:
                 return !result.settings.locationAccessible;

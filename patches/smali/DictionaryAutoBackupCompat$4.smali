@@ -32,7 +32,7 @@
         }
     .end annotation
 
-    .line 457
+    .line 414
     iput-object p1, p0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$4;->val$context:Landroid/content/Context;
 
     iput-object p2, p0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$4;->val$callback:Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$BackupListCallback;
@@ -47,14 +47,14 @@
 .method public run()V
     .locals 3
 
-    .line 459
+    .line 416
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat$4;->val$context:Landroid/content/Context;
 
     invoke-static {v0}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->access$1600(Landroid/content/Context;)Ljava/util/List;
 
     move-result-object v0
 
-    .line 460
+    .line 417
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/DictionaryAutoBackupCompat;->access$1700()Landroid/os/Handler;
 
     move-result-object v1
@@ -65,6 +65,6 @@
 
     invoke-virtual {v1, v2}, Landroid/os/Handler;->post(Ljava/lang/Runnable;)Z
 
-    .line 463
+    .line 420
     return-void
 .end method

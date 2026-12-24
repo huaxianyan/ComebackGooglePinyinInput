@@ -36,7 +36,7 @@
 .method static completed(Landroid/content/Context;Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Result;)Z
     .locals 4
 
-    .line 93
+    .line 119
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeAutoSync;->read(Landroid/content/Context;)Lcom/google/android/inputmethod/pinyin/rimesync/RimeAutoSync$Settings;
 
     move-result-object v0
@@ -49,30 +49,16 @@
 
     return v1
 
-    .line 94
+    .line 120
     :cond_0
-    iget v0, p1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Result;->errorCode:I
-
-    const/16 v2, 0x14
-
-    if-ne v0, v2, :cond_1
-
-    .line 95
-    invoke-static {}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat;->notifyStateChanged()V
-
-    .line 96
-    return v1
-
-    .line 98
-    :cond_1
     invoke-static {p1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeAutoSync;->requiresAttention(Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Result;)Z
 
     move-result v0
 
-    .line 99
-    if-eqz v0, :cond_2
+    .line 121
+    if-eqz v0, :cond_1
 
-    .line 100
+    .line 122
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeAutoSync;->preferences(Landroid/content/Context;)Landroid/content/SharedPreferences;
 
     move-result-object v2
@@ -89,28 +75,28 @@
 
     invoke-interface {v2}, Landroid/content/SharedPreferences$Editor;->apply()V
 
-    .line 101
+    .line 123
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeAutoSync;->reconcile(Landroid/content/Context;)Z
 
-    .line 103
-    :cond_2
+    .line 125
+    :cond_1
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat;->notifyStateChanged()V
 
-    .line 104
+    .line 126
     iget-boolean p0, p1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Result;->success:Z
 
-    if-nez p0, :cond_3
+    if-nez p0, :cond_2
 
-    if-nez v0, :cond_3
+    if-nez v0, :cond_2
 
     const/4 v1, 0x1
 
-    :cond_3
+    :cond_2
     return v1
 .end method
 
 .method static configure(Landroid/content/Context;ZI)Z
-    .locals 3
+    .locals 7
 
     .line 46
     invoke-static {p2}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeAutoSyncPolicy;->intervalMillis(I)J
@@ -121,52 +107,124 @@
     move-result-object v0
 
     .line 48
+    const/16 v1, 0x14
+
+    const-string v2, "last_error"
+
+    const/4 v3, 0x0
+
+    if-eqz p1, :cond_0
+
+    .line 49
+    invoke-interface {v0, v2, v3}, Landroid/content/SharedPreferences;->getInt(Ljava/lang/String;I)I
+
+    move-result v4
+
+    if-ne v4, v1, :cond_0
+
+    const/4 v4, 0x1
+
+    goto :goto_0
+
+    :cond_0
+    const/4 v4, 0x0
+
+    .line 50
+    :goto_0
     invoke-interface {v0}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
 
-    move-result-object v1
+    move-result-object v5
 
-    const-string v2, "interval_hours"
+    const-string v6, "interval_hours"
 
-    invoke-interface {v1, v2, p2}, Landroid/content/SharedPreferences$Editor;->putInt(Ljava/lang/String;I)Landroid/content/SharedPreferences$Editor;
+    invoke-interface {v5, v6, p2}, Landroid/content/SharedPreferences$Editor;->putInt(Ljava/lang/String;I)Landroid/content/SharedPreferences$Editor;
 
     move-result-object p2
 
-    const-string v1, "enabled"
+    .line 51
+    if-nez v4, :cond_1
 
-    invoke-interface {p2, v1, p1}, Landroid/content/SharedPreferences$Editor;->putBoolean(Ljava/lang/String;Z)Landroid/content/SharedPreferences$Editor;
+    const-string v5, "enabled"
 
-    move-result-object p1
-
-    .line 49
-    const-string p2, "last_error"
-
-    const/4 v1, 0x0
-
-    invoke-interface {v0, p2, v1}, Landroid/content/SharedPreferences;->getInt(Ljava/lang/String;I)I
-
-    move-result v0
-
-    const/16 v2, 0x14
-
-    if-eq v0, v2, :cond_0
-
-    .line 50
-    invoke-interface {p1, p2, v1}, Landroid/content/SharedPreferences$Editor;->putInt(Ljava/lang/String;I)Landroid/content/SharedPreferences$Editor;
+    invoke-interface {p2, v5, p1}, Landroid/content/SharedPreferences$Editor;->putBoolean(Ljava/lang/String;Z)Landroid/content/SharedPreferences$Editor;
 
     .line 52
-    :cond_0
-    invoke-interface {p1}, Landroid/content/SharedPreferences$Editor;->apply()V
+    :cond_1
+    invoke-interface {v0, v2, v3}, Landroid/content/SharedPreferences;->getInt(Ljava/lang/String;I)I
+
+    move-result p1
+
+    if-eq p1, v1, :cond_2
 
     .line 53
+    invoke-interface {p2, v2, v3}, Landroid/content/SharedPreferences$Editor;->putInt(Ljava/lang/String;I)Landroid/content/SharedPreferences$Editor;
+
+    .line 55
+    :cond_2
+    invoke-interface {p2}, Landroid/content/SharedPreferences$Editor;->apply()V
+
+    .line 56
+    if-eqz v4, :cond_3
+
+    .line 57
+    invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeAutoSync;->reconcile(Landroid/content/Context;)Z
+
+    .line 58
+    invoke-static {}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat;->notifyStateChanged()V
+
+    .line 59
+    return v3
+
+    .line 61
+    :cond_3
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeAutoSync;->reconcile(Landroid/content/Context;)Z
 
     move-result p0
 
-    .line 54
+    .line 62
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat;->notifyStateChanged()V
 
-    .line 55
+    .line 63
     return p0
+.end method
+
+.method static pauseForCompactionReview(Landroid/content/Context;)V
+    .locals 3
+
+    .line 111
+    invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeAutoSync;->preferences(Landroid/content/Context;)Landroid/content/SharedPreferences;
+
+    move-result-object v0
+
+    invoke-interface {v0}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
+
+    move-result-object v0
+
+    .line 112
+    const-string v1, "last_error"
+
+    const/16 v2, 0x14
+
+    invoke-interface {v0, v1, v2}, Landroid/content/SharedPreferences$Editor;->putInt(Ljava/lang/String;I)Landroid/content/SharedPreferences$Editor;
+
+    move-result-object v0
+
+    .line 113
+    const-string v1, "enabled"
+
+    const/4 v2, 0x0
+
+    invoke-interface {v0, v1, v2}, Landroid/content/SharedPreferences$Editor;->putBoolean(Ljava/lang/String;Z)Landroid/content/SharedPreferences$Editor;
+
+    move-result-object v0
+
+    invoke-interface {v0}, Landroid/content/SharedPreferences$Editor;->commit()Z
+
+    .line 114
+    invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeAutoSync;->reconcile(Landroid/content/Context;)Z
+
+    .line 115
+    return-void
 .end method
 
 .method private static preferences(Landroid/content/Context;)Landroid/content/SharedPreferences;
@@ -229,9 +287,9 @@
 .end method
 
 .method public static reconcile(Landroid/content/Context;)Z
-    .locals 12
+    .locals 13
 
-    .line 59
+    .line 67
     sget v0, Landroid/os/Build$VERSION;->SDK_INT:I
 
     const/16 v1, 0x15
@@ -242,13 +300,13 @@
 
     return v2
 
-    .line 60
+    .line 68
     :cond_0
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeAutoSync;->read(Landroid/content/Context;)Lcom/google/android/inputmethod/pinyin/rimesync/RimeAutoSync$Settings;
 
     move-result-object v0
 
-    .line 61
+    .line 69
     const-string v1, "jobscheduler"
 
     invoke-virtual {p0, v1}, Landroid/content/Context;->getSystemService(Ljava/lang/String;)Ljava/lang/Object;
@@ -257,125 +315,25 @@
 
     check-cast v1, Landroid/app/job/JobScheduler;
 
-    .line 62
-    iget-boolean v3, v0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeAutoSync$Settings;->enabled:Z
-
-    const v4, 0x52494d45
-
-    const/4 v5, 0x1
-
-    if-nez v3, :cond_1
-
-    .line 63
-    invoke-virtual {v1, v4}, Landroid/app/job/JobScheduler;->cancel(I)V
-
-    .line 64
-    return v5
-
-    .line 66
-    :cond_1
-    iget v0, v0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeAutoSync$Settings;->intervalHours:I
-
-    invoke-static {v0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeAutoSyncPolicy;->intervalMillis(I)J
-
-    move-result-wide v6
-
-    .line 67
-    new-instance v0, Landroid/content/ComponentName;
-
-    const-class v3, Lcom/google/android/inputmethod/pinyin/rimesync/RimeAutoSyncJobService;
-
-    invoke-direct {v0, p0, v3}, Landroid/content/ComponentName;-><init>(Landroid/content/Context;Ljava/lang/Class;)V
-
-    .line 68
-    invoke-virtual {v1}, Landroid/app/job/JobScheduler;->getAllPendingJobs()Ljava/util/List;
-
-    move-result-object v3
-
-    invoke-interface {v3}, Ljava/util/List;->iterator()Ljava/util/Iterator;
-
-    move-result-object v3
-
-    :goto_0
-    invoke-interface {v3}, Ljava/util/Iterator;->hasNext()Z
-
-    move-result v8
-
-    if-eqz v8, :cond_3
-
-    invoke-interface {v3}, Ljava/util/Iterator;->next()Ljava/lang/Object;
-
-    move-result-object v8
-
-    check-cast v8, Landroid/app/job/JobInfo;
-
-    .line 69
-    invoke-virtual {v8}, Landroid/app/job/JobInfo;->getId()I
-
-    move-result v9
-
-    if-ne v9, v4, :cond_2
-
-    invoke-virtual {v8}, Landroid/app/job/JobInfo;->getIntervalMillis()J
-
-    move-result-wide v9
-
-    cmp-long v11, v9, v6
-
-    if-nez v11, :cond_2
-
     .line 70
-    invoke-virtual {v8}, Landroid/app/job/JobInfo;->getService()Landroid/content/ComponentName;
+    iget v3, v0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeAutoSync$Settings;->lastError:I
 
-    move-result-object v8
+    const/16 v4, 0x14
 
-    invoke-virtual {v0, v8}, Landroid/content/ComponentName;->equals(Ljava/lang/Object;)Z
+    const-string v5, "enabled"
 
-    move-result v8
+    const v6, 0x52494d45
 
-    if-eqz v8, :cond_2
+    const/4 v7, 0x1
 
-    return v5
+    if-ne v3, v4, :cond_2
 
     .line 71
-    :cond_2
-    goto :goto_0
+    iget-boolean v0, v0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeAutoSync$Settings;->enabled:Z
+
+    if-eqz v0, :cond_1
 
     .line 72
-    :cond_3
-    new-instance v3, Landroid/app/job/JobInfo$Builder;
-
-    invoke-direct {v3, v4, v0}, Landroid/app/job/JobInfo$Builder;-><init>(ILandroid/content/ComponentName;)V
-
-    invoke-virtual {v3, v5}, Landroid/app/job/JobInfo$Builder;->setPersisted(Z)Landroid/app/job/JobInfo$Builder;
-
-    move-result-object v0
-
-    .line 73
-    invoke-virtual {v0, v6, v7}, Landroid/app/job/JobInfo$Builder;->setPeriodic(J)Landroid/app/job/JobInfo$Builder;
-
-    move-result-object v0
-
-    .line 74
-    const-wide/32 v3, 0x1b7740
-
-    invoke-virtual {v0, v3, v4, v5}, Landroid/app/job/JobInfo$Builder;->setBackoffCriteria(JI)Landroid/app/job/JobInfo$Builder;
-
-    move-result-object v0
-
-    .line 76
-    invoke-virtual {v0}, Landroid/app/job/JobInfo$Builder;->build()Landroid/app/job/JobInfo;
-
-    move-result-object v0
-
-    .line 77
-    invoke-virtual {v1, v0}, Landroid/app/job/JobScheduler;->schedule(Landroid/app/job/JobInfo;)I
-
-    move-result v0
-
-    if-eq v0, v5, :cond_4
-
-    .line 78
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeAutoSync;->preferences(Landroid/content/Context;)Landroid/content/SharedPreferences;
 
     move-result-object p0
@@ -384,13 +342,148 @@
 
     move-result-object p0
 
-    const-string v0, "enabled"
-
-    invoke-interface {p0, v0, v2}, Landroid/content/SharedPreferences$Editor;->putBoolean(Ljava/lang/String;Z)Landroid/content/SharedPreferences$Editor;
+    invoke-interface {p0, v5, v2}, Landroid/content/SharedPreferences$Editor;->putBoolean(Ljava/lang/String;Z)Landroid/content/SharedPreferences$Editor;
 
     move-result-object p0
 
+    invoke-interface {p0}, Landroid/content/SharedPreferences$Editor;->apply()V
+
+    .line 74
+    :cond_1
+    invoke-virtual {v1, v6}, Landroid/app/job/JobScheduler;->cancel(I)V
+
+    .line 75
+    return v7
+
+    .line 77
+    :cond_2
+    iget-boolean v3, v0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeAutoSync$Settings;->enabled:Z
+
+    if-nez v3, :cond_3
+
+    .line 78
+    invoke-virtual {v1, v6}, Landroid/app/job/JobScheduler;->cancel(I)V
+
     .line 79
+    return v7
+
+    .line 81
+    :cond_3
+    iget v0, v0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeAutoSync$Settings;->intervalHours:I
+
+    invoke-static {v0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeAutoSyncPolicy;->intervalMillis(I)J
+
+    move-result-wide v3
+
+    .line 82
+    new-instance v0, Landroid/content/ComponentName;
+
+    const-class v8, Lcom/google/android/inputmethod/pinyin/rimesync/RimeAutoSyncJobService;
+
+    invoke-direct {v0, p0, v8}, Landroid/content/ComponentName;-><init>(Landroid/content/Context;Ljava/lang/Class;)V
+
+    .line 83
+    invoke-virtual {v1}, Landroid/app/job/JobScheduler;->getAllPendingJobs()Ljava/util/List;
+
+    move-result-object v8
+
+    invoke-interface {v8}, Ljava/util/List;->iterator()Ljava/util/Iterator;
+
+    move-result-object v8
+
+    :goto_0
+    invoke-interface {v8}, Ljava/util/Iterator;->hasNext()Z
+
+    move-result v9
+
+    if-eqz v9, :cond_5
+
+    invoke-interface {v8}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+
+    move-result-object v9
+
+    check-cast v9, Landroid/app/job/JobInfo;
+
+    .line 84
+    invoke-virtual {v9}, Landroid/app/job/JobInfo;->getId()I
+
+    move-result v10
+
+    if-ne v10, v6, :cond_4
+
+    invoke-virtual {v9}, Landroid/app/job/JobInfo;->getIntervalMillis()J
+
+    move-result-wide v10
+
+    cmp-long v12, v10, v3
+
+    if-nez v12, :cond_4
+
+    .line 85
+    invoke-virtual {v9}, Landroid/app/job/JobInfo;->getService()Landroid/content/ComponentName;
+
+    move-result-object v9
+
+    invoke-virtual {v0, v9}, Landroid/content/ComponentName;->equals(Ljava/lang/Object;)Z
+
+    move-result v9
+
+    if-eqz v9, :cond_4
+
+    return v7
+
+    .line 86
+    :cond_4
+    goto :goto_0
+
+    .line 87
+    :cond_5
+    new-instance v8, Landroid/app/job/JobInfo$Builder;
+
+    invoke-direct {v8, v6, v0}, Landroid/app/job/JobInfo$Builder;-><init>(ILandroid/content/ComponentName;)V
+
+    invoke-virtual {v8, v7}, Landroid/app/job/JobInfo$Builder;->setPersisted(Z)Landroid/app/job/JobInfo$Builder;
+
+    move-result-object v0
+
+    .line 88
+    invoke-virtual {v0, v3, v4}, Landroid/app/job/JobInfo$Builder;->setPeriodic(J)Landroid/app/job/JobInfo$Builder;
+
+    move-result-object v0
+
+    .line 89
+    const-wide/32 v3, 0x1b7740
+
+    invoke-virtual {v0, v3, v4, v7}, Landroid/app/job/JobInfo$Builder;->setBackoffCriteria(JI)Landroid/app/job/JobInfo$Builder;
+
+    move-result-object v0
+
+    .line 91
+    invoke-virtual {v0}, Landroid/app/job/JobInfo$Builder;->build()Landroid/app/job/JobInfo;
+
+    move-result-object v0
+
+    .line 92
+    invoke-virtual {v1, v0}, Landroid/app/job/JobScheduler;->schedule(Landroid/app/job/JobInfo;)I
+
+    move-result v0
+
+    if-eq v0, v7, :cond_6
+
+    .line 93
+    invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeAutoSync;->preferences(Landroid/content/Context;)Landroid/content/SharedPreferences;
+
+    move-result-object p0
+
+    invoke-interface {p0}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
+
+    move-result-object p0
+
+    invoke-interface {p0, v5, v2}, Landroid/content/SharedPreferences$Editor;->putBoolean(Ljava/lang/String;Z)Landroid/content/SharedPreferences$Editor;
+
+    move-result-object p0
+
+    .line 94
     const-string v0, "last_error"
 
     const/4 v1, 0x7
@@ -401,21 +494,35 @@
 
     invoke-interface {p0}, Landroid/content/SharedPreferences$Editor;->apply()V
 
-    .line 80
+    .line 95
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat;->notifyStateChanged()V
 
-    .line 81
+    .line 96
     return v2
 
-    .line 83
-    :cond_4
-    return v5
+    .line 98
+    :cond_6
+    return v7
 .end method
 
 .method static recordResult(Landroid/content/Context;Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Result;)V
-    .locals 1
+    .locals 2
 
-    .line 88
+    .line 103
+    iget v0, p1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Result;->errorCode:I
+
+    const/16 v1, 0x14
+
+    if-ne v0, v1, :cond_0
+
+    .line 104
+    invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeAutoSync;->pauseForCompactionReview(Landroid/content/Context;)V
+
+    .line 105
+    return-void
+
+    .line 107
+    :cond_0
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeAutoSync;->preferences(Landroid/content/Context;)Landroid/content/SharedPreferences;
 
     move-result-object p0
@@ -434,26 +541,26 @@
 
     invoke-interface {p0}, Landroid/content/SharedPreferences$Editor;->apply()V
 
-    .line 89
+    .line 108
     return-void
 .end method
 
 .method static requiresAttention(Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Result;)Z
     .locals 2
 
-    .line 108
+    .line 130
     iget v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Result;->errorCode:I
 
     const/4 v1, 0x1
 
     sparse-switch v0, :sswitch_data_0
 
-    .line 119
+    .line 142
     const/4 p0, 0x0
 
     return p0
 
-    .line 117
+    .line 140
     :sswitch_0
     iget-object p0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Result;->settings:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;
 
@@ -463,7 +570,7 @@
 
     return p0
 
-    .line 115
+    .line 138
     :sswitch_1
     return v1
 
@@ -478,5 +585,6 @@
         0xc -> :sswitch_1
         0x11 -> :sswitch_1
         0x13 -> :sswitch_1
+        0x14 -> :sswitch_1
     .end sparse-switch
 .end method

@@ -1,5 +1,8 @@
 package com.google.android.inputmethod.pinyin.dictsafety;
 
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
 import java.io.UnsupportedEncodingException;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -15,6 +18,7 @@ import java.util.Set;
  * and only the synchronization protocol cannot express them.
  */
 public final class DictionaryBackupText {
+    public static final long MAX_BACKUP_BYTES = 64L * 1024L * 1024L;
 
     private DictionaryBackupText() {}
 
@@ -40,6 +44,22 @@ public final class DictionaryBackupText {
             this.entries = entries;
             this.skippedCount = skippedCount;
         }
+    }
+
+    public static byte[] readLimited(InputStream in) throws IOException {
+        if (in == null) throw new IOException("backup cannot be opened");
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        byte[] buffer = new byte[8192];
+        long total = 0L;
+        int count;
+        while ((count = in.read(buffer)) != -1) {
+            total += count;
+            if (total > MAX_BACKUP_BYTES) {
+                throw new IOException("backup exceeds " + MAX_BACKUP_BYTES + " bytes");
+            }
+            bytes.write(buffer, 0, count);
+        }
+        return bytes.toByteArray();
     }
 
     /** Parses the entries a backup describes, skipping anything that cannot be imported. */

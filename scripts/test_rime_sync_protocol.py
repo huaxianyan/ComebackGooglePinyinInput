@@ -848,6 +848,17 @@ def verify_smali(decoded: Path | None) -> None:
     provider = (patch_dir / "RimeSyncEngineFactoryProvider.smali").read_text(encoding="utf-8")
     if "Lbdt;->a(Landroid/content/Context;)Lbdt;" not in provider:
         raise AssertionError("Rime synchronization must use the Chinese Pinyin engine factory")
+    auto = (patch_dir / "RimeAutoSync.smali").read_text(encoding="utf-8")
+    record = auto.split(".method static recordResult(", 1)[1].split(".end method", 1)[0]
+    if "0x14" not in record or "pauseForCompactionReview" not in record:
+        raise AssertionError("compaction review must stop automatic sync on both paths")
+    pause = auto.split(".method static pauseForCompactionReview(", 1)[1].split(".end method", 1)[0]
+    if ("0x14" not in pause or "putBoolean" not in pause or "commit" not in pause
+            or "reconcile" not in pause):
+        raise AssertionError("compaction review pause must persist and cancel scheduling")
+    reconcile = auto.split(".method public static reconcile(", 1)[1].split(".end method", 1)[0]
+    if "0x14" not in reconcile or "cancel" not in reconcile:
+        raise AssertionError("reconcile must cancel scheduling while compaction review is pending")
     if decoded is None:
         return
     deployed = decoded / "smali/com/google/android/inputmethod/pinyin/rimesync"

@@ -737,8 +737,7 @@ class ModernSettingsActivity : ComponentActivity() {
         if (enabled) setRimeBusy()
         else rimeSync.settings.automatic?.let { auto ->
             rimeSync = rimeSync.copy(settings = rimeSync.settings.copy(
-                automatic = auto.copy(enabled = false, intervalHours = hours, lastError = 0,
-                    compactionReviewRequired = false),
+                automatic = auto.copy(enabled = false, intervalHours = hours),
             ))
         }
         rimeRepository.configureAutomatic(enabled, hours) { response ->
