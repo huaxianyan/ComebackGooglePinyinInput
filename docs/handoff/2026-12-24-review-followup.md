@@ -23,8 +23,19 @@
 - `verify_generated_sources.py` 8 项同步；`verify_chinese_copywriting.py`、`verify_comment_language.py`、`verify_clipboard_safety.py`、`verify_modern_settings_runtime.py`、`verify_quick_bar_entries.py`、`verify_native_contracts.py`、`verify_rime_legacy_settings.py`、`verify_target37.py` 均通过。
 - 隔离测试包 `work/final-review/fix-four.apk` 构建成功，30850415 字节，SHA-256 为 `110b40b6b5bd33675da7e047e5168591518e06e3cc6c31bfc0d400091002ff6f`；成品解码目录上的词典与 Rime 静态门禁再次通过。
 
+## Pixel 10 Pro 真机验证（API 37，4 KiB 页）
+
+使用隔离包 `work/final-review/fix-four.apk`、测试包 `com.google.android.inputmethod.pinyin.floatingtest` 和自建测试夹具 `com.google.android.inputmethod.pinyin.floatingcardfixture`，正式包与默认输入法未改动。
+
+- 基础回归：六库加载全部为 `true`，`page=4096`；设置页冷启动 `settings=true`；合成备份导入 `imported=2`，中文 `zhRaw=7`、`zhTotal=1`、`zhWeight=7`，英文 `enRaw=3`、`enTotal=1`，未生成 `personal/Personal.en.dict`。
+- 压缩事件回滚：真实设备 `SharedPreferences` 上 `record`/`noop`/重复覆盖/`discard` 全部符合预期，`noopId` 为空，`stableAfterNoop=true`，`restoredSync=true`、`restoredBackup=true`；仅确认 `SYNC` 后覆盖并回滚时 `partialSyncCleared=true`、`partialBackupKept=true`，最终 `pendingClear=true`。
+- 备份读取与计数：通过测试夹具的 `ContentProvider` 提供 UTF-16LE 备份，`readAll` 得到 206 字节，`parseWithCounts` 与 `validateAndHash` 均得到 2 条可导入词条，`sameCount=true`；64 MiB+1 文件在 `readAll` 与 `validateAndHash` 均抛出 `java.io.IOException: backup exceeds 67108864 bytes`，导入后台路径日志记录 `PinyinImport: backup import failed` 及同一异常栈。
+- Rime 自动同步：启用后 `enabled=true`、`error=0`、周期 Job 存在；记录 `ERROR_COMPACTION_REVIEW` 后 `enabled=false`、`error=20`、Job 已取消、`canEnableAutomatic=false`、界面映射状态为 `autoViewReview=true`；再次启用被拒绝且状态与 Job 保持暂停；成功结果清除 `lastError` 后可重新启用并恢复 Job；手动写入的 `enabled=true + lastError=20` 残留状态经 `reconcile` 关闭并取消 Job；清理后无残留 Job。
+- Compose 设置页：`RestoreSetup` 路由在 `enabled=false`、`lastError=20` 状态下显示「自动同步」开关关闭，并显示「词典压缩后，自动同步已暂停。请点击「立即同步」核对将从 Rime 删除的词条数量」。
+- 验证结束后默认输入法仍为 `com.google.android.inputmethod.pinyin.compat/com.google.android.inputmethod.pinyin.PinyinIME`，已卸载两个测试包。
+
 ## 未验证与后续
 
-- 本轮行为改动未做真机或模拟器复验，包括 Rime 压缩复核暂停后的界面与 Job 状态、导入/导出的 64 MiB 上限提示、`persist()` 失败回滚路径；需要后续设备授权。
+- 真机未注入原生 `DictionaryAccessor.persist()` 失败，实际保存协调器的失败回滚由主机行为测试与静态顺序门禁覆盖；Rime 真实 SAF 目录下的压缩预览路径未在本轮重新执行，已验证状态层、Job 调度、残留半状态恢复与 Compose 设置页显示。
 - 保留已知非阻断项：`LocalBackupImportActivity.startNativeImport()` 在读取大备份前检查塌缩与 `GoogleNativeDictionaryBridge.importBackup()` 获取保存锁之间仍有并发窗口；备份高水位使用导出可解析条数，运行时塌缩检查使用原生原始条数；`resetBaselinesAfterClear` 仍在调用线程同步提交偏好和删除文件；`verify_generated_sources.py` 依赖 mtime，本地重新生成后可能需同步输出时间戳。
-- 下一版发布所需的版本号、CHANGELOG、正式签名构建、标签和 Release 仍需单独授权；真实 16 KiB ARM64 硬件复测与容量扩展研究继续留待后续。
+- 下一版发布所需的版本号、CHANGELOG、正式签名构建、标签和 Release 仍需单独授权；真实 16 KiB ARM64 硬件不可提供，相关硬件复测与容量扩展研究继续留待后续。
