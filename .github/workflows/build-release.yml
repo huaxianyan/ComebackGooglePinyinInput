@@ -203,6 +203,12 @@ jobs:
             throw "An isolated audit build requires an unambiguous launcher and IME label"
           }
 
+      - name: Check RELRO coverage and legacy binary delta
+        shell: pwsh
+        run: |
+          python scripts/test_elf_relro.py
+          if ($LASTEXITCODE -ne 0) { throw "RELRO regression" }
+
       - name: Verify deterministic APK payload assembly
         shell: pwsh
         run: |
