@@ -44,8 +44,18 @@
 - `python scripts/audit_elf_page_size.py work/rime-recovery-fix/floatingtest.apk`：6 个原生库全部通过 16 KiB 静态审计。
 - 隔离测试包 `work/rime-recovery-fix/floatingtest.apk`：30862703 字节，SHA-256 `d21b0f0448af7b8c226ef3d7ff8790763a6d6bb808bc32b13a81fa2684807046`，隔离包名 `com.google.android.inputmethod.pinyin.floatingtest`，未覆盖正式包。
 
+## 真机验证
+
+使用隔离包 `com.google.android.inputmethod.pinyin.floatingtest` 与自建测试应用在真机上构造重复原生失败状态：`phase=1`、`generation=4`、`native_failure_kind=8`、`native_failure_repeated=true`、`pending_operation=1`、`staged_baseline=1`、`baseline=0`。
+
+- 折叠状态仍显示 Rime 区域；展开详情显示「失败原因：无法更新 Google 拼音用户词典」与「自动同步：已关闭」；「重新建立同步状态」行可用，其他同步设置保持禁用。
+- 点击后弹出未完成同步重建确认文案，明确清除进度、不删除现有词条、后续删除先确认与关闭自动同步；确认后数据库 `baseline`、`staged_baseline`、`pending_operation` 均为 0，`phase=0`、`kind=0`、`repeated=false`、`generation=4` 保留、`last_success=0`，自动同步 `enabled=false`、`last_error=0`，周期任务不存在，界面解除锁定并保持自动同步关闭。
+- 重建前后词库保护目录的文件清单一致。预置自动同步开启并成功创建周期任务后，隔离包启动时任务先因预置的原生失败状态终止并写入 `last_error=8`；确认重建后 `last_error` 归零、任务保持取消。
+- 测试用 URI 无法取得隔离包持久 SAF 权限，界面状态行在该测试环境显示「同步目录暂时无法访问」；真实 SAF 目录下的手动重试、重复失败专用状态文案与下次同步删除确认由构造契约与既有流程覆盖，本次未再次执行。
+- 验收后已卸载隔离包与自建测试应用；默认输入法仍为正式包，设备前台恢复到启动器。
+
 ## 未完成与后续
 
-- 本轮未在真机安装隔离测试包；设备仅做在线状态核对。还需用隔离测试包与自建测试应用验证：原生失败锁定后重建入口的弹窗与按钮、重建后自动同步保持关闭、重建不修改词库文件、以及下次同步仍对删除请求确认。
-- `scripts/test_rime_sync_protocol.py` 中重建后的 SQLite 实际读写未在主机运行，当前由生成物事务结构断言、旧版与现代设置单测及真机验收共同覆盖。
+- 主机测试不执行真实 SQLite 状态转移，由真机重建与状态库查询覆盖。
+- 真实 SAF 目录下的手动重试与删除确认流程仍需在具备隔离 SAF 树的测试环境中复核。
 - 后续发布 `2.2.5` 需单独授权；期间继续内部迭代时递增 `2.2.4.N`。
