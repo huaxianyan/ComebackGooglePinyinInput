@@ -230,6 +230,8 @@ Release 页面只保留开头概括、分类更新、升级注意事项、版本
 3. 指向 `CHANGELOG.md` 对应条目及相关文档的链接，链接指向该版本标签
 4. 非商业兼容维护声明的固定段末
 
+涉及 issue 反馈的修复或功能更新，`docs/releases/v$VERSION_NAME.md` 与 `CHANGELOG.md` 的对应条目必须包含该 issue 编号或完整链接。提交信息同步使用 `Refs #<编号>` 或 `(#<编号>)`，避免用会自动关闭尚未验收 issue 的 `Fixes` 关键字。没有对应 issue 的依据时不强行附加编号。
+
 版本身份只保留一份，不重复：
 
 - 新版本不再手写「版本信息」，版本身份由发布工作流构建后追加的「构建信息」小节提供，此时 SHA-256 和源提交才是最终值。迁移版分别列出旧、新系统区间的证书，不使用单一证书行代替
@@ -249,12 +251,13 @@ Release 页面只保留开头概括、分类更新、升级注意事项、版本
 - 不包含 `## 使用说明`、`## 真机验收`、`## 构建与兼容范围` 等冗长小节
 - 至少有一个指向 `CHANGELOG.md` 对应条目的链接
 - 静态门禁通过：`python scripts/verify_release_notes.py`
+- 涉及 issue 反馈的修复或功能更新已在提交信息、`CHANGELOG.md` 与 Release Notes 中引用对应 issue 编号
 
 ## 正式发布步骤
 
 1. 功能分支 Actions 通过
 2. `--no-ff` 合并到 `master`
-3. 正式发布准备：把 `VERSION_NAME` 改为目标正式版 `X.Y.Z`（默认小版本号加 1），确认 `VERSION_CODE` 高于上一正式版，更新 CHANGELOG、README 和 `docs/releases/vX.Y.Z.md`；push `master`，等待正式 Artifact 构建通过
+3. 正式发布准备：把 `VERSION_NAME` 改为目标正式版 `X.Y.Z`（默认小版本号加 1），确认 `VERSION_CODE` 高于上一正式版，核对涉及 issue 的提交与说明引用，更新 CHANGELOG、README 和 `docs/releases/vX.Y.Z.md`；push `master`，等待正式 Artifact 构建通过
 4. 下载 Artifact，复核：
    - package/versionCode/versionName/target SDK
    - non-debuggable
