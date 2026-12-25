@@ -39,7 +39,7 @@
 - `python scripts/verify_native_contracts.py work/tplus-build3/final-decoded`：通过。
 - `python scripts/verify_target37.py work/tplus-build3/final-decoded`：通过。
 - `python scripts/verify_stable_resource_ids.py work/tplus-build3/decoded/res/values/public.xml work/tplus-build3/final-resources.txt`：`verified 6633 legacy resource IDs`。
-- `python scripts/verify_chinese_copywriting.py`：231 个受跟踪文件通过。
+- `python scripts/verify_chinese_copywriting.py`：236 个受跟踪文件通过。
 
 模拟器（Android 37.2 ps16k x86_64，`emulator-5562`，隔离包 `com.google.android.inputmethod.pinyin.floatingtest`）：
 
@@ -47,9 +47,25 @@
 - 新包回归：全拼与紫光 `nihq` 在 175 权重键位下正常出词，紫光 `m;` 输出候选；长按 `QW` 选择 `q` 提交普通字符，EN/中文切换往返正常。
 - 交互回归截图位于 `work/tplus-build2/`，包括 `screen-new-plain.png`、`screen-new-en.png`、`screen-new-ziguang-nihq.png`、`screen-new-ziguang-ming.png`、`screen-longpress-hold.png`、`screen-longpress-commit-q.png`。最终隔离包 `work/tplus-build3/ComebackGooglePinyinInput-arm64-v8a-2.2.4.5.apk`（SHA-256 `7d386399650cd118ce2fb44808cc95c7eca139ff325fbe7791c2c1abb4b1e46a`）已安装到模拟器并确认 T+ 键盘正常显示，截图 `work/tplus-build3/screen-final-plain.png`。
 
+真机（Pixel 10 Pro，Android 17 / SDK 37，隔离包 `com.google.android.inputmethod.pinyin.floatingtest`，测试应用 `com.google.android.inputmethod.pinyin.floatingcardfixture`）：
+
+- 首次引导四种布局中 T+ 显示并可选；选中后 T+ 正常显示，键宽与分号状态符合审查修复。
+- 全拼 `nihao` 输出「不好 / 你好」候选并提交「你好」。
+- 六套双拼逐套停用隔离输入法、写入方案偏好后重新启用并启动测试页，确认实际加载目标方案：
+  - 小鹤 `nihc`：`bu hv`，候选「不会 / 不好 / 你好 / 你会 / 不高 / 不回」。
+  - 自然码 `nihk`：`bu hk`，候选「不好 / 你好 / 不敢 / 不高 / 不干 / 不含」。
+  - 智能 ABC `nihk`：`bu hk`，候选同上。
+  - 加加 `nihd`：`bu hd`，候选「不好 / 你好 / 不敢 / 不高 / 不干 / 不含」；另用原生 QWERTY 加加输入 `nihd` 对照首候选为「你好」。
+  - 微软 `m;`：候选「明 / 名 / 命 / 鸣 / 铭 / 冥」，提交「明」。
+  - 紫光 `m;`：候选同微软，提交「明」；`nihq` 输出 `bu hq` 与「不好 / 你好 / 不高 / 不跟 / 不搞 / 你很」并提交「你好」。
+- EN 键切换到英文 QWERTY 并返回中文 T+；Shift 大写后输入候选并提交大写字母 `T`；长按 `QW` 选定小写 `q` 提交普通字符，长按 `CV` 提交感叹号。
+- 测试中发现直接 `am force-stop` 活动输入法后写偏好会出现方案延迟一拍的测试脚本现象；改为先停测试页、禁用隔离输入法、写偏好后再启用，不属于产品缺陷。
+- 真机截图保存在 `work/tplus-device/`，包括 `03-nihao.png`、`21-schemes-montage.png`、`23-ziguang-nihq.png`、`25-en-switch.png`、`27-longpress-q.png`、`31-longpress-punct.png`、`33-shift-ty-commit.png`。
+- 收尾已恢复默认输入法 `com.google.android.inputmethod.pinyin.compat/com.google.android.inputmethod.pinyin.PinyinIME`，卸载隔离包与测试应用；未覆盖或改动正式包数据。
+
 ## 边界与后续
 
-- 仅在本机 AOSP Android 37 模拟器验证，未在真实 HyperOS 4 / 小米 17 设备或真实 16 KiB ARM64 硬件验收；正式包名体验构建、正式发布、标签与 Release 均未操作，需用户授权。
+- 已在本机 AOSP Android 37 模拟器与 Pixel 10 Pro Android 17 真机验证，未在真实 HyperOS 4 / 小米 17 设备或真实 16 KiB ARM64 硬件验收；正式包名体验构建、正式发布、标签与 Release 均未操作，需用户授权。
 - 本分支尚未合入 `master`。已知体验差异：候选排序沿用原生解码，未移植参考仓库的跨键滑行纠错排序，`nihao` 首候选可能为「不好」而「你好」排在后面；如需调整应单独评估。
 - 参考仓库作者联系不上，未取得额外协助；本实现不依赖其代码。
 - 提交信息按项目规矩引用 `#18`，不使用 `Fixes`；Issue 回复仍只由仓库主本人发布。
