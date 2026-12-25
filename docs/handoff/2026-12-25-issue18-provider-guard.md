@@ -56,9 +56,15 @@ E:\Dev\ComebackGooglePinyinInput\work\issue18-build\ComebackGooglePinyinInput-ar
 SHA-256: add4f00e070745e68c2913eec3ec71b79fbc8c4d5044ff39da6de72fe9525f14
 ```
 
+## 正式包名体验构建（2.2.4.4）
+
+- 按用户要求，使用 `master` 提交 `e4190ab9` 推送触发的 GitHub Actions run `51797635723` 生成安装包，工作流全部通过。下载 Artifact `ComebackGooglePinyinInput-e4190ab9fccb1636dd7462106064354aa83c1742` 到 `work/formal-2.2.4.4/`，文件 `ComebackGooglePinyinInput-arm64-v8a-2.2.4.4.apk`，大小 28,482,958 字节，SHA-256 `0b6edd0896ad01ecf5e939bdc30e9c2c2157860fdbd433f60b323e9c2765dc36`。
+- 产物核对：`aapt2` 包名 `com.google.android.inputmethod.pinyin.compat`、`versionName=2.2.4.4`、`versionCode=4520438`、minSdk 23、targetSdk 37、`arm64-v8a`，Manifest 无 `debuggable` 标记。`zipalign -c -P 16 4` 通过，`apksigner` v1/v2/v3/v3.1 通过，`verify_apk_signing_identity.py` 在 SDK 23～27、28～32 验证旧证书 `985cbf84…`，SDK 33～37 验证轮换证书 `7e258bb0…`，`audit_elf_page_size.py` 6 个原生库无失败且 `OVERALL_STATIC_READY=True`。
+- 该包为内部迭代体验构建，未打标签或发布 Release，未覆盖本机已安装的正式包或任何真机数据。
+
 ## 未完成与后续
 
-- 尚未在真实 HyperOS 4 设备上验证；需要向 issue 报告者提供测试包并在用户本人回复中确认。
-- 本次未请求或执行正式构建、正式包覆盖安装、标签与 Release 发布。若发布下一正式版本，按版本规则改为 `2.2.5` 并更新发布文档。
+- 尚未在真实 HyperOS 4 设备上验证；正式包名 `2.2.4.4` 体验包已生成，可由用户本人转给报告者安装测试。
+- 本次按用户要求生成正式包名体验构建，未执行正式发布、标签或 Release。若发布下一正式版本，按版本规则改为 `2.2.5` 并更新发布文档。
 - Issue 回复仍由仓库主本人发布，助手只提供草稿。
 - 14 键双拼布局属于独立新能力请求，尚未开始，涉及键盘布局资源与现有「不新增键盘布局」约束，需单独授权与排期。
