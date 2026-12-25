@@ -30,7 +30,7 @@
         }
     .end annotation
 
-    .line 240
+    .line 245
     iput-object p1, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSessionPlan$1;->val$unknown:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSessionPlan$Baseline;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -43,7 +43,7 @@
 .method public get(Ljava/lang/String;)Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSessionPlan$Baseline;
     .locals 0
 
-    .line 241
+    .line 246
     iget-object p1, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSessionPlan$1;->val$unknown:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSessionPlan$Baseline;
 
     return-object p1

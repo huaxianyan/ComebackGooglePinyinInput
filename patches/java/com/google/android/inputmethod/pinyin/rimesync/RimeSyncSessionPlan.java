@@ -73,6 +73,7 @@ public final class RimeSyncSessionPlan {
         int rimeAdds = 0;
         int rimeDeletes = 0;
         int rimeResurrections = 0;
+        int googleTombstoneRevivals = 0;
         int rimeIndex = 0;
         int googleIndex = 0;
         MessageDigest digest = sha256();
@@ -122,7 +123,10 @@ public final class RimeSyncSessionPlan {
                         decision.rimeAction, decision.rimeCommitValue,
                         decision.nextHistory, decision.nextGoogleProjection, nextMagnitude));
             }
-            if (decision.googleAction == RimeSyncPlanner.GoogleAction.ADD) googleAdds++;
+            if (decision.googleAction == RimeSyncPlanner.GoogleAction.ADD) {
+                googleAdds++;
+                if (googleSnapshot.tombstoneKeys.contains(key)) googleTombstoneRevivals++;
+            }
             if (decision.googleAction == RimeSyncPlanner.GoogleAction.DELETE) googleDeletes++;
             if (decision.rimeAction == RimeSyncPlanner.RimeAction.ADD) rimeAdds++;
             if (decision.rimeAction == RimeSyncPlanner.RimeAction.DELETE) rimeDeletes++;
@@ -131,7 +135,8 @@ public final class RimeSyncSessionPlan {
             }
             updateDigest(digest, key, decision, nextMagnitude);
         }
-        int projectedCount = googleSnapshot.totalEntryCount - googleDeletes + googleAdds;
+        int projectedCount = googleSnapshot.totalEntryCount
+                + googleAdds - googleTombstoneRevivals;
         if (projectedCount > GoogleNativeDictionaryBridge.USER_DICTIONARY_CAPACITY) {
             throw new GoogleNativeDictionaryBridge.CapacityException(
                     googleSnapshot.totalEntryCount, googleAdds, googleDeletes);

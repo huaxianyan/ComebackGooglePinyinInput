@@ -54,7 +54,7 @@
 .method static constructor <clinit>()V
     .locals 6
 
-    .line 38
+    .line 37
     new-instance v0, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$GoogleEntry;
 
     const/4 v4, 0x0
@@ -77,7 +77,7 @@
 .method private constructor <init>()V
     .locals 0
 
-    .line 40
+    .line 39
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
@@ -86,7 +86,7 @@
 .method static synthetic access$300(Ljava/lang/String;Z)Ljava/lang/String;
     .locals 0
 
-    .line 23
+    .line 22
     invoke-static {p0, p1}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->normalizeCode(Ljava/lang/String;Z)Ljava/lang/String;
 
     move-result-object p0
@@ -97,7 +97,7 @@
 .method static synthetic access$400(Ljava/lang/String;)Ljava/lang/String;
     .locals 0
 
-    .line 23
+    .line 22
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->normalizePhrase(Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object p0
@@ -125,15 +125,15 @@
         }
     .end annotation
 
-    .line 214
+    .line 213
     nop
 
-    .line 215
+    .line 214
     invoke-static {}, Ljava/util/Collections;->emptySet()Ljava/util/Set;
 
     move-result-object v0
 
-    .line 214
+    .line 213
     const/4 v1, 0x0
 
     invoke-static {p0, p1, p2, v1, v0}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->applyInternal(Landroid/content/Context;Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory;Ljava/util/List;ZLjava/util/Set;)Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Result;
@@ -166,7 +166,7 @@
         }
     .end annotation
 
-    .line 258
+    .line 257
     const/4 v5, 0x0
 
     move-object v0, p0
@@ -187,7 +187,7 @@
 .end method
 
 .method private static applyInternal(Landroid/content/Context;Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory;Ljava/util/List;ZLjava/util/Set;Z)Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Result;
-    .locals 17
+    .locals 23
     .annotation system Ldalvik/annotation/Signature;
         value = {
             "(",
@@ -209,81 +209,121 @@
         }
     .end annotation
 
-    .line 266
-    move-object/from16 v0, p1
+    .line 265
+    move-object/from16 v0, p0
 
-    move-object/from16 v1, p2
+    move-object/from16 v1, p1
 
-    move-object/from16 v2, p4
+    move-object/from16 v2, p2
 
-    move/from16 v3, p5
+    move/from16 v3, p3
+
+    move-object/from16 v4, p4
+
+    move/from16 v5, p5
 
     invoke-static/range {p0 .. p1}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->requireArguments(Landroid/content/Context;Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory;)V
 
+    .line 266
+    if-eqz v2, :cond_12
+
     .line 267
-    if-eqz v1, :cond_10
+    sget-object v6, Lcom/google/android/apps/inputmethod/libs/hmm/SaveDictionaryTask;->sSaveLock:Ljava/lang/Object;
+
+    monitor-enter v6
 
     .line 268
-    sget-object v4, Lcom/google/android/apps/inputmethod/libs/hmm/SaveDictionaryTask;->sSaveLock:Ljava/lang/Object;
-
-    monitor-enter v4
-
-    .line 269
     :try_start_0
     invoke-static/range {p0 .. p1}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->open(Landroid/content/Context;Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory;)Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;
 
-    move-result-object v5
-    :try_end_0
-    .catchall {:try_start_0 .. :try_end_0} :catchall_1
-
-    .line 271
-    :try_start_1
-    invoke-virtual {v5}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->duplicateDictionary()Z
-
-    move-result v6
-
-    if-eqz v6, :cond_e
-
-    .line 275
-    const/4 v6, 0x0
-
-    const/4 v7, 0x1
-
-    invoke-static {v5, v7, v6, v3}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->snapshot(Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;ZZZ)Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Snapshot;
-
     move-result-object v7
+    :try_end_0
+    .catchall {:try_start_0 .. :try_end_0} :catchall_2
 
-    .line 276
-    move/from16 v8, p3
-
-    invoke-static {v7, v1, v8}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->prepare(Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Snapshot;Ljava/util/List;Z)Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PreparedChanges;
-
-    move-result-object v1
-
-    .line 278
-    invoke-interface {v2}, Ljava/util/Set;->isEmpty()Z
+    .line 270
+    :try_start_1
+    invoke-virtual {v7}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->duplicateDictionary()Z
 
     move-result v8
 
-    if-nez v8, :cond_3
+    const/4 v9, 0x5
+
+    if-eqz v8, :cond_10
+
+    .line 274
+    const/4 v8, 0x0
+
+    const/4 v10, 0x1
+
+    invoke-static {v7, v10, v8, v5}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->snapshot(Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;ZZZ)Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Snapshot;
+
+    move-result-object v11
+
+    .line 275
+    invoke-static {v11, v2, v3}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->prepare(Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Snapshot;Ljava/util/List;Z)Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PreparedChanges;
+
+    move-result-object v12
+
+    .line 277
+    invoke-interface {v4}, Ljava/util/Set;->isEmpty()Z
+
+    move-result v13
+
+    const/4 v14, 0x0
+
+    if-nez v13, :cond_4
+
+    .line 278
+    invoke-virtual {v7}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->close()V
+    :try_end_1
+    .catchall {:try_start_1 .. :try_end_1} :catchall_1
 
     .line 279
-    iget-object v8, v1, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PreparedChanges;->adds:Ljava/util/List;
-
-    invoke-static {v5, v7, v8, v2}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->verifyRejectedInEmptyCopy(Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Snapshot;Ljava/util/List;Ljava/util/Set;)V
+    nop
 
     .line 280
-    new-instance v8, Ljava/util/ArrayList;
+    :try_start_2
+    iget-object v7, v12, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PreparedChanges;->adds:Ljava/util/List;
 
-    invoke-direct {v8}, Ljava/util/ArrayList;-><init>()V
+    invoke-static {v0, v1, v7, v4}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->verifyRejectedInEmptyCopy(Landroid/content/Context;Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory;Ljava/util/List;Ljava/util/Set;)V
 
-    .line 281
+    .line 282
+    invoke-static/range {p0 .. p1}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->open(Landroid/content/Context;Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory;)Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;
+
+    move-result-object v7
+    :try_end_2
+    .catchall {:try_start_2 .. :try_end_2} :catchall_0
+
+    .line 283
+    :try_start_3
+    invoke-virtual {v7}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->duplicateDictionary()Z
+
+    move-result v11
+
+    if-eqz v11, :cond_3
+
+    .line 287
+    invoke-static {v7, v10, v8, v5}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->snapshot(Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;ZZZ)Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Snapshot;
+
+    move-result-object v11
+
+    .line 288
+    invoke-static {v11, v2, v3}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->prepare(Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Snapshot;Ljava/util/List;Z)Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PreparedChanges;
+
+    move-result-object v2
+
+    .line 289
+    new-instance v3, Ljava/util/ArrayList;
+
+    invoke-direct {v3}, Ljava/util/ArrayList;-><init>()V
+
+    .line 290
     new-instance v9, Ljava/util/HashSet;
 
     invoke-direct {v9}, Ljava/util/HashSet;-><init>()V
 
-    .line 282
-    iget-object v10, v1, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PreparedChanges;->adds:Ljava/util/List;
+    .line 291
+    iget-object v10, v2, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PreparedChanges;->adds:Ljava/util/List;
 
     invoke-interface {v10}, Ljava/util/List;->iterator()Ljava/util/Iterator;
 
@@ -292,61 +332,59 @@
     :goto_0
     invoke-interface {v10}, Ljava/util/Iterator;->hasNext()Z
 
-    move-result v11
+    move-result v12
 
-    if-eqz v11, :cond_1
+    if-eqz v12, :cond_1
 
     invoke-interface {v10}, Ljava/util/Iterator;->next()Ljava/lang/Object;
 
-    move-result-object v11
+    move-result-object v12
 
-    check-cast v11, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Change;
+    check-cast v12, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Change;
 
-    .line 283
-    iget-object v12, v11, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Change;->key:Ljava/lang/String;
+    .line 292
+    iget-object v13, v12, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Change;->key:Ljava/lang/String;
 
-    invoke-interface {v9, v12}, Ljava/util/Set;->add(Ljava/lang/Object;)Z
+    invoke-interface {v9, v13}, Ljava/util/Set;->add(Ljava/lang/Object;)Z
 
-    .line 284
-    iget-object v12, v11, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Change;->key:Ljava/lang/String;
+    .line 293
+    iget-object v13, v12, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Change;->key:Ljava/lang/String;
 
-    invoke-interface {v2, v12}, Ljava/util/Set;->contains(Ljava/lang/Object;)Z
+    invoke-interface {v4, v13}, Ljava/util/Set;->contains(Ljava/lang/Object;)Z
 
-    move-result v12
+    move-result v13
 
-    if-nez v12, :cond_0
+    if-nez v13, :cond_0
 
-    .line 285
-    invoke-interface {v8, v11}, Ljava/util/List;->add(Ljava/lang/Object;)Z
+    .line 294
+    invoke-interface {v3, v12}, Ljava/util/List;->add(Ljava/lang/Object;)Z
 
-    .line 287
+    .line 296
     :cond_0
     goto :goto_0
 
-    .line 288
+    .line 297
     :cond_1
-    invoke-interface {v9, v2}, Ljava/util/Set;->containsAll(Ljava/util/Collection;)Z
+    invoke-interface {v9, v4}, Ljava/util/Set;->containsAll(Ljava/util/Collection;)Z
 
-    move-result v2
+    move-result v4
 
-    if-eqz v2, :cond_2
+    if-eqz v4, :cond_2
 
-    .line 292
-    new-instance v2, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PreparedChanges;
+    .line 301
+    new-instance v12, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PreparedChanges;
 
-    iget-object v9, v1, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PreparedChanges;->deletes:Ljava/util/List;
+    iget-object v4, v2, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PreparedChanges;->deletes:Ljava/util/List;
 
-    iget v10, v1, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PreparedChanges;->existingAdds:I
+    iget v9, v2, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PreparedChanges;->existingAdds:I
 
-    iget-object v1, v1, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PreparedChanges;->desiredKeys:Ljava/util/Set;
+    iget-object v2, v2, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PreparedChanges;->desiredKeys:Ljava/util/Set;
 
-    invoke-direct {v2, v9, v8, v10, v1}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PreparedChanges;-><init>(Ljava/util/List;Ljava/util/List;ILjava/util/Set;)V
-
-    move-object v1, v2
+    invoke-direct {v12, v4, v3, v9, v2}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PreparedChanges;-><init>(Ljava/util/List;Ljava/util/List;ILjava/util/Set;)V
 
     goto :goto_1
 
-    .line 289
+    .line 298
     :cond_2
     const-string v0, "rejected Google entries changed before continuation"
 
@@ -358,274 +396,322 @@
 
     throw v0
 
-    .line 295
+    .line 284
     :cond_3
-    :goto_1
-    iget-object v2, v1, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PreparedChanges;->deletes:Ljava/util/List;
+    const-string v0, "Google user dictionary could not be duplicated"
 
-    invoke-interface {v2}, Ljava/util/List;->isEmpty()Z
+    invoke-static {v9, v0}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->nativeFailure(ILjava/lang/String;)Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$NativeOperationException;
 
-    move-result v2
+    move-result-object v0
 
-    if-eqz v2, :cond_5
+    throw v0
 
-    iget-object v2, v1, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PreparedChanges;->adds:Ljava/util/List;
+    .line 357
+    :catchall_0
+    move-exception v0
 
-    invoke-interface {v2}, Ljava/util/List;->isEmpty()Z
+    move-object v7, v14
 
-    move-result v2
+    goto/16 :goto_5
 
-    if-eqz v2, :cond_5
-
-    .line 297
-    new-instance v8, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Result;
-
-    iget v9, v7, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Snapshot;->totalEntryCount:I
-
-    iget v13, v1, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PreparedChanges;->existingAdds:I
-
-    iget v15, v1, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PreparedChanges;->existingAdds:I
-
-    const/4 v10, 0x0
-
-    const/4 v11, 0x0
-
-    const/4 v12, 0x0
-
-    const/4 v14, 0x0
-
-    invoke-direct/range {v8 .. v15}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Result;-><init>(IIIZIII)V
-    :try_end_1
-    .catchall {:try_start_1 .. :try_end_1} :catchall_0
-
-    .line 343
-    if-eqz v5, :cond_4
-
-    :try_start_2
-    invoke-virtual {v5}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->close()V
-
+    .line 304
     :cond_4
-    monitor-exit v4
-    :try_end_2
-    .catchall {:try_start_2 .. :try_end_2} :catchall_1
+    :goto_1
+    iget-object v2, v12, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PreparedChanges;->deletes:Ljava/util/List;
 
-    .line 297
-    return-object v8
+    invoke-interface {v2}, Ljava/util/List;->isEmpty()Z
 
-    .line 300
-    :cond_5
-    :try_start_3
-    iget v2, v7, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Snapshot;->totalEntryCount:I
+    move-result v2
 
-    iget-object v8, v1, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PreparedChanges;->deletes:Ljava/util/List;
+    if-eqz v2, :cond_6
 
-    .line 301
-    invoke-interface {v8}, Ljava/util/List;->size()I
+    iget-object v2, v12, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PreparedChanges;->adds:Ljava/util/List;
 
-    move-result v8
+    invoke-interface {v2}, Ljava/util/List;->isEmpty()Z
 
-    sub-int/2addr v2, v8
+    move-result v2
 
-    iget-object v8, v1, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PreparedChanges;->adds:Ljava/util/List;
-
-    invoke-interface {v8}, Ljava/util/List;->size()I
-
-    move-result v8
-
-    add-int v10, v2, v8
-
-    .line 302
-    const v2, 0x7a120
-
-    if-gt v10, v2, :cond_d
+    if-eqz v2, :cond_6
 
     .line 306
-    iget-object v2, v1, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PreparedChanges;->deletes:Ljava/util/List;
+    new-instance v15, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Result;
 
-    invoke-interface {v2}, Ljava/util/List;->isEmpty()Z
+    iget v0, v11, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Snapshot;->totalEntryCount:I
 
-    move-result v2
+    iget v1, v12, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PreparedChanges;->existingAdds:I
 
-    if-nez v2, :cond_6
+    iget v2, v12, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PreparedChanges;->existingAdds:I
 
-    .line 307
-    iget-object v2, v1, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PreparedChanges;->deletes:Ljava/util/List;
+    const/16 v17, 0x0
 
-    invoke-static {v5, v7, v2}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->rebuildWithoutDeletedEntries(Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Snapshot;Ljava/util/List;)V
+    const/16 v18, 0x0
+
+    const/16 v19, 0x0
+
+    const/16 v21, 0x0
+
+    move/from16 v16, v0
+
+    move/from16 v20, v1
+
+    move/from16 v22, v2
+
+    invoke-direct/range {v15 .. v22}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Result;-><init>(IIIZIII)V
+    :try_end_3
+    .catchall {:try_start_3 .. :try_end_3} :catchall_1
+
+    .line 357
+    if-eqz v7, :cond_5
+
+    :try_start_4
+    invoke-virtual {v7}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->close()V
+
+    :cond_5
+    monitor-exit v6
+    :try_end_4
+    .catchall {:try_start_4 .. :try_end_4} :catchall_2
+
+    .line 306
+    return-object v15
 
     .line 309
     :cond_6
-    new-instance v2, Ljava/util/ArrayList;
+    :try_start_5
+    iget-object v2, v12, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PreparedChanges;->adds:Ljava/util/List;
 
-    invoke-direct {v2}, Ljava/util/ArrayList;-><init>()V
+    invoke-static {v11, v2}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->projectedRecordCount(Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Snapshot;Ljava/util/List;)I
+
+    move-result v2
 
     .line 310
-    iget-object v8, v1, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PreparedChanges;->adds:Ljava/util/List;
+    const v3, 0x7a120
 
-    invoke-interface {v8}, Ljava/util/List;->iterator()Ljava/util/Iterator;
+    if-gt v2, v3, :cond_f
 
-    move-result-object v8
+    .line 317
+    iget-object v3, v12, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PreparedChanges;->deletes:Ljava/util/List;
+
+    invoke-interface {v3}, Ljava/util/List;->iterator()Ljava/util/Iterator;
+
+    move-result-object v3
 
     :goto_2
-    invoke-interface {v8}, Ljava/util/Iterator;->hasNext()Z
+    invoke-interface {v3}, Ljava/util/Iterator;->hasNext()Z
+
+    move-result v4
+
+    if-eqz v4, :cond_8
+
+    invoke-interface {v3}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+
+    move-result-object v4
+
+    check-cast v4, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$GoogleEntry;
+
+    .line 318
+    invoke-static {v4}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$GoogleEntry;->access$000(Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$GoogleEntry;)Lcom/google/android/apps/inputmethod/libs/hmm/MutableDictionaryAccessorInterface$Entry;
+
+    move-result-object v4
+
+    invoke-virtual {v7, v4}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->remove(Lcom/google/android/apps/inputmethod/libs/hmm/MutableDictionaryAccessorInterface$Entry;)Z
+
+    move-result v4
+
+    if-eqz v4, :cond_7
+
+    .line 322
+    goto :goto_2
+
+    .line 319
+    :cond_7
+    const-string v0, "Google user dictionary deletion failed"
+
+    const/16 v1, 0x8
+
+    invoke-static {v1, v0}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->nativeFailure(ILjava/lang/String;)Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$NativeOperationException;
+
+    move-result-object v0
+
+    throw v0
+
+    .line 323
+    :cond_8
+    new-instance v3, Ljava/util/ArrayList;
+
+    invoke-direct {v3}, Ljava/util/ArrayList;-><init>()V
+
+    .line 324
+    iget-object v4, v12, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PreparedChanges;->adds:Ljava/util/List;
+
+    invoke-interface {v4}, Ljava/util/List;->iterator()Ljava/util/Iterator;
+
+    move-result-object v4
+
+    :goto_3
+    invoke-interface {v4}, Ljava/util/Iterator;->hasNext()Z
 
     move-result v9
 
-    if-eqz v9, :cond_8
+    if-eqz v9, :cond_a
 
-    invoke-interface {v8}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+    invoke-interface {v4}, Ljava/util/Iterator;->next()Ljava/lang/Object;
 
     move-result-object v9
 
     check-cast v9, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Change;
 
-    .line 311
-    iget-object v11, v9, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Change;->code:Ljava/lang/String;
+    .line 325
+    iget-object v10, v9, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Change;->code:Ljava/lang/String;
 
-    iget-object v12, v9, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Change;->phrase:Ljava/lang/String;
+    iget-object v13, v9, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Change;->phrase:Ljava/lang/String;
 
-    iget v13, v9, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Change;->count:I
+    iget v15, v9, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Change;->count:I
 
-    iget-boolean v14, v9, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Change;->restoreMode:Z
+    iget-boolean v8, v9, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Change;->restoreMode:Z
 
-    .line 312
-    invoke-static {v11, v12, v13, v14}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->newEntry(Ljava/lang/String;Ljava/lang/String;IZ)Lcom/google/android/apps/inputmethod/libs/hmm/MutableDictionaryAccessorInterface$Entry;
+    .line 326
+    invoke-static {v10, v13, v15, v8}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->newEntry(Ljava/lang/String;Ljava/lang/String;IZ)Lcom/google/android/apps/inputmethod/libs/hmm/MutableDictionaryAccessorInterface$Entry;
 
-    move-result-object v11
+    move-result-object v8
 
-    .line 311
-    invoke-virtual {v5, v11}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->insertOrUpdate(Lcom/google/android/apps/inputmethod/libs/hmm/MutableDictionaryAccessorInterface$Entry;)Z
-
-    move-result v11
-
-    if-nez v11, :cond_7
-
-    .line 314
-    iget-object v9, v9, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Change;->key:Ljava/lang/String;
-
-    invoke-interface {v2, v9}, Ljava/util/List;->add(Ljava/lang/Object;)Z
-
-    .line 316
-    :cond_7
-    goto :goto_2
-
-    .line 317
-    :cond_8
-    invoke-interface {v2}, Ljava/util/List;->isEmpty()Z
+    .line 325
+    invoke-virtual {v7, v8}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->insertOrUpdate(Lcom/google/android/apps/inputmethod/libs/hmm/MutableDictionaryAccessorInterface$Entry;)Z
 
     move-result v8
 
-    if-eqz v8, :cond_c
-
-    .line 320
-    invoke-virtual {v5}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->persist()Z
-
-    move-result v2
-
-    if-eqz v2, :cond_b
-
-    .line 324
-    invoke-virtual {v5}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->close()V
-
-    .line 325
-    nop
+    if-nez v8, :cond_9
 
     .line 328
-    const/4 v5, 0x0
+    iget-object v8, v9, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Change;->key:Ljava/lang/String;
 
-    sget-object v2, Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory$MutableDictionaryType;->USER_DICTIONARY:Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory$MutableDictionaryType;
-
-    invoke-virtual {v0, v2}, Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory;->refreshMutableDictionaryData(Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory$MutableDictionaryType;)V
+    invoke-interface {v3, v8}, Ljava/util/List;->add(Ljava/lang/Object;)Z
 
     .line 330
-    move-object/from16 v2, p0
+    :cond_9
+    const/4 v8, 0x0
 
-    invoke-static {v2, v0, v3}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->readComplete(Landroid/content/Context;Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory;Z)Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Snapshot;
+    goto :goto_3
 
-    move-result-object v0
+    .line 331
+    :cond_a
+    invoke-interface {v3}, Ljava/util/List;->isEmpty()Z
 
-    .line 332
-    invoke-static {v7, v0, v1, v3}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->verifyPersisted(Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Snapshot;Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Snapshot;Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PreparedChanges;Z)I
+    move-result v4
 
-    move-result v15
+    if-eqz v4, :cond_e
 
     .line 334
-    nop
-
-    .line 335
-    iget-object v2, v1, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PreparedChanges;->desiredKeys:Ljava/util/Set;
-
-    invoke-interface {v2}, Ljava/util/Set;->iterator()Ljava/util/Iterator;
-
-    move-result-object v2
-
-    const/16 v16, 0x0
-
-    :goto_3
-    invoke-interface {v2}, Ljava/util/Iterator;->hasNext()Z
+    invoke-virtual {v7}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->persist()Z
 
     move-result v3
 
-    if-eqz v3, :cond_a
+    if-eqz v3, :cond_d
 
-    invoke-interface {v2}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+    .line 338
+    invoke-virtual {v7}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->close()V
+    :try_end_5
+    .catchall {:try_start_5 .. :try_end_5} :catchall_1
+
+    .line 339
+    nop
+
+    .line 342
+    :try_start_6
+    sget-object v3, Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory$MutableDictionaryType;->USER_DICTIONARY:Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory$MutableDictionaryType;
+
+    invoke-virtual {v1, v3}, Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory;->refreshMutableDictionaryData(Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory$MutableDictionaryType;)V
+
+    .line 344
+    invoke-static {v0, v1, v5}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->readComplete(Landroid/content/Context;Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory;Z)Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Snapshot;
+
+    move-result-object v0
+
+    .line 346
+    invoke-static {v11, v0, v12, v5}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->verifyPersisted(Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Snapshot;Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Snapshot;Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PreparedChanges;Z)I
+
+    move-result v21
+
+    .line 348
+    nop
+
+    .line 349
+    iget-object v1, v12, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PreparedChanges;->desiredKeys:Ljava/util/Set;
+
+    invoke-interface {v1}, Ljava/util/Set;->iterator()Ljava/util/Iterator;
+
+    move-result-object v1
+
+    const/16 v22, 0x0
+
+    :goto_4
+    invoke-interface {v1}, Ljava/util/Iterator;->hasNext()Z
+
+    move-result v3
+
+    if-eqz v3, :cond_c
+
+    invoke-interface {v1}, Ljava/util/Iterator;->next()Ljava/lang/Object;
 
     move-result-object v3
 
     check-cast v3, Ljava/lang/String;
 
-    .line 336
-    iget-object v6, v0, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Snapshot;->entries:Ljava/util/Map;
+    .line 350
+    iget-object v4, v0, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Snapshot;->entries:Ljava/util/Map;
 
-    invoke-interface {v6, v3}, Ljava/util/Map;->containsKey(Ljava/lang/Object;)Z
+    invoke-interface {v4, v3}, Ljava/util/Map;->containsKey(Ljava/lang/Object;)Z
 
     move-result v3
 
-    if-eqz v3, :cond_9
+    if-eqz v3, :cond_b
 
-    add-int/lit8 v16, v16, 0x1
+    add-int/lit8 v22, v22, 0x1
 
-    .line 337
-    :cond_9
-    goto :goto_3
-
-    .line 338
-    :cond_a
-    new-instance v9, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Result;
-
-    iget-object v0, v1, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PreparedChanges;->adds:Ljava/util/List;
-
-    invoke-interface {v0}, Ljava/util/List;->size()I
-
-    move-result v11
-
-    iget-object v0, v1, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PreparedChanges;->deletes:Ljava/util/List;
-
-    .line 339
-    invoke-interface {v0}, Ljava/util/List;->size()I
-
-    move-result v12
-
-    iget v14, v1, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PreparedChanges;->existingAdds:I
-
-    const/4 v13, 0x1
-
-    invoke-direct/range {v9 .. v16}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Result;-><init>(IIIZIII)V
-    :try_end_3
-    .catchall {:try_start_3 .. :try_end_3} :catchall_0
-
-    .line 343
-    :try_start_4
-    monitor-exit v4
-    :try_end_4
-    .catchall {:try_start_4 .. :try_end_4} :catchall_1
-
-    .line 338
-    return-object v9
-
-    .line 321
+    .line 351
     :cond_b
-    :try_start_5
+    goto :goto_4
+
+    .line 352
+    :cond_c
+    new-instance v15, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Result;
+
+    iget-object v0, v12, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PreparedChanges;->adds:Ljava/util/List;
+
+    invoke-interface {v0}, Ljava/util/List;->size()I
+
+    move-result v17
+
+    iget-object v0, v12, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PreparedChanges;->deletes:Ljava/util/List;
+
+    .line 353
+    invoke-interface {v0}, Ljava/util/List;->size()I
+
+    move-result v18
+
+    iget v0, v12, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PreparedChanges;->existingAdds:I
+
+    const/16 v19, 0x1
+
+    move/from16 v20, v0
+
+    move/from16 v16, v2
+
+    invoke-direct/range {v15 .. v22}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Result;-><init>(IIIZIII)V
+    :try_end_6
+    .catchall {:try_start_6 .. :try_end_6} :catchall_0
+
+    .line 357
+    :try_start_7
+    monitor-exit v6
+    :try_end_7
+    .catchall {:try_start_7 .. :try_end_7} :catchall_2
+
+    .line 352
+    return-object v15
+
+    .line 335
+    :cond_d
+    :try_start_8
     const-string v0, "Google user dictionary persistence failed"
 
     const/4 v1, 0x7
@@ -636,89 +722,88 @@
 
     throw v0
 
-    .line 318
-    :cond_c
+    .line 332
+    :cond_e
     new-instance v0, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$RejectedEntriesException;
 
-    invoke-direct {v0, v2}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$RejectedEntriesException;-><init>(Ljava/util/List;)V
+    invoke-direct {v0, v3}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$RejectedEntriesException;-><init>(Ljava/util/List;)V
 
     throw v0
 
-    .line 303
-    :cond_d
+    .line 311
+    :cond_f
     new-instance v0, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$CapacityException;
 
-    iget v2, v7, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Snapshot;->totalEntryCount:I
+    iget v1, v11, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Snapshot;->totalEntryCount:I
 
-    iget-object v3, v1, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PreparedChanges;->adds:Ljava/util/List;
+    iget-object v2, v12, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PreparedChanges;->adds:Ljava/util/List;
 
-    .line 304
+    .line 312
+    invoke-interface {v2}, Ljava/util/List;->size()I
+
+    move-result v2
+
+    iget-object v3, v12, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PreparedChanges;->deletes:Ljava/util/List;
+
     invoke-interface {v3}, Ljava/util/List;->size()I
 
     move-result v3
 
-    iget-object v1, v1, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PreparedChanges;->deletes:Ljava/util/List;
-
-    invoke-interface {v1}, Ljava/util/List;->size()I
-
-    move-result v1
-
-    invoke-direct {v0, v2, v3, v1}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$CapacityException;-><init>(III)V
+    invoke-direct {v0, v1, v2, v3}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$CapacityException;-><init>(III)V
 
     throw v0
 
-    .line 272
-    :cond_e
+    .line 271
+    :cond_10
     const-string v0, "Google user dictionary could not be duplicated"
 
-    const/4 v1, 0x5
-
-    invoke-static {v1, v0}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->nativeFailure(ILjava/lang/String;)Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$NativeOperationException;
+    invoke-static {v9, v0}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->nativeFailure(ILjava/lang/String;)Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$NativeOperationException;
 
     move-result-object v0
 
     throw v0
-    :try_end_5
-    .catchall {:try_start_5 .. :try_end_5} :catchall_0
+    :try_end_8
+    .catchall {:try_start_8 .. :try_end_8} :catchall_1
 
-    .line 343
-    :catchall_0
-    move-exception v0
-
-    if-eqz v5, :cond_f
-
-    :try_start_6
-    invoke-virtual {v5}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->close()V
-
-    .line 344
-    :cond_f
-    throw v0
-
-    .line 345
+    .line 357
     :catchall_1
     move-exception v0
 
-    monitor-exit v4
-    :try_end_6
-    .catchall {:try_start_6 .. :try_end_6} :catchall_1
+    :goto_5
+    if-eqz v7, :cond_11
+
+    :try_start_9
+    invoke-virtual {v7}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->close()V
+
+    .line 358
+    :cond_11
+    throw v0
+
+    .line 359
+    :catchall_2
+    move-exception v0
+
+    monitor-exit v6
+    :try_end_9
+    .catchall {:try_start_9 .. :try_end_9} :catchall_2
 
     throw v0
 
-    .line 267
-    :cond_10
+    .line 266
+    :cond_12
     new-instance v0, Ljava/lang/IllegalArgumentException;
 
     const-string v1, "Google changes are required"
 
     invoke-direct {v0, v1}, Ljava/lang/IllegalArgumentException;-><init>(Ljava/lang/String;)V
 
-    goto :goto_5
+    goto :goto_7
 
-    :goto_4
+    :goto_6
     throw v0
 
-    :goto_5
-    goto :goto_4
+    :goto_7
+    goto :goto_6
 .end method
 
 .method public static applyRestore(Landroid/content/Context;Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory;Ljava/util/List;)Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Result;
@@ -741,15 +826,15 @@
         }
     .end annotation
 
-    .line 242
+    .line 241
     nop
 
-    .line 243
+    .line 242
     invoke-static {}, Ljava/util/Collections;->emptySet()Ljava/util/Set;
 
     move-result-object v4
 
-    .line 242
+    .line 241
     const/4 v3, 0x1
 
     const/4 v5, 0x1
@@ -767,64 +852,38 @@
     return-object p0
 .end method
 
-.method private static canonicalEntry(Lcom/google/android/apps/inputmethod/libs/hmm/MutableDictionaryAccessorInterface$Entry;)Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$GoogleEntry;
-    .locals 2
-    .annotation system Ldalvik/annotation/Throws;
-        value = {
-            Ljava/io/IOException;
-        }
-    .end annotation
-
-    .line 565
-    const/4 v0, 0x1
-
-    const/4 v1, 0x0
-
-    invoke-static {p0, v0, v1}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->canonicalEntry(Lcom/google/android/apps/inputmethod/libs/hmm/MutableDictionaryAccessorInterface$Entry;ZZ)Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$GoogleEntry;
-
-    move-result-object p0
-
-    return-object p0
-.end method
-
-.method private static canonicalEntry(Lcom/google/android/apps/inputmethod/libs/hmm/MutableDictionaryAccessorInterface$Entry;Z)Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$GoogleEntry;
-    .locals 1
-    .annotation system Ldalvik/annotation/Throws;
-        value = {
-            Ljava/io/IOException;
-        }
-    .end annotation
-
-    .line 571
-    const/4 v0, 0x0
-
-    invoke-static {p0, p1, v0}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->canonicalEntry(Lcom/google/android/apps/inputmethod/libs/hmm/MutableDictionaryAccessorInterface$Entry;ZZ)Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$GoogleEntry;
-
-    move-result-object p0
-
-    return-object p0
-.end method
-
-.method private static canonicalEntry(Lcom/google/android/apps/inputmethod/libs/hmm/MutableDictionaryAccessorInterface$Entry;ZZ)Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$GoogleEntry;
+.method private static canonicalEntry(Lcom/google/android/apps/inputmethod/libs/hmm/MutableDictionaryAccessorInterface$Entry;ZZLjava/util/Set;)Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$GoogleEntry;
     .locals 9
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(",
+            "Lcom/google/android/apps/inputmethod/libs/hmm/MutableDictionaryAccessorInterface$Entry;",
+            "ZZ",
+            "Ljava/util/Set<",
+            "Ljava/lang/String;",
+            ">;)",
+            "Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$GoogleEntry;"
+        }
+    .end annotation
+
     .annotation system Ldalvik/annotation/Throws;
         value = {
             Ljava/io/IOException;
         }
     .end annotation
 
-    .line 577
+    .line 584
     const/4 v1, 0x0
 
-    if-eqz p0, :cond_a
+    if-eqz p0, :cond_b
 
     iget-object v0, p0, Lcom/google/android/apps/inputmethod/libs/hmm/MutableDictionaryAccessorInterface$Entry;->tokens:[Ljava/lang/String;
 
-    if-eqz v0, :cond_a
+    if-eqz v0, :cond_b
 
     iget-object v0, p0, Lcom/google/android/apps/inputmethod/libs/hmm/MutableDictionaryAccessorInterface$Entry;->languageIds:[I
 
-    if-eqz v0, :cond_a
+    if-eqz v0, :cond_b
 
     iget-object v0, p0, Lcom/google/android/apps/inputmethod/libs/hmm/MutableDictionaryAccessorInterface$Entry;->languageIds:[I
 
@@ -834,7 +893,7 @@
 
     array-length v2, v2
 
-    if-ne v0, v2, :cond_a
+    if-ne v0, v2, :cond_b
 
     iget-object v0, p0, Lcom/google/android/apps/inputmethod/libs/hmm/MutableDictionaryAccessorInterface$Entry;->value:Ljava/lang/String;
 
@@ -842,7 +901,7 @@
 
     goto/16 :goto_2
 
-    .line 582
+    .line 589
     :cond_0
     iget-object v0, p0, Lcom/google/android/apps/inputmethod/libs/hmm/MutableDictionaryAccessorInterface$Entry;->tokens:[Ljava/lang/String;
 
@@ -852,7 +911,7 @@
 
     return-object v1
 
-    .line 585
+    .line 592
     :cond_1
     :try_start_0
     iget-object v0, p0, Lcom/google/android/apps/inputmethod/libs/hmm/MutableDictionaryAccessorInterface$Entry;->value:Ljava/lang/String;
@@ -863,15 +922,15 @@
     :try_end_0
     .catch Ljava/lang/IllegalArgumentException; {:try_start_0 .. :try_end_0} :catch_1
 
-    .line 588
+    .line 595
     nop
 
-    .line 589
+    .line 596
     const/4 v0, 0x0
 
     if-nez p2, :cond_2
 
-    .line 590
+    .line 597
     invoke-virtual {v5}, Ljava/lang/String;->length()I
 
     move-result v2
@@ -886,24 +945,16 @@
 
     return-object v1
 
-    .line 595
+    .line 598
     :cond_2
-    iget v2, p0, Lcom/google/android/apps/inputmethod/libs/hmm/MutableDictionaryAccessorInterface$Entry;->count:I
-
-    if-gtz v2, :cond_3
-
-    return-object v1
-
-    .line 596
-    :cond_3
     new-instance v2, Ljava/lang/StringBuilder;
 
     invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
 
-    .line 597
+    .line 599
     nop
 
-    .line 598
+    .line 600
     const/16 v3, 0x10
 
     const/16 v4, 0x10
@@ -913,40 +964,40 @@
 
     array-length v6, v6
 
-    if-ge v0, v6, :cond_8
+    if-ge v0, v6, :cond_7
 
-    .line 599
+    .line 601
     iget-object v6, p0, Lcom/google/android/apps/inputmethod/libs/hmm/MutableDictionaryAccessorInterface$Entry;->languageIds:[I
 
     aget v6, v6, v0
 
-    .line 600
-    if-eq v6, v3, :cond_4
+    .line 602
+    if-eq v6, v3, :cond_3
 
-    if-nez p2, :cond_4
+    if-nez p2, :cond_3
 
     return-object v1
 
-    .line 601
-    :cond_4
+    .line 603
+    :cond_3
     const/16 v7, 0x20
 
-    if-eq v6, v4, :cond_6
+    if-eq v6, v4, :cond_5
 
-    .line 602
+    .line 604
     nop
 
-    .line 603
+    .line 605
     invoke-virtual {v2}, Ljava/lang/StringBuilder;->length()I
 
     move-result v4
 
-    if-lez v4, :cond_5
+    if-lez v4, :cond_4
 
     invoke-virtual {v2, v7}, Ljava/lang/StringBuilder;->append(C)Ljava/lang/StringBuilder;
 
-    .line 604
-    :cond_5
+    .line 606
+    :cond_4
     const/16 v4, 0x5c
 
     invoke-virtual {v2, v4}, Ljava/lang/StringBuilder;->append(C)Ljava/lang/StringBuilder;
@@ -957,8 +1008,8 @@
 
     move v4, v6
 
-    .line 608
-    :cond_6
+    .line 610
+    :cond_5
     :try_start_1
     iget-object v6, p0, Lcom/google/android/apps/inputmethod/libs/hmm/MutableDictionaryAccessorInterface$Entry;->tokens:[Ljava/lang/String;
 
@@ -970,43 +1021,41 @@
     :try_end_1
     .catch Ljava/lang/IllegalArgumentException; {:try_start_1 .. :try_end_1} :catch_0
 
-    .line 611
+    .line 613
     nop
 
-    .line 612
+    .line 614
     invoke-virtual {v2}, Ljava/lang/StringBuilder;->length()I
 
     move-result v8
 
-    if-lez v8, :cond_7
+    if-lez v8, :cond_6
 
     invoke-virtual {v2, v7}, Ljava/lang/StringBuilder;->append(C)Ljava/lang/StringBuilder;
 
-    .line 613
-    :cond_7
+    .line 615
+    :cond_6
     invoke-virtual {v2, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    .line 598
+    .line 600
     add-int/lit8 v0, v0, 0x1
 
     goto :goto_0
 
-    .line 609
+    .line 611
     :catch_0
     move-exception v0
 
-    .line 610
+    .line 612
     return-object v1
 
-    .line 615
-    :cond_8
+    .line 617
+    :cond_7
     invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
     move-result-object v4
 
-    .line 616
-    new-instance v2, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$GoogleEntry;
-
+    .line 618
     new-instance p2, Ljava/lang/StringBuilder;
 
     invoke-direct {p2}, Ljava/lang/StringBuilder;-><init>()V
@@ -1029,33 +1078,51 @@
 
     move-result-object v3
 
+    .line 622
+    iget p2, p0, Lcom/google/android/apps/inputmethod/libs/hmm/MutableDictionaryAccessorInterface$Entry;->count:I
+
+    if-gtz p2, :cond_9
+
+    .line 623
+    if-eqz p3, :cond_8
+
+    invoke-interface {p3, v3}, Ljava/util/Set;->add(Ljava/lang/Object;)Z
+
+    .line 624
+    :cond_8
+    return-object v1
+
+    .line 626
+    :cond_9
+    new-instance v2, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$GoogleEntry;
+
     iget v6, p0, Lcom/google/android/apps/inputmethod/libs/hmm/MutableDictionaryAccessorInterface$Entry;->count:I
 
-    .line 617
-    if-eqz p1, :cond_9
+    .line 627
+    if-eqz p1, :cond_a
 
     move-object v7, p0
 
     goto :goto_1
 
-    :cond_9
+    :cond_a
     move-object v7, v1
 
     :goto_1
     invoke-direct/range {v2 .. v7}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$GoogleEntry;-><init>(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILcom/google/android/apps/inputmethod/libs/hmm/MutableDictionaryAccessorInterface$Entry;)V
 
-    .line 616
+    .line 626
     return-object v2
 
-    .line 586
+    .line 593
     :catch_1
     move-exception v0
 
-    .line 587
+    .line 594
     return-object v1
 
-    .line 580
-    :cond_a
+    .line 587
+    :cond_b
     :goto_2
     return-object v1
 .end method
@@ -1068,15 +1135,15 @@
         }
     .end annotation
 
-    .line 81
+    .line 80
     invoke-static {p0, p1}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->requireArguments(Landroid/content/Context;Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory;)V
 
-    .line 82
+    .line 81
     invoke-static {p3}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->planBackupImport([B)Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$ImportPlan;
 
     move-result-object p3
 
-    .line 83
+    .line 82
     iget-object v0, p3, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$ImportPlan;->changes:Ljava/util/List;
 
     invoke-interface {v0}, Ljava/util/List;->isEmpty()Z
@@ -1087,7 +1154,7 @@
 
     if-eqz v0, :cond_0
 
-    .line 84
+    .line 83
     new-instance p0, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$ImportResult;
 
     iget p1, p3, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$ImportPlan;->skippedCount:I
@@ -1096,18 +1163,18 @@
 
     return-object p0
 
-    .line 86
+    .line 85
     :cond_0
     new-instance v0, Ljava/util/ArrayList;
 
     invoke-direct {v0}, Ljava/util/ArrayList;-><init>()V
 
-    .line 87
+    .line 86
     new-instance v2, Ljava/util/ArrayList;
 
     invoke-direct {v2}, Ljava/util/ArrayList;-><init>()V
 
-    .line 88
+    .line 87
     iget-object v3, p3, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$ImportPlan;->changes:Ljava/util/List;
 
     invoke-interface {v3}, Ljava/util/List;->iterator()Ljava/util/Iterator;
@@ -1127,7 +1194,7 @@
 
     check-cast v4, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Change;
 
-    .line 89
+    .line 88
     iget-object v5, v4, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Change;->code:Ljava/lang/String;
 
     invoke-static {v5}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->isNonPinyin(Ljava/lang/String;)Z
@@ -1143,25 +1210,25 @@
     :cond_1
     invoke-interface {v0, v4}, Ljava/util/List;->add(Ljava/lang/Object;)Z
 
-    .line 90
+    .line 89
     :goto_1
     goto :goto_0
 
-    .line 91
+    .line 90
     :cond_2
     iget p3, p3, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$ImportPlan;->skippedCount:I
 
-    .line 92
+    .line 91
     nop
 
-    .line 93
+    .line 92
     invoke-interface {v0}, Ljava/util/List;->isEmpty()Z
 
     move-result v3
 
     if-nez v3, :cond_3
 
-    .line 94
+    .line 93
     const-string v3, "user_dict_3_3"
 
     invoke-static {p0, p1, v3, v0}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->writeBatch(Landroid/content/Context;Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory;Ljava/lang/String;Ljava/util/List;)I
@@ -1170,7 +1237,7 @@
 
     add-int/2addr v1, p1
 
-    .line 96
+    .line 95
     :cond_3
     invoke-interface {v2}, Ljava/util/List;->isEmpty()Z
 
@@ -1178,10 +1245,10 @@
 
     if-nez p1, :cond_5
 
-    .line 97
+    .line 96
     if-nez p2, :cond_4
 
-    .line 98
+    .line 97
     invoke-interface {v2}, Ljava/util/List;->size()I
 
     move-result p0
@@ -1190,7 +1257,7 @@
 
     goto :goto_2
 
-    .line 100
+    .line 99
     :cond_4
     const-string p1, "user_dict_3_3_english"
 
@@ -1200,7 +1267,7 @@
 
     add-int/2addr v1, p0
 
-    .line 103
+    .line 102
     :cond_5
     :goto_2
     new-instance p0, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$ImportResult;
@@ -1218,7 +1285,7 @@
         }
     .end annotation
 
-    .line 64
+    .line 63
     const/4 v0, 0x0
 
     invoke-static {p0, p1, v0, p2}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->importBackup(Landroid/content/Context;Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory;Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory;[B)Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$ImportResult;
@@ -1231,13 +1298,13 @@
 .method private static isNonPinyin(Ljava/lang/String;)Z
     .locals 10
 
+    .line 107
+    nop
+
     .line 108
     nop
 
     .line 109
-    nop
-
-    .line 110
     const-string v0, " "
 
     invoke-virtual {p0, v0}, Ljava/lang/String;->split(Ljava/lang/String;)[Ljava/lang/String;
@@ -1261,7 +1328,7 @@
 
     aget-object v6, p0, v3
 
-    .line 111
+    .line 110
     invoke-virtual {v6}, Ljava/lang/String;->isEmpty()Z
 
     move-result v7
@@ -1270,7 +1337,7 @@
 
     goto :goto_1
 
-    .line 112
+    .line 111
     :cond_0
     invoke-virtual {v6, v2}, Ljava/lang/String;->charAt(I)C
 
@@ -1282,7 +1349,7 @@
 
     if-ne v7, v8, :cond_1
 
-    .line 114
+    .line 113
     :try_start_0
     invoke-virtual {v6, v9}, Ljava/lang/String;->substring(I)Ljava/lang/String;
 
@@ -1294,21 +1361,21 @@
     :try_end_0
     .catch Ljava/lang/NumberFormatException; {:try_start_0 .. :try_end_0} :catch_0
 
-    .line 117
+    .line 116
     goto :goto_1
 
-    .line 115
+    .line 114
     :catch_0
     move-exception p0
 
-    .line 116
+    .line 115
     return v2
 
-    .line 120
+    .line 119
     :cond_1
     nop
 
-    .line 121
+    .line 120
     if-ne v5, v1, :cond_2
 
     return v2
@@ -1316,13 +1383,13 @@
     :cond_2
     const/4 v4, 0x1
 
-    .line 110
+    .line 109
     :goto_1
     add-int/lit8 v3, v3, 0x1
 
     goto :goto_0
 
-    .line 123
+    .line 122
     :cond_3
     return v4
 .end method
@@ -1330,7 +1397,7 @@
 .method private static languageIdOf(Ljava/lang/String;)I
     .locals 5
 
-    .line 705
+    .line 715
     invoke-virtual {p0}, Ljava/lang/String;->length()I
 
     move-result v0
@@ -1341,7 +1408,7 @@
 
     if-lt v0, v1, :cond_3
 
-    .line 708
+    .line 718
     const/4 v0, 0x1
 
     const/4 v1, 0x1
@@ -1353,12 +1420,12 @@
 
     if-ge v1, v3, :cond_1
 
-    .line 709
+    .line 719
     invoke-virtual {p0, v1}, Ljava/lang/String;->charAt(I)C
 
     move-result v3
 
-    .line 710
+    .line 720
     const/16 v4, 0x30
 
     if-lt v3, v4, :cond_0
@@ -1367,12 +1434,12 @@
 
     if-gt v3, v4, :cond_0
 
-    .line 708
+    .line 718
     add-int/lit8 v1, v1, 0x1
 
     goto :goto_0
 
-    .line 711
+    .line 721
     :cond_0
     new-instance p0, Ljava/lang/IllegalArgumentException;
 
@@ -1380,7 +1447,7 @@
 
     throw p0
 
-    .line 715
+    .line 725
     :cond_1
     :try_start_0
     invoke-virtual {p0, v0}, Ljava/lang/String;->substring(I)Ljava/lang/String;
@@ -1391,13 +1458,13 @@
 
     move-result p0
 
-    .line 716
+    .line 726
     if-ltz p0, :cond_2
 
-    .line 717
+    .line 727
     return p0
 
-    .line 716
+    .line 726
     :cond_2
     new-instance p0, Ljava/lang/IllegalArgumentException;
 
@@ -1407,18 +1474,18 @@
     :try_end_0
     .catch Ljava/lang/NumberFormatException; {:try_start_0 .. :try_end_0} :catch_0
 
-    .line 718
+    .line 728
     :catch_0
     move-exception p0
 
-    .line 719
+    .line 729
     new-instance p0, Ljava/lang/IllegalArgumentException;
 
     invoke-direct {p0, v2}, Ljava/lang/IllegalArgumentException;-><init>(Ljava/lang/String;)V
 
     throw p0
 
-    .line 706
+    .line 716
     :cond_3
     new-instance p0, Ljava/lang/IllegalArgumentException;
 
@@ -1441,7 +1508,7 @@
         }
     .end annotation
 
-    .line 171
+    .line 170
     invoke-virtual {p0, p2}, Landroid/content/Context;->getFileStreamPath(Ljava/lang/String;)Ljava/io/File;
 
     move-result-object p2
@@ -1458,13 +1525,13 @@
 
     return-void
 
-    .line 172
+    .line 171
     :cond_0
     sget-object p2, Lcom/google/android/apps/inputmethod/libs/hmm/SaveDictionaryTask;->sSaveLock:Ljava/lang/Object;
 
     monitor-enter p2
 
-    .line 173
+    .line 172
     :try_start_0
     invoke-static {p0, p1}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->open(Landroid/content/Context;Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory;)Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;
 
@@ -1472,7 +1539,7 @@
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_1
 
-    .line 175
+    .line 174
     :try_start_1
     invoke-virtual {p0}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->persist()Z
 
@@ -1482,22 +1549,22 @@
 
     if-eqz p1, :cond_1
 
-    .line 179
+    .line 178
     :try_start_2
     invoke-virtual {p0}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->close()V
 
-    .line 180
+    .line 179
     nop
 
-    .line 181
+    .line 180
     monitor-exit p2
     :try_end_2
     .catchall {:try_start_2 .. :try_end_2} :catchall_1
 
-    .line 182
+    .line 181
     return-void
 
-    .line 176
+    .line 175
     :cond_1
     :try_start_3
     const-string p1, "Empty dictionary could not be created"
@@ -1512,17 +1579,17 @@
     :try_end_3
     .catchall {:try_start_3 .. :try_end_3} :catchall_0
 
-    .line 179
+    .line 178
     :catchall_0
     move-exception p1
 
     :try_start_4
     invoke-virtual {p0}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->close()V
 
-    .line 180
+    .line 179
     throw p1
 
-    .line 181
+    .line 180
     :catchall_1
     move-exception p0
 
@@ -1536,7 +1603,7 @@
 .method private static nativeFailure(ILjava/lang/String;)Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$NativeOperationException;
     .locals 1
 
-    .line 748
+    .line 758
     new-instance v0, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$NativeOperationException;
 
     invoke-direct {v0, p0, p1}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$NativeOperationException;-><init>(ILjava/lang/String;)V
@@ -1547,7 +1614,7 @@
 .method private static newEntry(Ljava/lang/String;Ljava/lang/String;)Lcom/google/android/apps/inputmethod/libs/hmm/MutableDictionaryAccessorInterface$Entry;
     .locals 1
 
-    .line 621
+    .line 631
     const/4 v0, 0x1
 
     invoke-static {p0, p1, v0}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->newEntry(Ljava/lang/String;Ljava/lang/String;I)Lcom/google/android/apps/inputmethod/libs/hmm/MutableDictionaryAccessorInterface$Entry;
@@ -1560,7 +1627,7 @@
 .method private static newEntry(Ljava/lang/String;Ljava/lang/String;I)Lcom/google/android/apps/inputmethod/libs/hmm/MutableDictionaryAccessorInterface$Entry;
     .locals 1
 
-    .line 627
+    .line 637
     const/4 v0, 0x0
 
     invoke-static {p0, p1, p2, v0}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->newEntry(Ljava/lang/String;Ljava/lang/String;IZ)Lcom/google/android/apps/inputmethod/libs/hmm/MutableDictionaryAccessorInterface$Entry;
@@ -1573,33 +1640,33 @@
 .method private static newEntry(Ljava/lang/String;Ljava/lang/String;IZ)Lcom/google/android/apps/inputmethod/libs/hmm/MutableDictionaryAccessorInterface$Entry;
     .locals 8
 
-    .line 632
+    .line 642
     if-lez p2, :cond_3
 
-    .line 635
+    .line 645
     invoke-static {p0, p3}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->normalizeCode(Ljava/lang/String;Z)Ljava/lang/String;
 
     move-result-object p0
 
-    .line 636
+    .line 646
     invoke-static {p1}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->normalizePhrase(Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v3
 
-    .line 637
+    .line 647
     new-instance p1, Ljava/util/ArrayList;
 
     invoke-direct {p1}, Ljava/util/ArrayList;-><init>()V
 
-    .line 638
+    .line 648
     new-instance p3, Ljava/util/ArrayList;
 
     invoke-direct {p3}, Ljava/util/ArrayList;-><init>()V
 
-    .line 639
+    .line 649
     nop
 
-    .line 640
+    .line 650
     invoke-virtual {p0}, Ljava/lang/String;->length()I
 
     move-result v0
@@ -1608,7 +1675,7 @@
 
     if-lez v0, :cond_1
 
-    .line 641
+    .line 651
     const-string v0, " "
 
     invoke-virtual {p0, v0}, Ljava/lang/String;->split(Ljava/lang/String;)[Ljava/lang/String;
@@ -1626,7 +1693,7 @@
 
     aget-object v5, p0, v4
 
-    .line 642
+    .line 652
     invoke-virtual {v5, v1}, Ljava/lang/String;->charAt(I)C
 
     move-result v6
@@ -1635,7 +1702,7 @@
 
     if-ne v6, v7, :cond_0
 
-    .line 643
+    .line 653
     const/4 v2, 0x1
 
     invoke-virtual {v5, v2}, Ljava/lang/String;->substring(I)Ljava/lang/String;
@@ -1646,27 +1713,27 @@
 
     move-result v2
 
-    .line 644
+    .line 654
     goto :goto_1
 
-    .line 646
+    .line 656
     :cond_0
     invoke-interface {p1, v5}, Ljava/util/List;->add(Ljava/lang/Object;)Z
 
-    .line 647
+    .line 657
     invoke-static {v2}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
 
     move-result-object v5
 
     invoke-interface {p3, v5}, Ljava/util/List;->add(Ljava/lang/Object;)Z
 
-    .line 641
+    .line 651
     :goto_1
     add-int/lit8 v4, v4, 0x1
 
     goto :goto_0
 
-    .line 650
+    .line 660
     :cond_1
     invoke-interface {p1}, Ljava/util/List;->size()I
 
@@ -1680,20 +1747,20 @@
 
     check-cast p0, [Ljava/lang/String;
 
-    .line 651
+    .line 661
     invoke-interface {p3}, Ljava/util/List;->size()I
 
     move-result p1
 
     new-array v2, p1, [I
 
-    .line 652
+    .line 662
     nop
 
     :goto_2
     if-ge v1, p1, :cond_2
 
-    .line 653
+    .line 663
     invoke-interface {p3, v1}, Ljava/util/List;->get(I)Ljava/lang/Object;
 
     move-result-object v0
@@ -1706,12 +1773,12 @@
 
     aput v0, v2, v1
 
-    .line 652
+    .line 662
     add-int/lit8 v1, v1, 0x1
 
     goto :goto_2
 
-    .line 655
+    .line 665
     :cond_2
     new-instance v0, Lcom/google/android/apps/inputmethod/libs/hmm/MutableDictionaryAccessorInterface$Entry;
 
@@ -1729,7 +1796,7 @@
 
     return-object v0
 
-    .line 633
+    .line 643
     :cond_3
     new-instance p0, Ljava/lang/IllegalArgumentException;
 
@@ -1749,10 +1816,10 @@
 .method private static normalizeCode(Ljava/lang/String;Z)Ljava/lang/String;
     .locals 13
 
-    .line 669
+    .line 679
     if-eqz p0, :cond_b
 
-    .line 670
+    .line 680
     invoke-virtual {p0}, Ljava/lang/String;->trim()Ljava/lang/String;
 
     move-result-object p0
@@ -1763,7 +1830,7 @@
 
     move-result-object p0
 
-    .line 671
+    .line 681
     invoke-virtual {p0}, Ljava/lang/String;->length()I
 
     move-result v0
@@ -1772,7 +1839,7 @@
 
     if-eqz v0, :cond_a
 
-    .line 672
+    .line 682
     new-instance v0, Ljava/lang/StringBuilder;
 
     invoke-virtual {p0}, Ljava/lang/String;->length()I
@@ -1781,16 +1848,16 @@
 
     invoke-direct {v0, v2}, Ljava/lang/StringBuilder;-><init>(I)V
 
-    .line 673
+    .line 683
     nop
 
-    .line 674
+    .line 684
     nop
 
-    .line 675
+    .line 685
     nop
 
-    .line 676
+    .line 686
     const-string v2, "\\s+"
 
     invoke-virtual {p0, v2}, Ljava/lang/String;->split(Ljava/lang/String;)[Ljava/lang/String;
@@ -1814,7 +1881,7 @@
 
     aget-object v8, p0, v6
 
-    .line 677
+    .line 687
     invoke-virtual {v8}, Ljava/lang/String;->length()I
 
     move-result v9
@@ -1823,7 +1890,7 @@
 
     goto :goto_2
 
-    .line 678
+    .line 688
     :cond_0
     invoke-virtual {v8, v4}, Ljava/lang/String;->charAt(I)C
 
@@ -1835,18 +1902,18 @@
 
     if-ne v9, v11, :cond_2
 
-    .line 679
+    .line 689
     if-eqz p1, :cond_1
 
-    .line 682
+    .line 692
     invoke-static {v8}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->languageIdOf(Ljava/lang/String;)I
 
     move-result v3
 
-    .line 683
+    .line 693
     goto :goto_2
 
-    .line 680
+    .line 690
     :cond_1
     new-instance p0, Ljava/lang/IllegalArgumentException;
 
@@ -1854,7 +1921,7 @@
 
     throw p0
 
-    .line 685
+    .line 695
     :cond_2
     const/4 v7, 0x0
 
@@ -1865,12 +1932,12 @@
 
     if-ge v7, v9, :cond_4
 
-    .line 686
+    .line 696
     invoke-virtual {v8, v7}, Ljava/lang/String;->charAt(I)C
 
     move-result v9
 
-    .line 687
+    .line 697
     const/16 v12, 0x61
 
     if-lt v9, v12, :cond_3
@@ -1879,12 +1946,12 @@
 
     if-gt v9, v12, :cond_3
 
-    .line 685
+    .line 695
     add-int/lit8 v7, v7, 0x1
 
     goto :goto_1
 
-    .line 688
+    .line 698
     :cond_3
     new-instance p0, Ljava/lang/IllegalArgumentException;
 
@@ -1892,16 +1959,16 @@
 
     throw p0
 
-    .line 691
+    .line 701
     :cond_4
     const/16 v7, 0x20
 
     if-eq v3, v5, :cond_6
 
-    .line 692
+    .line 702
     nop
 
-    .line 693
+    .line 703
     invoke-virtual {v0}, Ljava/lang/StringBuilder;->length()I
 
     move-result v5
@@ -1910,7 +1977,7 @@
 
     invoke-virtual {v0, v7}, Ljava/lang/StringBuilder;->append(C)Ljava/lang/StringBuilder;
 
-    .line 694
+    .line 704
     :cond_5
     invoke-virtual {v0, v11}, Ljava/lang/StringBuilder;->append(C)Ljava/lang/StringBuilder;
 
@@ -1920,7 +1987,7 @@
 
     move v5, v3
 
-    .line 696
+    .line 706
     :cond_6
     invoke-virtual {v0}, Ljava/lang/StringBuilder;->length()I
 
@@ -1930,31 +1997,31 @@
 
     invoke-virtual {v0, v7}, Ljava/lang/StringBuilder;->append(C)Ljava/lang/StringBuilder;
 
-    .line 697
+    .line 707
     :cond_7
     invoke-virtual {v0, v8}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    .line 698
+    .line 708
     const/4 v7, 0x1
 
-    .line 676
+    .line 686
     :goto_2
     add-int/lit8 v6, v6, 0x1
 
     goto :goto_0
 
-    .line 700
+    .line 710
     :cond_8
     if-eqz v7, :cond_9
 
-    .line 701
+    .line 711
     invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
     move-result-object p0
 
     return-object p0
 
-    .line 700
+    .line 710
     :cond_9
     new-instance p0, Ljava/lang/IllegalArgumentException;
 
@@ -1962,7 +2029,7 @@
 
     throw p0
 
-    .line 671
+    .line 681
     :cond_a
     new-instance p0, Ljava/lang/IllegalArgumentException;
 
@@ -1970,7 +2037,7 @@
 
     throw p0
 
-    .line 669
+    .line 679
     :cond_b
     new-instance p0, Ljava/lang/IllegalArgumentException;
 
@@ -1990,17 +2057,17 @@
 .method private static normalizePhrase(Ljava/lang/String;)Ljava/lang/String;
     .locals 3
 
-    .line 732
+    .line 742
     if-eqz p0, :cond_3
 
-    .line 733
+    .line 743
     sget-object v0, Ljava/text/Normalizer$Form;->NFC:Ljava/text/Normalizer$Form;
 
     invoke-static {p0, v0}, Ljava/text/Normalizer;->normalize(Ljava/lang/CharSequence;Ljava/text/Normalizer$Form;)Ljava/lang/String;
 
     move-result-object p0
 
-    .line 734
+    .line 744
     invoke-virtual {p0}, Ljava/lang/String;->length()I
 
     move-result v0
@@ -2017,7 +2084,7 @@
 
     if-eqz v0, :cond_2
 
-    .line 737
+    .line 747
     const/4 v0, 0x0
 
     :goto_0
@@ -2027,29 +2094,29 @@
 
     if-ge v0, v1, :cond_1
 
-    .line 738
+    .line 748
     invoke-virtual {p0, v0}, Ljava/lang/String;->codePointAt(I)I
 
     move-result v1
 
-    .line 739
+    .line 749
     invoke-static {v1}, Ljava/lang/Character;->isISOControl(I)Z
 
     move-result v2
 
     if-nez v2, :cond_0
 
-    .line 742
+    .line 752
     invoke-static {v1}, Ljava/lang/Character;->charCount(I)I
 
     move-result v1
 
     add-int/2addr v0, v1
 
-    .line 743
+    .line 753
     goto :goto_0
 
-    .line 740
+    .line 750
     :cond_0
     new-instance p0, Ljava/lang/IllegalArgumentException;
 
@@ -2059,11 +2126,11 @@
 
     throw p0
 
-    .line 744
+    .line 754
     :cond_1
     return-object p0
 
-    .line 735
+    .line 745
     :cond_2
     new-instance p0, Ljava/lang/IllegalArgumentException;
 
@@ -2073,7 +2140,7 @@
 
     throw p0
 
-    .line 732
+    .line 742
     :cond_3
     new-instance p0, Ljava/lang/IllegalArgumentException;
 
@@ -2093,14 +2160,14 @@
 .method private static normalizeToken(Ljava/lang/String;)Ljava/lang/String;
     .locals 1
 
-    .line 724
+    .line 734
     const/4 v0, 0x0
 
     invoke-static {p0, v0}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->normalizeCode(Ljava/lang/String;Z)Ljava/lang/String;
 
     move-result-object p0
 
-    .line 725
+    .line 735
     const/16 v0, 0x20
 
     invoke-virtual {p0, v0}, Ljava/lang/String;->indexOf(I)I
@@ -2109,10 +2176,10 @@
 
     if-gez v0, :cond_0
 
-    .line 728
+    .line 738
     return-object p0
 
-    .line 726
+    .line 736
     :cond_0
     new-instance p0, Ljava/lang/IllegalArgumentException;
 
@@ -2126,7 +2193,7 @@
 .method private static open(Landroid/content/Context;Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory;)Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;
     .locals 2
 
-    .line 457
+    .line 473
     new-instance v0, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;
 
     sget-object v1, Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory$MutableDictionaryType;->USER_DICTIONARY:Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory$MutableDictionaryType;
@@ -2139,20 +2206,20 @@
 .method public static planBackupImport([B)Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$ImportPlan;
     .locals 5
 
-    .line 145
+    .line 144
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionaryBackupText;->parseWithCounts([B)Lcom/google/android/inputmethod/pinyin/dictsafety/DictionaryBackupText$Parsed;
 
     move-result-object p0
 
-    .line 146
+    .line 145
     new-instance v0, Ljava/util/LinkedHashMap;
 
     invoke-direct {v0}, Ljava/util/LinkedHashMap;-><init>()V
 
-    .line 147
+    .line 146
     iget v1, p0, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionaryBackupText$Parsed;->skippedCount:I
 
-    .line 148
+    .line 147
     iget-object p0, p0, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionaryBackupText$Parsed;->entries:Ljava/util/List;
 
     invoke-interface {p0}, Ljava/util/List;->iterator()Ljava/util/Iterator;
@@ -2172,7 +2239,7 @@
 
     check-cast v2, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionaryBackupText$Entry;
 
-    .line 151
+    .line 150
     :try_start_0
     iget-object v3, v2, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionaryBackupText$Entry;->code:Ljava/lang/String;
 
@@ -2186,10 +2253,10 @@
     :try_end_0
     .catch Ljava/lang/IllegalArgumentException; {:try_start_0 .. :try_end_0} :catch_0
 
-    .line 155
+    .line 154
     nop
 
-    .line 156
+    .line 155
     iget-object v3, v2, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Change;->key:Ljava/lang/String;
 
     invoke-interface {v0, v3, v2}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
@@ -2200,21 +2267,21 @@
 
     add-int/lit8 v1, v1, 0x1
 
-    .line 157
+    .line 156
     :cond_0
     goto :goto_0
 
-    .line 152
+    .line 151
     :catch_0
     move-exception v2
 
-    .line 153
+    .line 152
     add-int/lit8 v1, v1, 0x1
 
-    .line 154
+    .line 153
     goto :goto_0
 
-    .line 158
+    .line 157
     :cond_1
     new-instance p0, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$ImportPlan;
 
@@ -2250,12 +2317,12 @@
         }
     .end annotation
 
-    .line 525
+    .line 543
     new-instance v0, Ljava/util/LinkedHashMap;
 
     invoke-direct {v0}, Ljava/util/LinkedHashMap;-><init>()V
 
-    .line 526
+    .line 544
     invoke-interface {p1}, Ljava/util/List;->iterator()Ljava/util/Iterator;
 
     move-result-object p1
@@ -2273,10 +2340,10 @@
 
     check-cast v1, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Change;
 
-    .line 527
+    .line 545
     if-eqz v1, :cond_1
 
-    .line 528
+    .line 546
     new-instance v2, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Change;
 
     iget-object v3, v1, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Change;->code:Ljava/lang/String;
@@ -2293,7 +2360,7 @@
 
     invoke-direct/range {v2 .. v8}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Change;-><init>(Ljava/lang/String;Ljava/lang/String;Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$GoogleAction;IZLcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$1;)V
 
-    .line 530
+    .line 548
     iget-object v1, v2, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Change;->key:Ljava/lang/String;
 
     invoke-interface {v0, v1, v2}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
@@ -2302,10 +2369,10 @@
 
     if-nez v1, :cond_0
 
-    .line 533
+    .line 551
     goto :goto_0
 
-    .line 531
+    .line 549
     :cond_0
     new-instance p0, Ljava/lang/IllegalArgumentException;
 
@@ -2315,7 +2382,7 @@
 
     throw p0
 
-    .line 527
+    .line 545
     :cond_1
     new-instance p0, Ljava/lang/IllegalArgumentException;
 
@@ -2325,21 +2392,21 @@
 
     throw p0
 
-    .line 534
+    .line 552
     :cond_2
     new-instance p1, Ljava/util/ArrayList;
 
     invoke-direct {p1}, Ljava/util/ArrayList;-><init>()V
 
-    .line 535
+    .line 553
     new-instance v1, Ljava/util/ArrayList;
 
     invoke-direct {v1}, Ljava/util/ArrayList;-><init>()V
 
-    .line 536
+    .line 554
     nop
 
-    .line 537
+    .line 555
     invoke-interface {v0}, Ljava/util/Map;->values()Ljava/util/Collection;
 
     move-result-object v2
@@ -2363,7 +2430,7 @@
 
     check-cast v4, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Change;
 
-    .line 538
+    .line 556
     iget-object v5, p0, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Snapshot;->entries:Ljava/util/Map;
 
     iget-object v6, v4, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Change;->key:Ljava/lang/String;
@@ -2374,7 +2441,7 @@
 
     check-cast v5, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$GoogleEntry;
 
-    .line 539
+    .line 557
     iget-object v6, v4, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Change;->action:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$GoogleAction;
 
     sget-object v7, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$GoogleAction;->DELETE:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$GoogleAction;
@@ -2385,15 +2452,15 @@
 
     if-ne v6, v7, :cond_5
 
-    .line 540
+    .line 558
     if-nez v5, :cond_4
 
-    .line 541
+    .line 559
     if-eqz p2, :cond_3
 
     goto :goto_2
 
-    .line 542
+    .line 560
     :cond_3
     invoke-static {v9, v8}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->nativeFailure(ILjava/lang/String;)Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$NativeOperationException;
 
@@ -2401,13 +2468,13 @@
 
     throw p0
 
-    .line 546
+    .line 564
     :cond_4
     invoke-interface {p1, v5}, Ljava/util/List;->add(Ljava/lang/Object;)Z
 
     goto :goto_2
 
-    .line 548
+    .line 566
     :cond_5
     iget-object v6, v4, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Change;->action:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$GoogleAction;
 
@@ -2415,18 +2482,18 @@
 
     if-ne v6, v7, :cond_8
 
-    .line 549
+    .line 567
     if-eqz v5, :cond_7
 
-    .line 550
+    .line 568
     if-eqz p2, :cond_6
 
-    .line 554
+    .line 572
     add-int/lit8 v3, v3, 0x1
 
     goto :goto_2
 
-    .line 551
+    .line 569
     :cond_6
     invoke-static {v9, v8}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->nativeFailure(ILjava/lang/String;)Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$NativeOperationException;
 
@@ -2434,16 +2501,16 @@
 
     throw p0
 
-    .line 556
+    .line 574
     :cond_7
     invoke-interface {v1, v4}, Ljava/util/List;->add(Ljava/lang/Object;)Z
 
-    .line 559
+    .line 577
     :cond_8
     :goto_2
     goto :goto_1
 
-    .line 560
+    .line 578
     :cond_9
     new-instance p0, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PreparedChanges;
 
@@ -2456,6 +2523,79 @@
     return-object p0
 .end method
 
+.method static projectedRecordCount(Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Snapshot;Ljava/util/List;)I
+    .locals 4
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(",
+            "Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Snapshot;",
+            "Ljava/util/List<",
+            "Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Change;",
+            ">;)I"
+        }
+    .end annotation
+
+    .line 457
+    nop
+
+    .line 458
+    invoke-interface {p1}, Ljava/util/List;->iterator()Ljava/util/Iterator;
+
+    move-result-object v0
+
+    const/4 v1, 0x0
+
+    :goto_0
+    invoke-interface {v0}, Ljava/util/Iterator;->hasNext()Z
+
+    move-result v2
+
+    if-eqz v2, :cond_1
+
+    invoke-interface {v0}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+
+    move-result-object v2
+
+    check-cast v2, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Change;
+
+    .line 459
+    iget-object v3, p0, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Snapshot;->tombstoneKeys:Ljava/util/Set;
+
+    iget-object v2, v2, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Change;->key:Ljava/lang/String;
+
+    invoke-interface {v3, v2}, Ljava/util/Set;->contains(Ljava/lang/Object;)Z
+
+    move-result v2
+
+    if-eqz v2, :cond_0
+
+    add-int/lit8 v1, v1, 0x1
+
+    .line 460
+    :cond_0
+    goto :goto_0
+
+    .line 461
+    :cond_1
+    invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Snapshot;->access$100(Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Snapshot;)Ljava/util/List;
+
+    move-result-object p0
+
+    invoke-interface {p0}, Ljava/util/List;->size()I
+
+    move-result p0
+
+    invoke-interface {p1}, Ljava/util/List;->size()I
+
+    move-result p1
+
+    add-int/2addr p0, p1
+
+    sub-int/2addr p0, v1
+
+    return p0
+.end method
+
 .method public static read(Landroid/content/Context;Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory;)Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Snapshot;
     .locals 1
     .annotation system Ldalvik/annotation/Throws;
@@ -2464,7 +2604,7 @@
         }
     .end annotation
 
-    .line 49
+    .line 48
     const/4 v0, 0x0
 
     invoke-static {p0, p1, v0}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->readSnapshot(Landroid/content/Context;Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory;Z)Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Snapshot;
@@ -2482,7 +2622,7 @@
         }
     .end annotation
 
-    .line 463
+    .line 479
     const/4 v0, 0x0
 
     invoke-static {p0, p1, v0}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->readComplete(Landroid/content/Context;Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory;Z)Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Snapshot;
@@ -2500,12 +2640,12 @@
         }
     .end annotation
 
-    .line 469
+    .line 485
     sget-object v0, Lcom/google/android/apps/inputmethod/libs/hmm/SaveDictionaryTask;->sSaveLock:Ljava/lang/Object;
 
     monitor-enter v0
 
-    .line 470
+    .line 486
     :try_start_0
     invoke-static {p0, p1}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->open(Landroid/content/Context;Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory;)Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;
 
@@ -2513,7 +2653,7 @@
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_1
 
-    .line 472
+    .line 488
     :try_start_1
     invoke-virtual {p0}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->duplicateDictionary()Z
 
@@ -2521,7 +2661,7 @@
 
     if-eqz p1, :cond_0
 
-    .line 476
+    .line 492
     const/4 p1, 0x1
 
     const/4 v1, 0x0
@@ -2532,7 +2672,7 @@
     :try_end_1
     .catchall {:try_start_1 .. :try_end_1} :catchall_0
 
-    .line 478
+    .line 494
     :try_start_2
     invoke-virtual {p0}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->close()V
 
@@ -2540,10 +2680,10 @@
     :try_end_2
     .catchall {:try_start_2 .. :try_end_2} :catchall_1
 
-    .line 476
+    .line 492
     return-object p1
 
-    .line 473
+    .line 489
     :cond_0
     :try_start_3
     const-string p1, "Google user dictionary could not be duplicated"
@@ -2558,17 +2698,17 @@
     :try_end_3
     .catchall {:try_start_3 .. :try_end_3} :catchall_0
 
-    .line 478
+    .line 494
     :catchall_0
     move-exception p1
 
     :try_start_4
     invoke-virtual {p0}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->close()V
 
-    .line 479
+    .line 495
     throw p1
 
-    .line 480
+    .line 496
     :catchall_1
     move-exception p0
 
@@ -2587,7 +2727,7 @@
         }
     .end annotation
 
-    .line 187
+    .line 186
     const/4 v0, 0x1
 
     invoke-static {p0, p1, v0}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->readSnapshot(Landroid/content/Context;Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory;Z)Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Snapshot;
@@ -2605,15 +2745,15 @@
         }
     .end annotation
 
-    .line 192
+    .line 191
     invoke-static {p0, p1}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->requireArguments(Landroid/content/Context;Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory;)V
 
-    .line 193
+    .line 192
     sget-object v0, Lcom/google/android/apps/inputmethod/libs/hmm/SaveDictionaryTask;->sSaveLock:Ljava/lang/Object;
 
     monitor-enter v0
 
-    .line 194
+    .line 193
     :try_start_0
     invoke-static {p0, p1}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->open(Landroid/content/Context;Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory;)Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;
 
@@ -2621,7 +2761,7 @@
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_1
 
-    .line 196
+    .line 195
     :try_start_1
     invoke-virtual {p0}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->duplicateDictionary()Z
 
@@ -2629,7 +2769,7 @@
 
     if-eqz p1, :cond_0
 
-    .line 200
+    .line 199
     const/4 p1, 0x0
 
     invoke-static {p0, p1, p2}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->snapshot(Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;ZZ)Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Snapshot;
@@ -2638,7 +2778,7 @@
     :try_end_1
     .catchall {:try_start_1 .. :try_end_1} :catchall_0
 
-    .line 202
+    .line 201
     :try_start_2
     invoke-virtual {p0}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->close()V
 
@@ -2646,10 +2786,10 @@
     :try_end_2
     .catchall {:try_start_2 .. :try_end_2} :catchall_1
 
-    .line 200
+    .line 199
     return-object p1
 
-    .line 197
+    .line 196
     :cond_0
     :try_start_3
     const-string p1, "Google user dictionary could not be duplicated"
@@ -2664,17 +2804,17 @@
     :try_end_3
     .catchall {:try_start_3 .. :try_end_3} :catchall_0
 
-    .line 202
+    .line 201
     :catchall_0
     move-exception p1
 
     :try_start_4
     invoke-virtual {p0}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->close()V
 
-    .line 203
+    .line 202
     throw p1
 
-    .line 204
+    .line 203
     :catchall_1
     move-exception p0
 
@@ -2683,144 +2823,6 @@
     .catchall {:try_start_4 .. :try_end_4} :catchall_1
 
     throw p0
-.end method
-
-.method private static rebuildWithoutDeletedEntries(Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Snapshot;Ljava/util/List;)V
-    .locals 3
-    .annotation system Ldalvik/annotation/Signature;
-        value = {
-            "(",
-            "Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;",
-            "Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Snapshot;",
-            "Ljava/util/List<",
-            "Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$GoogleEntry;",
-            ">;)V"
-        }
-    .end annotation
-
-    .annotation system Ldalvik/annotation/Throws;
-        value = {
-            Ljava/io/IOException;
-        }
-    .end annotation
-
-    .line 439
-    new-instance v0, Ljava/util/IdentityHashMap;
-
-    invoke-direct {v0}, Ljava/util/IdentityHashMap;-><init>()V
-
-    .line 440
-    invoke-static {v0}, Ljava/util/Collections;->newSetFromMap(Ljava/util/Map;)Ljava/util/Set;
-
-    move-result-object v0
-
-    .line 442
-    invoke-interface {p2}, Ljava/util/List;->iterator()Ljava/util/Iterator;
-
-    move-result-object p2
-
-    :goto_0
-    invoke-interface {p2}, Ljava/util/Iterator;->hasNext()Z
-
-    move-result v1
-
-    if-eqz v1, :cond_0
-
-    invoke-interface {p2}, Ljava/util/Iterator;->next()Ljava/lang/Object;
-
-    move-result-object v1
-
-    check-cast v1, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$GoogleEntry;
-
-    invoke-static {v1}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$GoogleEntry;->access$100(Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$GoogleEntry;)Lcom/google/android/apps/inputmethod/libs/hmm/MutableDictionaryAccessorInterface$Entry;
-
-    move-result-object v1
-
-    invoke-interface {v0, v1}, Ljava/util/Set;->add(Ljava/lang/Object;)Z
-
-    goto :goto_0
-
-    .line 443
-    :cond_0
-    invoke-virtual {p0}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->clearAllEntries()Z
-
-    move-result p2
-
-    const/16 v1, 0x8
-
-    if-eqz p2, :cond_4
-
-    .line 447
-    invoke-static {p1}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Snapshot;->access$000(Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Snapshot;)Ljava/util/List;
-
-    move-result-object p1
-
-    invoke-interface {p1}, Ljava/util/List;->iterator()Ljava/util/Iterator;
-
-    move-result-object p1
-
-    :goto_1
-    invoke-interface {p1}, Ljava/util/Iterator;->hasNext()Z
-
-    move-result p2
-
-    if-eqz p2, :cond_3
-
-    invoke-interface {p1}, Ljava/util/Iterator;->next()Ljava/lang/Object;
-
-    move-result-object p2
-
-    check-cast p2, Lcom/google/android/apps/inputmethod/libs/hmm/MutableDictionaryAccessorInterface$Entry;
-
-    .line 448
-    invoke-interface {v0, p2}, Ljava/util/Set;->contains(Ljava/lang/Object;)Z
-
-    move-result v2
-
-    if-nez v2, :cond_2
-
-    invoke-virtual {p0, p2}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->insertOrUpdate(Lcom/google/android/apps/inputmethod/libs/hmm/MutableDictionaryAccessorInterface$Entry;)Z
-
-    move-result p2
-
-    if-eqz p2, :cond_1
-
-    goto :goto_2
-
-    .line 449
-    :cond_1
-    const-string p0, "Google user dictionary rebuild failed"
-
-    invoke-static {v1, p0}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->nativeFailure(ILjava/lang/String;)Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$NativeOperationException;
-
-    move-result-object p0
-
-    throw p0
-
-    .line 452
-    :cond_2
-    :goto_2
-    goto :goto_1
-
-    .line 453
-    :cond_3
-    return-void
-
-    .line 444
-    :cond_4
-    const-string p0, "Google user dictionary rebuild could not start"
-
-    invoke-static {v1, p0}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->nativeFailure(ILjava/lang/String;)Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$NativeOperationException;
-
-    move-result-object p0
-
-    goto :goto_4
-
-    :goto_3
-    throw p0
-
-    :goto_4
-    goto :goto_3
 .end method
 
 .method public static recover(Landroid/content/Context;Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory;Ljava/util/List;)Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Result;
@@ -2843,15 +2845,15 @@
         }
     .end annotation
 
-    .line 221
+    .line 220
     nop
 
-    .line 222
+    .line 221
     invoke-static {}, Ljava/util/Collections;->emptySet()Ljava/util/Set;
 
     move-result-object v0
 
-    .line 221
+    .line 220
     const/4 v1, 0x1
 
     invoke-static {p0, p1, p2, v1, v0}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->applyInternal(Landroid/content/Context;Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory;Ljava/util/List;ZLjava/util/Set;)Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Result;
@@ -2883,10 +2885,10 @@
         }
     .end annotation
 
-    .line 250
+    .line 249
     if-eqz p3, :cond_0
 
-    .line 251
+    .line 250
     new-instance v0, Ljava/util/HashSet;
 
     iget-object p3, p3, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$RejectedEntriesException;->rejectedKeys:Ljava/util/List;
@@ -2901,7 +2903,7 @@
 
     return-object p0
 
-    .line 250
+    .line 249
     :cond_0
     new-instance p0, Ljava/lang/IllegalArgumentException;
 
@@ -2915,15 +2917,15 @@
 .method private static requireArguments(Landroid/content/Context;Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory;)V
     .locals 0
 
-    .line 753
+    .line 763
     if-eqz p0, :cond_0
 
     if-eqz p1, :cond_0
 
-    .line 756
+    .line 766
     return-void
 
-    .line 754
+    .line 764
     :cond_0
     new-instance p0, Ljava/lang/IllegalArgumentException;
 
@@ -2942,7 +2944,7 @@
         }
     .end annotation
 
-    .line 485
+    .line 501
     const/4 v0, 0x0
 
     invoke-static {p0, p1, p2, v0}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->snapshot(Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;ZZZ)Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Snapshot;
@@ -2953,83 +2955,91 @@
 .end method
 
 .method private static snapshot(Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;ZZZ)Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Snapshot;
-    .locals 5
+    .locals 6
     .annotation system Ldalvik/annotation/Throws;
         value = {
             Ljava/io/IOException;
         }
     .end annotation
 
-    .line 496
+    .line 512
     invoke-virtual {p0}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->getAllEntries()[Lcom/google/android/apps/inputmethod/libs/hmm/MutableDictionaryAccessorInterface$Entry;
 
     move-result-object p0
 
-    .line 497
+    .line 513
     if-eqz p0, :cond_6
 
-    .line 501
-    new-instance v0, Ljava/util/LinkedHashMap;
+    .line 517
+    new-instance v2, Ljava/util/LinkedHashMap;
 
-    invoke-direct {v0}, Ljava/util/LinkedHashMap;-><init>()V
+    invoke-direct {v2}, Ljava/util/LinkedHashMap;-><init>()V
 
-    .line 502
+    .line 518
+    new-instance v4, Ljava/util/HashSet;
+
+    invoke-direct {v4}, Ljava/util/HashSet;-><init>()V
+
+    .line 519
     array-length v1, p0
 
-    .line 503
-    const/4 v2, 0x0
+    .line 520
+    const/4 v0, 0x0
 
     :goto_0
     array-length v3, p0
 
-    if-ge v2, v3, :cond_4
+    if-ge v0, v3, :cond_4
 
-    .line 504
-    aget-object v3, p0, v2
+    .line 521
+    aget-object v3, p0, v0
 
-    .line 505
-    invoke-static {v3, p1, p3}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->canonicalEntry(Lcom/google/android/apps/inputmethod/libs/hmm/MutableDictionaryAccessorInterface$Entry;ZZ)Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$GoogleEntry;
+    .line 522
+    nop
+
+    .line 523
+    invoke-static {v3, p1, p3, v4}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->canonicalEntry(Lcom/google/android/apps/inputmethod/libs/hmm/MutableDictionaryAccessorInterface$Entry;ZZLjava/util/Set;)Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$GoogleEntry;
 
     move-result-object v3
 
-    .line 506
+    .line 524
     if-nez p1, :cond_0
 
-    const/4 v4, 0x0
+    const/4 v5, 0x0
 
-    aput-object v4, p0, v2
+    aput-object v5, p0, v0
 
-    .line 507
+    .line 525
     :cond_0
     if-nez v3, :cond_1
 
     goto :goto_1
 
-    .line 508
+    .line 526
     :cond_1
-    iget-object v4, v3, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$GoogleEntry;->key:Ljava/lang/String;
+    iget-object v5, v3, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$GoogleEntry;->key:Ljava/lang/String;
 
     if-eqz p2, :cond_2
 
     sget-object v3, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->PRESENT:Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$GoogleEntry;
 
     :cond_2
-    invoke-interface {v0, v4, v3}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+    invoke-interface {v2, v5, v3}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 
     move-result-object v3
 
     check-cast v3, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$GoogleEntry;
 
-    .line 509
+    .line 527
     if-nez v3, :cond_3
 
-    .line 503
+    .line 520
     :goto_1
-    add-int/lit8 v2, v2, 0x1
+    add-int/lit8 v0, v0, 0x1
 
     goto :goto_0
 
-    .line 510
+    .line 528
     :cond_3
     const/16 p0, 0xa
 
@@ -3041,37 +3051,41 @@
 
     throw p0
 
-    .line 516
+    .line 534
     :cond_4
     nop
 
-    .line 517
+    .line 535
     if-eqz p1, :cond_5
 
-    .line 518
+    .line 536
     invoke-static {p0}, Ljava/util/Arrays;->asList([Ljava/lang/Object;)Ljava/util/List;
 
     move-result-object p0
 
+    move-object v3, p0
+
     goto :goto_2
 
-    .line 519
+    .line 537
     :cond_5
     invoke-static {}, Ljava/util/Collections;->emptyList()Ljava/util/List;
 
     move-result-object p0
 
-    .line 520
+    move-object v3, p0
+
+    .line 538
     :goto_2
-    new-instance p1, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Snapshot;
+    new-instance v0, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Snapshot;
 
-    const/4 p2, 0x1
+    const/4 v5, 0x1
 
-    invoke-direct {p1, v1, v0, p0, p2}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Snapshot;-><init>(ILjava/util/Map;Ljava/util/List;Z)V
+    invoke-direct/range {v0 .. v5}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Snapshot;-><init>(ILjava/util/Map;Ljava/util/List;Ljava/util/Set;Z)V
 
-    return-object p1
+    return-object v0
 
-    .line 498
+    .line 514
     :cond_6
     const/16 p0, 0x9
 
@@ -3098,7 +3112,7 @@
         }
     .end annotation
 
-    .line 390
+    .line 417
     new-instance v0, Ljava/util/HashSet;
 
     iget-object v1, p0, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Snapshot;->entries:Ljava/util/Map;
@@ -3109,7 +3123,7 @@
 
     invoke-direct {v0, v1}, Ljava/util/HashSet;-><init>(Ljava/util/Collection;)V
 
-    .line 391
+    .line 418
     iget-object v1, p2, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PreparedChanges;->deletes:Ljava/util/List;
 
     invoke-interface {v1}, Ljava/util/List;->iterator()Ljava/util/Iterator;
@@ -3135,7 +3149,7 @@
 
     goto :goto_0
 
-    .line 392
+    .line 419
     :cond_0
     iget-object v1, p2, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PreparedChanges;->adds:Ljava/util/List;
 
@@ -3162,42 +3176,23 @@
 
     goto :goto_1
 
-    .line 393
+    .line 420
     :cond_1
     nop
 
-    .line 394
-    invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Snapshot;->access$000(Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Snapshot;)Ljava/util/List;
+    .line 421
+    iget-object v1, p2, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PreparedChanges;->adds:Ljava/util/List;
 
-    move-result-object v1
-
-    invoke-interface {v1}, Ljava/util/List;->size()I
+    invoke-static {p0, v1}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->projectedRecordCount(Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Snapshot;Ljava/util/List;)I
 
     move-result v1
 
-    iget-object v2, p2, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PreparedChanges;->deletes:Ljava/util/List;
-
-    .line 395
-    invoke-interface {v2}, Ljava/util/List;->size()I
-
-    move-result v2
-
-    sub-int/2addr v1, v2
-
-    iget-object v2, p2, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PreparedChanges;->adds:Ljava/util/List;
-
-    invoke-interface {v2}, Ljava/util/List;->size()I
-
-    move-result v2
-
-    add-int/2addr v1, v2
-
-    .line 396
+    .line 422
     new-instance v2, Ljava/util/HashSet;
 
     invoke-direct {v2, v0}, Ljava/util/HashSet;-><init>(Ljava/util/Collection;)V
 
-    .line 397
+    .line 423
     iget-object v3, p1, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Snapshot;->entries:Ljava/util/Map;
 
     invoke-interface {v3}, Ljava/util/Map;->keySet()Ljava/util/Set;
@@ -3206,7 +3201,7 @@
 
     invoke-interface {v2, v3}, Ljava/util/Set;->removeAll(Ljava/util/Collection;)Z
 
-    .line 398
+    .line 424
     new-instance v3, Ljava/util/HashSet;
 
     iget-object v4, p1, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Snapshot;->entries:Ljava/util/Map;
@@ -3217,10 +3212,10 @@
 
     invoke-direct {v3, v4}, Ljava/util/HashSet;-><init>(Ljava/util/Collection;)V
 
-    .line 399
+    .line 425
     invoke-interface {v3, v0}, Ljava/util/Set;->removeAll(Ljava/util/Collection;)Z
 
-    .line 400
+    .line 426
     invoke-interface {v2}, Ljava/util/Set;->isEmpty()Z
 
     move-result v4
@@ -3233,8 +3228,8 @@
 
     if-eqz v4, :cond_9
 
-    .line 401
-    invoke-static {p1}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Snapshot;->access$000(Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Snapshot;)Ljava/util/List;
+    .line 427
+    invoke-static {p1}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Snapshot;->access$100(Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Snapshot;)Ljava/util/List;
 
     move-result-object v4
 
@@ -3244,7 +3239,7 @@
 
     if-ne v4, v1, :cond_9
 
-    .line 408
+    .line 434
     iget-object p0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Snapshot;->entries:Ljava/util/Map;
 
     invoke-interface {p0}, Ljava/util/Map;->values()Ljava/util/Collection;
@@ -3270,7 +3265,7 @@
 
     check-cast v2, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$GoogleEntry;
 
-    .line 409
+    .line 435
     iget-object v3, v2, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$GoogleEntry;->key:Ljava/lang/String;
 
     invoke-interface {v0, v3}, Ljava/util/Set;->contains(Ljava/lang/Object;)Z
@@ -3281,7 +3276,7 @@
 
     goto :goto_2
 
-    .line 410
+    .line 436
     :cond_2
     iget-object v3, p1, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Snapshot;->entries:Ljava/util/Map;
 
@@ -3293,7 +3288,7 @@
 
     check-cast v3, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$GoogleEntry;
 
-    .line 411
+    .line 437
     if-eqz v3, :cond_4
 
     iget v4, v3, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$GoogleEntry;->count:I
@@ -3302,15 +3297,15 @@
 
     if-eq v4, v5, :cond_4
 
-    .line 412
+    .line 438
     if-eqz p3, :cond_3
 
-    .line 415
+    .line 441
     add-int/lit8 v1, v1, 0x1
 
     goto :goto_3
 
-    .line 413
+    .line 439
     :cond_3
     new-instance p0, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$WeightVerificationException;
 
@@ -3324,12 +3319,12 @@
 
     throw p0
 
-    .line 417
+    .line 443
     :cond_4
     :goto_3
     goto :goto_2
 
-    .line 418
+    .line 444
     :cond_5
     iget-object p0, p2, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PreparedChanges;->adds:Ljava/util/List;
 
@@ -3350,7 +3345,7 @@
 
     check-cast p2, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Change;
 
-    .line 419
+    .line 445
     iget-object v0, p1, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Snapshot;->entries:Ljava/util/Map;
 
     iget-object v2, p2, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Change;->key:Ljava/lang/String;
@@ -3361,7 +3356,7 @@
 
     check-cast v0, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$GoogleEntry;
 
-    .line 420
+    .line 446
     if-eqz v0, :cond_7
 
     iget v2, v0, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$GoogleEntry;->count:I
@@ -3370,15 +3365,15 @@
 
     if-eq v2, v3, :cond_7
 
-    .line 421
+    .line 447
     if-eqz p3, :cond_6
 
-    .line 424
+    .line 450
     add-int/lit8 v1, v1, 0x1
 
     goto :goto_5
 
-    .line 422
+    .line 448
     :cond_6
     new-instance p0, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$WeightVerificationException;
 
@@ -3392,21 +3387,21 @@
 
     throw p0
 
-    .line 426
+    .line 452
     :cond_7
     :goto_5
     goto :goto_4
 
-    .line 427
+    .line 453
     :cond_8
     return v1
 
-    .line 402
+    .line 428
     :cond_9
     new-instance p0, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PersistenceVerificationException;
 
-    .line 403
-    invoke-static {p1}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Snapshot;->access$000(Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Snapshot;)Ljava/util/List;
+    .line 429
+    invoke-static {p1}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Snapshot;->access$100(Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Snapshot;)Ljava/util/List;
 
     move-result-object p1
 
@@ -3425,13 +3420,13 @@
     goto :goto_6
 .end method
 
-.method private static verifyRejectedInEmptyCopy(Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Snapshot;Ljava/util/List;Ljava/util/Set;)V
-    .locals 7
+.method private static verifyRejectedInEmptyCopy(Landroid/content/Context;Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory;Ljava/util/List;Ljava/util/Set;)V
+    .locals 6
     .annotation system Ldalvik/annotation/Signature;
         value = {
             "(",
-            "Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;",
-            "Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Snapshot;",
+            "Landroid/content/Context;",
+            "Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory;",
             "Ljava/util/List<",
             "Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Change;",
             ">;",
@@ -3447,21 +3442,34 @@
         }
     .end annotation
 
-    .line 355
-    new-instance v0, Ljava/util/HashSet;
+    .line 370
+    invoke-static {p0, p1}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->open(Landroid/content/Context;Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory;)Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;
 
-    invoke-direct {v0}, Ljava/util/HashSet;-><init>()V
+    move-result-object p0
 
-    .line 356
-    const-string v1, "ce shi"
+    .line 372
+    :try_start_0
+    invoke-virtual {p0}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->duplicateDictionary()Z
 
-    const-string v2, "\u6d4b\u8bd5"
+    move-result p1
 
-    invoke-static {v1, v2}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->newEntry(Ljava/lang/String;Ljava/lang/String;)Lcom/google/android/apps/inputmethod/libs/hmm/MutableDictionaryAccessorInterface$Entry;
+    if-eqz p1, :cond_7
 
-    move-result-object v1
+    .line 376
+    new-instance p1, Ljava/util/HashSet;
 
-    .line 357
+    invoke-direct {p1}, Ljava/util/HashSet;-><init>()V
+
+    .line 377
+    const-string v0, "ce shi"
+
+    const-string v1, "\u6d4b\u8bd5"
+
+    invoke-static {v0, v1}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->newEntry(Ljava/lang/String;Ljava/lang/String;)Lcom/google/android/apps/inputmethod/libs/hmm/MutableDictionaryAccessorInterface$Entry;
+
+    move-result-object v0
+
+    .line 378
     invoke-interface {p2}, Ljava/util/List;->iterator()Ljava/util/Iterator;
 
     move-result-object p2
@@ -3469,228 +3477,253 @@
     :goto_0
     invoke-interface {p2}, Ljava/util/Iterator;->hasNext()Z
 
-    move-result v2
+    move-result v1
 
-    if-eqz v2, :cond_5
+    if-eqz v1, :cond_5
 
     invoke-interface {p2}, Ljava/util/Iterator;->next()Ljava/lang/Object;
 
-    move-result-object v2
+    move-result-object v1
 
-    check-cast v2, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Change;
+    check-cast v1, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Change;
 
-    .line 358
-    iget-object v3, v2, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Change;->key:Ljava/lang/String;
+    .line 379
+    iget-object v2, v1, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Change;->key:Ljava/lang/String;
 
-    invoke-interface {p3, v3}, Ljava/util/Set;->contains(Ljava/lang/Object;)Z
+    invoke-interface {p3, v2}, Ljava/util/Set;->contains(Ljava/lang/Object;)Z
 
-    move-result v3
+    move-result v2
 
-    if-nez v3, :cond_0
+    if-nez v2, :cond_0
 
     goto :goto_0
 
-    .line 359
+    .line 380
     :cond_0
     invoke-virtual {p0}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->clearAllEntries()Z
 
-    move-result v3
+    move-result v2
 
-    if-eqz v3, :cond_4
+    if-eqz v2, :cond_4
 
-    .line 362
-    iget-object v3, v2, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Change;->code:Ljava/lang/String;
+    .line 384
+    iget-object v2, v1, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Change;->code:Ljava/lang/String;
 
-    iget-object v4, v2, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Change;->phrase:Ljava/lang/String;
+    iget-object v3, v1, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Change;->phrase:Ljava/lang/String;
 
-    iget v5, v2, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Change;->count:I
+    iget v4, v1, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Change;->count:I
 
-    iget-boolean v6, v2, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Change;->restoreMode:Z
+    iget-boolean v5, v1, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Change;->restoreMode:Z
 
-    .line 363
-    invoke-static {v3, v4, v5, v6}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->newEntry(Ljava/lang/String;Ljava/lang/String;IZ)Lcom/google/android/apps/inputmethod/libs/hmm/MutableDictionaryAccessorInterface$Entry;
+    .line 385
+    invoke-static {v2, v3, v4, v5}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->newEntry(Ljava/lang/String;Ljava/lang/String;IZ)Lcom/google/android/apps/inputmethod/libs/hmm/MutableDictionaryAccessorInterface$Entry;
 
-    move-result-object v3
+    move-result-object v2
 
-    .line 362
-    invoke-virtual {p0, v3}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->insertOrUpdate(Lcom/google/android/apps/inputmethod/libs/hmm/MutableDictionaryAccessorInterface$Entry;)Z
+    .line 384
+    invoke-virtual {p0, v2}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->insertOrUpdate(Lcom/google/android/apps/inputmethod/libs/hmm/MutableDictionaryAccessorInterface$Entry;)Z
 
-    move-result v3
+    move-result v2
 
-    .line 364
-    invoke-virtual {p0}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->getAllEntries()[Lcom/google/android/apps/inputmethod/libs/hmm/MutableDictionaryAccessorInterface$Entry;
-
-    move-result-object v4
-
-    .line 365
-    const/4 v5, 0x6
-
-    if-nez v3, :cond_3
-
-    if-eqz v4, :cond_3
-
-    array-length v3, v4
-
-    if-nez v3, :cond_3
-
-    .line 369
-    invoke-virtual {p0, v1}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->insertOrUpdate(Lcom/google/android/apps/inputmethod/libs/hmm/MutableDictionaryAccessorInterface$Entry;)Z
-
-    move-result v3
-
-    if-eqz v3, :cond_2
-
-    .line 372
+    .line 387
     invoke-virtual {p0}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->getAllEntries()[Lcom/google/android/apps/inputmethod/libs/hmm/MutableDictionaryAccessorInterface$Entry;
 
     move-result-object v3
 
-    .line 373
-    if-eqz v3, :cond_1
+    .line 388
+    const/4 v4, 0x6
 
-    array-length v4, v3
+    if-nez v2, :cond_3
 
-    const/4 v5, 0x1
+    if-eqz v3, :cond_3
 
-    if-ne v4, v5, :cond_1
+    array-length v2, v3
 
-    const/4 v4, 0x0
+    if-nez v2, :cond_3
 
-    aget-object v5, v3, v4
+    .line 392
+    invoke-virtual {p0, v0}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->insertOrUpdate(Lcom/google/android/apps/inputmethod/libs/hmm/MutableDictionaryAccessorInterface$Entry;)Z
 
-    if-eqz v5, :cond_1
+    move-result v2
 
-    iget-object v5, v1, Lcom/google/android/apps/inputmethod/libs/hmm/MutableDictionaryAccessorInterface$Entry;->value:Ljava/lang/String;
+    if-eqz v2, :cond_2
 
-    aget-object v6, v3, v4
+    .line 395
+    invoke-virtual {p0}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->getAllEntries()[Lcom/google/android/apps/inputmethod/libs/hmm/MutableDictionaryAccessorInterface$Entry;
 
-    iget-object v6, v6, Lcom/google/android/apps/inputmethod/libs/hmm/MutableDictionaryAccessorInterface$Entry;->value:Ljava/lang/String;
+    move-result-object v2
 
-    .line 374
-    invoke-virtual {v5, v6}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    .line 396
+    if-eqz v2, :cond_1
 
-    move-result v5
+    array-length v3, v2
 
-    if-eqz v5, :cond_1
-
-    iget-object v5, v1, Lcom/google/android/apps/inputmethod/libs/hmm/MutableDictionaryAccessorInterface$Entry;->tokens:[Ljava/lang/String;
-
-    aget-object v6, v3, v4
-
-    iget-object v6, v6, Lcom/google/android/apps/inputmethod/libs/hmm/MutableDictionaryAccessorInterface$Entry;->tokens:[Ljava/lang/String;
-
-    .line 375
-    invoke-static {v5, v6}, Ljava/util/Arrays;->equals([Ljava/lang/Object;[Ljava/lang/Object;)Z
-
-    move-result v5
-
-    if-eqz v5, :cond_1
-
-    iget-object v5, v1, Lcom/google/android/apps/inputmethod/libs/hmm/MutableDictionaryAccessorInterface$Entry;->languageIds:[I
-
-    aget-object v6, v3, v4
-
-    iget-object v6, v6, Lcom/google/android/apps/inputmethod/libs/hmm/MutableDictionaryAccessorInterface$Entry;->languageIds:[I
-
-    .line 376
-    invoke-static {v5, v6}, Ljava/util/Arrays;->equals([I[I)Z
-
-    move-result v5
-
-    if-eqz v5, :cond_1
-
-    aget-object v3, v3, v4
-
-    iget v3, v3, Lcom/google/android/apps/inputmethod/libs/hmm/MutableDictionaryAccessorInterface$Entry;->count:I
-
-    iget v4, v1, Lcom/google/android/apps/inputmethod/libs/hmm/MutableDictionaryAccessorInterface$Entry;->count:I
+    const/4 v4, 0x1
 
     if-ne v3, v4, :cond_1
 
-    .line 380
-    iget-object v2, v2, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Change;->key:Ljava/lang/String;
+    const/4 v3, 0x0
 
-    invoke-interface {v0, v2}, Ljava/util/Set;->add(Ljava/lang/Object;)Z
+    aget-object v4, v2, v3
 
-    .line 381
+    if-eqz v4, :cond_1
+
+    iget-object v4, v0, Lcom/google/android/apps/inputmethod/libs/hmm/MutableDictionaryAccessorInterface$Entry;->value:Ljava/lang/String;
+
+    aget-object v5, v2, v3
+
+    iget-object v5, v5, Lcom/google/android/apps/inputmethod/libs/hmm/MutableDictionaryAccessorInterface$Entry;->value:Ljava/lang/String;
+
+    .line 397
+    invoke-virtual {v4, v5}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v4
+
+    if-eqz v4, :cond_1
+
+    iget-object v4, v0, Lcom/google/android/apps/inputmethod/libs/hmm/MutableDictionaryAccessorInterface$Entry;->tokens:[Ljava/lang/String;
+
+    aget-object v5, v2, v3
+
+    iget-object v5, v5, Lcom/google/android/apps/inputmethod/libs/hmm/MutableDictionaryAccessorInterface$Entry;->tokens:[Ljava/lang/String;
+
+    .line 398
+    invoke-static {v4, v5}, Ljava/util/Arrays;->equals([Ljava/lang/Object;[Ljava/lang/Object;)Z
+
+    move-result v4
+
+    if-eqz v4, :cond_1
+
+    iget-object v4, v0, Lcom/google/android/apps/inputmethod/libs/hmm/MutableDictionaryAccessorInterface$Entry;->languageIds:[I
+
+    aget-object v5, v2, v3
+
+    iget-object v5, v5, Lcom/google/android/apps/inputmethod/libs/hmm/MutableDictionaryAccessorInterface$Entry;->languageIds:[I
+
+    .line 399
+    invoke-static {v4, v5}, Ljava/util/Arrays;->equals([I[I)Z
+
+    move-result v4
+
+    if-eqz v4, :cond_1
+
+    aget-object v2, v2, v3
+
+    iget v2, v2, Lcom/google/android/apps/inputmethod/libs/hmm/MutableDictionaryAccessorInterface$Entry;->count:I
+
+    iget v3, v0, Lcom/google/android/apps/inputmethod/libs/hmm/MutableDictionaryAccessorInterface$Entry;->count:I
+
+    if-ne v2, v3, :cond_1
+
+    .line 404
+    iget-object v1, v1, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Change;->key:Ljava/lang/String;
+
+    invoke-interface {p1, v1}, Ljava/util/Set;->add(Ljava/lang/Object;)Z
+
+    .line 405
     goto :goto_0
 
-    .line 378
+    .line 401
     :cond_1
-    const/16 p0, 0x9
-
     const-string p1, "native compatibility control did not round trip"
 
-    invoke-static {p0, p1}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->nativeFailure(ILjava/lang/String;)Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$NativeOperationException;
+    const/16 p2, 0x9
 
-    move-result-object p0
+    invoke-static {p2, p1}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->nativeFailure(ILjava/lang/String;)Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$NativeOperationException;
 
-    throw p0
+    move-result-object p1
 
-    .line 370
+    throw p1
+
+    .line 393
     :cond_2
-    const-string p0, "native compatibility control failed"
+    const-string p1, "native compatibility control failed"
 
-    invoke-static {v5, p0}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->nativeFailure(ILjava/lang/String;)Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$NativeOperationException;
+    invoke-static {v4, p1}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->nativeFailure(ILjava/lang/String;)Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$NativeOperationException;
 
-    move-result-object p0
+    move-result-object p1
 
-    throw p0
+    throw p1
 
-    .line 366
+    .line 389
     :cond_3
-    const-string p0, "rejection is not reproducible in an empty dictionary"
+    const-string p1, "rejection is not reproducible in an empty dictionary"
 
-    invoke-static {v5, p0}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->nativeFailure(ILjava/lang/String;)Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$NativeOperationException;
+    invoke-static {v4, p1}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->nativeFailure(ILjava/lang/String;)Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$NativeOperationException;
 
-    move-result-object p0
+    move-result-object p1
 
-    throw p0
+    throw p1
 
-    .line 360
+    .line 381
     :cond_4
-    const/16 p0, 0x8
-
     const-string p1, "compatibility copy could not be emptied"
 
-    invoke-static {p0, p1}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->nativeFailure(ILjava/lang/String;)Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$NativeOperationException;
+    const/16 p2, 0x8
 
-    move-result-object p0
+    invoke-static {p2, p1}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->nativeFailure(ILjava/lang/String;)Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$NativeOperationException;
 
-    throw p0
+    move-result-object p1
 
-    .line 382
+    throw p1
+
+    .line 406
     :cond_5
-    invoke-interface {v0, p3}, Ljava/util/Set;->equals(Ljava/lang/Object;)Z
+    invoke-interface {p1, p3}, Ljava/util/Set;->equals(Ljava/lang/Object;)Z
 
-    move-result p2
+    move-result p1
+    :try_end_0
+    .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
-    if-eqz p2, :cond_6
+    if-eqz p1, :cond_6
 
-    .line 385
-    invoke-static {}, Ljava/util/Collections;->emptyList()Ljava/util/List;
+    .line 411
+    invoke-virtual {p0}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->close()V
 
-    move-result-object p2
+    .line 412
+    nop
 
-    invoke-static {p0, p1, p2}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->rebuildWithoutDeletedEntries(Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Snapshot;Ljava/util/List;)V
-
-    .line 386
+    .line 413
     return-void
 
-    .line 383
+    .line 407
     :cond_6
-    const/16 p0, 0xb
-
+    :try_start_1
     const-string p1, "rejected entries changed before verification"
 
-    invoke-static {p0, p1}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->nativeFailure(ILjava/lang/String;)Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$NativeOperationException;
+    const/16 p2, 0xb
 
-    move-result-object p0
+    invoke-static {p2, p1}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->nativeFailure(ILjava/lang/String;)Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$NativeOperationException;
 
+    move-result-object p1
+
+    throw p1
+
+    .line 373
+    :cond_7
+    const-string p1, "Google user dictionary could not be duplicated"
+
+    const/4 p2, 0x5
+
+    invoke-static {p2, p1}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->nativeFailure(ILjava/lang/String;)Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$NativeOperationException;
+
+    move-result-object p1
+
+    throw p1
+    :try_end_1
+    .catchall {:try_start_1 .. :try_end_1} :catchall_0
+
+    .line 411
+    :catchall_0
+    move-exception p1
+
+    invoke-virtual {p0}, Lcom/google/android/apps/inputmethod/libs/hmm/DictionaryAccessor;->close()V
+
+    .line 412
     goto :goto_2
 
     :goto_1
-    throw p0
+    throw p1
 
     :goto_2
     goto :goto_1
@@ -3716,15 +3749,15 @@
         }
     .end annotation
 
-    .line 128
+    .line 127
     invoke-static {p0, p1, p2}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->materializeDictionaryIfMissing(Landroid/content/Context;Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory;Ljava/lang/String;)V
 
-    .line 129
+    .line 128
     invoke-static {p0, p1, p3}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge;->applyRestore(Landroid/content/Context;Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory;Ljava/util/List;)Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Result;
 
     move-result-object p0
 
-    .line 131
+    .line 130
     iget-boolean p1, p0, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Result;->persisted:Z
 
     if-nez p1, :cond_1
@@ -3735,7 +3768,7 @@
 
     goto :goto_0
 
-    .line 132
+    .line 131
     :cond_0
     const/4 p0, 0x7
 
@@ -3747,7 +3780,7 @@
 
     throw p0
 
-    .line 134
+    .line 133
     :cond_1
     :goto_0
     iget p0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Result;->restoredCount:I

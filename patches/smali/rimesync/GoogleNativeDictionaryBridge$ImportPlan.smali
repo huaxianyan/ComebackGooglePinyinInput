@@ -40,15 +40,15 @@
         }
     .end annotation
 
-    .line 900
+    .line 919
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    .line 901
+    .line 920
     iput-object p1, p0, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$ImportPlan;->changes:Ljava/util/List;
 
-    .line 902
+    .line 921
     iput p2, p0, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$ImportPlan;->skippedCount:I
 
-    .line 903
+    .line 922
     return-void
 .end method

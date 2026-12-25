@@ -63,14 +63,14 @@
         }
     .end annotation
 
-    .line 964
+    .line 983
     invoke-static {}, Ljava/util/Collections;->emptySet()Ljava/util/Set;
 
     move-result-object v0
 
     invoke-direct {p0, p1, p2, p3, v0}, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PreparedChanges;-><init>(Ljava/util/List;Ljava/util/List;ILjava/util/Set;)V
 
-    .line 965
+    .line 984
     return-void
 .end method
 
@@ -91,21 +91,21 @@
         }
     .end annotation
 
-    .line 968
+    .line 987
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    .line 969
+    .line 988
     iput-object p1, p0, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PreparedChanges;->deletes:Ljava/util/List;
 
-    .line 970
+    .line 989
     iput-object p2, p0, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PreparedChanges;->adds:Ljava/util/List;
 
-    .line 971
+    .line 990
     iput p3, p0, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PreparedChanges;->existingAdds:I
 
-    .line 972
+    .line 991
     iput-object p4, p0, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PreparedChanges;->desiredKeys:Ljava/util/Set;
 
-    .line 973
+    .line 992
     return-void
 .end method

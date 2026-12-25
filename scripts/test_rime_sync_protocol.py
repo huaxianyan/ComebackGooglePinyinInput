@@ -150,6 +150,7 @@ public final class RimeUserDbSnapshotTest {
     List<Entry> staged;
     final int reportedCount;
     boolean failInsert;
+    boolean failRemove;
     final java.util.Set<String> incompatibleValues = new java.util.HashSet<String>();
     int insertAttempts;
     boolean dropLastOnPersist;
@@ -190,16 +191,40 @@ public final class RimeUserDbSnapshotTest {
       return true;
     }
 
+    private static boolean matches(Entry entry, String[] tokens, int[] languageIds,
+        String value) {
+      return entry != null && value.equals(entry.value)
+          && Arrays.equals(tokens, entry.tokens)
+          && Arrays.equals(languageIds, entry.languageIds);
+    }
+
     @Override public boolean insertOrUpdate(String[] tokens, int[] languageIds, String value,
         int count, boolean isModified, boolean isNormalizedToken) {
       insertAttempts++;
-      if (failInsert || incompatibleValues.contains(value)) return false;
-      staged.add(new Entry(tokens, languageIds, value, count,
-          isModified, isNormalizedToken, 0));
+      if (count <= 0 || failInsert || incompatibleValues.contains(value)) return false;
+      List<Entry> source = staged == null ? loaded : staged;
+      Entry replacement = new Entry(tokens, languageIds, value, count,
+          isModified, isNormalizedToken, 0);
+      for (int index = 0; index < source.size(); index++) {
+        if (matches(source.get(index), tokens, languageIds, value)) {
+          source.set(index, replacement);
+          return true;
+        }
+      }
+      source.add(replacement);
       return true;
     }
 
     @Override public boolean remove(String[] tokens, int[] languageIds, String value) {
+      if (failRemove) return false;
+      List<Entry> source = staged == null ? loaded : staged;
+      for (int index = 0; index < source.size(); index++) {
+        Entry entry = source.get(index);
+        if (!matches(entry, tokens, languageIds, value)) continue;
+        source.set(index, new Entry(entry.tokens, entry.languageIds, entry.value, 0,
+            entry.isModified, entry.isNormalizedToken, entry.tokenExpansionType));
+        return true;
+      }
       return false;
     }
 
@@ -498,20 +523,73 @@ public final class RimeUserDbSnapshotTest {
     GoogleNativeDictionaryBridge.Result nativeResult = GoogleNativeDictionaryBridge.apply(
         new FakeContext(), nativeFactory, nativeChanges);
     require(nativeResult.addedCount == 1 && nativeResult.deletedCount == 1
+            && nativeResult.totalEntryCount == 3
             && nativeResult.persisted && nativeFactory.notifications == 1,
         "native changes must persist once and refresh the engine once");
-    require(nativeFactory.dictionary.durable.size() == 2,
-        "native deletion rebuild must preserve unrelated and untranslatable entries");
+    require(nativeFactory.dictionary.durable.size() == 3,
+        "native deletion must keep a tombstone and preserve unrelated and untranslatable entries");
+    Entry deletedTombstone = null;
+    for (Entry entry : nativeFactory.dictionary.durable) {
+      if ("sample-delta".equals(entry.value)) deletedTombstone = entry;
+    }
+    require(deletedTombstone != null && deletedTombstone.count == 0,
+        "native deletion must leave the target as a zero-weight tombstone");
     GoogleNativeDictionaryBridge.Result recoveredNative =
         GoogleNativeDictionaryBridge.recover(new FakeContext(), nativeFactory, nativeChanges);
     require(!recoveredNative.persisted && nativeFactory.notifications == 1,
         "native recovery must accept already-applied operations without rewriting the dictionary");
-    Entry inserted = nativeFactory.dictionary.durable.get(1);
-    require(inserted.count == 1 && Arrays.equals(inserted.tokens,
+    Entry inserted = null;
+    for (Entry entry : nativeFactory.dictionary.durable) {
+      if ("sample-epsilon".equals(entry.value)) inserted = entry;
+    }
+    require(inserted != null && inserted.count == 1 && Arrays.equals(inserted.tokens,
             new String[] {"xin", "ci"}),
         "Rime words must enter Google with count one and normalized pinyin tokens");
 
-    FakeFactory failingFactory = new FakeFactory(nativeFactory.dictionary.durable, 2);
+    List<Entry> tombstoneRows = new ArrayList<Entry>();
+    tombstoneRows.add(nativeEntry(new String[] {"ce", "shi"}, "sample-iota", 5));
+    tombstoneRows.add(nativeEntry(new String[] {"dan"}, "X", 100));
+    tombstoneRows.add(nativeEntry(new String[] {"ma", "ma"}, "sample-kappa", 0));
+    FakeFactory tombstoneFactory = new FakeFactory(tombstoneRows, 3);
+    GoogleNativeDictionaryBridge.Result tombstoneResult = GoogleNativeDictionaryBridge.apply(
+        new FakeContext(), tombstoneFactory, Arrays.asList(
+            new GoogleNativeDictionaryBridge.Change("ce shi", "sample-iota",
+                RimeSyncPlanner.GoogleAction.DELETE),
+            new GoogleNativeDictionaryBridge.Change("ma ma", "sample-kappa",
+                RimeSyncPlanner.GoogleAction.ADD, 4)));
+    require(tombstoneResult.persisted && tombstoneResult.deletedCount == 1
+            && tombstoneResult.addedCount == 1 && tombstoneResult.totalEntryCount == 3
+            && tombstoneFactory.dictionary.durable.size() == 3,
+        "native tombstone deletion and revival must keep the original record count");
+    for (Entry entry : tombstoneFactory.dictionary.durable) {
+      if ("sample-iota".equals(entry.value)) {
+        require(entry.count == 0, "the deleted entry must remain a tombstone");
+      }
+      if ("sample-kappa".equals(entry.value)) {
+        require(entry.count == 4, "an existing tombstone must revive with the requested weight");
+      }
+    }
+
+    List<Entry> rejectedTombstoneRows = new ArrayList<Entry>();
+    rejectedTombstoneRows.add(nativeEntry(new String[] {"ce", "shi"}, "sample-lambda", 5));
+    FakeFactory rejectedTombstoneFactory = new FakeFactory(rejectedTombstoneRows, 1);
+    rejectedTombstoneFactory.dictionary.failRemove = true;
+    GoogleNativeDictionaryBridge.NativeOperationException removeFailure = null;
+    try {
+      GoogleNativeDictionaryBridge.apply(new FakeContext(), rejectedTombstoneFactory,
+          Arrays.asList(new GoogleNativeDictionaryBridge.Change(
+              "ce shi", "sample-lambda", RimeSyncPlanner.GoogleAction.DELETE)));
+    } catch (GoogleNativeDictionaryBridge.NativeOperationException expected) {
+      removeFailure = expected;
+    }
+    require(removeFailure != null
+            && removeFailure.failureKind == GoogleNativeDictionaryBridge.FAILURE_REBUILD
+            && !rejectedTombstoneFactory.dictionary.persisted
+            && rejectedTombstoneFactory.notifications == 0
+            && rejectedTombstoneFactory.dictionary.durable.get(0).count == 5,
+        "a failed native removal must abort without persistence or refresh");
+
+    FakeFactory failingFactory = new FakeFactory(nativeFactory.dictionary.durable, 3);
     failingFactory.dictionary.failInsert = true;
     List<GoogleNativeDictionaryBridge.Change> rejectedChanges = Arrays.asList(
         new GoogleNativeDictionaryBridge.Change(
@@ -528,7 +606,7 @@ public final class RimeUserDbSnapshotTest {
     require(rejectedEntries != null && rejectedEntries.rejectedCount == 2
             && failingFactory.dictionary.insertAttempts == 2
             && !failingFactory.dictionary.persisted
-            && failingFactory.dictionary.durable.size() == 2
+            && failingFactory.dictionary.durable.size() == 3
             && failingFactory.notifications == 0,
         "rejected native entries must all be counted without persistence or refresh");
     boolean controlFailureStopped = false;
@@ -538,7 +616,7 @@ public final class RimeUserDbSnapshotTest {
     } catch (GoogleNativeDictionaryBridge.NativeOperationException expected) {
       controlFailureStopped = true;
     }
-    require(controlFailureStopped && failingFactory.dictionary.durable.size() == 2,
+    require(controlFailureStopped && failingFactory.dictionary.durable.size() == 3,
         "global native failure must not become a compatibility exclusion");
     failingFactory.dictionary.failInsert = false;
     boolean contextDependentFailureStopped = false;
@@ -548,14 +626,14 @@ public final class RimeUserDbSnapshotTest {
     } catch (GoogleNativeDictionaryBridge.NativeOperationException expected) {
       contextDependentFailureStopped = true;
     }
-    require(contextDependentFailureStopped && failingFactory.dictionary.durable.size() == 2,
+    require(contextDependentFailureStopped && failingFactory.dictionary.durable.size() == 3,
         "an entry accepted in an empty copy must not be excluded as incompatible");
     failingFactory.dictionary.incompatibleValues.add("sample-zeta");
     failingFactory.dictionary.incompatibleValues.add("sample-theta");
     GoogleNativeDictionaryBridge.Result keptInRime =
         GoogleNativeDictionaryBridge.recoverKeepingRejected(
             new FakeContext(), failingFactory, rejectedChanges, rejectedEntries);
-    require(!keptInRime.persisted && failingFactory.dictionary.durable.size() == 2
+    require(!keptInRime.persisted && failingFactory.dictionary.durable.size() == 3
             && failingFactory.notifications == 0,
         "verified Rime-only entries must be skipped without changing the Google dictionary");
 
@@ -570,8 +648,8 @@ public final class RimeUserDbSnapshotTest {
       lossyFailure = expected;
     }
     require(lossyFailure != null && lossyFactory.notifications == 1
-            && lossyFailure.expectedNativeCount == 3
-            && lossyFailure.actualNativeCount == 2
+            && lossyFailure.expectedNativeCount == 4
+            && lossyFailure.actualNativeCount == 3
             && lossyFailure.missingCount == 1
             && lossyFailure.unexpectedCount == 0,
         "a silent Native loss must report privacy-safe counts without committing the baseline");
@@ -600,6 +678,21 @@ public final class RimeUserDbSnapshotTest {
     }
     require(capacityRejected && !fullFactory.dictionary.persisted,
         "capacity preflight must reject a transaction before native mutation");
+    List<Entry> fullRows = new ArrayList<Entry>(capacityRows);
+    fullRows.set(0, nativeEntry(new String[] {"ce", "shi"}, "sample-mu", 1));
+    FakeFactory fullDeleteFactory = new FakeFactory(fullRows, 500000);
+    boolean deleteRebuildRejected = false;
+    try {
+      GoogleNativeDictionaryBridge.apply(new FakeContext(), fullDeleteFactory, Arrays.asList(
+          new GoogleNativeDictionaryBridge.Change(
+              "ce shi", "sample-mu", RimeSyncPlanner.GoogleAction.DELETE),
+          new GoogleNativeDictionaryBridge.Change(
+              "rong liang", "sample-nu", RimeSyncPlanner.GoogleAction.ADD)));
+    } catch (GoogleNativeDictionaryBridge.CapacityException expected) {
+      deleteRebuildRejected = true;
+    }
+    require(deleteRebuildRejected && !fullDeleteFactory.dictionary.persisted,
+        "a tombstoned deletion must not free capacity for a new record");
 
     final RimeSyncSessionPlan.Baseline unknown = new RimeSyncSessionPlan.Baseline(
         RimeSyncPlanner.History.UNKNOWN, RimeSyncPlanner.GoogleProjection.SUPPORTED, 0);
@@ -924,6 +1017,19 @@ def verify_smali(decoded: Path | None) -> None:
         ".end method", 1)[0]
     if "commit()Z" not in disable or "apply()V" in disable:
         raise AssertionError("reset-time automatic sync opt-out must be committed synchronously")
+    bridge = (patch_dir / "GoogleNativeDictionaryBridge.smali").read_text(encoding="utf-8")
+    if "rebuildWithoutDeletedEntries" in bridge:
+        raise AssertionError("native deletion must tombstone entries instead of rebuilding them")
+    apply_start = bridge.find(
+        ".method private static applyInternal(Landroid/content/Context;"
+        "Lcom/google/android/apps/inputmethod/libs/hmm/AbstractHmmEngineFactory;"
+        "Ljava/util/List;ZLjava/util/Set;Z)")
+    if apply_start < 0:
+        raise AssertionError("native bridge applyInternal method is missing")
+    apply_body = bridge[apply_start:].split(".end method", 1)[0]
+    if ("->clearAllEntries()Z" in apply_body or "->remove(" not in apply_body
+            or "->insertOrUpdate(" not in apply_body):
+        raise AssertionError("native write path must delete in place and never clear the dictionary")
     provider = (patch_dir / "RimeSyncEngineFactoryProvider.smali").read_text(encoding="utf-8")
     if "Lbdt;->a(Landroid/content/Context;)Lbdt;" not in provider:
         raise AssertionError("Rime synchronization must use the Chinese Pinyin engine factory")

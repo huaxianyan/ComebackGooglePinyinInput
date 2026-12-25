@@ -1,0 +1,66 @@
+# Rime 同步删除改为原位墓碑
+
+## 现象
+
+设备已安装正式签名 `2.2.4.2`（versionCode `4520438`，包名 `com.google.android.inputmethod.pinyin.compat`）。在设备上先执行「立即备份」，再通过新增的「重新建立同步状态」清除锁定的同步事务，随后点「立即同步」。
+
+预览显示：加入 Google 拼音 675、从 Google 拼音删除 2、加入 Rime 41、从 Rime 删除 0、在 Rime 中恢复 0。确认「同步并删除」后同步再次失败，界面健康详情显示「失败原因：无法更新 Google 拼音用户词典」（`FAILURE_REBUILD = 8`）。设备日志没有异常栈，只有同步期间连续 GC 记录；同步状态保持 `PLANNED`，第一次失败后按策略仅允许手动重试。
+
+历史记录 `2026-11-11` 的 `native_failure_kind=8` 也属于同一类路径，说明并非 `2.2.4` 回归。
+
+## 根因
+
+旧实现的 `GoogleNativeDictionaryBridge.applyInternal()` 在计划包含任何删除时，不直接删除目标条目，而是：
+
+1. `clearAllEntries()` 清空未持久化副本。
+2. 遍历 `before.allEntries`，把原始导出数组里的所有条目重新 `insertOrUpdate(entry)`。
+3. 加入计划中的新增项后 `persist()`。
+
+原生词典的删除语义并不是物理移除。Pixel 10 Pro 隔离包探针验证结果：
+
+- `DictionaryAccessor.remove(Entry)`、`remove(tokens, languageIds, value)`、`remove(String value)` 和 `decreaseCount()` 都返回 `true`，目标条目 `count` 置为 `0`，但 `getAllEntries()` 仍返回该记录。
+- 删除只作用于精确条目：同一词面不同拼音的记录保持原权重。
+- 墓碑 `persist()` 并重新打开后仍为 `count=0`。
+- 对同 key 的墓碑再次 `insertOrUpdate(count=5)` 会原地复活，原始记录数不变。
+- `insertOrUpdate()` 拒绝 `count <= 0` 的墓碑行，也会拒绝部分历史加载进来但不符合当前写入校验的旧编码。
+
+因此，只要用户词典中存在至少一条墓碑或历史条目，任何同步删除都会让全量重建在重新插入墓碑时返回 `false`，最终报 `FAILURE_REBUILD`。按 10 万级词条重建还会带来大量临时分配和耗时；而原计划只是删除 2 条。
+
+## 修复
+
+`patches/java/com/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge.java`：
+
+- 删除路径改为逐个调用 `accessor.remove(deletion.source)`，在原生副本中把目标写成零权重墓碑；任何一次返回 `false` 即抛 `FAILURE_REBUILD`，不持久化。删除 `rebuildWithoutDeletedEntries()`。
+- 删除后只对计划内的新增项调用 `insertOrUpdate()`，随后统一 `persist()` 并完整复核。
+- `verifyRejectedInEmptyCopy()` 改用独立探针副本：先关闭主副本，打开独立副本清空并执行阳性对照，然后重新打开主副本重取快照与计划；不再通过重建恢复原词典，避免重建再次触发墓碑/历史条目拒绝。
+- `Snapshot` 记录规范化墓碑 key；`projectedRecordCount()` 统一按「原有全部原生记录 + 新增数 - 命中墓碑的复活数」计算。应用路径的容量预检、持久化复核和 `RimeSyncSessionPlan.projectedGoogleEntryCount` 使用同一投影语义。删除不再被误当作释放原生容量，墓碑复活也不被误算新增容量。
+
+`scripts/test_rime_sync_protocol.py`：
+
+- `FakeDictionary.insertOrUpdate()` 模拟原生拒绝 `count <= 0`；`remove()` 改成墓碑并支持 `insertOrUpdate()` 原地复活；新增 `failRemove` 失败路径。
+- 增加墓碑删除、墓碑复活、同批删除与新增、删除失败不持久化、满容量删除不释放容量等断言。
+- 静态门禁断言 `applyInternal` 不包含 `clearAllEntries()`，必须包含 `remove()` 与 `insertOrUpdate()`，且不再生成 `rebuildWithoutDeletedEntries`。
+
+## 验证
+
+本地门禁：
+
+- `verify_generated_sources.py`：8 个生成器与源码一致。
+- `test_rime_sync_protocol.py --decoded work/floating-f-build/decoded --sdk ...`：通过。
+- `test_dictionary_safety.py`：通过。
+- `test_native_dictionary_compaction.py work/floating-f-build/decoded -v`：9 项通过。
+- `verify_version_identity.py`：`2.2.4.3`、`VERSION_CODE=4520438`、基线 `v2.2.4` 通过。
+- `test_verify_version_identity.py`：8 项通过。
+- `verify_chinese_copywriting.py`（229 个文件）与 `verify_comment_language.py`（246 个源文件）：通过。
+
+隔离包真机（Pixel 10 Pro，API 37，4 KiB 页）：
+
+- 用原生 accessor 建立 3 条合成记录，其中 1 条删除成 `count=0` 墓碑；经生产 `GoogleNativeDictionaryBridge.apply()` 执行删除 1 条、新增 1 条、复活墓碑 1 条。
+- 结果：`beforeTotal=3`、`beforeEntries=2`、`added=2`、`deleted=1`、`afterTotal=4`、`afterEntries=3`、`persisted=true`；保留词权重 7、新词权重 1、复活词权重 1、被删词不再作为有效条目返回。旧整库重建会在墓碑处返回 `FAILURE_REBUILD`。
+
+正式包 `2.2.4.3` 真机复验：待本轮正式构建安装后补充。
+
+## 未完成与后续
+
+- 已验证合成词典上的墓碑删除与复活；正式设备上的实际词库同步结果待正式包安装后记录。
+- 墓碑继续占用原生导出记录数，反复删除不会立即回收该记录；原生 `compact()` 对零权重记录的处理尚未单独验证。

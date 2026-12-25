@@ -302,7 +302,7 @@ Google 原生用户词典
 
 基线使用每个 Profile 的随机盐对规范化词条键计算 SHA-256，只长期保存摘要、`PRESENT`／`DELETED` 状态和 Rime 计数绝对值，不长期复制词面与拼音。尚未完成的操作日志可以临时保存恢复操作所需的词面和拼音；双方持久化并提交新基线后立即清除。存在未完成操作时不得更换目录、设备名、词典文件或重建状态。
 
-Google TSV 导入本身不能表达单条删除。虽然原生接口包含 `remove()`，运行时验收已经证明精确 `Entry` 删除不可靠。当前实现是在未持久化的 Native 副本中重建保留条目，再统一持久化并复核，不直接操作私有 Trie，也不恢复旧网络同步。
+Google TSV 导入本身不能表达单条删除。原生 `remove()` 的实际语义是把精确条目的权重写成 0 的墓碑，`getAllEntries()` 仍会导出该记录；当前实现直接在未持久化的 Native 副本上逐个 `remove(原始 Entry)`，写入零权重墓碑后统一持久化并复核，不再清空重建整库。墓碑可被后续 `insertOrUpdate()` 原地复活，不直接操作私有 Trie，也不恢复旧网络同步。
 
 ## 13. Bridge 作为 Rime 设备
 
@@ -366,7 +366,7 @@ Pixel 10 Pro 已通过全新 release-like 隔离包完成 SAF 持久授权丢失
 
 API 36 隔离模拟器的首轮运行时验收发现并修正了两个仅靠主机测试无法发现的问题。`ExternalStorageProvider` 会按 `text/plain` MIME 类型为不以 `.txt` 结尾的临时名称自动补扩展名，因此临时文件和恢复副本现在都显式以 `.txt` 结尾，同时清理首版遗留的两种临时名称。修复后的升级安装成功从 `PLANNED` 阶段恢复，创建固定名称 Bridge 快照并提交基线。首轮 Native 新增、进程重启持久化和再次预览零变更均已通过。
 
-同一环境还证明，`DictionaryAccessor.remove(Entry)` 对刚通过 accessor 写入并可重新导出的精确条目返回失败。原版在线词典更新代码同样不依赖该返回值，但无法提供删除已持久化的证据。Bridge 因此不再使用该单条删除入口，而是在 Native 副本内清空后按原始 `Entry` 重建全部保留项，再加入计划中的新项，最后只持久化一次。该路径保留无法翻译到 Rime 的单字和其他条目，并保持失败时丢弃未持久化副本。
+2026-12-25 更正早期模拟器记录：当时观察到 `DictionaryAccessor.remove(Entry)` 对一条刚写入条目返回失败，后续 Bridge 改为清空后重建。Pixel 10 Pro 的隔离包探针对持久化导出条目复测表明，`remove(Entry)`、`remove(tokens, languageIds, value)`、`remove(String value)` 和 `decreaseCount()` 均返回 `true`，目标条目权重变为 0 的墓碑，其余同词不同拼音条目不变；墓碑持久化并重载后保持 `count=0`，后续 `insertOrUpdate()` 可原地复活且不增加原生记录数。旧重建路径在遇到墓碑或历史旧编码时会因 `insertOrUpdate()` 拒绝而稳定报 `FAILURE_REBUILD`，因此现在删除只调用精确 `remove()`，不再重建全部条目。
 
 第二轮 API 36 隔离模拟器验收已覆盖该重建路径：升级安装后从首版遗留的 `PLANNED` 删除事务恢复成功，立即预览和进程重启后的预览均为零变更。随后加入两个独立测试条目，只删除其中一个，再把保留项改为 Rime 墓碑，预览仍能准确识别一项 Google 删除，证明重建没有丢失未计划删除的条目；恢复该 Rime 条目后，立即预览和再次进程重启均为零变更。事务最终保持 `IDLE`、pending operation 为零，全程没有新增 crash、ANR、`VerifyError`、`NoClassDefFoundError` 或 `IllegalAccessError`。
 
@@ -396,7 +396,7 @@ Pixel 上使用任务专用 SAF 目录和只持有共享锁、不访问数据的
 
 新词初始状态已经完成双引擎候选验收。Windows 上通过 Weasel 0.17.4／librime 1.13.1 建立完全隔离的 `pinyin_simp` user data，在同一编码下同时导入 `c=0 d=1e-8 t=0` 测试条目和 `c=1` 阳性对照；同步前两者均不在 15 个候选中，同步后候选总数增至 17，两个生成词条都能在完整候选列表中精确匹配。Pixel 10 Pro 则使用从固定原始 APK 构建的全新 release-like 隔离包，将一个经过重新打开复核的生成词条以 `count=1` 写入 Native 词典；真实 IME 输入与空格提交得到精确布尔匹配，输入会话结束并切换 IME 后重新打开词典，count 从 `1` 持久化为 `2`。快速重启宿主的额外尝试受冷启动时序影响，不作为稳定交互门槛。两个探针都只输出数量、固定阶段和布尔比较，不输出候选或输入正文。清理时重新激活隔离 Native engine 后确认生成词条不存在，随后禁用并卸载全部审计包，默认输入法恢复为正式包；Windows 隔离 user data 也已删除。该实验分别证明了 Rime 完整候选列表可见性，以及 Google 首选提交与本地 count 增长。Rime 的候选提交和学习增长未在本轮测量，两种 count 也不能据此相互换算。
 
-扩大规模前已完成第一轮规划内存优化。预览不再保留每个 unchanged key 的 `EntryPlan`，两个有序 key 引用数组替代了全量 `TreeSet` 节点；仅预览的 Native 快照逐条释放完整 `Entry`，Google 侧只保留 canonical presence；没有既有 Bridge 时，首个 peer 可在内存中按同一 tick 和删除优先规则转换为初始 Bridge，不再复制整张 map；SQLite baseline 的 32 字节加盐 hash 则按 BLOB 顺序装入连续数组，以二分查找替代 64 字符十六进制 key、`HashMap` 节点和常驻 `Baseline` 对象。执行前仍会重新读取带 code、phrase 和 source 的完整 Native 快照，因此 stale 检查、事务重建和持久化复核没有降级。生成结果仍为 65 个 Primary DEX Rime Smali 文件，现有协议测试继续通过。
+扩大规模前已完成第一轮规划内存优化。预览不再保留每个 unchanged key 的 `EntryPlan`，两个有序 key 引用数组替代了全量 `TreeSet` 节点；仅预览的 Native 快照逐条释放完整 `Entry`，Google 侧只保留 canonical presence；没有既有 Bridge 时，首个 peer 可在内存中按同一 tick 和删除优先规则转换为初始 Bridge，不再复制整张 map；SQLite baseline 的 32 字节加盐 hash 则按 BLOB 顺序装入连续数组，以二分查找替代 64 字符十六进制 key、`HashMap` 节点和常驻 `Baseline` 对象。执行前仍会重新读取带 code、phrase 和 source 的完整 Native 快照，因此 stale 检查、原位墓碑删除和持久化复核没有降级。生成结果仍为 65 个 Primary DEX Rime Smali 文件，现有协议测试继续通过。
 
 API 36 的 4 KiB translated-ARM64 隔离模拟器使用同一 100,000 条合成快照完成最终零变更规划测量。为隔离规划内存，测试 Profile 使用任务专用合成 baseline，把 100,000 项标为 `RIME_ONLY`；Native 中已经存在的 99,998 项会由规划器自然恢复为 `SUPPORTED`，其余 2 项保持 `RIME_ONLY`，最终预览为 `0,0,0,0,0`。该基线不作为同步正确性证据。冷启动初始 RSS 为 209,928 KiB，预览耗时 11.8 秒，峰值 RSS 为 359,712 KiB（约 351.3 MiB），结束时 RSS 为 310,972 KiB，Java Heap PSS 为 64,636 KiB。与早期零增量约 103.4 秒、峰值约 426 MiB 相比，耗时和对象驻留均明显下降。
 
@@ -406,7 +406,7 @@ API 36 的 4 KiB translated-ARM64 隔离模拟器使用同一 100,000 条合成�
 
 同一 API 36 的 4 KiB translated-ARM64 隔离模拟器随后完成 200,000 条只读规划预检。测试数据由已验证的 100,000 条快照和另外 100,000 条生成记录组成，共 9,173,644 字节，SHA-256 为 `8a1e874b28e5e7f3c6edf69466450a48da5a46cff89e60ed25f09ce7cb0c9669`。测试 Profile 使用 200,000 行任务专用合成 baseline，Google Native 保持约 99,998 项；所有记录标为 `RIME_ONLY`，使本轮只覆盖解析、合并、Native presence、baseline 查找和规划，不执行 Native 写入。真实 Compose 入口在 19.2 秒内得到 `0,0,0,0,0`，进程没有重启，也没有 OOM 或 ANR。采样峰值为 Java Heap PSS 76,476 KiB、Native Heap PSS 102,708 KiB、总 PSS 253,615 KiB 和 RSS 407,456 KiB；30 秒回收后分别为 57,648 KiB、82,796 KiB、219,430 KiB 和 347,264 KiB。相较 100,000 条，耗时约线性增长，额外 Rime 和 baseline 数据没有使保持不变的 Google Native Heap 同比翻倍，临时 Java 对象也能回落。
 
-该结果只放行「200,000 条 Rime + 约 100,000 条 Google」的只读规划，不证明 Google Native 可持久化 200,000 条，也不放行 200,000 条写入、删除重建或接近 500,000 条压力测试。后续若扩大 Native 侧规模，必须分阶段增加生成条目，并在每阶段重新检查插入拒绝、持久化后总数、分类 PSS 和恢复收敛。
+该结果只放行「200,000 条 Rime + 约 100,000 条 Google」的只读规划，不证明 Google Native 可持久化 200,000 条，也不放行 200,000 条写入、删除路径或接近 500,000 条压力测试。后续若扩大 Native 侧规模，必须分阶段增加生成条目，并在每阶段重新检查插入拒绝、持久化后总数、分类 PSS 和恢复收敛。
 
 ## 14. 最终一致性审阅：待解决项
 

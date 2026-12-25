@@ -12,7 +12,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
-import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -276,7 +275,17 @@ public final class GoogleNativeDictionaryBridge {
                 PreparedChanges prepared = prepare(
                         before, changes, tolerateAppliedChanges);
                 if (!skippedAdditionKeys.isEmpty()) {
-                    verifyRejectedInEmptyCopy(accessor, before, prepared.adds, skippedAdditionKeys);
+                    accessor.close();
+                    accessor = null;
+                    verifyRejectedInEmptyCopy(
+                            context, engineFactory, prepared.adds, skippedAdditionKeys);
+                    accessor = open(context, engineFactory);
+                    if (!accessor.duplicateDictionary()) {
+                        throw nativeFailure(FAILURE_DUPLICATE,
+                                "Google user dictionary could not be duplicated");
+                    }
+                    before = snapshot(accessor, true, false, restoreMode);
+                    prepared = prepare(before, changes, tolerateAppliedChanges);
                     List<Change> supportedAdds = new ArrayList<Change>();
                     Set<String> pendingAddKeys = new HashSet<String>();
                     for (Change addition : prepared.adds) {
@@ -297,14 +306,19 @@ public final class GoogleNativeDictionaryBridge {
                     return new Result(before.totalEntryCount, 0, 0, false,
                             prepared.existingAdds, 0, prepared.existingAdds);
                 }
-                int projectedCount = before.totalEntryCount
-                        - prepared.deletes.size() + prepared.adds.size();
+                int projectedCount = projectedRecordCount(before, prepared.adds);
                 if (projectedCount > USER_DICTIONARY_CAPACITY) {
                     throw new CapacityException(before.totalEntryCount,
                             prepared.adds.size(), prepared.deletes.size());
                 }
-                if (!prepared.deletes.isEmpty()) {
-                    rebuildWithoutDeletedEntries(accessor, before, prepared.deletes);
+                // Native deletion keeps the record as a zero-weight tombstone. Rebuilding the
+                // whole dictionary instead would reinsert tombstones and legacy spellings that
+                // insertOrUpdate rejects, failing every synchronization that deletes a word.
+                for (GoogleEntry deletion : prepared.deletes) {
+                    if (!accessor.remove(deletion.source)) {
+                        throw nativeFailure(FAILURE_REBUILD,
+                                "Google user dictionary deletion failed");
+                    }
                 }
                 List<String> rejectedKeys = new ArrayList<String>();
                 for (Change addition : prepared.adds) {
@@ -348,41 +362,54 @@ public final class GoogleNativeDictionaryBridge {
     /**
      * A repeated failure in a populated dictionary alone is insufficient. Probe an
      * unpersisted empty copy, then verify a known-good synthetic positive control.
-     * The control is discarded, and every original record is restored before apply.
+     * The probe copy is discarded; the caller's dictionary is not rebuilt from entries.
      */
-    private static void verifyRejectedInEmptyCopy(DictionaryAccessor accessor, Snapshot before,
-            List<Change> additions, Set<String> rejected) throws IOException {
-        Set<String> verified = new HashSet<String>();
-        MutableDictionaryAccessorInterface.Entry control = newEntry("ce shi", "测试");
-        for (Change addition : additions) {
-            if (!rejected.contains(addition.key)) continue;
-            if (!accessor.clearAllEntries()) {
-                throw nativeFailure(FAILURE_REBUILD, "compatibility copy could not be emptied");
+    private static void verifyRejectedInEmptyCopy(Context context,
+            AbstractHmmEngineFactory engineFactory, List<Change> additions,
+            Set<String> rejected) throws IOException {
+        DictionaryAccessor probe = open(context, engineFactory);
+        try {
+            if (!probe.duplicateDictionary()) {
+                throw nativeFailure(FAILURE_DUPLICATE,
+                        "Google user dictionary could not be duplicated");
             }
-            boolean accepted = accessor.insertOrUpdate(
-                    newEntry(addition.code, addition.phrase, addition.count, addition.restoreMode));
-            MutableDictionaryAccessorInterface.Entry[] empty = accessor.getAllEntries();
-            if (accepted || empty == null || empty.length != 0) {
-                throw nativeFailure(FAILURE_INSERT,
-                        "rejection is not reproducible in an empty dictionary");
+            Set<String> verified = new HashSet<String>();
+            MutableDictionaryAccessorInterface.Entry control = newEntry("ce shi", "测试");
+            for (Change addition : additions) {
+                if (!rejected.contains(addition.key)) continue;
+                if (!probe.clearAllEntries()) {
+                    throw nativeFailure(FAILURE_REBUILD,
+                            "compatibility copy could not be emptied");
+                }
+                boolean accepted = probe.insertOrUpdate(
+                        newEntry(addition.code, addition.phrase, addition.count,
+                                addition.restoreMode));
+                MutableDictionaryAccessorInterface.Entry[] empty = probe.getAllEntries();
+                if (accepted || empty == null || empty.length != 0) {
+                    throw nativeFailure(FAILURE_INSERT,
+                            "rejection is not reproducible in an empty dictionary");
+                }
+                if (!probe.insertOrUpdate(control)) {
+                    throw nativeFailure(FAILURE_INSERT, "native compatibility control failed");
+                }
+                MutableDictionaryAccessorInterface.Entry[] checked = probe.getAllEntries();
+                if (checked == null || checked.length != 1 || checked[0] == null
+                        || !control.value.equals(checked[0].value)
+                        || !Arrays.equals(control.tokens, checked[0].tokens)
+                        || !Arrays.equals(control.languageIds, checked[0].languageIds)
+                        || checked[0].count != control.count) {
+                    throw nativeFailure(FAILURE_EXPORT,
+                            "native compatibility control did not round trip");
+                }
+                verified.add(addition.key);
             }
-            if (!accessor.insertOrUpdate(control)) {
-                throw nativeFailure(FAILURE_INSERT, "native compatibility control failed");
+            if (!verified.equals(rejected)) {
+                throw nativeFailure(FAILURE_STALE,
+                        "rejected entries changed before verification");
             }
-            MutableDictionaryAccessorInterface.Entry[] checked = accessor.getAllEntries();
-            if (checked == null || checked.length != 1 || checked[0] == null
-                    || !control.value.equals(checked[0].value)
-                    || !Arrays.equals(control.tokens, checked[0].tokens)
-                    || !Arrays.equals(control.languageIds, checked[0].languageIds)
-                    || checked[0].count != control.count) {
-                throw nativeFailure(FAILURE_EXPORT, "native compatibility control did not round trip");
-            }
-            verified.add(addition.key);
+        } finally {
+            probe.close();
         }
-        if (!verified.equals(rejected)) {
-            throw nativeFailure(FAILURE_STALE, "rejected entries changed before verification");
-        }
-        rebuildWithoutDeletedEntries(accessor, before, Collections.<GoogleEntry>emptyList());
     }
 
     private static int verifyPersisted(Snapshot before, Snapshot persisted,
@@ -391,8 +418,7 @@ public final class GoogleNativeDictionaryBridge {
         for (GoogleEntry deletion : changes.deletes) expectedKeys.remove(deletion.key);
         for (Change addition : changes.adds) expectedKeys.add(addition.key);
         int drift = 0;
-        int expectedNativeCount = before.allEntries.size()
-                - changes.deletes.size() + changes.adds.size();
+        int expectedNativeCount = projectedRecordCount(before, changes.adds);
         Set<String> missingKeys = new HashSet<String>(expectedKeys);
         missingKeys.removeAll(persisted.entries.keySet());
         Set<String> unexpectedKeys = new HashSet<String>(persisted.entries.keySet());
@@ -427,28 +453,18 @@ public final class GoogleNativeDictionaryBridge {
         return drift;
     }
 
+    static int projectedRecordCount(Snapshot before, List<Change> additions) {
+        int revivedTombstones = 0;
+        for (Change addition : additions) {
+            if (before.tombstoneKeys.contains(addition.key)) revivedTombstones++;
+        }
+        return before.allEntries.size() + additions.size() - revivedTombstones;
+    }
+
     /** A surviving entry's weight changed during persistence. */
     static final class WeightVerificationException extends IOException {
         WeightVerificationException(String key, int expected, int actual) {
             super("weight changed for " + key + ": expected " + expected + ", got " + actual);
-        }
-    }
-
-    private static void rebuildWithoutDeletedEntries(DictionaryAccessor accessor,
-            Snapshot before, List<GoogleEntry> deletions) throws IOException {
-        Set<MutableDictionaryAccessorInterface.Entry> removed =
-                Collections.newSetFromMap(
-                        new IdentityHashMap<MutableDictionaryAccessorInterface.Entry, Boolean>());
-        for (GoogleEntry deletion : deletions) removed.add(deletion.source);
-        if (!accessor.clearAllEntries()) {
-            throw nativeFailure(FAILURE_REBUILD,
-                    "Google user dictionary rebuild could not start");
-        }
-        for (MutableDictionaryAccessorInterface.Entry entry : before.allEntries) {
-            if (!removed.contains(entry) && !accessor.insertOrUpdate(entry)) {
-                throw nativeFailure(FAILURE_REBUILD,
-                        "Google user dictionary rebuild failed");
-            }
         }
     }
 
@@ -499,10 +515,12 @@ public final class GoogleNativeDictionaryBridge {
                     "Google user dictionary export failed");
         }
         Map<String, GoogleEntry> entries = new LinkedHashMap<String, GoogleEntry>();
+        Set<String> tombstoneKeys = new HashSet<String>();
         int exportedEntryCount = nativeEntries.length;
         for (int index = 0; index < nativeEntries.length; index++) {
             MutableDictionaryAccessorInterface.Entry source = nativeEntries[index];
-            GoogleEntry entry = canonicalEntry(source, retainSources, restoreMode);
+            GoogleEntry entry =
+                    canonicalEntry(source, retainSources, restoreMode, tombstoneKeys);
             if (!retainSources) nativeEntries[index] = null;
             if (entry == null) continue;
             GoogleEntry previous = entries.put(entry.key, presenceOnly ? PRESENT : entry);
@@ -517,7 +535,7 @@ public final class GoogleNativeDictionaryBridge {
         List<MutableDictionaryAccessorInterface.Entry> allEntries = retainSources
                 ? Arrays.asList(nativeEntries)
                 : Collections.<MutableDictionaryAccessorInterface.Entry>emptyList();
-        return new Snapshot(totalCount, entries, allEntries, true);
+        return new Snapshot(totalCount, entries, allEntries, tombstoneKeys, true);
     }
 
     private static PreparedChanges prepare(Snapshot before, List<Change> changes,
@@ -561,19 +579,8 @@ public final class GoogleNativeDictionaryBridge {
     }
 
     private static GoogleEntry canonicalEntry(
-            MutableDictionaryAccessorInterface.Entry source) throws IOException {
-        return canonicalEntry(source, true, false);
-    }
-
-    private static GoogleEntry canonicalEntry(
-            MutableDictionaryAccessorInterface.Entry source, boolean retainSource)
-            throws IOException {
-        return canonicalEntry(source, retainSource, false);
-    }
-
-    private static GoogleEntry canonicalEntry(
             MutableDictionaryAccessorInterface.Entry source, boolean retainSource,
-            boolean restoreMode) throws IOException {
+            boolean restoreMode, Set<String> tombstoneKeys) throws IOException {
         if (source == null || source.tokens == null || source.languageIds == null
                 || source.languageIds.length != source.tokens.length
                 || source.value == null) {
@@ -588,11 +595,6 @@ public final class GoogleNativeDictionaryBridge {
         }
         if (!restoreMode
                 && phrase.codePointCount(0, phrase.length()) < 2) return null;
-        // A weight of zero is a tombstone: the engine keeps the record only to remember that the
-        // word was deleted, and the backup text format already skips those rows. Carrying one into
-        // a snapshot makes the whole file unparseable, because restore refuses non-positive
-        // weights and parsing is all-or-nothing.
-        if (source.count <= 0) return null;
         StringBuilder code = new StringBuilder();
         int emittedLanguage = PINYIN_LANGUAGE_ID;
         for (int index = 0; index < source.tokens.length; index++) {
@@ -613,8 +615,16 @@ public final class GoogleNativeDictionaryBridge {
             code.append(token);
         }
         String normalizedCode = code.toString();
-        return new GoogleEntry(normalizedCode + '\t' + phrase,
-                normalizedCode, phrase, source.count, retainSource ? source : null);
+        String key = normalizedCode + '\t' + phrase;
+        // A weight of zero is a tombstone: the engine keeps the record only to remember that the
+        // word was deleted, and the backup text format already skips those rows. Record its key
+        // so persistence verification can tell a revived tombstone from a newly added record.
+        if (source.count <= 0) {
+            if (tombstoneKeys != null) tombstoneKeys.add(key);
+            return null;
+        }
+        return new GoogleEntry(key, normalizedCode, phrase, source.count,
+                retainSource ? source : null);
     }
 
     private static MutableDictionaryAccessorInterface.Entry newEntry(String code, String phrase) {
@@ -805,6 +815,7 @@ public final class GoogleNativeDictionaryBridge {
         public final int totalEntryCount;
         public final Map<String, GoogleEntry> entries;
         private final List<MutableDictionaryAccessorInterface.Entry> allEntries;
+        final Set<String> tombstoneKeys;
 
         Snapshot(int totalEntryCount, Map<String, GoogleEntry> entries,
                 List<MutableDictionaryAccessorInterface.Entry> allEntries) {
@@ -815,10 +826,18 @@ public final class GoogleNativeDictionaryBridge {
         Snapshot(int totalEntryCount, Map<String, GoogleEntry> entries,
                 List<MutableDictionaryAccessorInterface.Entry> allEntries,
                 boolean ownedContainers) {
+            this(totalEntryCount, entries, allEntries,
+                    Collections.<String>emptySet(), ownedContainers);
+        }
+
+        Snapshot(int totalEntryCount, Map<String, GoogleEntry> entries,
+                List<MutableDictionaryAccessorInterface.Entry> allEntries,
+                Set<String> tombstoneKeys, boolean ownedContainers) {
             this.totalEntryCount = totalEntryCount;
             // snapshot() owns both containers; wrapping avoids duplicate full-size storage.
             this.entries = Collections.unmodifiableMap(entries);
             this.allEntries = Collections.unmodifiableList(allEntries);
+            this.tombstoneKeys = Collections.unmodifiableSet(tombstoneKeys);
         }
     }
 
