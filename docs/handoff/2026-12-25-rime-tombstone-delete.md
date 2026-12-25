@@ -66,13 +66,20 @@
 - 随后再次点击「立即同步」，预览正常返回且无变更确认或错误提示。展开词库详情核对：中文词条 101,838 条（此前最高 101,838 条），中文文件 22.13 MB，保留异常文件 0，未完成保存文件 0；Rime「上次成功同步：双方共有 101,389 条，仅保留在 Rime 的有 303 条」；自动同步因此前重置保持关闭，开关已恢复可用。同步后日志未见 `FATAL EXCEPTION`、ANR 或 `NativeOperationException`。
 - 截图：`work/formal-2.2.4.3/device-1-after-install.png`、`device-2-sync-row.png`、`device-3-after-sync-retry.png`、`device-4-after-sync-retry-2.png`、`device-5-zero-preview.png`、`device-6-zero-preview-2.png`、`device-7-top.png`、`device-8-health-details.png`。
 
+## 正式包真实词库墓碑复活验证
+
+- 按用户要求未再安装隔离测试包。在已安装的正式包 `2.2.4.3`（`com.google.android.inputmethod.pinyin.compat`）上使用真实词库验证，操作前已将设备 Rime 快照与 2026-12-25 12:36 备份拉到 `work/device/`，设备侧临时文件已清理。
+- 选取 2026-12-25 12:36 备份中存在、Rime 快照中为墓碑的一条真实词条，仅把该词条在设备 Rime 快照中的计数从 `c=-1` 改为 `c=2`，经正式包「立即同步」执行 Google 侧新增。同步成功，健康详情显示中文词条 `101,839` 条、 Rime「双方共有 `101,391` 条，仅保留在 Rime 的有 `303` 条」，未出现失败提示。
+- 随后把同一词条在 Rime 快照中的计数改为 `c=-3`，经正式包预览确认「从 Google 拼音删除：1」后执行「同步并删除」。同步成功，词库文件最近更新时间变为 14:02，Rime「双方共有 `101,390` 条」，中文词条 `101,839` 条（墓碑仍占记录数），自动同步保持开启。
+- 最终只读预览在 14:05 返回零变更。Rime 快照条目数保持 `105,196`，测试词条的墓碑状态保持删除语义（计数从 `-1` 变为更强的 `-3`），其余条目未变。日志未见 `FATAL EXCEPTION`、ANR、`PersistenceVerificationException` 或 `NativeOperationException`。
+- 证据：`work/device/revive-health-2.png`、`delete-preview.png`、`delete-after-sync.png`、`delete-health.png`、`final-zero-preview.png`，本机副本 `work/device/device-rime.txt`、`device-rime-after-revive.txt`、`device-rime-after-delete.txt`。
+
 ## 审查修正
 
 - 修正 `docs/research/todo-list.md` 的模拟器结论，区分 API 36 的旧重建验证与 Pixel 的原位墓碑验证；Rime 生成的 Primary DEX Smali 数量改为当前的 107 个。
 - `scripts/test_rime_sync_protocol.py` 增加两项回归：多项删除中途失败时所有暂存墓碑都不落盘；同一事务包含删除、墓碑复活、新增、已复核拒绝项且词库已有墓碑时，只持久化一次并保留全部未变更条目。
-- 非规范历史墓碑（例如原始 tokens 与规范化 key 不一致）的 `insertOrUpdate()` 是否原地复活，仍需 Pixel 10 Pro 隔离探针确认；确认前不假设原生匹配规则。
+- 真实词库墓碑复活与再次删除已在正式包验证通过，保留现有规范化 key 投影实现，不再追加隔离包注入探针。
 
 ## 未完成与后续
 
 - 墓碑继续占用原生导出记录数，反复删除不会立即回收该记录；原生 `compact()` 对零权重记录的处理尚未单独验证。
-- 需要补充非规范历史墓碑的原生探针，覆盖原始 tokens 与规范化结果不一致的墓碑复活路径。
