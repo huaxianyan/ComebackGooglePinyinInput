@@ -151,6 +151,7 @@ public final class RimeUserDbSnapshotTest {
     final int reportedCount;
     boolean failInsert;
     boolean failRemove;
+    String failRemoveValue;
     final java.util.Set<String> incompatibleValues = new java.util.HashSet<String>();
     int insertAttempts;
     boolean dropLastOnPersist;
@@ -216,7 +217,7 @@ public final class RimeUserDbSnapshotTest {
     }
 
     @Override public boolean remove(String[] tokens, int[] languageIds, String value) {
-      if (failRemove) return false;
+      if (failRemove || value.equals(failRemoveValue)) return false;
       List<Entry> source = staged == null ? loaded : staged;
       for (int index = 0; index < source.size(); index++) {
         Entry entry = source.get(index);
@@ -588,6 +589,85 @@ public final class RimeUserDbSnapshotTest {
             && rejectedTombstoneFactory.notifications == 0
             && rejectedTombstoneFactory.dictionary.durable.get(0).count == 5,
         "a failed native removal must abort without persistence or refresh");
+
+    List<Entry> partialRows = new ArrayList<Entry>();
+    partialRows.add(nativeEntry(new String[] {"ce", "shi"}, "sample-partial-a", 5));
+    partialRows.add(nativeEntry(new String[] {"xin", "ci"}, "sample-partial-b", 7));
+    FakeFactory partialFactory = new FakeFactory(partialRows, 2);
+    partialFactory.dictionary.failRemoveValue = "sample-partial-b";
+    GoogleNativeDictionaryBridge.NativeOperationException partialFailure = null;
+    try {
+      GoogleNativeDictionaryBridge.apply(new FakeContext(), partialFactory, Arrays.asList(
+          new GoogleNativeDictionaryBridge.Change("ce shi", "sample-partial-a",
+              RimeSyncPlanner.GoogleAction.DELETE),
+          new GoogleNativeDictionaryBridge.Change("xin ci", "sample-partial-b",
+              RimeSyncPlanner.GoogleAction.DELETE)));
+    } catch (GoogleNativeDictionaryBridge.NativeOperationException expected) {
+      partialFailure = expected;
+    }
+    require(partialFailure != null
+            && partialFailure.failureKind == GoogleNativeDictionaryBridge.FAILURE_REBUILD
+            && !partialFactory.dictionary.persisted
+            && partialFactory.notifications == 0
+            && partialFactory.dictionary.durable.size() == 2
+            && partialFactory.dictionary.durable.get(0).count == 5
+            && partialFactory.dictionary.durable.get(1).count == 7,
+        "a partially completed deletion batch must discard every staged tombstone");
+
+    List<Entry> combinedRows = new ArrayList<Entry>();
+    combinedRows.add(nativeEntry(new String[] {"ce", "shi"}, "sample-combined-delete", 5));
+    combinedRows.add(nativeEntry(new String[] {"ma", "ma"}, "sample-combined-revive", 0));
+    combinedRows.add(nativeEntry(new String[] {"dan"}, "X", 100));
+    FakeFactory combinedFactory = new FakeFactory(combinedRows, 3);
+    combinedFactory.dictionary.incompatibleValues.add("sample-combined-zeta");
+    combinedFactory.dictionary.incompatibleValues.add("sample-combined-theta");
+    List<GoogleNativeDictionaryBridge.Change> combinedChanges = Arrays.asList(
+        new GoogleNativeDictionaryBridge.Change("ce shi", "sample-combined-delete",
+            RimeSyncPlanner.GoogleAction.DELETE),
+        new GoogleNativeDictionaryBridge.Change("ma ma", "sample-combined-revive",
+            RimeSyncPlanner.GoogleAction.ADD, 4),
+        new GoogleNativeDictionaryBridge.Change("xin ci", "sample-combined-supported",
+            RimeSyncPlanner.GoogleAction.ADD),
+        new GoogleNativeDictionaryBridge.Change("shi bai", "sample-combined-zeta",
+            RimeSyncPlanner.GoogleAction.ADD),
+        new GoogleNativeDictionaryBridge.Change("ju jue", "sample-combined-theta",
+            RimeSyncPlanner.GoogleAction.ADD));
+    GoogleNativeDictionaryBridge.RejectedEntriesException combinedRejected = null;
+    try {
+      GoogleNativeDictionaryBridge.apply(
+          new FakeContext(), combinedFactory, combinedChanges);
+    } catch (GoogleNativeDictionaryBridge.RejectedEntriesException expected) {
+      combinedRejected = expected;
+    }
+    require(combinedRejected != null && combinedRejected.rejectedCount == 2
+            && !combinedFactory.dictionary.persisted,
+        "combined native changes must stop for every rejected addition before persistence");
+    GoogleNativeDictionaryBridge.Result combinedResult =
+        GoogleNativeDictionaryBridge.recoverKeepingRejected(
+            new FakeContext(), combinedFactory, combinedChanges, combinedRejected);
+    require(combinedResult.persisted && combinedResult.addedCount == 2
+            && combinedResult.deletedCount == 1 && combinedResult.totalEntryCount == 4
+            && combinedFactory.dictionary.durable.size() == 4
+            && combinedFactory.notifications == 1,
+        "combined delete, revival, supported addition, and skipped rejections must commit once");
+    Entry combinedDeleted = null;
+    Entry combinedRevived = null;
+    Entry combinedSupported = null;
+    Entry combinedOpaque = null;
+    for (Entry entry : combinedFactory.dictionary.durable) {
+      if ("sample-combined-delete".equals(entry.value)) combinedDeleted = entry;
+      if ("sample-combined-revive".equals(entry.value)) combinedRevived = entry;
+      if ("sample-combined-supported".equals(entry.value)) combinedSupported = entry;
+      if ("X".equals(entry.value)) combinedOpaque = entry;
+    }
+    require(combinedDeleted != null && combinedDeleted.count == 0
+            && combinedRevived != null && combinedRevived.count == 4
+            && combinedSupported != null && combinedSupported.count == 1
+            && combinedOpaque != null && combinedOpaque.count == 100,
+        "combined native changes must preserve tombstones, revivals, additions, and opaque rows");
+    require(!valuesOf(combinedFactory).contains("sample-combined-zeta")
+            && !valuesOf(combinedFactory).contains("sample-combined-theta"),
+        "verified rejected additions must remain outside the native dictionary");
 
     FakeFactory failingFactory = new FakeFactory(nativeFactory.dictionary.durable, 3);
     failingFactory.dictionary.failInsert = true;
