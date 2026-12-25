@@ -58,9 +58,14 @@
 - 用原生 accessor 建立 3 条合成记录，其中 1 条删除成 `count=0` 墓碑；经生产 `GoogleNativeDictionaryBridge.apply()` 执行删除 1 条、新增 1 条、复活墓碑 1 条。
 - 结果：`beforeTotal=3`、`beforeEntries=2`、`added=2`、`deleted=1`、`afterTotal=4`、`afterEntries=3`、`persisted=true`；保留词权重 7、新词权重 1、复活词权重 1、被删词不再作为有效条目返回。旧整库重建会在墓碑处返回 `FAILURE_REBUILD`。
 
-正式包 `2.2.4.3` 真机复验：待本轮正式构建安装后补充。
+正式包 `2.2.4.3` 真机复验：
+
+- CI run `51728591874` 产物 `ComebackGooglePinyinInput-arm64-v8a-2.2.4.3.apk`（28,482,958 字节，SHA-256 `4701b6146b156483270b15408a70d61141ae806494381eb73086182097271a10`）校验通过：`aapt2` 包名 `com.google.android.inputmethod.pinyin.compat`、`versionCode=4520438`、`versionName=2.2.4.3`、`targetSdk=37`；`zipalign -c -P 16 4` 通过；`apksigner` v1/v2/v3/v3.1 通过；`verify_apk_signing_identity.py` 在 SDK 23..37 通过（旧证书 `985cbf84…`、轮换证书 `7e258bb0…`）；`audit_elf_page_size.py` 6 个 `.so` 无失败项且 `OVERALL_STATIC_READY=True`。
+- `adb install -r` 覆盖安装到 Pixel 10 Pro 成功，`firstInstallTime=2026-07-21 10:46:51`、`dataDir=/data/user/0/com.google.android.inputmethod.pinyin.compat` 与默认输入法 `com.google.android.inputmethod.pinyin.compat/com.google.android.inputmethod.pinyin.PinyinIME` 均未变化。
+- 设备原有失败现场为 `2.2.4.2` 上「重新建立同步状态」后的第一次同步失败，状态 `PLANNED`，界面提示「同步未完成，请先备份词库，再点击『立即同步』重试」。覆盖安装后未再次重置，直接点击「立即同步」重试原暂存计划；同步从 13:08 运行并成功完成，界面恢复正常，未再出现失败提示；期间未重新备份（上次备份 2026/12/25 12:36）。
+- 随后再次点击「立即同步」，预览正常返回且无变更确认或错误提示。展开词库详情核对：中文词条 101,838 条（此前最高 101,838 条），中文文件 22.13 MB，保留异常文件 0，未完成保存文件 0；Rime「上次成功同步：双方共有 101,389 条，仅保留在 Rime 的有 303 条」；自动同步因此前重置保持关闭，开关已恢复可用。同步后日志未见 `FATAL EXCEPTION`、ANR 或 `NativeOperationException`。
+- 截图：`work/formal-2.2.4.3/device-1-after-install.png`、`device-2-sync-row.png`、`device-3-after-sync-retry.png`、`device-4-after-sync-retry-2.png`、`device-5-zero-preview.png`、`device-6-zero-preview-2.png`、`device-7-top.png`、`device-8-health-details.png`。
 
 ## 未完成与后续
 
-- 已验证合成词典上的墓碑删除与复活；正式设备上的实际词库同步结果待正式包安装后记录。
 - 墓碑继续占用原生导出记录数，反复删除不会立即回收该记录；原生 `compact()` 对零权重记录的处理尚未单独验证。
