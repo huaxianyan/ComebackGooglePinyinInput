@@ -18,7 +18,7 @@
 .method constructor <init>()V
     .locals 0
 
-    .line 220
+    .line 221
     invoke-direct {p0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Operation;-><init>()V
 
     return-void
@@ -34,10 +34,10 @@
         }
     .end annotation
 
-    .line 222
+    .line 223
     invoke-static {p1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat;->access$400(Landroid/content/Context;)V
 
-    .line 223
+    .line 224
     invoke-static {p1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat;->read(Landroid/content/Context;)Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSettingsCompat$Settings;
 
     move-result-object p1

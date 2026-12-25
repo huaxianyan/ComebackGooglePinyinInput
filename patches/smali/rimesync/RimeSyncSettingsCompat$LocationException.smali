@@ -18,9 +18,9 @@
 .method constructor <init>(Ljava/lang/Throwable;)V
     .locals 0
 
-    .line 552
+    .line 560
     invoke-direct {p0, p1}, Ljava/lang/Exception;-><init>(Ljava/lang/Throwable;)V
 
-    .line 553
+    .line 561
     return-void
 .end method

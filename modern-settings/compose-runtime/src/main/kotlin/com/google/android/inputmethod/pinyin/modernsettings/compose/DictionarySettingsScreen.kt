@@ -409,7 +409,9 @@ private fun DictionaryHealthRow(
                 }
                 // Collapsed summaries follow enabled automation; manual sync details remain expandable.
                 AnimatedVisibility(
-                    visible = rime.configurationComplete && (expanded || rime.automatic?.enabled == true),
+                    visible = rime.configurationComplete
+                        && (expanded || rime.automatic?.enabled == true
+                            || rime.nativeFailureKind != NativeFailureKind.None),
                     enter = detailsEnter,
                     exit = detailsExit,
                 ) {
@@ -427,6 +429,12 @@ private fun DictionaryHealthRow(
                                 Text(stringResource(if (rime.automatic?.enabled == true)
                                     R.string.modern_settings_rime_health_auto_on
                                     else R.string.modern_settings_rime_health_auto_off))
+                                rimeNativeFailureKindResource(rime.nativeFailureKind)?.let {
+                                    Text(stringResource(
+                                        R.string.modern_settings_rime_failure_reason,
+                                        stringResource(it),
+                                    ))
+                                }
                                 if (rime.lastSuccess > 0L) {
                                     Text(stringResource(R.string.modern_settings_rime_health_counts,
                                         rime.sharedEntryCount, rime.rimeOnlyCount))

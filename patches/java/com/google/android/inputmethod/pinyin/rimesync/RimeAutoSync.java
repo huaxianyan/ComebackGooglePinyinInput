@@ -63,6 +63,18 @@ public final class RimeAutoSync {
         return scheduled;
     }
 
+    static boolean disableForReset(Context context) {
+        SharedPreferences p = preferences(context);
+        SharedPreferences.Editor editor = p.edit().putBoolean(ENABLED, false);
+        if (p.getInt(LAST_ERROR, 0) != RimeSyncSettingsCompat.ERROR_COMPACTION_REVIEW) {
+            editor.putInt(LAST_ERROR, 0);
+        }
+        if (!editor.commit()) return false;
+        reconcile(context);
+        RimeSyncSettingsCompat.notifyStateChanged();
+        return true;
+    }
+
     public static boolean reconcile(Context context) {
         if (Build.VERSION.SDK_INT < 21) return false;
         Settings settings = read(context);

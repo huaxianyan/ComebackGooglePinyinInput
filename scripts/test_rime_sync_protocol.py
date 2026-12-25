@@ -33,6 +33,32 @@ BACKUP_TEXT_SOURCE = SOURCE_DIR.parent / "dictsafety/DictionaryBackupText.java"
 SESSION_PLAN_SOURCE = SOURCE_DIR / "RimeSyncSessionPlan.java"
 COORDINATOR_SOURCE = SOURCE_DIR / "RimeSyncCoordinator.java"
 SETTINGS_SOURCE = SOURCE_DIR / "RimeSyncSettingsCompat.java"
+RECOVERY_POLICY_SOURCE = SOURCE_DIR / "RimeSyncRecoveryPolicy.java"
+
+RECOVERY_TEST_SOURCE = r'''
+import com.google.android.inputmethod.pinyin.rimesync.RimeSyncRecoveryPolicy;
+
+public final class RimeSyncRecoveryPolicyTest {
+  private static void require(boolean condition, String message) {
+    if (!condition) throw new AssertionError(message);
+  }
+
+  public static void main(String[] args) {
+    require(RimeSyncRecoveryPolicy.canResetBaseline(0, false),
+        "an idle synchronization can reset its baseline");
+    require(RimeSyncRecoveryPolicy.canResetBaseline(0, true),
+        "an idle synchronization with stale flags can reset its baseline");
+    require(RimeSyncRecoveryPolicy.canResetBaseline(1, true),
+        "a planned synchronization with a repeated native failure can be rebuilt");
+    require(!RimeSyncRecoveryPolicy.canResetBaseline(1, false),
+        "an active or first-failure planned synchronization can still be retried");
+    require(!RimeSyncRecoveryPolicy.canResetBaseline(2, true),
+        "a partially applied native phase cannot be reset");
+    require(!RimeSyncRecoveryPolicy.canResetBaseline(3, true),
+        "a published snapshot cannot be reset before commit");
+  }
+}
+'''
 
 TEST_SOURCE = r'''
 import android.content.Context;
@@ -840,11 +866,64 @@ def verify_smali(decoded: Path | None) -> None:
         "RimeAutoSyncJobService.smali",
         "RimeAutoSyncReceiver.smali",
         "RimeSyncEngineFactoryProvider.smali",
+        "RimeSyncRecoveryPolicy.smali",
         "RimeSyncSettingsCompat.smali",
         "RimeSyncStateStore.smali",
     }
     if not required.issubset({path.name for path in patch_files}):
         raise AssertionError("generated Rime Smali set is incomplete")
+    state_store = (patch_dir / "RimeSyncStateStore.smali").read_text(encoding="utf-8")
+    reset = state_store.split(" resetBaseline()V", 1)[1].split(".end method", 1)[0]
+    begin = reset.find("beginTransaction()V")
+    policy = reset.find("RimeSyncRecoveryPolicy;->canResetBaseline(IZ)Z")
+    success = reset.rfind("setTransactionSuccessful()V")
+    end = reset.rfind("endTransaction()V")
+    if not (0 <= begin < policy < success < end):
+        raise AssertionError("baseline reset must validate inside its write transaction")
+    body = reset[begin:success]
+    required = ("staged_baseline", "pending_operation", "native_failure_fingerprint=NULL",
+                "native_failure_repeated=0", "native_failure_kind=0")
+    if (any(marker not in reset for marker in required)
+            or body.count("->delete(") < 3 or "->execSQL(" not in body):
+        raise AssertionError("baseline reset must clear unfinished native state atomically")
+    if "generation=0" in reset or "canResetBaseline()Z" not in state_store:
+        raise AssertionError("baseline reset must preserve monotonic generation and expose reset availability")
+    settings_class = (patch_dir / "RimeSyncSettingsCompat$Settings.smali").read_text(encoding="utf-8")
+    if (".field public final canResetBaseline:Z" not in settings_class
+            or "RimeSyncRecoveryPolicy;->canResetBaseline(IZ)Z" not in settings_class):
+        raise AssertionError("settings snapshot must expose native recovery reset availability")
+    coordinator = (patch_dir / "RimeSyncCoordinator.smali").read_text(encoding="utf-8")
+    if "synchronize(Ljava/lang/String;ZZZ)" not in coordinator:
+        raise AssertionError("coordinator must expose explicit manual stalled recovery")
+    settings_files = sorted(patch_dir.glob("RimeSyncSettingsCompat*.smali"))
+    four_arg_sync_calls = sum(
+        path.read_text(encoding="utf-8").count(
+            "RimeSyncCoordinator;->synchronize(Ljava/lang/String;ZZZ)")
+        for path in settings_files
+    )
+    if four_arg_sync_calls != 3:
+        raise AssertionError("all manual and automatic synchronize entries must pass recovery mode")
+    reset_callers = [
+        path.read_text(encoding="utf-8") for path in settings_files
+        if "RimeSyncStateStore;->resetBaseline()V" in path.read_text(encoding="utf-8")
+    ]
+    if len(reset_callers) != 1:
+        raise AssertionError("reset entry must call the state store once")
+    reset_caller = reset_callers[0]
+    call_markers = (
+        "RimeSyncStateStore;->canResetBaseline()Z",
+        "RimeAutoSync;->disableForReset(Landroid/content/Context;)Z",
+        "RimeSyncStateStore;->resetBaseline()V",
+    )
+    call_positions = [reset_caller.find(marker) for marker in call_markers]
+    if (any(position < 0 for position in call_positions)
+            or call_positions != sorted(call_positions)):
+        raise AssertionError("reset must validate and durably disable automatic sync before clearing")
+    auto = (patch_dir / "RimeAutoSync.smali").read_text(encoding="utf-8")
+    disable = auto.split(" disableForReset(Landroid/content/Context;)Z", 1)[1].split(
+        ".end method", 1)[0]
+    if "commit()Z" not in disable or "apply()V" in disable:
+        raise AssertionError("reset-time automatic sync opt-out must be committed synchronously")
     provider = (patch_dir / "RimeSyncEngineFactoryProvider.smali").read_text(encoding="utf-8")
     if "Lbdt;->a(Landroid/content/Context;)Lbdt;" not in provider:
         raise AssertionError("Rime synchronization must use the Chinese Pinyin engine factory")
@@ -918,7 +997,7 @@ def main() -> int:
     android_jar = args.sdk.resolve() / "platforms/android-36/android.jar"
     for path in (*SOURCES, *ANDROID_SOURCES, NATIVE_BRIDGE_SOURCE, BACKUP_TEXT_SOURCE,
                  SESSION_PLAN_SOURCE, COORDINATOR_SOURCE, SETTINGS_SOURCE,
-                 javac, java, android_jar):
+                 RECOVERY_POLICY_SOURCE, javac, java, android_jar):
         if not path.exists():
             raise FileNotFoundError(path)
 
@@ -953,7 +1032,22 @@ def main() -> int:
          *(str(source) for source in ANDROID_SOURCES), str(NATIVE_BRIDGE_SOURCE),
          str(BACKUP_TEXT_SOURCE), str(BACKUP_TEXT_SOURCE.with_name("DictionaryCompactionGuard.java")),
          str(SESSION_PLAN_SOURCE), str(COORDINATOR_SOURCE), str(SETTINGS_SOURCE),
+         str(RECOVERY_POLICY_SOURCE),
          *(str(path) for path in android_stub_paths)],
+        cwd=ROOT,
+        check=True,
+    )
+    recovery_test = work / "RimeSyncRecoveryPolicyTest.java"
+    recovery_test.write_text(RECOVERY_TEST_SOURCE, encoding="utf-8")
+    runtime_classpath = f"{android_classes}{os.pathsep}{android_jar}"
+    subprocess.run(
+        [str(javac), "-encoding", "UTF-8", "-source", "7", "-target", "7",
+         "-cp", runtime_classpath, "-d", str(android_classes), str(recovery_test)],
+        cwd=ROOT,
+        check=True,
+    )
+    subprocess.run(
+        [str(java), "-cp", runtime_classpath, "RimeSyncRecoveryPolicyTest"],
         cwd=ROOT,
         check=True,
     )

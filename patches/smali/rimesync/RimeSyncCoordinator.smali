@@ -122,7 +122,7 @@
         }
     .end annotation
 
-    .line 442
+    .line 452
     invoke-interface {p1}, Ljava/util/List;->iterator()Ljava/util/Iterator;
 
     move-result-object p1
@@ -140,13 +140,13 @@
 
     check-cast v0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCore$RimeChange;
 
-    .line 443
+    .line 453
     invoke-static {p0, v0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCore;->apply(Lcom/google/android/inputmethod/pinyin/rimesync/RimeUserDbSnapshot;Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCore$RimeChange;)Z
 
-    .line 444
+    .line 454
     goto :goto_0
 
-    .line 445
+    .line 455
     :cond_0
     return-void
 .end method
@@ -159,15 +159,15 @@
         }
     .end annotation
 
-    .line 336
+    .line 346
     invoke-direct {p0, p1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator;->loadMergedSnapshot(Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$Profile;)Lcom/google/android/inputmethod/pinyin/rimesync/RimeUserDbSnapshot;
 
     move-result-object p1
 
-    .line 339
+    .line 349
     if-eqz p2, :cond_0
 
-    .line 340
+    .line 350
     :try_start_0
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator;->context:Landroid/content/Context;
 
@@ -179,7 +179,7 @@
 
     goto :goto_0
 
-    .line 341
+    .line 351
     :cond_0
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator;->context:Landroid/content/Context;
 
@@ -191,22 +191,22 @@
     :try_end_0
     .catch Ljava/io/IOException; {:try_start_0 .. :try_end_0} :catch_1
 
-    .line 344
+    .line 354
     :goto_0
     nop
 
-    .line 349
+    .line 359
     :try_start_1
     iget-object v1, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator;->stateStore:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore;
 
-    .line 350
+    .line 360
     invoke-virtual {v1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore;->presentBaselineCount()I
 
     move-result v1
 
     iget v2, v0, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Snapshot;->totalEntryCount:I
 
-    .line 349
+    .line 359
     invoke-static {v1, v2}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSessionPlan;->isCollapsed(II)Z
 
     move-result v1
@@ -215,7 +215,7 @@
 
     iget-object v1, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator;->context:Landroid/content/Context;
 
-    .line 351
+    .line 361
     invoke-static {v1}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionaryCompactionGuard;->event(Landroid/content/Context;)Ljava/lang/String;
 
     move-result-object v1
@@ -233,11 +233,11 @@
     :cond_1
     const/4 v1, 0x0
 
-    .line 352
+    .line 362
     :goto_1
     if-eqz v1, :cond_2
 
-    .line 353
+    .line 363
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSessionPlan;->emptyBaseline()Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSessionPlan$BaselineLookup;
 
     move-result-object v1
@@ -251,35 +251,35 @@
 
     move-result-object v1
 
-    .line 354
+    .line 364
     :goto_2
     if-eqz p2, :cond_3
 
-    .line 355
+    .line 365
     invoke-static {p1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCore;->translationEntries(Lcom/google/android/inputmethod/pinyin/rimesync/RimeUserDbSnapshot;)Ljava/util/Map;
 
     move-result-object v2
 
     goto :goto_3
 
-    .line 356
+    .line 366
     :cond_3
     invoke-static {p1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCore;->translationEntriesForPreview(Lcom/google/android/inputmethod/pinyin/rimesync/RimeUserDbSnapshot;)Ljava/util/Map;
 
     move-result-object v2
 
-    .line 357
+    .line 367
     :goto_3
     if-eqz p2, :cond_4
 
-    .line 358
+    .line 368
     invoke-static {v2, v0, v1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSessionPlan;->build(Ljava/util/Map;Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Snapshot;Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSessionPlan$BaselineLookup;)Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSessionPlan;
 
     move-result-object p2
 
     goto :goto_4
 
-    .line 361
+    .line 371
     :cond_4
     invoke-static {v2, v0, v1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSessionPlan;->buildPreview(Ljava/util/Map;Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Snapshot;Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSessionPlan$BaselineLookup;)Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSessionPlan;
 
@@ -287,22 +287,22 @@
     :try_end_1
     .catch Ljava/io/IOException; {:try_start_1 .. :try_end_1} :catch_0
 
-    .line 366
+    .line 376
     :goto_4
     nop
 
-    .line 367
+    .line 377
     new-instance v0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator$Session;
 
     invoke-direct {v0, p1, p2}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator$Session;-><init>(Lcom/google/android/inputmethod/pinyin/rimesync/RimeUserDbSnapshot;Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSessionPlan;)V
 
     return-object v0
 
-    .line 364
+    .line 374
     :catch_0
     move-exception p1
 
-    .line 365
+    .line 375
     new-instance p2, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator$PreviewStageException;
 
     const/16 v0, 0x8
@@ -311,11 +311,11 @@
 
     throw p2
 
-    .line 342
+    .line 352
     :catch_1
     move-exception p1
 
-    .line 343
+    .line 353
     new-instance p2, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator$PreviewStageException;
 
     const/4 v0, 0x7
@@ -361,7 +361,7 @@
         }
     .end annotation
 
-    .line 374
+    .line 384
     const/4 v0, 0x1
 
     :try_start_0
@@ -373,13 +373,13 @@
     :try_end_0
     .catch Ljava/io/IOException; {:try_start_0 .. :try_end_0} :catch_4
 
-    .line 377
+    .line 387
     nop
 
-    .line 378
+    .line 388
     nop
 
-    .line 379
+    .line 389
     invoke-interface {v1}, Ljava/util/List;->iterator()Ljava/util/Iterator;
 
     move-result-object v2
@@ -399,18 +399,18 @@
 
     check-cast v4, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSafStore$SnapshotDocument;
 
-    .line 380
+    .line 390
     iget-boolean v4, v4, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSafStore$SnapshotDocument;->bridgeOwned:Z
 
     if-eqz v4, :cond_0
 
     const/4 v3, 0x1
 
-    .line 381
+    .line 391
     :cond_0
     goto :goto_0
 
-    .line 384
+    .line 394
     :cond_1
     iget-wide v4, p1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$Profile;->lastSuccess:J
 
@@ -424,7 +424,7 @@
 
     goto :goto_1
 
-    .line 385
+    .line 395
     :cond_2
     new-instance p1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator$PreviewStageException;
 
@@ -440,14 +440,14 @@
 
     throw p1
 
-    .line 388
+    .line 398
     :cond_3
     :goto_1
     new-instance v2, Ljava/util/ArrayList;
 
     invoke-direct {v2}, Ljava/util/ArrayList;-><init>()V
 
-    .line 390
+    .line 400
     invoke-interface {v1}, Ljava/util/List;->iterator()Ljava/util/Iterator;
 
     move-result-object v1
@@ -465,7 +465,7 @@
 
     check-cast v3, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSafStore$SnapshotDocument;
 
-    .line 392
+    .line 402
     const/4 v4, 0x5
 
     :try_start_1
@@ -477,78 +477,78 @@
 
     iget-object v8, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator;->safStore:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSafStore;
 
-    .line 393
+    .line 403
     invoke-virtual {v8, v3}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSafStore;->readSnapshot(Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSafStore$SnapshotDocument;)Lcom/google/android/inputmethod/pinyin/rimesync/RimeUserDbSnapshot;
 
     move-result-object v3
 
     invoke-direct {v5, v6, v7, v3}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCore$DeviceSnapshot;-><init>(Ljava/lang/String;ZLcom/google/android/inputmethod/pinyin/rimesync/RimeUserDbSnapshot;)V
 
-    .line 392
+    .line 402
     invoke-interface {v2, v5}, Ljava/util/List;->add(Ljava/lang/Object;)Z
     :try_end_1
     .catch Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSafStore$SnapshotReadException; {:try_start_1 .. :try_end_1} :catch_1
     .catch Ljava/io/IOException; {:try_start_1 .. :try_end_1} :catch_0
 
-    .line 406
+    .line 416
     nop
 
-    .line 407
+    .line 417
     goto :goto_2
 
-    .line 404
+    .line 414
     :catch_0
     move-exception p1
 
-    .line 405
+    .line 415
     new-instance v0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator$PreviewStageException;
 
     invoke-direct {v0, v4, p1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator$PreviewStageException;-><init>(ILjava/io/IOException;)V
 
     throw v0
 
-    .line 394
+    .line 404
     :catch_1
     move-exception p1
 
-    .line 395
+    .line 405
     nop
 
-    .line 396
+    .line 406
     iget v1, p1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSafStore$SnapshotReadException;->kind:I
 
     const/4 v2, 0x2
 
     if-eq v1, v0, :cond_5
 
-    .line 398
+    .line 408
     iget v0, p1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSafStore$SnapshotReadException;->kind:I
 
     const/4 v1, 0x3
 
     if-eq v0, v2, :cond_4
 
-    .line 400
+    .line 410
     iget v0, p1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSafStore$SnapshotReadException;->kind:I
 
     if-ne v0, v1, :cond_6
 
-    .line 401
+    .line 411
     const/4 v4, 0x4
 
     goto :goto_3
 
-    .line 399
+    .line 409
     :cond_4
     const/4 v4, 0x3
 
     goto :goto_3
 
-    .line 397
+    .line 407
     :cond_5
     const/4 v4, 0x2
 
-    .line 403
+    .line 413
     :cond_6
     :goto_3
     new-instance v0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator$PreviewStageException;
@@ -557,7 +557,7 @@
 
     throw v0
 
-    .line 409
+    .line 419
     :cond_7
     :try_start_2
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator;->configuration:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncConfiguration;
@@ -573,11 +573,11 @@
 
     return-object p1
 
-    .line 412
+    .line 422
     :catch_2
     move-exception p1
 
-    .line 413
+    .line 423
     new-instance v0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator$PreviewStageException;
 
     const/4 v1, 0x6
@@ -586,11 +586,11 @@
 
     throw v0
 
-    .line 410
+    .line 420
     :catch_3
     move-exception p1
 
-    .line 411
+    .line 421
     new-instance v0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator$PreviewStageException;
 
     const/16 v1, 0xa
@@ -599,11 +599,11 @@
 
     throw v0
 
-    .line 375
+    .line 385
     :catch_4
     move-exception p1
 
-    .line 376
+    .line 386
     new-instance v1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator$PreviewStageException;
 
     invoke-direct {v1, v0, p1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator$PreviewStageException;-><init>(ILjava/io/IOException;)V
@@ -661,26 +661,44 @@
 .end method
 
 .method private recover(Ljava/lang/String;)Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator$Result;
-    .locals 20
+    .locals 1
     .annotation system Ldalvik/annotation/Throws;
         value = {
             Ljava/io/IOException;
         }
     .end annotation
 
-    .line 253
+    .line 259
+    const/4 v0, 0x0
+
+    invoke-direct {p0, p1, v0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator;->recover(Ljava/lang/String;Z)Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator$Result;
+
+    move-result-object p1
+
+    return-object p1
+.end method
+
+.method private recover(Ljava/lang/String;Z)Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator$Result;
+    .locals 19
+    .annotation system Ldalvik/annotation/Throws;
+        value = {
+            Ljava/io/IOException;
+        }
+    .end annotation
+
+    .line 263
     move-object/from16 v1, p0
 
     invoke-direct {v1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator;->requireProfile()Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$Profile;
 
     move-result-object v0
 
-    .line 254
+    .line 264
     iget v2, v0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$Profile;->phase:I
 
     if-nez v2, :cond_0
 
-    .line 255
+    .line 265
     new-instance v3, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator$Result;
 
     iget-wide v4, v0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$Profile;->generation:J
@@ -701,7 +719,7 @@
 
     return-object v3
 
-    .line 257
+    .line 267
     :cond_0
     iget v2, v0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$Profile;->phase:I
 
@@ -711,11 +729,13 @@
 
     iget-boolean v2, v0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$Profile;->nativeFailureRepeated:Z
 
-    if-nez v2, :cond_1
+    if-eqz v2, :cond_2
+
+    if-eqz p2, :cond_1
 
     goto :goto_0
 
-    .line 259
+    .line 269
     :cond_1
     new-instance v2, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator$PersistenceStalledException;
 
@@ -725,7 +745,7 @@
 
     throw v2
 
-    .line 261
+    .line 271
     :cond_2
     :goto_0
     iget-wide v4, v0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$Profile;->generation:J
@@ -734,7 +754,7 @@
 
     add-long v9, v4, v6
 
-    .line 262
+    .line 272
     iget v2, v0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$Profile;->phase:I
 
     const-string v4, ""
@@ -743,10 +763,10 @@
 
     if-ne v2, v5, :cond_3
 
-    .line 263
+    .line 273
     invoke-direct {v1, v9, v10, v4}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator;->commit(JLjava/lang/String;)V
 
-    .line 264
+    .line 274
     new-instance v8, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator$Result;
 
     const/4 v15, 0x0
@@ -765,7 +785,7 @@
 
     return-object v8
 
-    .line 266
+    .line 276
     :cond_3
     iget-object v2, v1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator;->stateStore:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore;
 
@@ -773,39 +793,39 @@
 
     move-result-object v2
 
-    .line 267
+    .line 277
     move-object/from16 v6, p1
 
     invoke-direct {v1, v0, v2, v6}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator;->reviewPending(Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$Profile;Ljava/util/List;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v6
 
-    .line 268
+    .line 278
     nop
 
-    .line 269
+    .line 279
     nop
 
-    .line 270
+    .line 280
     nop
 
-    .line 271
+    .line 281
     nop
 
-    .line 272
+    .line 282
     nop
 
-    .line 273
+    .line 283
     iget v7, v0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$Profile;->phase:I
 
     if-ne v7, v3, :cond_8
 
-    .line 274
+    .line 284
     new-instance v0, Ljava/util/ArrayList;
 
     invoke-direct {v0}, Ljava/util/ArrayList;-><init>()V
 
-    .line 276
+    .line 286
     invoke-interface {v2}, Ljava/util/List;->iterator()Ljava/util/Iterator;
 
     move-result-object v3
@@ -827,7 +847,7 @@
 
     check-cast v13, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$PendingOperation;
 
-    .line 277
+    .line 287
     iget-object v14, v13, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$PendingOperation;->googleAction:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$GoogleAction;
 
     sget-object v15, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$GoogleAction;->NONE:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$GoogleAction;
@@ -836,7 +856,7 @@
 
     goto :goto_1
 
-    .line 278
+    .line 288
     :cond_4
     new-instance v14, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Change;
 
@@ -850,7 +870,7 @@
 
     invoke-interface {v0, v14}, Ljava/util/List;->add(Ljava/lang/Object;)Z
 
-    .line 280
+    .line 290
     iget-object v8, v13, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$PendingOperation;->googleAction:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$GoogleAction;
 
     sget-object v11, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$GoogleAction;->ADD:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$GoogleAction;
@@ -859,7 +879,7 @@
 
     add-int/lit8 v7, v7, 0x1
 
-    .line 281
+    .line 291
     :cond_5
     iget-object v8, v13, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$PendingOperation;->googleAction:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$GoogleAction;
 
@@ -869,11 +889,11 @@
 
     add-int/lit8 v12, v12, 0x1
 
-    .line 282
+    .line 292
     :cond_6
     goto :goto_1
 
-    .line 284
+    .line 294
     :cond_7
     :try_start_0
     iget-object v3, v1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator;->context:Landroid/content/Context;
@@ -889,15 +909,15 @@
     .catch Ljava/lang/OutOfMemoryError; {:try_start_0 .. :try_end_0} :catch_1
     .catch Ljava/lang/RuntimeException; {:try_start_0 .. :try_end_0} :catch_0
 
-    .line 304
+    .line 314
     nop
 
-    .line 305
+    .line 315
     iget-object v0, v1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator;->stateStore:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore;
 
     invoke-virtual {v0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore;->markGoogleApplied()V
 
-    .line 306
+    .line 316
     invoke-direct {v1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator;->requireProfile()Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$Profile;
 
     move-result-object v0
@@ -906,91 +926,91 @@
 
     goto :goto_2
 
-    .line 301
+    .line 311
     :catch_0
     move-exception v0
 
-    .line 302
+    .line 312
     iget-object v2, v1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator;->stateStore:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore;
 
     const/4 v3, 0x4
 
     invoke-virtual {v2, v3}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore;->recordNativeOperationFailure(I)V
 
-    .line 303
+    .line 313
     throw v0
 
-    .line 298
+    .line 308
     :catch_1
     move-exception v0
 
-    .line 299
+    .line 309
     iget-object v2, v1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator;->stateStore:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore;
 
     invoke-virtual {v2, v5}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore;->recordNativeOperationFailure(I)V
 
-    .line 300
+    .line 310
     throw v0
 
-    .line 295
+    .line 305
     :catch_2
     move-exception v0
 
-    .line 296
+    .line 306
     iget-object v2, v1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator;->stateStore:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore;
 
     const/4 v3, 0x2
 
     invoke-virtual {v2, v3}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore;->recordNativeOperationFailure(I)V
 
-    .line 297
+    .line 307
     throw v0
 
-    .line 292
+    .line 302
     :catch_3
     move-exception v0
 
-    .line 293
+    .line 303
     iget-object v2, v1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator;->stateStore:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore;
 
     iget v3, v0, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$NativeOperationException;->failureKind:I
 
     invoke-virtual {v2, v3}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore;->recordNativeOperationFailure(I)V
 
-    .line 294
+    .line 304
     throw v0
 
-    .line 289
+    .line 299
     :catch_4
     move-exception v0
 
-    .line 290
+    .line 300
     iget-object v2, v1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator;->stateStore:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore;
 
     invoke-virtual {v2, v0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore;->recordNativeRejectedEntriesFailure(Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$RejectedEntriesException;)V
 
-    .line 291
+    .line 301
     throw v0
 
-    .line 286
+    .line 296
     :catch_5
     move-exception v0
 
-    .line 287
+    .line 297
     iget-object v2, v1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator;->stateStore:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore;
 
     invoke-virtual {v2, v0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore;->recordNativePersistenceFailure(Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PersistenceVerificationException;)V
 
-    .line 288
+    .line 298
     throw v0
 
-    .line 273
+    .line 283
     :cond_8
     const/4 v11, 0x0
 
     const/4 v12, 0x0
 
-    .line 308
+    .line 318
     :goto_2
     iget v3, v0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$Profile;->phase:I
 
@@ -998,15 +1018,15 @@
 
     if-ne v3, v7, :cond_10
 
-    .line 309
+    .line 319
     invoke-direct {v1, v0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator;->loadMergedSnapshot(Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$Profile;)Lcom/google/android/inputmethod/pinyin/rimesync/RimeUserDbSnapshot;
 
     move-result-object v3
 
-    .line 310
+    .line 320
     nop
 
-    .line 311
+    .line 321
     invoke-interface {v2}, Ljava/util/List;->iterator()Ljava/util/Iterator;
 
     move-result-object v2
@@ -1032,22 +1052,22 @@
 
     check-cast v15, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$PendingOperation;
 
-    .line 312
+    .line 322
     iget-object v5, v15, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$PendingOperation;->rimeAction:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$RimeAction;
 
-    move-object/from16 v17, v2
+    move-object/from16 v16, v2
 
     sget-object v2, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$RimeAction;->NONE:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$RimeAction;
 
     if-ne v5, v2, :cond_9
 
-    move-object/from16 v2, v17
+    move-object/from16 v2, v16
 
     const/4 v5, 0x3
 
     goto :goto_3
 
-    .line 313
+    .line 323
     :cond_9
     iget-object v2, v15, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$PendingOperation;->rimeAction:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$RimeAction;
 
@@ -1057,7 +1077,7 @@
 
     add-int/lit8 v7, v7, 0x1
 
-    .line 314
+    .line 324
     :cond_a
     new-instance v2, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCore$RimeChange;
 
@@ -1067,11 +1087,11 @@
 
     iget-object v7, v15, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$PendingOperation;->phrase:Ljava/lang/String;
 
-    move/from16 v18, v8
+    move/from16 v17, v8
 
     iget-object v8, v15, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$PendingOperation;->rimeAction:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$RimeAction;
 
-    move/from16 v19, v11
+    move/from16 v18, v11
 
     iget v11, v15, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$PendingOperation;->rimeCommitValue:I
 
@@ -1083,20 +1103,20 @@
 
     if-nez v2, :cond_b
 
-    .line 315
+    .line 325
     move/from16 v7, p1
 
-    move-object/from16 v2, v17
+    move-object/from16 v2, v16
 
-    move/from16 v8, v18
+    move/from16 v8, v17
 
-    move/from16 v11, v19
+    move/from16 v11, v18
 
     const/4 v5, 0x3
 
     goto :goto_3
 
-    .line 316
+    .line 326
     :cond_b
     iget-object v2, v15, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$PendingOperation;->rimeAction:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$RimeAction;
 
@@ -1104,14 +1124,14 @@
 
     if-ne v2, v5, :cond_c
 
-    add-int/lit8 v8, v18, 0x1
+    add-int/lit8 v8, v17, 0x1
 
     goto :goto_4
 
     :cond_c
-    move/from16 v8, v18
+    move/from16 v8, v17
 
-    .line 317
+    .line 327
     :goto_4
     iget-object v2, v15, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$PendingOperation;->rimeAction:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$RimeAction;
 
@@ -1121,7 +1141,7 @@
 
     add-int/lit8 v13, v13, 0x1
 
-    .line 318
+    .line 328
     :cond_d
     iget-object v2, v15, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$PendingOperation;->rimeAction:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$RimeAction;
 
@@ -1129,32 +1149,32 @@
 
     if-ne v2, v5, :cond_e
 
-    .line 319
+    .line 329
     add-int/lit8 v14, v14, 0x1
 
-    .line 321
+    .line 331
     :cond_e
     move/from16 v7, p1
 
-    move-object/from16 v2, v17
+    move-object/from16 v2, v16
 
-    move/from16 v11, v19
+    move/from16 v11, v18
 
     const/4 v5, 0x3
 
     goto :goto_3
 
-    .line 322
+    .line 332
     :cond_f
-    move/from16 v18, v8
+    move/from16 v17, v8
 
-    move/from16 v19, v11
+    move/from16 v18, v11
 
     iget-object v0, v0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$Profile;->bridgeUserId:Ljava/lang/String;
 
     invoke-direct {v1, v3, v0, v7, v6}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator;->publish(Lcom/google/android/inputmethod/pinyin/rimesync/RimeUserDbSnapshot;Ljava/lang/String;ILjava/lang/String;)V
 
-    .line 323
+    .line 333
     invoke-direct {v1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator;->requireProfile()Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$Profile;
 
     move-result-object v0
@@ -1163,13 +1183,13 @@
 
     move v14, v13
 
-    move/from16 v13, v18
+    move/from16 v13, v17
 
     goto :goto_5
 
-    .line 308
+    .line 318
     :cond_10
-    move/from16 v19, v11
+    move/from16 v18, v11
 
     const/4 v13, 0x0
 
@@ -1177,7 +1197,7 @@
 
     const/4 v15, 0x0
 
-    .line 325
+    .line 335
     :goto_5
     iget v0, v0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$Profile;->phase:I
 
@@ -1185,21 +1205,21 @@
 
     if-ne v0, v2, :cond_11
 
-    .line 329
+    .line 339
     invoke-direct {v1, v9, v10, v4}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator;->commit(JLjava/lang/String;)V
 
-    .line 330
+    .line 340
     new-instance v8, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator$Result;
 
     const/16 v16, 0x1
 
-    move/from16 v11, v19
+    move/from16 v11, v18
 
     invoke-direct/range {v8 .. v16}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator$Result;-><init>(JIIIIIZ)V
 
     return-object v8
 
-    .line 326
+    .line 336
     :cond_11
     new-instance v0, Ljava/lang/IllegalStateException;
 
@@ -1224,12 +1244,12 @@
         }
     .end annotation
 
-    .line 194
+    .line 200
     invoke-direct {p0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator;->requireProfile()Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$Profile;
 
     move-result-object v0
 
-    .line 195
+    .line 201
     iget v1, v0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$Profile;->phase:I
 
     const/4 v2, 0x1
@@ -1250,22 +1270,22 @@
 
     if-lez v1, :cond_3
 
-    .line 200
+    .line 206
     iget-object v1, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator;->stateStore:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore;
 
     invoke-virtual {v1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore;->pendingOperations()Ljava/util/List;
 
     move-result-object v1
 
-    .line 201
+    .line 207
     invoke-direct {p0, v0, v1, p1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator;->reviewPending(Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$Profile;Ljava/util/List;Ljava/lang/String;)Ljava/lang/String;
 
-    .line 202
+    .line 208
     new-instance v0, Ljava/util/ArrayList;
 
     invoke-direct {v0}, Ljava/util/ArrayList;-><init>()V
 
-    .line 204
+    .line 210
     invoke-interface {v1}, Ljava/util/List;->iterator()Ljava/util/Iterator;
 
     move-result-object v1
@@ -1283,14 +1303,14 @@
 
     check-cast v2, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$PendingOperation;
 
-    .line 205
+    .line 211
     iget-object v3, v2, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$PendingOperation;->googleAction:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$GoogleAction;
 
     sget-object v4, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$GoogleAction;->NONE:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$GoogleAction;
 
     if-eq v3, v4, :cond_0
 
-    .line 206
+    .line 212
     new-instance v3, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$Change;
 
     iget-object v4, v2, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$PendingOperation;->code:Ljava/lang/String;
@@ -1303,15 +1323,15 @@
 
     invoke-interface {v0, v3}, Ljava/util/List;->add(Ljava/lang/Object;)Z
 
-    .line 209
+    .line 215
     :cond_0
     goto :goto_0
 
-    .line 210
+    .line 216
     :cond_1
     nop
 
-    .line 212
+    .line 218
     const/4 v1, 0x2
 
     :try_start_0
@@ -1326,82 +1346,82 @@
     .catch Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$NativeOperationException; {:try_start_0 .. :try_end_0} :catch_1
     .catch Ljava/io/IOException; {:try_start_0 .. :try_end_0} :catch_0
 
-    .line 224
+    .line 230
     const/4 v2, 0x0
 
     goto :goto_1
 
-    .line 221
+    .line 227
     :catch_0
     move-exception p1
 
-    .line 222
+    .line 228
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator;->stateStore:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore;
 
     invoke-virtual {v0, v1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore;->recordNativeOperationFailure(I)V
 
-    .line 223
+    .line 229
     throw p1
 
-    .line 218
+    .line 224
     :catch_1
     move-exception p1
 
-    .line 219
+    .line 225
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator;->stateStore:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore;
 
     iget v1, p1, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$NativeOperationException;->failureKind:I
 
     invoke-virtual {v0, v1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore;->recordNativeOperationFailure(I)V
 
-    .line 220
+    .line 226
     throw p1
 
-    .line 215
+    .line 221
     :catch_2
     move-exception p1
 
-    .line 216
+    .line 222
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator;->stateStore:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore;
 
     invoke-virtual {v0, p1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore;->recordNativePersistenceFailure(Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PersistenceVerificationException;)V
 
-    .line 217
+    .line 223
     throw p1
 
-    .line 213
+    .line 219
     :catch_3
     move-exception v2
 
-    .line 214
+    .line 220
     nop
 
-    .line 224
+    .line 230
     nop
 
-    .line 225
+    .line 231
     :goto_1
     if-nez v2, :cond_2
 
-    .line 226
+    .line 232
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator;->stateStore:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore;
 
     invoke-virtual {v0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore;->markGoogleApplied()V
 
-    .line 227
+    .line 233
     invoke-direct {p0, p1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator;->recover(Ljava/lang/String;)Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator$Result;
 
     move-result-object p1
 
     return-object p1
 
-    .line 229
+    .line 235
     :cond_2
     iget-object v3, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator;->stateStore:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore;
 
     invoke-virtual {v3, v2}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore;->verifyRecordedRejectedEntries(Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$RejectedEntriesException;)V
 
-    .line 231
+    .line 237
     :try_start_1
     iget-object v3, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator;->context:Landroid/content/Context;
 
@@ -1413,60 +1433,60 @@
     .catch Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$NativeOperationException; {:try_start_1 .. :try_end_1} :catch_5
     .catch Ljava/io/IOException; {:try_start_1 .. :try_end_1} :catch_4
 
-    .line 242
+    .line 248
     nop
 
-    .line 243
+    .line 249
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator;->stateStore:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore;
 
     invoke-virtual {v0, v2}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore;->markGoogleAppliedWithRimeOnly(Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$RejectedEntriesException;)V
 
-    .line 244
+    .line 250
     invoke-direct {p0, p1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator;->recover(Ljava/lang/String;)Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator$Result;
 
     move-result-object p1
 
     return-object p1
 
-    .line 239
+    .line 245
     :catch_4
     move-exception p1
 
-    .line 240
+    .line 246
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator;->stateStore:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore;
 
     invoke-virtual {v0, v1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore;->recordNativeOperationFailure(I)V
 
-    .line 241
+    .line 247
     throw p1
 
-    .line 236
+    .line 242
     :catch_5
     move-exception p1
 
-    .line 237
+    .line 243
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator;->stateStore:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore;
 
     iget v1, p1, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$NativeOperationException;->failureKind:I
 
     invoke-virtual {v0, v1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore;->recordNativeOperationFailure(I)V
 
-    .line 238
+    .line 244
     throw p1
 
-    .line 233
+    .line 239
     :catch_6
     move-exception p1
 
-    .line 234
+    .line 240
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator;->stateStore:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore;
 
     invoke-virtual {v0, p1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore;->recordNativePersistenceFailure(Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PersistenceVerificationException;)V
 
-    .line 235
+    .line 241
     throw p1
 
-    .line 198
+    .line 204
     :cond_3
     new-instance p1, Ljava/lang/IllegalStateException;
 
@@ -1486,14 +1506,14 @@
 .method private requireProfile()Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$Profile;
     .locals 3
 
-    .line 448
+    .line 458
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator;->stateStore:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore;
 
     invoke-virtual {v0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore;->profile()Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$Profile;
 
     move-result-object v0
 
-    .line 449
+    .line 459
     if-eqz v0, :cond_0
 
     iget-object v1, v0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$Profile;->deviceDirectoryName:Ljava/lang/String;
@@ -1502,7 +1522,7 @@
 
     iget-object v2, v2, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncConfiguration;->deviceDirectoryName:Ljava/lang/String;
 
-    .line 450
+    .line 460
     invoke-virtual {v1, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result v1
@@ -1515,17 +1535,17 @@
 
     iget-object v2, v2, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncConfiguration;->snapshotFileName:Ljava/lang/String;
 
-    .line 451
+    .line 461
     invoke-virtual {v1, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result v1
 
     if-eqz v1, :cond_0
 
-    .line 454
+    .line 464
     return-object v0
 
-    .line 452
+    .line 462
     :cond_0
     new-instance v0, Ljava/lang/IllegalStateException;
 
@@ -1578,14 +1598,14 @@
         }
     .end annotation
 
-    .line 173
+    .line 179
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator;->context:Landroid/content/Context;
 
     invoke-static {v0}, Lcom/google/android/inputmethod/pinyin/dictsafety/DictionaryCompactionGuard;->event(Landroid/content/Context;)Ljava/lang/String;
 
     move-result-object v0
 
-    .line 174
+    .line 180
     invoke-virtual {v0}, Ljava/lang/String;->isEmpty()Z
 
     move-result v1
@@ -1594,7 +1614,7 @@
 
     if-eqz v1, :cond_2
 
-    .line 175
+    .line 181
     if-eqz p3, :cond_1
 
     const-string p1, "compact:"
@@ -1614,25 +1634,25 @@
 
     throw p1
 
-    .line 176
+    .line 182
     :cond_1
     :goto_0
     return-object v2
 
-    .line 178
+    .line 184
     :cond_2
     new-instance v1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator$Preview;
 
     invoke-direct {v1, p1, p2, v0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator$Preview;-><init>(Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$Profile;Ljava/util/List;Ljava/lang/String;)V
 
-    .line 179
+    .line 185
     iget p1, v1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator$Preview;->rimeDeletionCount:I
 
     if-nez p1, :cond_3
 
     return-object v2
 
-    .line 180
+    .line 186
     :cond_3
     iget-object p1, v1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator$Preview;->confirmationToken:Ljava/lang/String;
 
@@ -1642,10 +1662,10 @@
 
     if-eqz p1, :cond_4
 
-    .line 181
+    .line 187
     return-object v0
 
-    .line 180
+    .line 186
     :cond_4
     new-instance p1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator$CompactionReviewException;
 
@@ -1657,17 +1677,17 @@
 .method private stage(Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSessionPlan;)J
     .locals 8
 
-    .line 418
+    .line 428
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator;->stateStore:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore;
 
     invoke-virtual {v0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore;->beginStage()Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$Stage;
 
     move-result-object v1
 
-    .line 419
+    .line 429
     nop
 
-    .line 421
+    .line 431
     :try_start_0
     iget-object p1, p1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSessionPlan;->entries:Ljava/util/List;
 
@@ -1688,7 +1708,7 @@
 
     check-cast v0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSessionPlan$EntryPlan;
 
-    .line 422
+    .line 432
     iget-object v2, v0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSessionPlan$EntryPlan;->key:Ljava/lang/String;
 
     iget-object v3, v0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSessionPlan$EntryPlan;->nextHistory:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$History;
@@ -1699,7 +1719,7 @@
 
     invoke-virtual {v1, v2, v3, v4, v5}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$Stage;->putBaseline(Ljava/lang/String;Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$History;Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$GoogleProjection;I)V
 
-    .line 424
+    .line 434
     iget-object v2, v0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncSessionPlan$EntryPlan;->googleAction:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$GoogleAction;
 
     sget-object v3, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$GoogleAction;->NONE:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$GoogleAction;
@@ -1712,7 +1732,7 @@
 
     if-eq v2, v3, :cond_1
 
-    .line 426
+    .line 436
     :cond_0
     new-instance v2, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$PendingOperation;
 
@@ -1730,32 +1750,32 @@
 
     invoke-virtual {v1, v2}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$Stage;->putOperation(Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$PendingOperation;)V
 
-    .line 430
+    .line 440
     :cond_1
     goto :goto_0
 
-    .line 431
+    .line 441
     :cond_2
     iget-wide v2, v1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$Stage;->generation:J
 
-    .line 432
+    .line 442
     invoke-virtual {v1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$Stage;->finish()V
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
-    .line 433
+    .line 443
     nop
 
-    .line 434
+    .line 444
     nop
 
-    .line 436
+    .line 446
     nop
 
-    .line 434
+    .line 444
     return-wide v2
 
-    .line 436
+    .line 446
     :catchall_0
     move-exception v0
 
@@ -1763,7 +1783,7 @@
 
     invoke-virtual {v1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$Stage;->close()V
 
-    .line 437
+    .line 447
     goto :goto_2
 
     :goto_1
@@ -2252,7 +2272,7 @@
         }
     .end annotation
 
-    .line 249
+    .line 255
     const/4 v0, 0x0
 
     invoke-direct {p0, v0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator;->recover(Ljava/lang/String;)Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator$Result;
@@ -2270,7 +2290,7 @@
         }
     .end annotation
 
-    .line 190
+    .line 196
     const/4 v0, 0x0
 
     invoke-direct {p0, v0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator;->recoverKeepingRejected(Ljava/lang/String;)Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator$Result;
@@ -2281,7 +2301,7 @@
 .end method
 
 .method public synchronize(Ljava/lang/String;ZZ)Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator$Result;
-    .locals 4
+    .locals 1
     .annotation system Ldalvik/annotation/Throws;
         value = {
             Ljava/io/IOException;
@@ -2289,11 +2309,29 @@
     .end annotation
 
     .line 139
+    const/4 v0, 0x0
+
+    invoke-virtual {p0, p1, p2, p3, v0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator;->synchronize(Ljava/lang/String;ZZZ)Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator$Result;
+
+    move-result-object p1
+
+    return-object p1
+.end method
+
+.method public synchronize(Ljava/lang/String;ZZZ)Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator$Result;
+    .locals 4
+    .annotation system Ldalvik/annotation/Throws;
+        value = {
+            Ljava/io/IOException;
+        }
+    .end annotation
+
+    .line 144
     invoke-direct {p0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator;->requireProfile()Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$Profile;
 
     move-result-object v0
 
-    .line 140
+    .line 145
     if-eqz p2, :cond_0
 
     move-object v1, p1
@@ -2303,7 +2341,7 @@
     :cond_0
     const/4 v1, 0x0
 
-    .line 141
+    .line 146
     :goto_0
     iget-boolean v2, v0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$Profile;->nativeFailureRepeated:Z
 
@@ -2319,17 +2357,17 @@
 
     if-ne v2, v3, :cond_2
 
-    .line 143
+    .line 148
     if-eqz p3, :cond_1
 
-    .line 144
+    .line 149
     invoke-direct {p0, v1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator;->recoverKeepingRejected(Ljava/lang/String;)Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator$Result;
 
     move-result-object p1
 
     return-object p1
 
-    .line 143
+    .line 148
     :cond_1
     new-instance p1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator$CompatibilityConsentException;
 
@@ -2337,39 +2375,40 @@
 
     throw p1
 
-    .line 147
+    .line 152
     :cond_2
     :try_start_0
     iget v0, v0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$Profile;->phase:I
 
     if-nez v0, :cond_3
 
-    .line 148
+    .line 153
     invoke-virtual {p0, p1, p2}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator;->execute(Ljava/lang/String;Z)Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator$Result;
 
     move-result-object p1
 
     goto :goto_1
 
+    .line 154
     :cond_3
-    invoke-direct {p0, v1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator;->recover(Ljava/lang/String;)Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator$Result;
+    invoke-direct {p0, v1, p4}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator;->recover(Ljava/lang/String;Z)Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator$Result;
 
     move-result-object p1
     :try_end_0
     .catch Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$RejectedEntriesException; {:try_start_0 .. :try_end_0} :catch_0
 
-    .line 147
+    .line 152
     :goto_1
     return-object p1
 
-    .line 149
+    .line 155
     :catch_0
     move-exception p1
 
-    .line 150
+    .line 156
     if-eqz p3, :cond_6
 
-    .line 151
+    .line 157
     invoke-direct {p0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator;->requireProfile()Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$Profile;
 
     move-result-object p1
@@ -2384,10 +2423,10 @@
 
     return-object p1
 
-    .line 155
+    .line 161
     :cond_4
     :try_start_1
-    invoke-direct {p0, v1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator;->recover(Ljava/lang/String;)Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator$Result;
+    invoke-direct {p0, v1, p4}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator;->recover(Ljava/lang/String;Z)Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator$Result;
 
     move-result-object p1
     :try_end_1
@@ -2395,11 +2434,11 @@
 
     return-object p1
 
-    .line 156
+    .line 162
     :catch_1
     move-exception p1
 
-    .line 157
+    .line 163
     invoke-direct {p0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator;->requireProfile()Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$Profile;
 
     move-result-object p2
@@ -2408,18 +2447,18 @@
 
     if-eqz p2, :cond_5
 
-    .line 158
+    .line 164
     invoke-direct {p0, v1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator;->recoverKeepingRejected(Ljava/lang/String;)Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator$Result;
 
     move-result-object p1
 
     return-object p1
 
-    .line 157
+    .line 163
     :cond_5
     throw p1
 
-    .line 150
+    .line 156
     :cond_6
     new-instance p1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator$CompatibilityConsentException;
 

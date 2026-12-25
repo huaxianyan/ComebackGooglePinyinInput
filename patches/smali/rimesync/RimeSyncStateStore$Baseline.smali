@@ -26,18 +26,18 @@
 .method constructor <init>(Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$History;Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$GoogleProjection;I)V
     .locals 0
 
-    .line 720
+    .line 741
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    .line 721
+    .line 742
     iput-object p1, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$Baseline;->history:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$History;
 
-    .line 722
+    .line 743
     iput-object p2, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$Baseline;->googleProjection:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$GoogleProjection;
 
-    .line 723
+    .line 744
     iput p3, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$Baseline;->rimeAbsCount:I
 
-    .line 724
+    .line 745
     return-void
 .end method

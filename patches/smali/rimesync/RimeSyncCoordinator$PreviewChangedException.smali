@@ -18,11 +18,11 @@
 .method constructor <init>()V
     .locals 1
 
-    .line 555
+    .line 565
     const-string v0, "Rime synchronization preview changed"
 
     invoke-direct {p0, v0}, Ljava/io/IOException;-><init>(Ljava/lang/String;)V
 
-    .line 556
+    .line 566
     return-void
 .end method

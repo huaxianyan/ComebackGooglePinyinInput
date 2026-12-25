@@ -149,36 +149,36 @@
 .method private static clearSyncData(Landroid/database/sqlite/SQLiteDatabase;)V
     .locals 2
 
-    .line 471
+    .line 492
     const-string v0, "pending_operation"
 
     const/4 v1, 0x0
 
     invoke-virtual {p0, v0, v1, v1}, Landroid/database/sqlite/SQLiteDatabase;->delete(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;)I
 
-    .line 472
+    .line 493
     const-string v0, "staged_baseline"
 
     invoke-virtual {p0, v0, v1, v1}, Landroid/database/sqlite/SQLiteDatabase;->delete(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;)I
 
-    .line 473
+    .line 494
     const-string v0, "baseline"
 
     invoke-virtual {p0, v0, v1, v1}, Landroid/database/sqlite/SQLiteDatabase;->delete(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;)I
 
-    .line 474
+    .line 495
     const-string v0, "profile"
 
     invoke-virtual {p0, v0, v1, v1}, Landroid/database/sqlite/SQLiteDatabase;->delete(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;)I
 
-    .line 475
+    .line 496
     return-void
 .end method
 
 .method private static compareHash([BI[B)I
     .locals 4
 
-    .line 600
+    .line 621
     const/4 v0, 0x0
 
     const/4 v1, 0x0
@@ -188,19 +188,19 @@
 
     if-ge v1, v2, :cond_2
 
-    .line 601
+    .line 622
     add-int v2, p1, v1
 
     aget-byte v2, p0, v2
 
     and-int/lit16 v2, v2, 0xff
 
-    .line 602
+    .line 623
     aget-byte v3, p2, v1
 
     and-int/lit16 v3, v3, 0xff
 
-    .line 603
+    .line 624
     if-eq v2, v3, :cond_1
 
     if-ge v2, v3, :cond_0
@@ -215,13 +215,13 @@
     :goto_1
     return p0
 
-    .line 600
+    .line 621
     :cond_1
     add-int/lit8 v1, v1, 0x1
 
     goto :goto_0
 
-    .line 605
+    .line 626
     :cond_2
     return v0
 .end method
@@ -229,31 +229,31 @@
 .method private static findHash([BI[B)I
     .locals 3
 
-    .line 587
+    .line 608
     nop
 
-    .line 588
+    .line 609
     add-int/lit8 p1, p1, -0x1
 
     const/4 v0, 0x0
 
-    .line 589
+    .line 610
     :goto_0
     if-gt v0, p1, :cond_2
 
-    .line 590
+    .line 611
     add-int v1, v0, p1
 
     ushr-int/lit8 v1, v1, 0x1
 
-    .line 591
+    .line 612
     mul-int/lit8 v2, v1, 0x20
 
     invoke-static {p0, v2, p2}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore;->compareHash([BI[B)I
 
     move-result v2
 
-    .line 592
+    .line 613
     if-gez v2, :cond_0
 
     add-int/lit8 v1, v1, 0x1
@@ -262,7 +262,7 @@
 
     goto :goto_1
 
-    .line 593
+    .line 614
     :cond_0
     if-lez v2, :cond_1
 
@@ -270,15 +270,15 @@
 
     move p1, v1
 
-    .line 595
+    .line 616
     :goto_1
     goto :goto_0
 
-    .line 594
+    .line 615
     :cond_1
     return v1
 
-    .line 596
+    .line 617
     :cond_2
     const/4 p0, -0x1
 
@@ -288,10 +288,10 @@
 .method private static hex([B)Ljava/lang/String;
     .locals 6
 
-    .line 580
+    .line 601
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore;->requireHash([B)V
 
-    .line 581
+    .line 602
     new-instance v0, Ljava/lang/StringBuilder;
 
     array-length v1, p0
@@ -300,7 +300,7 @@
 
     invoke-direct {v0, v1}, Ljava/lang/StringBuilder;-><init>(I)V
 
-    .line 582
+    .line 603
     array-length v1, p0
 
     const/4 v2, 0x0
@@ -336,7 +336,7 @@
 
     goto :goto_0
 
-    .line 583
+    .line 604
     :cond_0
     invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
@@ -348,10 +348,10 @@
 .method private static keyHash([BLjava/lang/String;)[B
     .locals 1
 
-    .line 563
+    .line 584
     if-eqz p1, :cond_0
 
-    .line 565
+    .line 586
     :try_start_0
     const-string v0, "SHA-256"
 
@@ -359,10 +359,10 @@
 
     move-result-object v0
 
-    .line 566
+    .line 587
     invoke-virtual {v0, p0}, Ljava/security/MessageDigest;->update([B)V
 
-    .line 567
+    .line 588
     sget-object p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore;->UTF_8:Ljava/nio/charset/Charset;
 
     invoke-virtual {p1, p0}, Ljava/lang/String;->getBytes(Ljava/nio/charset/Charset;)[B
@@ -377,11 +377,11 @@
 
     return-object p0
 
-    .line 568
+    .line 589
     :catch_0
     move-exception p0
 
-    .line 569
+    .line 590
     new-instance p1, Ljava/lang/IllegalStateException;
 
     const-string v0, "SHA-256 is unavailable"
@@ -390,7 +390,7 @@
 
     throw p1
 
-    .line 563
+    .line 584
     :cond_0
     new-instance p0, Ljava/lang/IllegalArgumentException;
 
@@ -404,12 +404,12 @@
 .method private static nativeFailureFingerprint([BLcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PersistenceVerificationException;)[B
     .locals 5
 
-    .line 539
+    .line 560
     new-instance v0, Ljava/util/ArrayList;
 
     invoke-direct {v0}, Ljava/util/ArrayList;-><init>()V
 
-    .line 540
+    .line 561
     iget-object v1, p1, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PersistenceVerificationException;->missingKeys:Ljava/util/List;
 
     invoke-interface {v1}, Ljava/util/List;->iterator()Ljava/util/Iterator;
@@ -429,7 +429,7 @@
 
     check-cast v2, Ljava/lang/String;
 
-    .line 541
+    .line 562
     new-instance v3, Ljava/lang/StringBuilder;
 
     invoke-direct {v3}, Ljava/lang/StringBuilder;-><init>()V
@@ -458,10 +458,10 @@
 
     invoke-interface {v0, v2}, Ljava/util/List;->add(Ljava/lang/Object;)Z
 
-    .line 542
+    .line 563
     goto :goto_0
 
-    .line 543
+    .line 564
     :cond_0
     iget-object v1, p1, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PersistenceVerificationException;->unexpectedKeys:Ljava/util/List;
 
@@ -482,7 +482,7 @@
 
     check-cast v2, Ljava/lang/String;
 
-    .line 544
+    .line 565
     new-instance v3, Ljava/lang/StringBuilder;
 
     invoke-direct {v3}, Ljava/lang/StringBuilder;-><init>()V
@@ -511,14 +511,14 @@
 
     invoke-interface {v0, v2}, Ljava/util/List;->add(Ljava/lang/Object;)Z
 
-    .line 545
+    .line 566
     goto :goto_1
 
-    .line 546
+    .line 567
     :cond_1
     invoke-static {v0}, Ljava/util/Collections;->sort(Ljava/util/List;)V
 
-    .line 548
+    .line 569
     :try_start_0
     const-string p0, "SHA-256"
 
@@ -526,7 +526,7 @@
 
     move-result-object p0
 
-    .line 549
+    .line 570
     iget v1, p1, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PersistenceVerificationException;->expectedNativeCount:I
 
     invoke-static {v1}, Ljava/lang/Integer;->toString(I)Ljava/lang/String;
@@ -541,12 +541,12 @@
 
     invoke-virtual {p0, v1}, Ljava/security/MessageDigest;->update([B)V
 
-    .line 550
+    .line 571
     const/4 v1, 0x0
 
     invoke-virtual {p0, v1}, Ljava/security/MessageDigest;->update(B)V
 
-    .line 551
+    .line 572
     iget p1, p1, Lcom/google/android/inputmethod/pinyin/rimesync/GoogleNativeDictionaryBridge$PersistenceVerificationException;->actualNativeCount:I
 
     invoke-static {p1}, Ljava/lang/Integer;->toString(I)Ljava/lang/String;
@@ -561,7 +561,7 @@
 
     invoke-virtual {p0, p1}, Ljava/security/MessageDigest;->update([B)V
 
-    .line 552
+    .line 573
     invoke-interface {v0}, Ljava/util/List;->iterator()Ljava/util/Iterator;
 
     move-result-object p1
@@ -579,10 +579,10 @@
 
     check-cast v0, Ljava/lang/String;
 
-    .line 553
+    .line 574
     invoke-virtual {p0, v1}, Ljava/security/MessageDigest;->update(B)V
 
-    .line 554
+    .line 575
     sget-object v2, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore;->UTF_8:Ljava/nio/charset/Charset;
 
     invoke-virtual {v0, v2}, Ljava/lang/String;->getBytes(Ljava/nio/charset/Charset;)[B
@@ -591,10 +591,10 @@
 
     invoke-virtual {p0, v0}, Ljava/security/MessageDigest;->update([B)V
 
-    .line 555
+    .line 576
     goto :goto_2
 
-    .line 556
+    .line 577
     :cond_2
     invoke-virtual {p0}, Ljava/security/MessageDigest;->digest()[B
 
@@ -604,11 +604,11 @@
 
     return-object p0
 
-    .line 557
+    .line 578
     :catch_0
     move-exception p0
 
-    .line 558
+    .line 579
     new-instance p1, Ljava/lang/IllegalStateException;
 
     const-string v0, "SHA-256 is unavailable"
@@ -635,12 +635,12 @@
         }
     .end annotation
 
-    .line 519
+    .line 540
     new-instance v0, Ljava/util/ArrayList;
 
     invoke-direct {v0}, Ljava/util/ArrayList;-><init>()V
 
-    .line 520
+    .line 541
     invoke-interface {p1}, Ljava/util/List;->iterator()Ljava/util/Iterator;
 
     move-result-object v1
@@ -658,7 +658,7 @@
 
     check-cast v2, Ljava/lang/String;
 
-    .line 521
+    .line 542
     new-instance v3, Ljava/lang/StringBuilder;
 
     invoke-direct {v3}, Ljava/lang/StringBuilder;-><init>()V
@@ -687,14 +687,14 @@
 
     invoke-interface {v0, v2}, Ljava/util/List;->add(Ljava/lang/Object;)Z
 
-    .line 522
+    .line 543
     goto :goto_0
 
-    .line 523
+    .line 544
     :cond_0
     invoke-static {v0}, Ljava/util/Collections;->sort(Ljava/util/List;)V
 
-    .line 525
+    .line 546
     :try_start_0
     const-string p0, "SHA-256"
 
@@ -702,7 +702,7 @@
 
     move-result-object p0
 
-    .line 526
+    .line 547
     invoke-interface {p1}, Ljava/util/List;->size()I
 
     move-result p1
@@ -719,7 +719,7 @@
 
     invoke-virtual {p0, p1}, Ljava/security/MessageDigest;->update([B)V
 
-    .line 527
+    .line 548
     invoke-interface {v0}, Ljava/util/List;->iterator()Ljava/util/Iterator;
 
     move-result-object p1
@@ -737,12 +737,12 @@
 
     check-cast v0, Ljava/lang/String;
 
-    .line 528
+    .line 549
     const/4 v1, 0x0
 
     invoke-virtual {p0, v1}, Ljava/security/MessageDigest;->update(B)V
 
-    .line 529
+    .line 550
     sget-object v1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore;->UTF_8:Ljava/nio/charset/Charset;
 
     invoke-virtual {v0, v1}, Ljava/lang/String;->getBytes(Ljava/nio/charset/Charset;)[B
@@ -751,10 +751,10 @@
 
     invoke-virtual {p0, v0}, Ljava/security/MessageDigest;->update([B)V
 
-    .line 530
+    .line 551
     goto :goto_1
 
-    .line 531
+    .line 552
     :cond_1
     invoke-virtual {p0}, Ljava/security/MessageDigest;->digest()[B
 
@@ -764,11 +764,11 @@
 
     return-object p0
 
-    .line 532
+    .line 553
     :catch_0
     move-exception p0
 
-    .line 533
+    .line 554
     new-instance p1, Ljava/lang/IllegalStateException;
 
     const-string v0, "SHA-256 is unavailable"
@@ -787,12 +787,12 @@
 .method private static profileValues(Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$Profile;)Landroid/content/ContentValues;
     .locals 3
 
-    .line 478
+    .line 499
     new-instance v0, Landroid/content/ContentValues;
 
     invoke-direct {v0}, Landroid/content/ContentValues;-><init>()V
 
-    .line 479
+    .line 500
     const/4 v1, 0x1
 
     invoke-static {v1}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
@@ -803,35 +803,35 @@
 
     invoke-virtual {v0, v2, v1}, Landroid/content/ContentValues;->put(Ljava/lang/String;Ljava/lang/Integer;)V
 
-    .line 480
+    .line 501
     const-string v1, "root_uri"
 
     iget-object v2, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$Profile;->rootUri:Ljava/lang/String;
 
     invoke-virtual {v0, v1, v2}, Landroid/content/ContentValues;->put(Ljava/lang/String;Ljava/lang/String;)V
 
-    .line 481
+    .line 502
     const-string v1, "device_dir"
 
     iget-object v2, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$Profile;->deviceDirectoryName:Ljava/lang/String;
 
     invoke-virtual {v0, v1, v2}, Landroid/content/ContentValues;->put(Ljava/lang/String;Ljava/lang/String;)V
 
-    .line 482
+    .line 503
     const-string v1, "snapshot_file"
 
     iget-object v2, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$Profile;->snapshotFileName:Ljava/lang/String;
 
     invoke-virtual {v0, v1, v2}, Landroid/content/ContentValues;->put(Ljava/lang/String;Ljava/lang/String;)V
 
-    .line 483
+    .line 504
     const-string v1, "bridge_user_id"
 
     iget-object v2, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$Profile;->bridgeUserId:Ljava/lang/String;
 
     invoke-virtual {v0, v1, v2}, Landroid/content/ContentValues;->put(Ljava/lang/String;Ljava/lang/String;)V
 
-    .line 484
+    .line 505
     const-string v1, "hash_salt"
 
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$Profile;->access$000(Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$Profile;)[B
@@ -840,7 +840,7 @@
 
     invoke-virtual {v0, v1, v2}, Landroid/content/ContentValues;->put(Ljava/lang/String;[B)V
 
-    .line 485
+    .line 506
     iget v1, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$Profile;->protocolVersion:I
 
     invoke-static {v1}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
@@ -851,7 +851,7 @@
 
     invoke-virtual {v0, v2, v1}, Landroid/content/ContentValues;->put(Ljava/lang/String;Ljava/lang/Integer;)V
 
-    .line 486
+    .line 507
     iget-wide v1, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$Profile;->generation:J
 
     invoke-static {v1, v2}, Ljava/lang/Long;->valueOf(J)Ljava/lang/Long;
@@ -862,7 +862,7 @@
 
     invoke-virtual {v0, v2, v1}, Landroid/content/ContentValues;->put(Ljava/lang/String;Ljava/lang/Long;)V
 
-    .line 487
+    .line 508
     iget v1, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$Profile;->phase:I
 
     invoke-static {v1}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
@@ -873,7 +873,7 @@
 
     invoke-virtual {v0, v2, v1}, Landroid/content/ContentValues;->put(Ljava/lang/String;Ljava/lang/Integer;)V
 
-    .line 488
+    .line 509
     iget-wide v1, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$Profile;->lastSuccess:J
 
     invoke-static {v1, v2}, Ljava/lang/Long;->valueOf(J)Ljava/lang/Long;
@@ -884,7 +884,7 @@
 
     invoke-virtual {v0, v2, v1}, Landroid/content/ContentValues;->put(Ljava/lang/String;Ljava/lang/Long;)V
 
-    .line 489
+    .line 510
     iget v1, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$Profile;->nativeExpectedCount:I
 
     invoke-static {v1}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
@@ -895,7 +895,7 @@
 
     invoke-virtual {v0, v2, v1}, Landroid/content/ContentValues;->put(Ljava/lang/String;Ljava/lang/Integer;)V
 
-    .line 490
+    .line 511
     iget v1, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$Profile;->nativeActualCount:I
 
     invoke-static {v1}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
@@ -906,7 +906,7 @@
 
     invoke-virtual {v0, v2, v1}, Landroid/content/ContentValues;->put(Ljava/lang/String;Ljava/lang/Integer;)V
 
-    .line 491
+    .line 512
     iget v1, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$Profile;->nativeMissingCount:I
 
     invoke-static {v1}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
@@ -917,7 +917,7 @@
 
     invoke-virtual {v0, v2, v1}, Landroid/content/ContentValues;->put(Ljava/lang/String;Ljava/lang/Integer;)V
 
-    .line 492
+    .line 513
     const-string v1, "native_failure_fingerprint"
 
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$Profile;->access$300(Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$Profile;)[B
@@ -926,7 +926,7 @@
 
     invoke-virtual {v0, v1, v2}, Landroid/content/ContentValues;->put(Ljava/lang/String;[B)V
 
-    .line 493
+    .line 514
     iget-boolean v1, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$Profile;->nativeFailureRepeated:Z
 
     invoke-static {v1}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
@@ -937,7 +937,7 @@
 
     invoke-virtual {v0, v2, v1}, Landroid/content/ContentValues;->put(Ljava/lang/String;Ljava/lang/Integer;)V
 
-    .line 494
+    .line 515
     iget p0, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$Profile;->nativeFailureKind:I
 
     invoke-static {p0}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
@@ -948,14 +948,14 @@
 
     invoke-virtual {v0, v1, p0}, Landroid/content/ContentValues;->put(Ljava/lang/String;Ljava/lang/Integer;)V
 
-    .line 495
+    .line 516
     return-object v0
 .end method
 
 .method private static readProfile(Landroid/database/sqlite/SQLiteDatabase;)Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$Profile;
     .locals 22
 
-    .line 499
+    .line 520
     const/16 v0, 0xf
 
     new-array v3, v0, [Ljava/lang/String;
@@ -1050,7 +1050,7 @@
 
     aput-object v16, v3, v8
 
-    .line 505
+    .line 526
     invoke-static {v9}, Ljava/lang/Integer;->toString(I)Ljava/lang/String;
 
     move-result-object v16
@@ -1061,7 +1061,7 @@
 
     aput-object v16, v5, v0
 
-    .line 499
+    .line 520
     const/16 v16, 0x9
 
     const-string v2, "profile"
@@ -1088,7 +1088,7 @@
 
     move-result-object v1
 
-    .line 507
+    .line 528
     :try_start_0
     invoke-interface {v1}, Landroid/database/Cursor;->moveToFirst()Z
 
@@ -1098,15 +1098,15 @@
 
     if-nez v2, :cond_0
 
-    .line 514
+    .line 535
     invoke-interface {v1}, Landroid/database/Cursor;->close()V
 
-    .line 507
+    .line 528
     const/4 v0, 0x0
 
     return-object v0
 
-    .line 508
+    .line 529
     :cond_0
     :try_start_1
     new-instance v2, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$Profile;
@@ -1123,7 +1123,7 @@
 
     move-result-object v5
 
-    .line 509
+    .line 530
     invoke-interface {v1, v11}, Landroid/database/Cursor;->getString(I)Ljava/lang/String;
 
     move-result-object v6
@@ -1140,7 +1140,7 @@
 
     move-result-wide v10
 
-    .line 510
+    .line 531
     invoke-interface {v1, v15}, Landroid/database/Cursor;->getInt(I)I
 
     move-result v12
@@ -1163,7 +1163,7 @@
 
     move-result v0
 
-    .line 511
+    .line 532
     const/16 v9, 0xb
 
     invoke-interface {v1, v9}, Landroid/database/Cursor;->getInt(I)I
@@ -1195,7 +1195,7 @@
     :cond_1
     const/4 v0, 0x0
 
-    .line 512
+    .line 533
     :goto_0
     move/from16 v16, v0
 
@@ -1225,26 +1225,26 @@
     :try_end_1
     .catchall {:try_start_1 .. :try_end_1} :catchall_0
 
-    .line 514
+    .line 535
     invoke-interface {v1}, Landroid/database/Cursor;->close()V
 
-    .line 508
+    .line 529
     return-object v2
 
-    .line 514
+    .line 535
     :catchall_0
     move-exception v0
 
     invoke-interface {v1}, Landroid/database/Cursor;->close()V
 
-    .line 515
+    .line 536
     throw v0
 .end method
 
 .method private static requireHash([B)V
     .locals 1
 
-    .line 574
+    .line 595
     if-eqz p0, :cond_0
 
     array-length p0, p0
@@ -1253,10 +1253,10 @@
 
     if-ne p0, v0, :cond_0
 
-    .line 577
+    .line 598
     return-void
 
-    .line 575
+    .line 596
     :cond_0
     new-instance p0, Ljava/lang/IllegalArgumentException;
 
@@ -1270,22 +1270,22 @@
 .method private requirePhase(I)V
     .locals 1
 
-    .line 459
+    .line 480
     invoke-virtual {p0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore;->profile()Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$Profile;
 
     move-result-object v0
 
-    .line 460
+    .line 481
     if-eqz v0, :cond_0
 
     iget v0, v0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$Profile;->phase:I
 
     if-ne v0, p1, :cond_0
 
-    .line 463
+    .line 484
     return-void
 
-    .line 461
+    .line 482
     :cond_0
     new-instance p1, Ljava/lang/IllegalStateException;
 
@@ -1299,12 +1299,12 @@
 .method private setPhase(I)V
     .locals 5
 
-    .line 466
+    .line 487
     invoke-virtual {p0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore;->getWritableDatabase()Landroid/database/sqlite/SQLiteDatabase;
 
     move-result-object v0
 
-    .line 467
+    .line 488
     invoke-static {p1}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
 
     move-result-object p1
@@ -1325,12 +1325,12 @@
 
     aput-object v2, v3, v1
 
-    .line 466
+    .line 487
     const-string p1, "UPDATE profile SET phase=? WHERE id=?"
 
     invoke-virtual {v0, p1, v3}, Landroid/database/sqlite/SQLiteDatabase;->execSQL(Ljava/lang/String;[Ljava/lang/Object;)V
 
-    .line 468
+    .line 489
     return-void
 .end method
 
@@ -1969,6 +1969,64 @@
     :catchall_0
     move-exception v0
 
+    monitor-exit p0
+    :try_end_1
+    .catchall {:try_start_1 .. :try_end_1} :catchall_0
+
+    throw v0
+.end method
+
+.method public declared-synchronized canResetBaseline()Z
+    .locals 2
+
+    monitor-enter p0
+
+    .line 435
+    :try_start_0
+    invoke-virtual {p0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore;->getReadableDatabase()Landroid/database/sqlite/SQLiteDatabase;
+
+    move-result-object v0
+
+    invoke-static {v0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore;->readProfile(Landroid/database/sqlite/SQLiteDatabase;)Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$Profile;
+
+    move-result-object v0
+
+    .line 436
+    if-eqz v0, :cond_1
+
+    iget v1, v0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$Profile;->phase:I
+
+    iget-boolean v0, v0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$Profile;->nativeFailureRepeated:Z
+
+    invoke-static {v1, v0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncRecoveryPolicy;->canResetBaseline(IZ)Z
+
+    move-result v0
+    :try_end_0
+    .catchall {:try_start_0 .. :try_end_0} :catchall_0
+
+    if-eqz v0, :cond_0
+
+    goto :goto_0
+
+    :cond_0
+    const/4 v0, 0x0
+
+    goto :goto_1
+
+    :cond_1
+    :goto_0
+    const/4 v0, 0x1
+
+    :goto_1
+    monitor-exit p0
+
+    return v0
+
+    .line 434
+    :catchall_0
+    move-exception v0
+
+    :try_start_1
     monitor-exit p0
     :try_end_1
     .catchall {:try_start_1 .. :try_end_1} :catchall_0
@@ -3104,7 +3162,7 @@
 
     monitor-enter p0
 
-    .line 448
+    .line 469
     :try_start_0
     invoke-virtual {p0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore;->getReadableDatabase()Landroid/database/sqlite/SQLiteDatabase;
 
@@ -3114,7 +3172,7 @@
 
     sget-object v2, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$History;->PRESENT:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$History;
 
-    .line 450
+    .line 471
     invoke-virtual {v2}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncPlanner$History;->name()Ljava/lang/String;
 
     move-result-object v2
@@ -3127,14 +3185,14 @@
 
     aput-object v2, v3, v4
 
-    .line 448
+    .line 469
     invoke-virtual {v0, v1, v3}, Landroid/database/sqlite/SQLiteDatabase;->rawQuery(Ljava/lang/String;[Ljava/lang/String;)Landroid/database/Cursor;
 
     move-result-object v0
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_1
 
-    .line 452
+    .line 473
     :try_start_1
     invoke-interface {v0}, Landroid/database/Cursor;->moveToFirst()Z
 
@@ -3148,29 +3206,29 @@
     :try_end_1
     .catchall {:try_start_1 .. :try_end_1} :catchall_0
 
-    .line 454
+    .line 475
     :cond_0
     :try_start_2
     invoke-interface {v0}, Landroid/database/Cursor;->close()V
     :try_end_2
     .catchall {:try_start_2 .. :try_end_2} :catchall_1
 
-    .line 452
+    .line 473
     monitor-exit p0
 
     return v4
 
-    .line 454
+    .line 475
     :catchall_0
     move-exception v1
 
     :try_start_3
     invoke-interface {v0}, Landroid/database/Cursor;->close()V
 
-    .line 455
+    .line 476
     throw v1
 
-    .line 447
+    .line 468
     :catchall_1
     move-exception v0
 
@@ -3697,88 +3755,152 @@
 .end method
 
 .method public declared-synchronized resetBaseline()V
-    .locals 5
+    .locals 7
 
     monitor-enter p0
 
-    .line 435
+    .line 441
     :try_start_0
     invoke-virtual {p0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore;->getWritableDatabase()Landroid/database/sqlite/SQLiteDatabase;
 
     move-result-object v0
 
-    .line 436
+    .line 442
+    invoke-virtual {v0}, Landroid/database/sqlite/SQLiteDatabase;->beginTransaction()V
+    :try_end_0
+    .catchall {:try_start_0 .. :try_end_0} :catchall_1
+
+    .line 444
+    :try_start_1
     invoke-static {v0}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore;->readProfile(Landroid/database/sqlite/SQLiteDatabase;)Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$Profile;
 
     move-result-object v1
-    :try_end_0
-    .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
-    .line 437
+    .line 445
     if-nez v1, :cond_0
 
+    .line 446
+    invoke-virtual {v0}, Landroid/database/sqlite/SQLiteDatabase;->setTransactionSuccessful()V
+    :try_end_1
+    .catchall {:try_start_1 .. :try_end_1} :catchall_0
+
+    .line 463
+    :try_start_2
+    invoke-virtual {v0}, Landroid/database/sqlite/SQLiteDatabase;->endTransaction()V
+    :try_end_2
+    .catchall {:try_start_2 .. :try_end_2} :catchall_1
+
+    .line 447
     monitor-exit p0
 
     return-void
 
-    .line 438
+    .line 449
     :cond_0
-    :try_start_1
-    iget v1, v1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$Profile;->phase:I
+    :try_start_3
+    iget v2, v1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$Profile;->phase:I
 
-    if-nez v1, :cond_1
+    iget-boolean v1, v1, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncStateStore$Profile;->nativeFailureRepeated:Z
 
-    .line 441
+    invoke-static {v2, v1}, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncRecoveryPolicy;->canResetBaseline(IZ)Z
+
+    move-result v1
+
+    if-eqz v1, :cond_1
+
+    .line 453
     const-string v1, "baseline"
 
     const/4 v2, 0x0
 
     invoke-virtual {v0, v1, v2, v2}, Landroid/database/sqlite/SQLiteDatabase;->delete(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;)I
 
-    .line 442
-    const-string v1, "UPDATE profile SET generation=0, last_success=0 WHERE id=?"
+    .line 454
+    const-string v1, "staged_baseline"
 
-    .line 443
-    const/4 v2, 0x1
+    invoke-virtual {v0, v1, v2, v2}, Landroid/database/sqlite/SQLiteDatabase;->delete(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;)I
+
+    .line 455
+    const-string v1, "pending_operation"
+
+    invoke-virtual {v0, v1, v2, v2}, Landroid/database/sqlite/SQLiteDatabase;->delete(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;)I
+
+    .line 456
+    const-string v1, "UPDATE profile SET phase=?, last_success=0, native_expected_count=0, native_actual_count=0, native_missing_count=0, native_failure_fingerprint=NULL, native_failure_repeated=0, native_failure_kind=0 WHERE id=?"
+
+    .line 460
+    const/4 v2, 0x0
 
     invoke-static {v2}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
 
     move-result-object v3
 
-    new-array v2, v2, [Ljava/lang/Object;
+    const/4 v4, 0x1
 
-    const/4 v4, 0x0
+    invoke-static {v4}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
 
-    aput-object v3, v2, v4
+    move-result-object v5
 
-    .line 442
-    invoke-virtual {v0, v1, v2}, Landroid/database/sqlite/SQLiteDatabase;->execSQL(Ljava/lang/String;[Ljava/lang/Object;)V
-    :try_end_1
-    .catchall {:try_start_1 .. :try_end_1} :catchall_0
+    const/4 v6, 0x2
 
-    .line 444
+    new-array v6, v6, [Ljava/lang/Object;
+
+    aput-object v3, v6, v2
+
+    aput-object v5, v6, v4
+
+    .line 456
+    invoke-virtual {v0, v1, v6}, Landroid/database/sqlite/SQLiteDatabase;->execSQL(Ljava/lang/String;[Ljava/lang/Object;)V
+
+    .line 461
+    invoke-virtual {v0}, Landroid/database/sqlite/SQLiteDatabase;->setTransactionSuccessful()V
+    :try_end_3
+    .catchall {:try_start_3 .. :try_end_3} :catchall_0
+
+    .line 463
+    :try_start_4
+    invoke-virtual {v0}, Landroid/database/sqlite/SQLiteDatabase;->endTransaction()V
+    :try_end_4
+    .catchall {:try_start_4 .. :try_end_4} :catchall_1
+
+    .line 464
+    nop
+
+    .line 465
     monitor-exit p0
 
     return-void
 
-    .line 439
+    .line 451
     :cond_1
-    :try_start_2
-    new-instance v0, Ljava/lang/IllegalStateException;
+    :try_start_5
+    new-instance v1, Ljava/lang/IllegalStateException;
 
-    const-string v1, "unfinished Rime synchronization cannot be reset"
+    const-string v2, "unfinished Rime synchronization cannot be reset"
 
-    invoke-direct {v0, v1}, Ljava/lang/IllegalStateException;-><init>(Ljava/lang/String;)V
+    invoke-direct {v1, v2}, Ljava/lang/IllegalStateException;-><init>(Ljava/lang/String;)V
 
-    throw v0
+    throw v1
+    :try_end_5
+    .catchall {:try_start_5 .. :try_end_5} :catchall_0
 
-    .line 434
+    .line 463
     :catchall_0
+    move-exception v1
+
+    :try_start_6
+    invoke-virtual {v0}, Landroid/database/sqlite/SQLiteDatabase;->endTransaction()V
+
+    .line 464
+    throw v1
+
+    .line 440
+    :catchall_1
     move-exception v0
 
     monitor-exit p0
-    :try_end_2
-    .catchall {:try_start_2 .. :try_end_2} :catchall_0
+    :try_end_6
+    .catchall {:try_start_6 .. :try_end_6} :catchall_1
 
     throw v0
 .end method

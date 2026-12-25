@@ -136,6 +136,11 @@ public final class RimeSyncCoordinator {
     /** Shared manual/automatic execution, including bounded compatibility verification. */
     public Result synchronize(String confirmationToken, boolean deletionConfirmed,
             boolean allowCompatibleExclusions) throws IOException {
+        return synchronize(confirmationToken, deletionConfirmed, allowCompatibleExclusions, false);
+    }
+
+    public Result synchronize(String confirmationToken, boolean deletionConfirmed,
+            boolean allowCompatibleExclusions, boolean allowStalledRecovery) throws IOException {
         RimeSyncStateStore.Profile profile = requireProfile();
         String approval = deletionConfirmed ? confirmationToken : null;
         if (profile.nativeFailureRepeated && profile.nativeMissingCount > 0
@@ -145,14 +150,15 @@ public final class RimeSyncCoordinator {
         }
         try {
             return profile.phase == RimeSyncStateStore.PHASE_IDLE
-                    ? execute(confirmationToken, deletionConfirmed) : recover(approval);
+                    ? execute(confirmationToken, deletionConfirmed)
+                    : recover(approval, allowStalledRecovery);
         } catch (GoogleNativeDictionaryBridge.RejectedEntriesException first) {
             if (!allowCompatibleExclusions) throw new CompatibilityConsentException();
             if (requireProfile().nativeFailureRepeated) return recoverKeepingRejected(approval);
             // One fresh full attempt establishes the exact stable set. This is not
             // a retry loop: changed sets or any other fault stop this invocation.
             try {
-                return recover(approval);
+                return recover(approval, allowStalledRecovery);
             } catch (GoogleNativeDictionaryBridge.RejectedEntriesException repeated) {
                 if (!requireProfile().nativeFailureRepeated) throw repeated;
                 return recoverKeepingRejected(approval);
@@ -250,12 +256,16 @@ public final class RimeSyncCoordinator {
     }
 
     private Result recover(String approval) throws IOException {
+        return recover(approval, false);
+    }
+
+    private Result recover(String approval, boolean allowStalledRecovery) throws IOException {
         RimeSyncStateStore.Profile profile = requireProfile();
         if (profile.phase == RimeSyncStateStore.PHASE_IDLE) {
             return new Result(profile.generation, 0, 0, 0, 0, 0, true);
         }
         if (profile.phase == RimeSyncStateStore.PHASE_PLANNED
-                && profile.nativeFailureRepeated) {
+                && profile.nativeFailureRepeated && !allowStalledRecovery) {
             throw new PersistenceStalledException(profile.nativeMissingCount);
         }
         long generation = profile.generation + 1L;

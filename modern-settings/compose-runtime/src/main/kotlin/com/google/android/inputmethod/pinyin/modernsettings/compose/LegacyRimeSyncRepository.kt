@@ -34,6 +34,7 @@ data class RimeSyncSettingsSnapshot(
     val nativeMissingCount: Int = 0,
     val nativeFailureRepeated: Boolean = false,
     val nativeFailureKind: NativeFailureKind = NativeFailureKind.None,
+    val canResetBaseline: Boolean = false,
 ) {
     val configurationComplete: Boolean
         get() = rootUri.isNotEmpty() && deviceDirectory.isNotEmpty() && snapshotFile.isNotEmpty()
@@ -313,6 +314,7 @@ internal class LegacyRimeSyncRepository(private val activity: Activity) {
             nativeFailureKind = nativeFailureKind(
                 valueType.getField("nativeFailureKind").getInt(value),
             ),
+            canResetBaseline = valueType.getField("canResetBaseline").getBoolean(value),
         )
         lastSettings = snapshot
         return snapshot

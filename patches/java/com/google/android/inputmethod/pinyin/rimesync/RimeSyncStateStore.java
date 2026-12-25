@@ -431,16 +431,37 @@ public final class RimeSyncStateStore extends SQLiteOpenHelper {
         }
     }
 
+    public synchronized boolean canResetBaseline() {
+        Profile current = readProfile(getReadableDatabase());
+        return current == null || RimeSyncRecoveryPolicy.canResetBaseline(
+                current.phase, current.nativeFailureRepeated);
+    }
+
     public synchronized void resetBaseline() {
         SQLiteDatabase db = getWritableDatabase();
-        Profile current = readProfile(db);
-        if (current == null) return;
-        if (current.phase != PHASE_IDLE) {
-            throw new IllegalStateException("unfinished Rime synchronization cannot be reset");
+        db.beginTransaction();
+        try {
+            Profile current = readProfile(db);
+            if (current == null) {
+                db.setTransactionSuccessful();
+                return;
+            }
+            if (!RimeSyncRecoveryPolicy.canResetBaseline(
+                    current.phase, current.nativeFailureRepeated)) {
+                throw new IllegalStateException("unfinished Rime synchronization cannot be reset");
+            }
+            db.delete("baseline", null, null);
+            db.delete("staged_baseline", null, null);
+            db.delete("pending_operation", null, null);
+            db.execSQL("UPDATE profile SET phase=?, last_success=0, "
+                            + "native_expected_count=0, native_actual_count=0, "
+                            + "native_missing_count=0, native_failure_fingerprint=NULL, "
+                            + "native_failure_repeated=0, native_failure_kind=0 WHERE id=?",
+                    new Object[] {PHASE_IDLE, PROFILE_ID});
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
         }
-        db.delete("baseline", null, null);
-        db.execSQL("UPDATE profile SET generation=0, last_success=0 WHERE id=?",
-                new Object[] {PROFILE_ID});
     }
 
     /** Committed baseline entries that the last successful sync recorded as present. */

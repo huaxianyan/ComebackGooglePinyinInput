@@ -628,13 +628,19 @@ public final class RimeSyncLegacySettingsCompat {
          */
         private void showResetDialog() {
             RimeSyncSettingsCompat.Settings settings = latest;
-            if (fragment == null || settings == null || settings.operationInProgress) return;
+            if (fragment == null || settings == null || settings.operationInProgress
+                    || !settings.canResetBaseline) {
+                return;
+            }
             final Activity activity = fragment.getActivity();
             if (activity == null || editing) return;
             editing = true;
+            String message = settings.phase != RimeSyncStateStore.PHASE_IDLE
+                    ? text(activity, "rime_sync_reset_unfinished_message")
+                    : text(activity, "rime_sync_reset_confirm_message");
             new AlertDialog.Builder(activity)
                     .setTitle(text(activity, "rime_sync_reset_confirm_title"))
-                    .setMessage(text(activity, "rime_sync_reset_confirm_message"))
+                    .setMessage(message)
                     .setPositiveButton(text(activity, "rime_sync_reset_action"),
                             new DialogInterface.OnClickListener() {
                         @Override public void onClick(DialogInterface dialog, int which) {
@@ -792,7 +798,7 @@ public final class RimeSyncLegacySettingsCompat {
                 synchronizePreference.setEnabled(complete && settings.locationAccessible && !busy);
             }
             if (resetPreference != null) {
-                resetPreference.setEnabled(complete && !busy && !recovery);
+                resetPreference.setEnabled(complete && !busy && settings.canResetBaseline);
             }
         }
 
@@ -811,7 +817,8 @@ public final class RimeSyncLegacySettingsCompat {
             if (!complete) return text(context, "rime_sync_status_unconfigured");
             if (!settings.locationAccessible) return text(context, "rime_sync_status_location");
             if (settings.nativeFailureKind != RimeSyncSettingsCompat.NATIVE_FAILURE_NONE) {
-                return text(context, "rime_sync_status_paused");
+                return text(context, settings.nativeFailureRepeated
+                        ? "rime_sync_status_paused_repeated" : "rime_sync_status_paused");
             }
             if (settings.automatic.lastError == RimeSyncSettingsCompat.ERROR_COMPACTION_REVIEW) {
                 return text(context, errorName(settings.automatic.lastError));

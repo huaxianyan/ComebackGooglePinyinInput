@@ -22,12 +22,12 @@
 .method constructor <init>(Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator$Preview;)V
     .locals 0
 
-    .line 166
+    .line 172
     invoke-direct {p0}, Ljava/io/IOException;-><init>()V
 
-    .line 167
+    .line 173
     iput-object p1, p0, Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator$CompactionReviewException;->preview:Lcom/google/android/inputmethod/pinyin/rimesync/RimeSyncCoordinator$Preview;
 
-    .line 168
+    .line 174
     return-void
 .end method

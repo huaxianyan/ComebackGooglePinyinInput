@@ -182,7 +182,7 @@ public final class RimeSyncSettingsCompat {
                 try {
                     if (settings.phase != RimeSyncStateStore.PHASE_IDLE) {
                         RimeSyncCoordinator.Result recovered = handle.coordinator.synchronize(
-                                null, false, settings.compatibilityAccepted);
+                                null, false, settings.compatibilityAccepted, !automatic);
                         return Result.completed(read(context), recovered);
                     }
                     RimeSyncCoordinator.Preview preview = handle.coordinator.preview();
@@ -201,7 +201,8 @@ public final class RimeSyncSettingsCompat {
                         return Result.preview(read(context), preview);
                     }
                     RimeSyncCoordinator.Result result = handle.coordinator.synchronize(
-                            preview.confirmationToken, automatic, settings.compatibilityAccepted);
+                            preview.confirmationToken, automatic, settings.compatibilityAccepted,
+                            !automatic);
                     return Result.completed(read(context), result);
                 } catch (RimeSyncCoordinator.CompactionReviewException failure) {
                     if (automatic || failure.preview == null) throw failure;
@@ -334,7 +335,8 @@ public final class RimeSyncSettingsCompat {
                 CoordinatorHandle handle = coordinator(context);
                 try {
                     RimeSyncCoordinator.Result result = handle.coordinator.synchronize(
-                            confirmationToken, deletionConfirmed, read(context).compatibilityAccepted);
+                            confirmationToken, deletionConfirmed, read(context).compatibilityAccepted,
+                            true);
                     return Result.completed(read(context), result);
                 } finally {
                     handle.close();
@@ -345,11 +347,17 @@ public final class RimeSyncSettingsCompat {
 
     public static void resetBaselineAsync(final Context source, final Callback callback) {
         submit(source, callback, new Operation() {
-            @Override public Result run(Context context) {
+            @Override public Result run(Context context) throws Exception {
                 RimeSyncStateStore store = new RimeSyncStateStore(context);
                 try {
-                    RimeAutoSync.configure(context, false,
-                            RimeAutoSync.read(context).intervalHours);
+                    if (!store.canResetBaseline()) {
+                        throw new IllegalStateException(
+                                "unfinished Rime synchronization cannot be reset");
+                    }
+                    if (!RimeAutoSync.disableForReset(context)) {
+                        throw new java.io.IOException(
+                                "Rime automatic synchronization preference was not saved");
+                    }
                     store.resetBaseline();
                 } finally {
                     store.close();
@@ -585,6 +593,7 @@ public final class RimeSyncSettingsCompat {
         public final int nativeMissingCount;
         public final boolean nativeFailureRepeated;
         public final int nativeFailureKind;
+        public final boolean canResetBaseline;
 
         Settings(Context context, String rootUri, String rootLabel, String deviceDirectory,
                 String snapshotFile, boolean locationAccessible, long lastSuccess,
@@ -610,6 +619,8 @@ public final class RimeSyncSettingsCompat {
             this.nativeMissingCount = nativeMissingCount;
             this.nativeFailureRepeated = nativeFailureRepeated;
             this.nativeFailureKind = nativeFailureKind;
+            this.canResetBaseline = RimeSyncRecoveryPolicy.canResetBaseline(
+                    phase, nativeFailureRepeated);
         }
     }
 

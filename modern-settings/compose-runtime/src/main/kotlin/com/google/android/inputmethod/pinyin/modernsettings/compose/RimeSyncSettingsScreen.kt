@@ -23,12 +23,43 @@ internal fun rimeLastSuccessText(timestamp: Long): String {
     )
 }
 
+internal fun rimeResetEnabled(settings: RimeSyncSettingsSnapshot): Boolean =
+    settings.configurationComplete && !settings.operationInProgress && settings.canResetBaseline
+
+internal fun rimeResetMessageResource(settings: RimeSyncSettingsSnapshot): Int =
+    if (settings.recoveryRequired) {
+        R.string.modern_settings_rime_sync_reset_unfinished_message
+    } else {
+        R.string.modern_settings_rime_sync_reset_confirm_message
+    }
+
+internal fun rimeNativeFailureKindResource(kind: NativeFailureKind): Int? = when (kind) {
+    NativeFailureKind.None -> null
+    NativeFailureKind.Persistence -> R.string.modern_settings_rime_failure_persistence
+    NativeFailureKind.Io -> R.string.modern_settings_rime_failure_io
+    NativeFailureKind.Memory -> R.string.modern_settings_rime_failure_memory
+    NativeFailureKind.Runtime -> R.string.modern_settings_rime_failure_runtime
+    NativeFailureKind.Duplicate -> R.string.modern_settings_rime_failure_duplicate
+    NativeFailureKind.Insert -> R.string.modern_settings_rime_failure_insert
+    NativeFailureKind.Persist -> R.string.modern_settings_rime_failure_persist
+    NativeFailureKind.Rebuild -> R.string.modern_settings_rime_failure_rebuild
+    NativeFailureKind.Export -> R.string.modern_settings_rime_failure_export
+    NativeFailureKind.Data -> R.string.modern_settings_rime_failure_data
+    NativeFailureKind.Stale -> R.string.modern_settings_rime_failure_stale
+}
+
 @Composable
 internal fun rimeStatusText(settings: RimeSyncSettingsSnapshot): String = when {
     settings.operationInProgress -> stringResource(R.string.modern_settings_rime_sync_in_progress)
     !settings.configurationComplete -> stringResource(R.string.modern_settings_rime_health_unconfigured)
     !settings.locationAccessible -> stringResource(R.string.modern_settings_rime_health_location)
-    settings.nativeFailureKind != NativeFailureKind.None -> stringResource(R.string.modern_settings_rime_health_paused)
+    settings.nativeFailureKind != NativeFailureKind.None -> stringResource(
+        if (settings.nativeFailureRepeated) {
+            R.string.modern_settings_rime_health_paused_repeated
+        } else {
+            R.string.modern_settings_rime_health_paused
+        },
+    )
     settings.automatic?.compactionReviewRequired == true -> stringResource(
         R.string.modern_settings_rime_sync_error_compaction_review,
     )
@@ -182,8 +213,7 @@ internal fun LazyListScope.rimeSyncSettingsItems(
         SettingsActionRow(
             title = stringResource(R.string.modern_settings_rime_sync_reset_title),
             supporting = stringResource(R.string.modern_settings_rime_sync_reset_summary),
-            enabled = settings.configurationComplete && !settings.operationInProgress &&
-                !settings.recoveryRequired,
+            enabled = rimeResetEnabled(settings),
             onClick = actions.onOpenResetConfirmation,
         )
     }
@@ -350,9 +380,17 @@ internal fun RimeSyncDialogs(state: RimeSyncUiState, actions: RimeSyncActions) {
         AlertDialog(
             onDismissRequest = actions.onDismissResetConfirmation,
             title = { Text(stringResource(R.string.modern_settings_rime_sync_reset_confirm_title)) },
-            text = { Text(stringResource(R.string.modern_settings_rime_sync_reset_confirm_message)) },
+            text = {
+                Text(
+                    stringResource(rimeResetMessageResource(state.settings)),
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                )
+            },
             confirmButton = {
-                TextButton(onClick = actions.onConfirmReset) {
+                TextButton(
+                    onClick = actions.onConfirmReset,
+                    enabled = rimeResetEnabled(state.settings),
+                ) {
                     Text(stringResource(R.string.modern_settings_rime_sync_reset_action))
                 }
             },
