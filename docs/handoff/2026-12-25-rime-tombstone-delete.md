@@ -80,6 +80,15 @@
 - `scripts/test_rime_sync_protocol.py` 增加两项回归：多项删除中途失败时所有暂存墓碑都不落盘；同一事务包含删除、墓碑复活、新增、已复核拒绝项且词库已有墓碑时，只持久化一次并保留全部未变更条目。
 - 真实词库墓碑复活与再次删除已在正式包验证通过，保留现有规范化 key 投影实现，不再追加隔离包注入探针。
 
+## 原生压缩与零权重墓碑验证（2026-12-25）
+
+- 在正式包 `2.2.4.3` 的真实词库上补测默认保存路径。安装项目测试页应用 `work/nativeremove-probe/fixture.apk`（`com.google.android.inputmethod.pinyin.floatingcardfixture`，仅提供普通输入框），打开键盘后把默认输入法临时切到设备已启用的 `com.catchingnow.madamada/.ime.MadamadaInputMethodService`，触发 `PinyinIME.onDestroy()` → `h()` → `saveDictionaryNow()`；随后恢复正式输入法。
+- 保存后健康详情显示词库文件最近更新从 14:02 变为 14:17，中文文件仍为 22.13 MB（保存日志 22664 KB），中文词条仍为 `101,839` 条。14:02 同步删除留下的那条零权重墓碑仍在记录数中，期间未输入新词，日志无 `DictionarySave` 错误或崩溃。
+- 结合 2026-12-23 隔离研究包数据：零权重记录经普通保存和重启仍存在；强制 `compact(2)` 时两条零权重记录被移除；`compact(450000)` 下 1 万、5 万条合成词词典的 size 不变，10 万条从 597,556 降到 405,005 且全部保留；降低目标值后按权重升序淘汰最低权重条目。原生压缩会在实际触发淘汰时优先回收零权重记录，默认目标 `450000` 在当前真实词库上不会主动清理零权重墓碑。
+- 该结果与当前容量投影一致：墓碑继续占用原生记录数和 500000 容量上限，直到后续压缩实际发生淘汰；现有同步删除、复活与持久化复核无需调整。若后续为容量扩展需要主动回收墓碑，应单独评估触发条件与后台压缩耗时，暂不改变原生产压缩目标。
+- 证据：`work/compact-check/device/dictionary-health-after-switch.png`、`dictionary-health-expanded-after-switch.png`、`dictionary-health-rechecked.png`、`fixture-keyboard.png`、`switched-keyboard.png`。测试应用已卸载，默认输入法和自动同步状态已恢复。
+
 ## 未完成与后续
 
-- 墓碑继续占用原生导出记录数，反复删除不会立即回收该记录；原生 `compact()` 对零权重记录的处理尚未单独验证。
+- 墓碑会继续计入原生记录数，重复删除不会立即回收该记录；后续如需扩展词库容量，需连同零权重墓碑回收策略一起设计。
+- 真实 16 KiB ARM64 硬件尚不可得，容量扩展（20 万至 50 万条）留待后续。
