@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify the T+ dual-letter Chinese keyboard layout and its bindings."""
+"""Verify the Double Pinyin layout and its bindings."""
 
 from __future__ import annotations
 
@@ -298,11 +298,11 @@ def main() -> int:
         return matches[0]
 
     require_equal(string_value("values", "pinyin_tplus_ime_label"),
-                  "Pinyin T+ dual-letter keyboard", "T+ English label")
+                  "Double Pinyin layout", "Double Pinyin English label")
     localized = {
-        "values-zh": "拼音 T+ 双字母键盘",
-        "values-zh-rHK": "T+ 雙字母拼音鍵盤",
-        "values-zh-rTW": "拼音 T+ 雙字母鍵盤",
+        "values-zh": "双拼布局",
+        "values-zh-rHK": "雙拼佈局",
+        "values-zh-rTW": "雙拼佈局",
     }
     for directory, expected in localized.items():
         require_equal(string_value(directory, "pinyin_tplus_ime_label"), expected,
@@ -594,7 +594,7 @@ def main() -> int:
             "T+ decode processor must filter DECODE events before T+ mapping")
     require("StrokeFilter" not in processor, "T+ decode processor must not include stroke filtering")
 
-    print("T+ dual-letter layout and both-Pinyin bindings verified")
+    print("Double Pinyin layout and both-Pinyin bindings verified")
     return 0
 
 

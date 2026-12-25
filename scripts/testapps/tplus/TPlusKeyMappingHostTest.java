@@ -84,6 +84,6 @@ public final class TPlusKeyMappingHostTest {
         check(!TPlusKeyMapping.containsKey(Integer.valueOf(7)),
                 "non-string values should be rejected");
 
-        System.out.println("TPlusKeyMapping host tests passed");
+        System.out.println("Double Pinyin key mapping host tests passed");
     }
 }

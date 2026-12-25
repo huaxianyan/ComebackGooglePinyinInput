@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Host regression test for T+ dual-letter key mapping."""
+"""Host regression test for Double Pinyin key mapping."""
 
 from __future__ import annotations
 

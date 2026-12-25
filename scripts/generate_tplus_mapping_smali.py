@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reproducibly compile the T+ dual-letter key mapping helper."""
+"""Reproducibly compile the Double Pinyin key mapping helper."""
 
 from __future__ import annotations
 

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="pinyin_tplus_ime_label">Pinyin T+ dual-letter keyboard</string>
+    <string name="pinyin_tplus_ime_label">Double Pinyin layout</string>
 
     <item type="id" name="keyboard_zh_cn_pinyin_tplus" />
     <item type="id" name="softkey_template_tplus_pair" />

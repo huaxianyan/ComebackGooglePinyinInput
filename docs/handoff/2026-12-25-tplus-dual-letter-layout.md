@@ -1,8 +1,9 @@
-# T+ 双字母键盘布局
+# 双拼布局
 
 ## 需求与授权
 
 - Issue #18 的报告者确认 `2.2.4.4` 可用后，请求新增十四键 / 触宝 T+ 双字母键盘，并明确不需要笔画输入。用户本轮授权新增独立布局，并要求覆盖现有六套双拼方案：小鹤、自然码、微软、智能 ABC、加加、紫光。
+- 2026-12-25 用户确定功能正式命名为「双拼布局」，用户可见标签使用「双拼布局 / 雙拼佈局 / Double Pinyin layout」；`TPlus` / `tplus` 保留为内部实现代号、资源名前缀与脚本名，不改变既有资源 ID、门禁路径和包名。
 - 参考仓库只用于核对公开布局与接线方式；参考仓库 `NOTICE` 排除 `patches/`，其源码未复制。本次按公开的 York University 2013 研究 Figure 4 键位与现有 Google T9 解码接口独立实现，没有移植参考仓库的预测纠错排序。
 - 新布局作为 `framework_chinese_soft` 的第五种中文键盘接入，未改变原生输入、学习权重、词典格式、主题与候选排序，也未加入笔画布局。
 
@@ -32,7 +33,7 @@
 - `python scripts/verify_generated_sources.py`：9 个生成器与源码一致；重新运行 `generate_tplus_mapping_smali.py` 后 `patches/smali/TPlusKeyMapping.smali` 无差异。
 - `python scripts/test_tplus_key_mapping.py`：通过。
 - `python scripts/test_provider_observer_compat.py`：通过。
-- `python scripts/verify_tplus_layout.py work/tplus-build3/decoded` 与 `.../final-decoded`：`T+ dual-letter layout and both-Pinyin bindings verified`。
+- `python scripts/verify_tplus_layout.py work/tplus-build3/decoded` 与 `.../final-decoded`：`Double Pinyin layout and both-Pinyin bindings verified`。
 - `python scripts/verify_paired_punctuation.py work/tplus-build3/final-decoded`：通过。
 - `python scripts/verify_simplified_traditional_header_toggle.py work/tplus-build3/final-decoded`：通过。
 - `python scripts/verify_universal_keyboard_header.py work/tplus-build3/final-decoded`：通过。
