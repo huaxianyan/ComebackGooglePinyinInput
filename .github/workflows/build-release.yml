@@ -267,8 +267,14 @@ jobs:
             --apktool work/tools/apktool.jar
           if ($LASTEXITCODE -ne 0) { throw "Smali generation failed" }
           git add -A -- patches/smali
-          git diff --cached --exit-code -- patches/smali/LocalBackupImportActivity.smali ':(glob)patches/smali/DictionaryOperationsCompat*.smali' ':(glob)patches/smali/DictionaryAutoBackup*.smali'
+          git diff --cached --exit-code -- patches/smali/LocalBackupImportActivity.smali ':(glob)patches/smali/ProviderObserverCompat*.smali' ':(glob)patches/smali/DictionaryOperationsCompat*.smali' ':(glob)patches/smali/DictionaryAutoBackup*.smali'
           if ($LASTEXITCODE -ne 0) { throw "Generated dictionary patch Smali is stale" }
+
+      - name: Verify optional-provider observer guard
+        shell: pwsh
+        run: |
+          python scripts/test_provider_observer_compat.py
+          if ($LASTEXITCODE -ne 0) { throw "Optional-provider observer regression" }
 
       - name: Verify comment language
         shell: pwsh
@@ -476,6 +482,7 @@ jobs:
               "--sdk", $env:ANDROID_SDK_ROOT, "--jdk", $env:JAVA_HOME,
               "--decoded", "work/final-decoded"),
             @("scripts/test_dictionary_safety.py"),
+            @("scripts/test_provider_observer_compat.py"),
             @("scripts/test_native_dictionary_compaction.py", "work/final-decoded")
           )
           foreach ($gate in $gates) {

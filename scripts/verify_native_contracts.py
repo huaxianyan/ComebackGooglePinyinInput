@@ -12,6 +12,10 @@ Runs against the decoded tree:
 2. `softkey_candidate.xml` must keep its structure. `HeaderVisualSlot` walks
    `candidate_separator.getParent().getParent()`; a layout change makes the Header disappear with
    nothing but a logcat line.
+
+3. Optional content providers can be absent on OEM builds. `AbstractContentDataManager` must
+   register and unregister through `ProviderObserverCompat` instead of calling the resolver
+   directly, otherwise Android 17 aborts Application startup with a missing provider.
 """
 
 from __future__ import annotations
@@ -96,6 +100,69 @@ def check_candidate_layout(decode_dir: Path) -> list[str]:
     return problems
 
 
+def smali_files(decode_dir: Path, name: str) -> list[Path]:
+    return sorted(
+        path for path in decode_dir.rglob(name)
+        if path.is_file() and path.relative_to(decode_dir).parts[0].startswith("smali")
+    )
+
+
+def check_provider_observer_guard(decode_dir: Path) -> list[str]:
+    managers = smali_files(decode_dir, "AbstractContentDataManager.smali")
+    if not managers:
+        return ["找不到 AbstractContentDataManager.smali，可选内容提供者注册补丁可能丢失"]
+
+    problems = []
+    for path in managers:
+        text = path.read_text(encoding="utf-8", errors="replace")
+        if "ProviderObserverCompat;->register(" not in text:
+            problems.append(
+                f"{path.relative_to(decode_dir)} 未通过 ProviderObserverCompat 注册观察者，"
+                "缺少 user_dictionary 的机型会在启动时崩溃"
+            )
+        if "ProviderObserverCompat;->unregister(" not in text:
+            problems.append(
+                f"{path.relative_to(decode_dir)} 未通过 ProviderObserverCompat 注销观察者"
+            )
+        if "Landroid/content/ContentResolver;->registerContentObserver(" in text:
+            problems.append(
+                f"{path.relative_to(decode_dir)} 仍直接调用 ContentResolver.registerContentObserver"
+            )
+        if "Landroid/content/ContentResolver;->unregisterContentObserver(" in text:
+            problems.append(
+                f"{path.relative_to(decode_dir)} 仍直接调用 ContentResolver.unregisterContentObserver"
+            )
+        registration = re.search(r"\.method\s+private\s+final\s+d\(\)V(.*?)\.end method", text, re.S)
+        if registration is None:
+            problems.append(
+                f"{path.relative_to(decode_dir)} 缺少 d()V 方法，可选提供者注册守卫可能损坏"
+            )
+        elif not re.search(
+            r"ProviderObserverCompat;->register\([^\n]*\)Z\s+"
+            r"move-result ([vp]\d+)\s+"
+            r"if-nez \1, :\w+\s+"
+            r"(?:\.line \d+\s+)?"
+            r"const/4 \1, 0x0\s+"
+            r"iput-boolean \1, p0, Lcom/google/android/apps/inputmethod/libs/framework/"
+            r"core/AbstractContentDataManager;->b:Z",
+            registration.group(1),
+        ):
+            problems.append(
+                f"{path.relative_to(decode_dir)} 未在 register 失败时复位 b 状态，"
+                "后续注销和状态判断会基于错误的已注册标志"
+            )
+
+    helpers = smali_files(decode_dir, "ProviderObserverCompat.smali")
+    if not helpers:
+        problems.append("缺少 ProviderObserverCompat.smali，启动补丁会抛 NoClassDefFoundError")
+    else:
+        helper = helpers[0].read_text(encoding="utf-8", errors="replace")
+        for exception in ("Ljava/lang/SecurityException;", "Ljava/lang/IllegalArgumentException;"):
+            if f".catch {exception}" not in helper:
+                problems.append(f"ProviderObserverCompat 未捕获 {exception}")
+    return problems
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument(
@@ -111,13 +178,17 @@ def main() -> int:
     problems = []
     problems.extend(check_access_point_entry(args.decoded))
     problems.extend(check_candidate_layout(args.decoded))
+    problems.extend(check_provider_observer_guard(args.decoded))
 
     if problems:
         print("A native contract the patches rely on has changed:")
         for item in problems:
             print(f"- {item}")
         return 1
-    print("OK: aon still has its String field and softkey_candidate keeps its structure")
+    print(
+        "OK: aon still has its String field, softkey_candidate keeps its structure, "
+        "and optional provider observers are guarded"
+    )
     return 0
 
 

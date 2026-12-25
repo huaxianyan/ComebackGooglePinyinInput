@@ -1,6 +1,7 @@
 package com.google.android.inputmethod.pinyin.modernsettings.compose
 
 import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -224,8 +225,15 @@ internal class LegacyDictionarySettingsRepository(private val activity: Activity
         }.getOrDefault(false)
     }
 
-    fun openShortcutEditor() {
-        activity.startActivity(Intent("android.settings.USER_DICTIONARY_SETTINGS"))
+    fun openShortcutEditor(): Boolean {
+        return try {
+            activity.startActivity(Intent("android.settings.USER_DICTIONARY_SETTINGS"))
+            true
+        } catch (_: ActivityNotFoundException) {
+            false
+        } catch (_: SecurityException) {
+            false
+        }
     }
 
     fun loadHealth(onLoaded: (DictionaryHealthState) -> Unit) {

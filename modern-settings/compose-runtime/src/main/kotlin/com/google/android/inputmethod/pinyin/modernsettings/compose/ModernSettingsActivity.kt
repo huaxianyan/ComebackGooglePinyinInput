@@ -394,7 +394,15 @@ class ModernSettingsActivity : ComponentActivity() {
                                 dictionaryRepository.setShortcutsEnabled(enabled)
                                 dictionarySnapshot = dictionaryRepository.read()
                             },
-                            onOpenShortcutEditor = dictionaryRepository::openShortcutEditor,
+                            onOpenShortcutEditor = {
+                                if (!dictionaryRepository.openShortcutEditor()) {
+                                    Toast.makeText(
+                                        this@ModernSettingsActivity,
+                                        R.string.modern_settings_dictionary_shortcut_editor_unavailable,
+                                        Toast.LENGTH_SHORT,
+                                    ).show()
+                                }
+                            },
                             onContactSuggestionsEnabledChange = ::setContactSuggestions,
 
                             onOpenClearDictionaryConfirmation = {

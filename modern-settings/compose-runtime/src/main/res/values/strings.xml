@@ -90,6 +90,7 @@
     <string name="modern_settings_dictionary_enable_shortcuts">Enable shortcuts dictionary</string>
     <string name="modern_settings_dictionary_edit_shortcuts">Edit shortcuts dictionary</string>
     <string name="modern_settings_dictionary_system_editor_summary">Open the system user dictionary editor</string>
+    <string name="modern_settings_dictionary_shortcut_editor_unavailable">System shortcuts settings are unavailable.</string>
     <string name="modern_settings_dictionary_personalization_section">Personal dictionary</string>
     <string name="modern_settings_dictionary_contacts_title">Suggest contact names</string>
     <string name="modern_settings_dictionary_contacts_summary">Use names from Contacts for suggestions</string>

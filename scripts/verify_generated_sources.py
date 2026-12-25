@@ -106,6 +106,7 @@ JOBS = [
             PKG / "DictionaryAutoBackupSettingsCompat.java",
             PKG / "LocalBackupImportActivity.java",
             PKG / "DictionaryOperationsCompat.java",
+            PKG / "ProviderObserverCompat.java",
         ],
         "output_dir": OUT,
         "classes": [
@@ -113,6 +114,7 @@ JOBS = [
             "DictionaryAutoBackupSettingsCompat",
             "LocalBackupImportActivity",
             "DictionaryOperationsCompat",
+            "ProviderObserverCompat",
         ],
     },
 ]

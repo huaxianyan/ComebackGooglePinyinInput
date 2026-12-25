@@ -1843,6 +1843,45 @@ def apply(
         "    :cond_2",
     )
 
+    # Optional system providers such as user_dictionary can be absent on OEM
+    # builds. Android 17 raises SecurityException from observer registration,
+    # so keep ContentDataManager feature setup alive without that provider.
+    content_data_manager = decoded / (
+        "smali/com/google/android/apps/inputmethod/libs/framework/core/"
+        "AbstractContentDataManager.smali"
+    )
+    replace_once(
+        content_data_manager,
+        "    iget-object v2, p0, Lcom/google/android/apps/inputmethod/libs/framework/"
+        "core/AbstractContentDataManager;->a:Landroid/database/ContentObserver;\n\n"
+        "    invoke-virtual {v0, v1, v3, v2}, Landroid/content/ContentResolver;->"
+        "registerContentObserver(Landroid/net/Uri;ZLandroid/database/ContentObserver;)V\n\n"
+        "    .line 26",
+        "    iget-object v2, p0, Lcom/google/android/apps/inputmethod/libs/framework/"
+        "core/AbstractContentDataManager;->a:Landroid/database/ContentObserver;\n\n"
+        "    invoke-static {v0, v1, v2}, Lcom/google/android/inputmethod/pinyin/"
+        "ProviderObserverCompat;->register(Landroid/content/ContentResolver;"
+        "Landroid/net/Uri;Landroid/database/ContentObserver;)Z\n\n"
+        "    move-result v0\n\n"
+        "    if-nez v0, :cond_0\n\n"
+        "    const/4 v0, 0x0\n\n"
+        "    iput-boolean v0, p0, Lcom/google/android/apps/inputmethod/libs/framework/"
+        "core/AbstractContentDataManager;->b:Z\n\n"
+        "    .line 26",
+    )
+    replace_once(
+        content_data_manager,
+        "    iget-object v1, p0, Lcom/google/android/apps/inputmethod/libs/framework/"
+        "core/AbstractContentDataManager;->a:Landroid/database/ContentObserver;\n\n"
+        "    invoke-virtual {v0, v1}, Landroid/content/ContentResolver;->"
+        "unregisterContentObserver(Landroid/database/ContentObserver;)V",
+        "    iget-object v1, p0, Lcom/google/android/apps/inputmethod/libs/framework/"
+        "core/AbstractContentDataManager;->a:Landroid/database/ContentObserver;\n\n"
+        "    invoke-static {v0, v1}, Lcom/google/android/inputmethod/pinyin/"
+        "ProviderObserverCompat;->unregister(Landroid/content/ContentResolver;"
+        "Landroid/database/ContentObserver;)V",
+    )
+
     # Remove the dead Chinese system-dictionary updater and the remaining daily
     # analytics task registration. Keep the unrelated local English model task.
     pinyin_ime = decoded / "smali/com/google/android/inputmethod/pinyin/PinyinIME.smali"
@@ -3612,6 +3651,7 @@ def apply(
         + list((ROOT / "patches/smali").glob("DictionaryOperationsCompat*.smali"))
         + list((ROOT / "patches/smali").glob("DictionaryHealthStatusCompat*.smali"))
         + list((ROOT / "patches/smali").glob("LocalBackupImportActivity*.smali"))
+        + list((ROOT / "patches/smali").glob("ProviderObserverCompat*.smali"))
     )
     if not auto_backup_helpers:
         raise RuntimeError("Missing generated dictionary auto-backup helpers")

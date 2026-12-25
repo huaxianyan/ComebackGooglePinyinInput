@@ -55,6 +55,12 @@ Compatibility v18 停止创建 `Laym`，因此不再实例化 `Lazr` Clearcut �
 
 Compatibility v19 继续移除失效的系统词典在线更新：删除设置分类，不再注册 `new_words_update` 或创建访问 `tools.google.com/service/update?as=pinyinsysdict` 的任务工厂，并移除对应的网络权限功能声明。遗留的 `daily_ping_task` 注册也一并删除。用户词典导入、导出、快捷词典及用户词典同步保持不变。
 
+## 缺少可选系统提供者时的启动保护
+
+部分 OEM 系统会移除 `user_dictionary` 等系统内容提供者。Android 17 下，目标提供者不存在时 `ContentResolver.registerContentObserver()` 会抛出 `SecurityException`，原版 `PinyinApp` 经 `AbstractContentDataManager.d()` 直接注册观察者，导致应用在启动阶段创建失败。当前补丁将观察者注册与注销改为 `ProviderObserverCompat`，只捕获 `SecurityException` 与 `IllegalArgumentException`，注册失败时复位内部已注册标志，使可选功能在缺少提供者时继续运行。现代设置页的「编辑自定义短语」入口同时捕获系统设置 Activity 缺失并显示提示。
+
+2026-12-25 已在移除 `user_dictionary` 提供者的 Android 17.2 16 KiB 模拟器复现并验证，详情与边界见 [issue #18 修复记录](../handoff/2026-12-25-issue18-provider-guard.md)。Gservices 缓存读取路径仍保持原实现，未纳入本次改动。
+
 ## 用户词库防丢失
 
 Compatibility v20 为可变词库文件增加恢复层。原版持久化按 `主文件 → _bak`、`_tmp → 主文件` 的顺序轮换，但成功后会删除 `_bak`，并且启动注册词库时完全不检查 `_bak` 或 `_tmp`。如果进程在两个 rename 之间终止，下一次启动会把缺失主文件误判为首次使用并注册空词库。

@@ -91,6 +91,7 @@
     <string name="modern_settings_dictionary_enable_shortcuts">启用自定义短语</string>
     <string name="modern_settings_dictionary_edit_shortcuts">编辑自定义短语</string>
     <string name="modern_settings_dictionary_system_editor_summary">打开系统用户词典编辑器</string>
+    <string name="modern_settings_dictionary_shortcut_editor_unavailable">无法打开系统自定义短语设置。</string>
     <string name="modern_settings_dictionary_personalization_section">个人词典</string>
     <string name="modern_settings_dictionary_contacts_title">建议联系人姓名</string>
     <string name="modern_settings_dictionary_contacts_summary">使用「联系人」中的姓名提供输入建议</string>
