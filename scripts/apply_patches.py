@@ -463,6 +463,53 @@ def apply(
         shutil.copyfile(source, destination)
 
     replace_once(
+        decoded / "res/xml/framework_chinese_soft.xml",
+        '    <include href="@xml/ime_zh_cn_pinyin_9key" />\n',
+        '    <include href="@xml/ime_zh_cn_pinyin_9key" />\n'
+        '    <include href="@xml/ime_zh_cn_pinyin_tplus" />\n',
+    )
+
+    # Publish every code point of multi-letter DECODE keys to the gesture engine.
+    replace_once(
+        decoded / "smali/bdy.smali",
+        "    .line 9\n"
+        "    :cond_1\n"
+        "    iget-object v0, v0, Lcom/google/android/apps/inputmethod/libs/framework/core/KeyData;->a:Ljava/lang/Object;\n\n"
+        "    check-cast v0, Ljava/lang/String;\n\n"
+        "    const/4 v1, 0x0\n\n"
+        "    invoke-virtual {v0, v1}, Ljava/lang/String;->codePointAt(I)I\n\n"
+        "    move-result v0\n\n"
+        "    .line 10\n"
+        "    iput v0, p2, Lcom/google/android/apps/inputmethod/libs/gestureui/KeyboardLayoutProtoBuilder$KeyProtoBuilder;->b:I\n\n"
+        "    .line 11\n"
+        "    invoke-virtual {p2}, Lcom/google/android/apps/inputmethod/libs/gestureui/KeyboardLayoutProtoBuilder$KeyProtoBuilder;->a()Lcff;\n\n"
+        "    move-result-object v0\n\n"
+        "    invoke-interface {p3, v0}, Ljava/util/List;->add(Ljava/lang/Object;)Z\n\n"
+        "    goto :goto_0",
+        "    .line 9\n"
+        "    :cond_1\n"
+        "    iget-object v0, v0, Lcom/google/android/apps/inputmethod/libs/framework/core/KeyData;->a:Ljava/lang/Object;\n\n"
+        "    check-cast v0, Ljava/lang/String;\n\n"
+        "    const/4 v1, 0x0\n\n"
+        "    :tplus_gesture_loop\n"
+        "    invoke-virtual {v0}, Ljava/lang/String;->length()I\n\n"
+        "    move-result v2\n\n"
+        "    if-ge v1, v2, :goto_0\n\n"
+        "    invoke-virtual {v0, v1}, Ljava/lang/String;->codePointAt(I)I\n\n"
+        "    move-result v2\n\n"
+        "    .line 10\n"
+        "    iput v2, p2, Lcom/google/android/apps/inputmethod/libs/gestureui/KeyboardLayoutProtoBuilder$KeyProtoBuilder;->b:I\n\n"
+        "    invoke-static {v2}, Ljava/lang/Character;->charCount(I)I\n\n"
+        "    move-result v2\n\n"
+        "    add-int/2addr v1, v2\n\n"
+        "    .line 11\n"
+        "    invoke-virtual {p2}, Lcom/google/android/apps/inputmethod/libs/gestureui/KeyboardLayoutProtoBuilder$KeyProtoBuilder;->a()Lcff;\n\n"
+        "    move-result-object v2\n\n"
+        "    invoke-interface {p3, v2}, Ljava/util/List;->add(Ljava/lang/Object;)Z\n\n"
+        "    goto :tplus_gesture_loop",
+    )
+
+    replace_once(
         arrays,
         '        <item>@string/pref_key_enable_voice_input</item>\n'
         '        <item>@bool/pref_def_value_enable_voice_input</item>\n'
@@ -3656,6 +3703,15 @@ def apply(
     if not auto_backup_helpers:
         raise RuntimeError("Missing generated dictionary auto-backup helpers")
     for helper_src in auto_backup_helpers:
+        helper_dst = decoded / "smali/com/google/android/inputmethod/pinyin" / helper_src.name
+        if helper_dst.exists():
+            raise RuntimeError(f"Refusing to overwrite existing helper: {helper_dst}")
+        shutil.copyfile(helper_src, helper_dst)
+
+    tplus_helpers = sorted((ROOT / "patches/smali").glob("TPlus*.smali"))
+    if not tplus_helpers:
+        raise RuntimeError("Missing generated T+ layout helpers")
+    for helper_src in tplus_helpers:
         helper_dst = decoded / "smali/com/google/android/inputmethod/pinyin" / helper_src.name
         if helper_dst.exists():
             raise RuntimeError(f"Refusing to overwrite existing helper: {helper_dst}")

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<framework>
+    <keyboard id="@id/keyboard_zh_cn_pinyin_tplus" class=".libs.framework.keyboard.PrimeKeyboard" popup="@attr/PopupBubbleUnderlineOnDecodeLayout" session_states="SHIFT_LOCK+SHUANGPIN_MS_ZIGUANG">
+        <view layout="@layout/keyboard_prime_header_chinese" scalable="false" type="header">
+            <softkeys href="@xml/softkeys_header_prime" />
+            <softkeys href="@xml/softkeys_header_simplified_traditional_toggle" />
+            <softkeys href="@xml/softkeys_header_candidates" />
+            <include href="@xml/keymapping_header_candidates" />
+            <include href="@xml/keymapping_header_zh_cn_pinyin_qwerty" />
+            <include href="@xml/keymapping_header_simplified_traditional_toggle" />
+        </view>
+        <view layout="@layout/keyboard_tplus_chinese_body" type="body">
+            <motion_event_handler class=".libs.framework.keyboard.handler.BasicMotionEventHandler" />
+            <motion_event_handler class="com.google.android.apps.inputmethod.pinyin.keyboard.PinyinGestureHandler" reverse_preference="false" preference_key="@string/pref_key_enable_gesture_input" />
+            <motion_event_handler class="com.google.android.apps.inputmethod.pinyin.keyboard.PinyinKeyboardLayoutHandler" reverse_preference="false" preference_key="@string/pref_key_enable_gesture_input" />
+            <motion_event_handler class="com.google.android.apps.inputmethod.libs.framework.keyboard.handler.ScrubMoveMotionEventHandler" reverse_preference="false" preference_key="@string/pref_key_enable_scrub_move" />
+            <softkeys href="@xml/softkeys_input_zh_cn_pinyin_tplus" />
+            <softkeys href="@xml/softkeys_function" />
+            <softkeys href="@xml/softkeys_function_zh" />
+            <softkeys href="@xml/softkeys_punctuation_bottom" />
+            <softkeys href="@xml/softkeys_punctuation_bottom_zh" />
+            <softkeys href="@xml/softkeys_punctuation_zh_left_panel" />
+            <softkeys href="@xml/softkeys_body_candidates" />
+            <include href="@xml/keymapping_body_zh_cn_pinyin_tplus" />
+            <include href="@xml/keymapping_bottom_zh_cn_pinyin_qwerty" />
+            <include href="@xml/keymapping_body_zh_cn_candidates_with_reading_text_candidates" />
+        </view>
+    </keyboard>
+</framework>
