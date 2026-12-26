@@ -96,21 +96,21 @@
 .method static constructor <clinit>()V
     .locals 1
 
-    .line 73
+    .line 75
     new-instance v0, Ljava/util/HashSet;
 
     invoke-direct {v0}, Ljava/util/HashSet;-><init>()V
 
     sput-object v0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->selected:Ljava/util/Set;
 
-    .line 74
+    .line 76
     new-instance v0, Ljava/util/HashSet;
 
     invoke-direct {v0}, Ljava/util/HashSet;-><init>()V
 
     sput-object v0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->revealed:Ljava/util/Set;
 
-    .line 77
+    .line 79
     const v0, -0xe0e0e1
 
     sput v0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->surfaceColor:I
@@ -121,17 +121,17 @@
 .method private constructor <init>()V
     .locals 0
 
-    .line 87
+    .line 89
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    .line 88
+    .line 90
     return-void
 .end method
 
 .method static synthetic access$000()V
     .locals 0
 
-    .line 57
+    .line 59
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->applyContentBounds()V
 
     return-void
@@ -140,7 +140,7 @@
 .method static synthetic access$100()Landroid/widget/ScrollView;
     .locals 1
 
-    .line 57
+    .line 59
     sget-object v0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->listScroll:Landroid/widget/ScrollView;
 
     return-object v0
@@ -149,7 +149,7 @@
 .method static synthetic access$1100(Landroid/view/View;)V
     .locals 0
 
-    .line 57
+    .line 59
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->playKeyFeedback(Landroid/view/View;)V
 
     return-void
@@ -158,7 +158,7 @@
 .method static synthetic access$1200()Landroid/widget/FrameLayout;
     .locals 1
 
-    .line 57
+    .line 59
     sget-object v0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->header:Landroid/widget/FrameLayout;
 
     return-object v0
@@ -167,7 +167,7 @@
 .method static synthetic access$1300(Landroid/view/View;)Landroid/view/View;
     .locals 0
 
-    .line 57
+    .line 59
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->findRightColumnReference(Landroid/view/View;)Landroid/view/View;
 
     move-result-object p0
@@ -178,7 +178,7 @@
 .method static synthetic access$1400(Landroid/content/Context;F)I
     .locals 0
 
-    .line 57
+    .line 59
     invoke-static {p0, p1}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->dp(Landroid/content/Context;F)I
 
     move-result p0
@@ -189,7 +189,7 @@
 .method static synthetic access$1502(Z)Z
     .locals 0
 
-    .line 57
+    .line 59
     sput-boolean p0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->confirmingClear:Z
 
     return p0
@@ -198,7 +198,7 @@
 .method static synthetic access$1600()Ljava/util/Set;
     .locals 1
 
-    .line 57
+    .line 59
     sget-object v0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->revealed:Ljava/util/Set;
 
     return-object v0
@@ -207,7 +207,7 @@
 .method static synthetic access$1700(Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;)V
     .locals 0
 
-    .line 57
+    .line 59
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->commit(Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;)V
 
     return-void
@@ -216,7 +216,7 @@
 .method static synthetic access$200(Landroid/content/Context;Landroid/view/View;Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;)V
     .locals 0
 
-    .line 57
+    .line 59
     invoke-static {p0, p1, p2}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->showMenu(Landroid/content/Context;Landroid/view/View;Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;)V
 
     return-void
@@ -225,7 +225,7 @@
 .method static synthetic access$300(Landroid/content/Context;)V
     .locals 0
 
-    .line 57
+    .line 59
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->exitDeleteMode(Landroid/content/Context;)V
 
     return-void
@@ -234,7 +234,7 @@
 .method static synthetic access$400(Landroid/content/Context;)V
     .locals 0
 
-    .line 57
+    .line 59
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->showClearConfirm(Landroid/content/Context;)V
 
     return-void
@@ -243,7 +243,7 @@
 .method static synthetic access$500()Ljava/util/Set;
     .locals 1
 
-    .line 57
+    .line 59
     sget-object v0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->selected:Ljava/util/Set;
 
     return-object v0
@@ -252,7 +252,7 @@
 .method static synthetic access$600()Z
     .locals 1
 
-    .line 57
+    .line 59
     sget-boolean v0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->deleteMode:Z
 
     return v0
@@ -261,7 +261,7 @@
 .method static synthetic access$602(Z)Z
     .locals 0
 
-    .line 57
+    .line 59
     sput-boolean p0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->deleteMode:Z
 
     return p0
@@ -270,7 +270,7 @@
 .method static synthetic access$700(Landroid/content/Context;)V
     .locals 0
 
-    .line 57
+    .line 59
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->refresh(Landroid/content/Context;)V
 
     return-void
@@ -279,7 +279,7 @@
 .method static synthetic access$800()J
     .locals 2
 
-    .line 57
+    .line 59
     sget-wide v0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->menuEntryId:J
 
     return-wide v0
@@ -288,7 +288,7 @@
 .method static synthetic access$802(J)J
     .locals 0
 
-    .line 57
+    .line 59
     sput-wide p0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->menuEntryId:J
 
     return-wide p0
@@ -307,7 +307,7 @@
         }
     .end annotation
 
-    .line 884
+    .line 880
     invoke-interface {p2}, Ljava/util/List;->isEmpty()Z
 
     move-result v0
@@ -316,23 +316,23 @@
 
     return-void
 
-    .line 885
+    .line 881
     :cond_0
     new-instance v0, Landroid/widget/TextView;
 
     invoke-direct {v0, p0}, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
 
-    .line 886
+    .line 882
     invoke-virtual {v0, p1}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
 
-    .line 887
+    .line 883
     const/high16 p1, 0x41400000    # 12.0f
 
     const/4 v1, 0x2
 
     invoke-virtual {v0, v1, p1}, Landroid/widget/TextView;->setTextSize(IF)V
 
-    .line 888
+    .line 884
     const-string p1, "sans-serif-medium"
 
     const/4 v2, 0x0
@@ -343,19 +343,19 @@
 
     invoke-virtual {v0, p1}, Landroid/widget/TextView;->setTypeface(Landroid/graphics/Typeface;)V
 
-    .line 889
+    .line 885
     const p1, 0x3ca3d70a    # 0.02f
 
     invoke-virtual {v0, p1}, Landroid/widget/TextView;->setLetterSpacing(F)V
 
-    .line 890
+    .line 886
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->secondaryColor(Landroid/content/Context;)I
 
     move-result p1
 
     invoke-virtual {v0, p1}, Landroid/widget/TextView;->setTextColor(I)V
 
-    .line 891
+    .line 887
     new-instance p1, Landroid/widget/LinearLayout$LayoutParams;
 
     const/4 v3, -0x1
@@ -364,7 +364,7 @@
 
     invoke-direct {p1, v3, v4}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
 
-    .line 893
+    .line 889
     const/high16 v5, 0x41000000    # 8.0f
 
     if-eqz p3, :cond_1
@@ -381,7 +381,7 @@
     :goto_0
     iput p3, p1, Landroid/widget/LinearLayout$LayoutParams;->topMargin:I
 
-    .line 894
+    .line 890
     const/high16 p3, 0x40c00000    # 6.0f
 
     invoke-static {p0, p3}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->dp(Landroid/content/Context;F)I
@@ -390,17 +390,17 @@
 
     iput p3, p1, Landroid/widget/LinearLayout$LayoutParams;->bottomMargin:I
 
-    .line 895
+    .line 891
     sget-object p3, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->listContainer:Landroid/widget/LinearLayout;
 
     invoke-virtual {p3, v0, p1}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 897
+    .line 893
     invoke-static {p0, v5}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->dp(Landroid/content/Context;F)I
 
     move-result p1
 
-    .line 898
+    .line 894
     sget p3, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->panelWidth:I
 
     const/high16 v0, 0x42000000    # 32.0f
@@ -415,7 +415,7 @@
 
     div-int/2addr p3, v1
 
-    .line 899
+    .line 895
     const/4 v0, 0x0
 
     :goto_1
@@ -425,15 +425,15 @@
 
     if-ge v0, v1, :cond_4
 
-    .line 900
+    .line 896
     new-instance v1, Landroid/widget/LinearLayout;
 
     invoke-direct {v1, p0}, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
 
-    .line 901
+    .line 897
     invoke-virtual {v1, v2}, Landroid/widget/LinearLayout;->setOrientation(I)V
 
-    .line 902
+    .line 898
     invoke-interface {p2, v0}, Ljava/util/List;->get(I)Ljava/lang/Object;
 
     move-result-object v5
@@ -444,7 +444,7 @@
 
     move-result-object v5
 
-    .line 903
+    .line 899
     new-instance v6, Landroid/widget/LinearLayout$LayoutParams;
 
     const/high16 v7, 0x3f800000    # 1.0f
@@ -453,10 +453,10 @@
 
     invoke-virtual {v1, v5, v6}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 905
+    .line 901
     nop
 
-    .line 906
+    .line 902
     add-int/lit8 v6, v0, 0x1
 
     invoke-interface {p2}, Ljava/util/List;->size()I
@@ -465,7 +465,7 @@
 
     if-ge v6, v8, :cond_2
 
-    .line 907
+    .line 903
     invoke-interface {p2, v6}, Ljava/util/List;->get(I)Ljava/lang/Object;
 
     move-result-object v6
@@ -478,39 +478,39 @@
 
     goto :goto_2
 
-    .line 906
+    .line 902
     :cond_2
     const/4 v6, 0x0
 
-    .line 909
+    .line 905
     :goto_2
     new-instance v8, Landroid/view/View;
 
     invoke-direct {v8, p0}, Landroid/view/View;-><init>(Landroid/content/Context;)V
 
-    .line 910
+    .line 906
     new-instance v9, Landroid/widget/LinearLayout$LayoutParams;
 
     invoke-direct {v9, p1, v3}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
 
     invoke-virtual {v1, v8, v9}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 912
+    .line 908
     if-eqz v6, :cond_3
 
-    .line 913
+    .line 909
     new-instance v8, Landroid/widget/LinearLayout$LayoutParams;
 
     invoke-direct {v8, v2, v4, v7}, Landroid/widget/LinearLayout$LayoutParams;-><init>(IIF)V
 
     invoke-virtual {v1, v6, v8}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 915
+    .line 911
     invoke-static {v5, v6, p3}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->equalizeRow(Landroid/view/View;Landroid/view/View;I)V
 
     goto :goto_3
 
-    .line 917
+    .line 913
     :cond_3
     new-instance v5, Landroid/view/View;
 
@@ -522,57 +522,99 @@
 
     invoke-virtual {v1, v5, v6}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 919
+    .line 915
     :goto_3
     new-instance v5, Landroid/widget/LinearLayout$LayoutParams;
 
     invoke-direct {v5, v3, v4}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
 
-    .line 921
+    .line 917
     iput p1, v5, Landroid/widget/LinearLayout$LayoutParams;->bottomMargin:I
 
-    .line 922
+    .line 918
     sget-object v6, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->listContainer:Landroid/widget/LinearLayout;
 
     invoke-virtual {v6, v1, v5}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 899
+    .line 895
     add-int/lit8 v0, v0, 0x2
 
     goto :goto_1
 
-    .line 924
+    .line 920
     :cond_4
     return-void
 .end method
 
 .method private static alignHeaderTrailing(Landroid/view/View;Landroid/view/View;)V
-    .locals 2
+    .locals 8
 
-    .line 710
-    sget-object v0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->header:Landroid/widget/FrameLayout;
+    .line 712
+    sget-object v1, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->header:Landroid/widget/FrameLayout;
 
-    .line 711
-    if-nez v0, :cond_0
+    .line 713
+    if-nez v1, :cond_0
 
     return-void
 
-    .line 712
+    .line 714
     :cond_0
-    new-instance v1, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$10;
+    invoke-virtual {p0}, Landroid/view/View;->getContext()Landroid/content/Context;
 
-    invoke-direct {v1, v0, p0, p1}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$10;-><init>(Landroid/widget/FrameLayout;Landroid/view/View;Landroid/view/View;)V
+    move-result-object v6
 
-    invoke-virtual {v0, v1}, Landroid/widget/FrameLayout;->post(Ljava/lang/Runnable;)Z
+    .line 715
+    nop
 
-    .line 743
+    .line 716
+    invoke-virtual {p0}, Landroid/view/View;->getLayoutParams()Landroid/view/ViewGroup$LayoutParams;
+
+    move-result-object v0
+
+    move-object v3, v0
+
+    check-cast v3, Landroid/widget/FrameLayout$LayoutParams;
+
+    .line 718
+    if-eqz p1, :cond_1
+
+    invoke-virtual {p1}, Landroid/view/View;->getLayoutParams()Landroid/view/ViewGroup$LayoutParams;
+
+    move-result-object v0
+
+    check-cast v0, Landroid/widget/FrameLayout$LayoutParams;
+
+    goto :goto_0
+
+    :cond_1
+    const/4 v0, 0x0
+
+    :goto_0
+    move-object v4, v0
+
+    .line 720
+    invoke-virtual {v1}, Landroid/widget/FrameLayout;->getViewTreeObserver()Landroid/view/ViewTreeObserver;
+
+    move-result-object v7
+
+    new-instance v0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$10;
+
+    move-object v2, p0
+
+    move-object v5, p1
+
+    invoke-direct/range {v0 .. v6}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$10;-><init>(Landroid/widget/FrameLayout;Landroid/view/View;Landroid/widget/FrameLayout$LayoutParams;Landroid/widget/FrameLayout$LayoutParams;Landroid/view/View;Landroid/content/Context;)V
+
+    invoke-virtual {v7, v0}, Landroid/view/ViewTreeObserver;->addOnPreDrawListener(Landroid/view/ViewTreeObserver$OnPreDrawListener;)V
+
+    .line 739
     return-void
 .end method
 
 .method private static applyContentBounds()V
     .locals 10
 
-    .line 309
+    .line 311
     sget-object v0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->panel:Landroid/view/View;
 
     if-eqz v0, :cond_e
@@ -593,7 +635,7 @@
 
     goto/16 :goto_7
 
-    .line 310
+    .line 312
     :cond_0
     sget-object v0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->host:Landroid/view/View;
 
@@ -601,7 +643,7 @@
 
     move-result-object v0
 
-    .line 311
+    .line 313
     const/4 v1, 0x1
 
     const/4 v2, 0x0
@@ -614,7 +656,7 @@
 
     if-nez v3, :cond_1
 
-    .line 312
+    .line 314
     invoke-virtual {v0}, Landroid/view/View;->getWidth()I
 
     move-result v3
@@ -650,7 +692,7 @@
     :cond_1
     const/4 v3, 0x0
 
-    .line 313
+    .line 315
     :goto_0
     if-eqz v3, :cond_2
 
@@ -663,7 +705,7 @@
     :cond_2
     const/4 v4, 0x0
 
-    .line 314
+    .line 316
     :goto_1
     if-eqz v3, :cond_3
 
@@ -676,7 +718,7 @@
     :cond_3
     const/4 v5, 0x0
 
-    .line 315
+    .line 317
     :goto_2
     const/4 v6, -0x1
 
@@ -691,7 +733,7 @@
     :cond_4
     const/4 v7, -0x1
 
-    .line 316
+    .line 318
     :goto_3
     if-eqz v3, :cond_5
 
@@ -699,7 +741,7 @@
 
     move-result v6
 
-    .line 317
+    .line 319
     :cond_5
     sget-object v8, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->panel:Landroid/view/View;
 
@@ -713,7 +755,7 @@
 
     return-void
 
-    .line 318
+    .line 320
     :cond_6
     sget-object v8, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->panel:Landroid/view/View;
 
@@ -723,7 +765,7 @@
 
     check-cast v8, Landroid/widget/FrameLayout$LayoutParams;
 
-    .line 319
+    .line 321
     if-eqz v3, :cond_7
 
     goto :goto_4
@@ -736,7 +778,7 @@
 
     move-result v0
 
-    .line 320
+    .line 322
     if-lez v0, :cond_8
 
     sget v3, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->panelWidth:I
@@ -750,7 +792,7 @@
     :cond_8
     const/4 v3, 0x0
 
-    .line 321
+    .line 323
     :goto_5
     iget v9, v8, Landroid/widget/FrameLayout$LayoutParams;->leftMargin:I
 
@@ -773,7 +815,7 @@
     :cond_9
     const/4 v1, 0x0
 
-    .line 323
+    .line 325
     :cond_a
     :goto_6
     if-nez v1, :cond_b
@@ -782,34 +824,34 @@
 
     return-void
 
-    .line 324
+    .line 326
     :cond_b
     if-eqz v1, :cond_c
 
-    .line 325
+    .line 327
     new-instance v1, Landroid/widget/FrameLayout$LayoutParams;
 
     invoke-direct {v1, v7, v6}, Landroid/widget/FrameLayout$LayoutParams;-><init>(II)V
 
-    .line 326
+    .line 328
     iput v4, v1, Landroid/widget/FrameLayout$LayoutParams;->leftMargin:I
 
-    .line 327
+    .line 329
     iput v5, v1, Landroid/widget/FrameLayout$LayoutParams;->topMargin:I
 
-    .line 328
+    .line 330
     sget-object v2, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->panel:Landroid/view/View;
 
     invoke-virtual {v2, v1}, Landroid/view/View;->setLayoutParams(Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 330
+    .line 332
     :cond_c
     if-eqz v3, :cond_d
 
-    .line 331
+    .line 333
     sput v0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->panelWidth:I
 
-    .line 332
+    .line 334
     sget-object v0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->panel:Landroid/view/View;
 
     invoke-virtual {v0}, Landroid/view/View;->getContext()Landroid/content/Context;
@@ -818,11 +860,11 @@
 
     invoke-static {v0}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->refresh(Landroid/content/Context;)V
 
-    .line 334
+    .line 336
     :cond_d
     return-void
 
-    .line 309
+    .line 311
     :cond_e
     :goto_7
     return-void
@@ -831,12 +873,12 @@
 .method public static bind(Landroid/content/Context;)V
     .locals 2
 
-    .line 92
+    .line 94
     instance-of v0, p0, Landroid/inputmethodservice/InputMethodService;
 
     if-eqz v0, :cond_0
 
-    .line 93
+    .line 95
     new-instance v0, Ljava/lang/ref/WeakReference;
 
     move-object v1, p0
@@ -847,26 +889,26 @@
 
     sput-object v0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->serviceRef:Ljava/lang/ref/WeakReference;
 
-    .line 95
+    .line 97
     :cond_0
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->installDebugTrigger(Landroid/content/Context;)V
 
-    .line 96
+    .line 98
     return-void
 .end method
 
 .method private static bindClick(Landroid/view/View;Landroid/view/View$OnClickListener;)V
     .locals 2
 
-    .line 537
+    .line 539
     const/4 v0, 0x0
 
     invoke-virtual {p0, v0}, Landroid/view/View;->setSoundEffectsEnabled(Z)V
 
-    .line 538
+    .line 540
     invoke-virtual {p0, v0}, Landroid/view/View;->setHapticFeedbackEnabled(Z)V
 
-    .line 539
+    .line 541
     new-instance v0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$FeedbackClickListener;
 
     const/4 v1, 0x0
@@ -875,22 +917,22 @@
 
     invoke-virtual {p0, v0}, Landroid/view/View;->setOnClickListener(Landroid/view/View$OnClickListener;)V
 
-    .line 540
+    .line 542
     return-void
 .end method
 
 .method private static bindLongClick(Landroid/view/View;Landroid/view/View$OnLongClickListener;)V
     .locals 2
 
-    .line 543
+    .line 545
     const/4 v0, 0x0
 
     invoke-virtual {p0, v0}, Landroid/view/View;->setSoundEffectsEnabled(Z)V
 
-    .line 544
+    .line 546
     invoke-virtual {p0, v0}, Landroid/view/View;->setHapticFeedbackEnabled(Z)V
 
-    .line 545
+    .line 547
     new-instance v0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$FeedbackLongClickListener;
 
     const/4 v1, 0x0
@@ -899,19 +941,19 @@
 
     invoke-virtual {p0, v0}, Landroid/view/View;->setOnLongClickListener(Landroid/view/View$OnLongClickListener;)V
 
-    .line 546
+    .line 548
     return-void
 .end method
 
 .method private static blend(IIF)I
     .locals 4
 
-    .line 1330
+    .line 1338
     const/high16 v0, 0x3f800000    # 1.0f
 
     sub-float/2addr v0, p2
 
-    .line 1331
+    .line 1339
     shr-int/lit8 v1, p0, 0x10
 
     and-int/lit16 v1, v1, 0xff
@@ -934,7 +976,7 @@
 
     move-result v1
 
-    .line 1332
+    .line 1340
     shr-int/lit8 v2, p0, 0x8
 
     and-int/lit16 v2, v2, 0xff
@@ -957,7 +999,7 @@
 
     move-result v2
 
-    .line 1333
+    .line 1341
     and-int/lit16 p0, p0, 0xff
 
     int-to-float p0, p0
@@ -976,7 +1018,7 @@
 
     move-result p0
 
-    .line 1334
+    .line 1342
     const/high16 p1, -0x1000000
 
     shl-int/lit8 p2, v1, 0x10
@@ -995,7 +1037,7 @@
 .method private static buildCard(Landroid/content/Context;Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;)Landroid/view/View;
     .locals 14
 
-    .line 942
+    .line 938
     sget-boolean v0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->deleteMode:Z
 
     const/4 v1, 0x1
@@ -1025,7 +1067,7 @@
     :cond_0
     const/4 v0, 0x0
 
-    .line 943
+    .line 939
     :goto_0
     if-nez v0, :cond_2
 
@@ -1052,18 +1094,18 @@
     :goto_1
     const/4 v3, 0x1
 
-    .line 944
+    .line 940
     :goto_2
     new-instance v4, Landroid/widget/FrameLayout;
 
     invoke-direct {v4, p0}, Landroid/widget/FrameLayout;-><init>(Landroid/content/Context;)V
 
-    .line 945
+    .line 941
     new-instance v5, Landroid/graphics/drawable/GradientDrawable;
 
     invoke-direct {v5}, Landroid/graphics/drawable/GradientDrawable;-><init>()V
 
-    .line 946
+    .line 942
     const/high16 v6, 0x41400000    # 12.0f
 
     invoke-static {p0, v6}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->dp(Landroid/content/Context;F)I
@@ -1074,7 +1116,7 @@
 
     invoke-virtual {v5, v7}, Landroid/graphics/drawable/GradientDrawable;->setCornerRadius(F)V
 
-    .line 947
+    .line 943
     if-eqz v3, :cond_3
 
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->cardSelectedColor(Landroid/content/Context;)I
@@ -1091,7 +1133,7 @@
     :goto_3
     invoke-virtual {v5, v7}, Landroid/graphics/drawable/GradientDrawable;->setColor(I)V
 
-    .line 948
+    .line 944
     if-eqz v3, :cond_4
 
     const/high16 v3, 0x40000000    # 2.0f
@@ -1106,13 +1148,13 @@
 
     invoke-virtual {v5, v3, v7}, Landroid/graphics/drawable/GradientDrawable;->setStroke(II)V
 
-    .line 949
+    .line 945
     :cond_4
     new-instance v3, Landroid/graphics/drawable/GradientDrawable;
 
     invoke-direct {v3}, Landroid/graphics/drawable/GradientDrawable;-><init>()V
 
-    .line 950
+    .line 946
     invoke-static {p0, v6}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->dp(Landroid/content/Context;F)I
 
     move-result v7
@@ -1121,15 +1163,15 @@
 
     invoke-virtual {v3, v7}, Landroid/graphics/drawable/GradientDrawable;->setCornerRadius(F)V
 
-    .line 951
+    .line 947
     const/4 v7, -0x1
 
     invoke-virtual {v3, v7}, Landroid/graphics/drawable/GradientDrawable;->setColor(I)V
 
-    .line 952
+    .line 948
     new-instance v8, Landroid/graphics/drawable/RippleDrawable;
 
-    .line 953
+    .line 949
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->textColor(Landroid/content/Context;)I
 
     move-result v9
@@ -1146,10 +1188,10 @@
 
     invoke-direct {v8, v9, v5, v3}, Landroid/graphics/drawable/RippleDrawable;-><init>(Landroid/content/res/ColorStateList;Landroid/graphics/drawable/Drawable;Landroid/graphics/drawable/Drawable;)V
 
-    .line 952
+    .line 948
     invoke-virtual {v4, v8}, Landroid/widget/FrameLayout;->setBackground(Landroid/graphics/drawable/Drawable;)V
 
-    .line 955
+    .line 951
     sget-boolean v3, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->masked:Z
 
     if-nez v3, :cond_6
@@ -1169,7 +1211,7 @@
     :goto_4
     const/4 v3, 0x1
 
-    .line 956
+    .line 952
     :goto_5
     if-eqz v3, :cond_7
 
@@ -1194,7 +1236,7 @@
     :cond_7
     const/4 v5, 0x0
 
-    .line 957
+    .line 953
     :goto_6
     if-eqz v3, :cond_8
 
@@ -1209,18 +1251,18 @@
     :cond_8
     const/4 v8, 0x0
 
-    .line 958
+    .line 954
     :goto_7
     new-instance v9, Landroid/widget/TextView;
 
     invoke-direct {v9, p0}, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
 
-    .line 959
+    .line 955
     if-eqz v3, :cond_9
 
     if-nez v5, :cond_9
 
-    .line 960
+    .line 956
     iget-object v10, p1, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;->text:Ljava/lang/String;
 
     invoke-static {v10}, Lcom/google/android/inputmethod/pinyin/SensitiveClipboardCompat;->mask(Ljava/lang/String;)Ljava/lang/String;
@@ -1232,33 +1274,33 @@
     :cond_9
     iget-object v10, p1, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;->text:Ljava/lang/String;
 
-    .line 959
+    .line 955
     :goto_8
     invoke-virtual {v9, v10}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
 
-    .line 961
+    .line 957
     const/4 v10, 0x2
 
     invoke-virtual {v9, v10}, Landroid/widget/TextView;->setMaxLines(I)V
 
-    .line 962
+    .line 958
     sget-object v11, Landroid/text/TextUtils$TruncateAt;->END:Landroid/text/TextUtils$TruncateAt;
 
     invoke-virtual {v9, v11}, Landroid/widget/TextView;->setEllipsize(Landroid/text/TextUtils$TruncateAt;)V
 
-    .line 963
+    .line 959
     const/high16 v11, 0x41600000    # 14.0f
 
     invoke-virtual {v9, v10, v11}, Landroid/widget/TextView;->setTextSize(IF)V
 
-    .line 964
+    .line 960
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->textColor(Landroid/content/Context;)I
 
     move-result v10
 
     invoke-virtual {v9, v10}, Landroid/widget/TextView;->setTextColor(I)V
 
-    .line 965
+    .line 961
     sget-boolean v10, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->deleteMode:Z
 
     const/16 v11, 0x24
@@ -1281,7 +1323,7 @@
     :cond_b
     const/4 v10, 0x0
 
-    .line 966
+    .line 962
     :goto_9
     if-eqz v8, :cond_d
 
@@ -1300,7 +1342,7 @@
 
     const/16 v10, 0x28
 
-    .line 967
+    .line 963
     :cond_d
     :goto_a
     invoke-static {p0, v6}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->dp(Landroid/content/Context;F)I
@@ -1327,7 +1369,7 @@
 
     invoke-virtual {v9, v8, v13, v10, v12}, Landroid/widget/TextView;->setPadding(IIII)V
 
-    .line 968
+    .line 964
     const/high16 v8, 0x42500000    # 52.0f
 
     invoke-static {p0, v8}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->dp(Landroid/content/Context;F)I
@@ -1336,12 +1378,12 @@
 
     invoke-virtual {v9, v8}, Landroid/widget/TextView;->setMinHeight(I)V
 
-    .line 969
+    .line 965
     const/16 v8, 0x10
 
     invoke-virtual {v9, v8}, Landroid/widget/TextView;->setGravity(I)V
 
-    .line 970
+    .line 966
     new-instance v10, Landroid/widget/FrameLayout$LayoutParams;
 
     const/4 v12, -0x2
@@ -1350,12 +1392,12 @@
 
     invoke-virtual {v4, v9, v10}, Landroid/widget/FrameLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 972
+    .line 968
     if-eqz v3, :cond_e
 
     if-nez v5, :cond_e
 
-    .line 973
+    .line 969
     const-string v7, "clipboard_panel_sensitive_content_desc"
 
     invoke-static {p0, v7}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->text(Landroid/content/Context;Ljava/lang/String;)Ljava/lang/String;
@@ -1364,7 +1406,7 @@
 
     invoke-virtual {v4, v7}, Landroid/widget/FrameLayout;->setContentDescription(Ljava/lang/CharSequence;)V
 
-    .line 976
+    .line 972
     :cond_e
     sget-boolean v7, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->deleteMode:Z
 
@@ -1374,23 +1416,23 @@
 
     if-eqz v7, :cond_11
 
-    .line 977
+    .line 973
     new-instance v3, Landroid/widget/FrameLayout;
 
     invoke-direct {v3, p0}, Landroid/widget/FrameLayout;-><init>(Landroid/content/Context;)V
 
-    .line 978
+    .line 974
     new-instance v5, Landroid/graphics/drawable/GradientDrawable;
 
     invoke-direct {v5}, Landroid/graphics/drawable/GradientDrawable;-><init>()V
 
-    .line 979
+    .line 975
     invoke-virtual {v5, v1}, Landroid/graphics/drawable/GradientDrawable;->setShape(I)V
 
-    .line 980
+    .line 976
     if-eqz v0, :cond_f
 
-    .line 981
+    .line 977
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->textColor(Landroid/content/Context;)I
 
     move-result v1
@@ -1399,11 +1441,11 @@
 
     goto :goto_b
 
-    .line 983
+    .line 979
     :cond_f
     invoke-virtual {v5, v2}, Landroid/graphics/drawable/GradientDrawable;->setColor(I)V
 
-    .line 984
+    .line 980
     const/high16 v1, 0x3fc00000    # 1.5f
 
     invoke-static {p0, v1}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->dp(Landroid/content/Context;F)I
@@ -1416,14 +1458,14 @@
 
     invoke-virtual {v5, v1, v2}, Landroid/graphics/drawable/GradientDrawable;->setStroke(II)V
 
-    .line 986
+    .line 982
     :goto_b
     invoke-virtual {v3, v5}, Landroid/widget/FrameLayout;->setBackground(Landroid/graphics/drawable/Drawable;)V
 
-    .line 987
+    .line 983
     if-eqz v0, :cond_10
 
-    .line 988
+    .line 984
     const-string v0, "ic_clipboard_panel_check"
 
     sget v1, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->surfaceColor:I
@@ -1432,10 +1474,10 @@
 
     move-result-object v0
 
-    .line 989
+    .line 985
     new-instance v1, Landroid/widget/FrameLayout$LayoutParams;
 
-    .line 990
+    .line 986
     invoke-static {p0, v6}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->dp(Landroid/content/Context;F)I
 
     move-result v2
@@ -1448,14 +1490,14 @@
 
     invoke-direct {v1, v2, v5, v6}, Landroid/widget/FrameLayout$LayoutParams;-><init>(III)V
 
-    .line 991
+    .line 987
     invoke-virtual {v3, v0, v1}, Landroid/widget/FrameLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 993
+    .line 989
     :cond_10
     new-instance v0, Landroid/widget/FrameLayout$LayoutParams;
 
-    .line 994
+    .line 990
     const/high16 v1, 0x41900000    # 18.0f
 
     invoke-static {p0, v1}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->dp(Landroid/content/Context;F)I
@@ -1468,24 +1510,24 @@
 
     invoke-direct {v0, v2, v1, v9}, Landroid/widget/FrameLayout$LayoutParams;-><init>(III)V
 
-    .line 995
+    .line 991
     invoke-static {p0, v10}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->dp(Landroid/content/Context;F)I
 
     move-result v1
 
     iput v1, v0, Landroid/widget/FrameLayout$LayoutParams;->topMargin:I
 
-    .line 996
+    .line 992
     invoke-static {p0, v10}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->dp(Landroid/content/Context;F)I
 
     move-result p0
 
     iput p0, v0, Landroid/widget/FrameLayout$LayoutParams;->rightMargin:I
 
-    .line 997
+    .line 993
     invoke-virtual {v4, v3, v0}, Landroid/widget/FrameLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 998
+    .line 994
     goto/16 :goto_f
 
     :cond_11
@@ -1495,25 +1537,25 @@
 
     if-eqz v3, :cond_15
 
-    .line 999
+    .line 995
     new-instance v3, Landroid/widget/LinearLayout;
 
     invoke-direct {v3, p0}, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
 
-    .line 1000
+    .line 996
     invoke-virtual {v3, v2}, Landroid/widget/LinearLayout;->setOrientation(I)V
 
-    .line 1001
+    .line 997
     invoke-virtual {v3, v8}, Landroid/widget/LinearLayout;->setGravity(I)V
 
-    .line 1002
+    .line 998
     iget-boolean v2, p1, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;->pinned:Z
 
     const/high16 v6, 0x40800000    # 4.0f
 
     if-eqz v2, :cond_12
 
-    .line 1003
+    .line 999
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->secondaryColor(Landroid/content/Context;)I
 
     move-result v2
@@ -1522,10 +1564,10 @@
 
     move-result-object v0
 
-    .line 1004
+    .line 1000
     new-instance v2, Landroid/widget/LinearLayout$LayoutParams;
 
-    .line 1005
+    .line 1001
     invoke-static {p0, v1}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->dp(Landroid/content/Context;F)I
 
     move-result v7
@@ -1536,21 +1578,21 @@
 
     invoke-direct {v2, v7, v1}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
 
-    .line 1006
+    .line 1002
     invoke-static {p0, v6}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->dp(Landroid/content/Context;F)I
 
     move-result v1
 
     invoke-virtual {v2, v1}, Landroid/widget/LinearLayout$LayoutParams;->setMarginEnd(I)V
 
-    .line 1007
+    .line 1003
     invoke-virtual {v3, v0, v2}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 1009
+    .line 1005
     :cond_12
     nop
 
-    .line 1010
+    .line 1006
     if-eqz v5, :cond_13
 
     const-string v0, "ic_clipboard_panel_eye_off"
@@ -1560,23 +1602,23 @@
     :cond_13
     const-string v0, "ic_clipboard_panel_eye"
 
-    .line 1011
+    .line 1007
     :goto_c
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->secondaryColor(Landroid/content/Context;)I
 
     move-result v1
 
-    .line 1009
+    .line 1005
     const/16 v2, 0x8
 
     invoke-static {p0, v0, v1, v11, v2}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->iconButton(Landroid/content/Context;Ljava/lang/String;III)Landroid/widget/ImageButton;
 
     move-result-object v0
 
-    .line 1012
+    .line 1008
     if-eqz v5, :cond_14
 
-    .line 1013
+    .line 1009
     const-string v1, "clipboard_panel_hide_revealed"
 
     goto :goto_d
@@ -1584,7 +1626,7 @@
     :cond_14
     const-string v1, "clipboard_panel_show_revealed"
 
-    .line 1012
+    .line 1008
     :goto_d
     invoke-static {p0, v1}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->text(Landroid/content/Context;Ljava/lang/String;)Ljava/lang/String;
 
@@ -1592,14 +1634,14 @@
 
     invoke-virtual {v0, v1}, Landroid/widget/ImageButton;->setContentDescription(Ljava/lang/CharSequence;)V
 
-    .line 1014
+    .line 1010
     new-instance v1, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$14;
 
     invoke-direct {v1, p1}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$14;-><init>(Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;)V
 
     invoke-static {v0, v1}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->bindClick(Landroid/view/View;Landroid/view/View$OnClickListener;)V
 
-    .line 1020
+    .line 1016
     new-instance v1, Landroid/widget/LinearLayout$LayoutParams;
 
     const/high16 v2, 0x42100000    # 36.0f
@@ -1616,32 +1658,32 @@
 
     invoke-virtual {v3, v0, v1}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 1021
+    .line 1017
     new-instance v0, Landroid/widget/FrameLayout$LayoutParams;
 
     const v1, 0x800015
 
     invoke-direct {v0, v12, v12, v1}, Landroid/widget/FrameLayout$LayoutParams;-><init>(III)V
 
-    .line 1024
+    .line 1020
     invoke-static {p0, v6}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->dp(Landroid/content/Context;F)I
 
     move-result p0
 
     iput p0, v0, Landroid/widget/FrameLayout$LayoutParams;->rightMargin:I
 
-    .line 1025
+    .line 1021
     invoke-virtual {v4, v3, v0}, Landroid/widget/FrameLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
     goto :goto_e
 
-    .line 1026
+    .line 1022
     :cond_15
     iget-boolean v2, p1, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;->pinned:Z
 
     if-eqz v2, :cond_16
 
-    .line 1027
+    .line 1023
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->secondaryColor(Landroid/content/Context;)I
 
     move-result v2
@@ -1650,10 +1692,10 @@
 
     move-result-object v0
 
-    .line 1028
+    .line 1024
     new-instance v2, Landroid/widget/FrameLayout$LayoutParams;
 
-    .line 1029
+    .line 1025
     invoke-static {p0, v1}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->dp(Landroid/content/Context;F)I
 
     move-result v3
@@ -1664,31 +1706,31 @@
 
     invoke-direct {v2, v3, v1, v9}, Landroid/widget/FrameLayout$LayoutParams;-><init>(III)V
 
-    .line 1030
+    .line 1026
     invoke-static {p0, v10}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->dp(Landroid/content/Context;F)I
 
     move-result v1
 
     iput v1, v2, Landroid/widget/FrameLayout$LayoutParams;->topMargin:I
 
-    .line 1031
+    .line 1027
     invoke-static {p0, v10}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->dp(Landroid/content/Context;F)I
 
     move-result p0
 
     iput p0, v2, Landroid/widget/FrameLayout$LayoutParams;->rightMargin:I
 
-    .line 1032
+    .line 1028
     invoke-virtual {v4, v0, v2}, Landroid/widget/FrameLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
     goto :goto_f
 
-    .line 1026
+    .line 1022
     :cond_16
     :goto_e
     nop
 
-    .line 1035
+    .line 1031
     :goto_f
     new-instance p0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$15;
 
@@ -1696,19 +1738,19 @@
 
     invoke-static {v4, p0}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->bindClick(Landroid/view/View;Landroid/view/View$OnClickListener;)V
 
-    .line 1050
+    .line 1046
     sget-boolean p0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->deleteMode:Z
 
     if-nez p0, :cond_17
 
-    .line 1051
+    .line 1047
     new-instance p0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$16;
 
     invoke-direct {p0, p1}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$16;-><init>(Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;)V
 
     invoke-static {v4, p0}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->bindLongClick(Landroid/view/View;Landroid/view/View$OnLongClickListener;)V
 
-    .line 1059
+    .line 1055
     :cond_17
     iget-wide v0, p1, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;->id:J
 
@@ -1722,13 +1764,13 @@
 
     if-nez p0, :cond_18
 
-    .line 1060
+    .line 1056
     sput-object v4, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->pendingMenuAnchor:Landroid/view/View;
 
-    .line 1061
+    .line 1057
     sput-object p1, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->pendingMenuEntry:Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;
 
-    .line 1063
+    .line 1059
     :cond_18
     return-object v4
 .end method
@@ -1736,45 +1778,45 @@
 .method private static buildEmpty(Landroid/content/Context;)Landroid/view/View;
     .locals 7
 
-    .line 1215
+    .line 1211
     new-instance v0, Landroid/widget/LinearLayout;
 
     invoke-direct {v0, p0}, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
 
-    .line 1216
+    .line 1212
     const/4 v1, 0x1
 
     invoke-virtual {v0, v1}, Landroid/widget/LinearLayout;->setOrientation(I)V
 
-    .line 1217
+    .line 1213
     const/16 v2, 0x11
 
     invoke-virtual {v0, v2}, Landroid/widget/LinearLayout;->setGravity(I)V
 
-    .line 1219
+    .line 1215
     new-instance v3, Landroid/widget/FrameLayout;
 
     invoke-direct {v3, p0}, Landroid/widget/FrameLayout;-><init>(Landroid/content/Context;)V
 
-    .line 1220
+    .line 1216
     new-instance v4, Landroid/graphics/drawable/GradientDrawable;
 
     invoke-direct {v4}, Landroid/graphics/drawable/GradientDrawable;-><init>()V
 
-    .line 1221
+    .line 1217
     invoke-virtual {v4, v1}, Landroid/graphics/drawable/GradientDrawable;->setShape(I)V
 
-    .line 1222
+    .line 1218
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->cardColor(Landroid/content/Context;)I
 
     move-result v1
 
     invoke-virtual {v4, v1}, Landroid/graphics/drawable/GradientDrawable;->setColor(I)V
 
-    .line 1223
+    .line 1219
     invoke-virtual {v3, v4}, Landroid/widget/FrameLayout;->setBackground(Landroid/graphics/drawable/Drawable;)V
 
-    .line 1224
+    .line 1220
     const-string v1, "ic_access_point_clipboard"
 
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->secondaryColor(Landroid/content/Context;)I
@@ -1785,10 +1827,10 @@
 
     move-result-object v1
 
-    .line 1225
+    .line 1221
     new-instance v4, Landroid/widget/FrameLayout$LayoutParams;
 
-    .line 1226
+    .line 1222
     const/high16 v5, 0x41d00000    # 26.0f
 
     invoke-static {p0, v5}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->dp(Landroid/content/Context;F)I
@@ -1801,10 +1843,10 @@
 
     invoke-direct {v4, v6, v5, v2}, Landroid/widget/FrameLayout$LayoutParams;-><init>(III)V
 
-    .line 1225
+    .line 1221
     invoke-virtual {v3, v1, v4}, Landroid/widget/FrameLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 1227
+    .line 1223
     new-instance v1, Landroid/widget/LinearLayout$LayoutParams;
 
     const/high16 v2, 0x42600000    # 56.0f
@@ -1821,12 +1863,12 @@
 
     invoke-virtual {v0, v3, v1}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 1229
+    .line 1225
     new-instance v1, Landroid/widget/TextView;
 
     invoke-direct {v1, p0}, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
 
-    .line 1230
+    .line 1226
     const-string v2, "clipboard_panel_empty_hint"
 
     invoke-static {p0, v2}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->text(Landroid/content/Context;Ljava/lang/String;)Ljava/lang/String;
@@ -1835,28 +1877,28 @@
 
     invoke-virtual {v1, v2}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
 
-    .line 1231
+    .line 1227
     const/4 v2, 0x2
 
     const/high16 v3, 0x41500000    # 13.0f
 
     invoke-virtual {v1, v2, v3}, Landroid/widget/TextView;->setTextSize(IF)V
 
-    .line 1232
+    .line 1228
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->secondaryColor(Landroid/content/Context;)I
 
     move-result v2
 
     invoke-virtual {v1, v2}, Landroid/widget/TextView;->setTextColor(I)V
 
-    .line 1233
+    .line 1229
     new-instance v2, Landroid/widget/LinearLayout$LayoutParams;
 
     const/4 v3, -0x2
 
     invoke-direct {v2, v3, v3}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
 
-    .line 1235
+    .line 1231
     const/high16 v3, 0x41400000    # 12.0f
 
     invoke-static {p0, v3}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->dp(Landroid/content/Context;F)I
@@ -1865,32 +1907,32 @@
 
     iput p0, v2, Landroid/widget/LinearLayout$LayoutParams;->topMargin:I
 
-    .line 1236
+    .line 1232
     invoke-virtual {v0, v1, v2}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 1237
+    .line 1233
     return-object v0
 .end method
 
 .method private static buildPanel(Landroid/content/Context;Landroid/view/View;)Landroid/view/View;
     .locals 10
 
-    .line 1152
+    .line 1148
     new-instance v0, Landroid/widget/FrameLayout;
 
     invoke-direct {v0, p0}, Landroid/widget/FrameLayout;-><init>(Landroid/content/Context;)V
 
-    .line 1153
+    .line 1149
     const/4 v1, 0x1
 
     invoke-virtual {v0, v1}, Landroid/widget/FrameLayout;->setClickable(Z)V
 
-    .line 1154
+    .line 1150
     invoke-virtual {p1}, Landroid/view/View;->getBackground()Landroid/graphics/drawable/Drawable;
 
     move-result-object p1
 
-    .line 1155
+    .line 1151
     const v2, -0xe0e0e1
 
     if-eqz p1, :cond_0
@@ -1901,12 +1943,12 @@
 
     if-eqz v3, :cond_0
 
-    .line 1156
+    .line 1152
     invoke-virtual {p1}, Landroid/graphics/drawable/Drawable;->getConstantState()Landroid/graphics/drawable/Drawable$ConstantState;
 
     move-result-object p1
 
-    .line 1157
+    .line 1153
     invoke-virtual {p0}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
 
     move-result-object v3
@@ -1919,12 +1961,12 @@
 
     move-result-object p1
 
-    .line 1156
+    .line 1152
     invoke-virtual {v0, p1}, Landroid/widget/FrameLayout;->setBackground(Landroid/graphics/drawable/Drawable;)V
 
     goto :goto_0
 
-    .line 1159
+    .line 1155
     :cond_0
     const-string p1, "BgKeyboardArea"
 
@@ -1932,19 +1974,19 @@
 
     move-result-object p1
 
-    .line 1160
+    .line 1156
     if-eqz p1, :cond_1
 
-    .line 1161
+    .line 1157
     invoke-virtual {v0, p1}, Landroid/widget/FrameLayout;->setBackground(Landroid/graphics/drawable/Drawable;)V
 
     goto :goto_0
 
-    .line 1163
+    .line 1159
     :cond_1
     invoke-virtual {v0, v2}, Landroid/widget/FrameLayout;->setBackgroundColor(I)V
 
-    .line 1166
+    .line 1162
     :goto_0
     invoke-virtual {v0}, Landroid/widget/FrameLayout;->getBackground()Landroid/graphics/drawable/Drawable;
 
@@ -1956,34 +1998,34 @@
 
     sput p1, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->surfaceColor:I
 
-    .line 1167
+    .line 1163
     new-instance p1, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$20;
 
     invoke-direct {p1}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$20;-><init>()V
 
     invoke-static {v0, p1}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->bindClick(Landroid/view/View;Landroid/view/View$OnClickListener;)V
 
-    .line 1176
+    .line 1172
     new-instance p1, Landroid/widget/LinearLayout;
 
     invoke-direct {p1, p0}, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
 
-    .line 1177
+    .line 1173
     invoke-virtual {p1, v1}, Landroid/widget/LinearLayout;->setOrientation(I)V
 
-    .line 1178
+    .line 1174
     new-instance v2, Landroid/widget/FrameLayout;
 
     invoke-direct {v2, p0}, Landroid/widget/FrameLayout;-><init>(Landroid/content/Context;)V
 
     sput-object v2, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->header:Landroid/widget/FrameLayout;
 
-    .line 1179
+    .line 1175
     sget-object v2, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->header:Landroid/widget/FrameLayout;
 
     new-instance v3, Landroid/widget/LinearLayout$LayoutParams;
 
-    .line 1180
+    .line 1176
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->headerHeight(Landroid/content/Context;)I
 
     move-result v4
@@ -1992,25 +2034,25 @@
 
     invoke-direct {v3, v5, v4}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
 
-    .line 1179
+    .line 1175
     invoke-virtual {p1, v2, v3}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 1182
+    .line 1178
     new-instance v2, Landroid/view/View;
 
     invoke-direct {v2, p0}, Landroid/view/View;-><init>(Landroid/content/Context;)V
 
-    .line 1183
+    .line 1179
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->dividerColor(Landroid/content/Context;)I
 
     move-result v3
 
     invoke-virtual {v2, v3}, Landroid/view/View;->setBackgroundColor(I)V
 
-    .line 1184
+    .line 1180
     new-instance v3, Landroid/widget/LinearLayout$LayoutParams;
 
-    .line 1185
+    .line 1181
     const/high16 v4, 0x3f800000    # 1.0f
 
     invoke-static {p0, v4}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->dp(Landroid/content/Context;F)I
@@ -2023,7 +2065,7 @@
 
     invoke-direct {v3, v5, v6}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
 
-    .line 1186
+    .line 1182
     const/high16 v6, 0x41800000    # 16.0f
 
     invoke-static {p0, v6}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->dp(Landroid/content/Context;F)I
@@ -2032,45 +2074,45 @@
 
     iput v7, v3, Landroid/widget/LinearLayout$LayoutParams;->leftMargin:I
 
-    .line 1187
+    .line 1183
     invoke-static {p0, v6}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->dp(Landroid/content/Context;F)I
 
     move-result v7
 
     iput v7, v3, Landroid/widget/LinearLayout$LayoutParams;->rightMargin:I
 
-    .line 1188
+    .line 1184
     invoke-virtual {p1, v2, v3}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 1190
+    .line 1186
     new-instance v2, Landroid/widget/ScrollView;
 
     invoke-direct {v2, p0}, Landroid/widget/ScrollView;-><init>(Landroid/content/Context;)V
 
-    .line 1191
+    .line 1187
     invoke-virtual {v2, v1}, Landroid/widget/ScrollView;->setVerticalScrollBarEnabled(Z)V
 
-    .line 1192
+    .line 1188
     const/4 v3, 0x0
 
     invoke-virtual {v2, v3}, Landroid/widget/ScrollView;->setScrollbarFadingEnabled(Z)V
 
-    .line 1193
+    .line 1189
     sput-object v2, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->listScroll:Landroid/widget/ScrollView;
 
-    .line 1194
+    .line 1190
     new-instance v7, Landroid/widget/LinearLayout;
 
     invoke-direct {v7, p0}, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
 
     sput-object v7, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->listContainer:Landroid/widget/LinearLayout;
 
-    .line 1195
+    .line 1191
     sget-object v7, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->listContainer:Landroid/widget/LinearLayout;
 
     invoke-virtual {v7, v1}, Landroid/widget/LinearLayout;->setOrientation(I)V
 
-    .line 1196
+    .line 1192
     sget-object v1, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->listContainer:Landroid/widget/LinearLayout;
 
     invoke-static {p0, v6}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->dp(Landroid/content/Context;F)I
@@ -2095,7 +2137,7 @@
 
     invoke-virtual {v1, v7, v8, v6, v9}, Landroid/widget/LinearLayout;->setPadding(IIII)V
 
-    .line 1197
+    .line 1193
     sget-object v1, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->listContainer:Landroid/widget/LinearLayout;
 
     new-instance v6, Landroid/widget/FrameLayout$LayoutParams;
@@ -2106,21 +2148,21 @@
 
     invoke-virtual {v2, v1, v6}, Landroid/widget/ScrollView;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 1199
+    .line 1195
     new-instance v1, Landroid/widget/LinearLayout$LayoutParams;
 
     invoke-direct {v1, v5, v3, v4}, Landroid/widget/LinearLayout$LayoutParams;-><init>(IIF)V
 
     invoke-virtual {p1, v2, v1}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 1202
+    .line 1198
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->buildEmpty(Landroid/content/Context;)Landroid/view/View;
 
     move-result-object v1
 
     sput-object v1, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->emptyView:Landroid/view/View;
 
-    .line 1203
+    .line 1199
     sget-object v1, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->emptyView:Landroid/view/View;
 
     new-instance v2, Landroid/widget/LinearLayout$LayoutParams;
@@ -2129,21 +2171,21 @@
 
     invoke-virtual {p1, v1, v2}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 1206
+    .line 1202
     new-instance v1, Landroid/widget/FrameLayout$LayoutParams;
 
     invoke-direct {v1, v5, v5}, Landroid/widget/FrameLayout$LayoutParams;-><init>(II)V
 
     invoke-virtual {v0, p1, v1}, Landroid/widget/FrameLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 1208
+    .line 1204
     new-instance p1, Landroid/widget/FrameLayout;
 
     invoke-direct {p1, p0}, Landroid/widget/FrameLayout;-><init>(Landroid/content/Context;)V
 
     sput-object p1, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->overlay:Landroid/widget/FrameLayout;
 
-    .line 1209
+    .line 1205
     sget-object p0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->overlay:Landroid/widget/FrameLayout;
 
     new-instance p1, Landroid/widget/FrameLayout$LayoutParams;
@@ -2152,7 +2194,7 @@
 
     invoke-virtual {v0, p0, p1}, Landroid/widget/FrameLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 1211
+    .line 1207
     return-object v0
 .end method
 
@@ -2168,17 +2210,17 @@
         }
     .end annotation
 
-    .line 872
+    .line 868
     new-instance v0, Ljava/util/ArrayList;
 
     invoke-direct {v0}, Ljava/util/ArrayList;-><init>()V
 
-    .line 873
+    .line 869
     new-instance v1, Ljava/util/ArrayList;
 
     invoke-direct {v1}, Ljava/util/ArrayList;-><init>()V
 
-    .line 874
+    .line 870
     invoke-interface {p1}, Ljava/util/List;->iterator()Ljava/util/Iterator;
 
     move-result-object p1
@@ -2196,7 +2238,7 @@
 
     check-cast v2, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;
 
-    .line 875
+    .line 871
     iget-boolean v3, v2, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;->pinned:Z
 
     if-eqz v3, :cond_0
@@ -2205,15 +2247,15 @@
 
     goto :goto_1
 
-    .line 876
+    .line 872
     :cond_0
     invoke-interface {v1, v2}, Ljava/util/List;->add(Ljava/lang/Object;)Z
 
-    .line 877
+    .line 873
     :goto_1
     goto :goto_0
 
-    .line 878
+    .line 874
     :cond_1
     const-string p1, "clipboard_panel_section_pinned"
 
@@ -2225,7 +2267,7 @@
 
     invoke-static {p0, p1, v0, v2}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->addSection(Landroid/content/Context;Ljava/lang/String;Ljava/util/List;Z)V
 
-    .line 879
+    .line 875
     const-string p1, "clipboard_panel_section_recent"
 
     invoke-static {p0, p1}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->text(Landroid/content/Context;Ljava/lang/String;)Ljava/lang/String;
@@ -2236,24 +2278,24 @@
 
     invoke-static {p0, p1, v1, v0}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->addSection(Landroid/content/Context;Ljava/lang/String;Ljava/util/List;Z)V
 
-    .line 880
+    .line 876
     return-void
 .end method
 
 .method private static candidateTextColor(Landroid/content/Context;)Ljava/lang/Integer;
     .locals 5
 
-    .line 1293
+    .line 1301
     invoke-virtual {p0}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
 
     move-result-object v0
 
-    .line 1294
+    .line 1302
     invoke-virtual {p0}, Landroid/content/Context;->getPackageName()Ljava/lang/String;
 
     move-result-object v1
 
-    .line 1293
+    .line 1301
     const-string v2, "softkey_candidate"
 
     const-string v3, "layout"
@@ -2262,17 +2304,17 @@
 
     move-result v0
 
-    .line 1295
+    .line 1303
     invoke-virtual {p0}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
 
     move-result-object v1
 
-    .line 1296
+    .line 1304
     invoke-virtual {p0}, Landroid/content/Context;->getPackageName()Ljava/lang/String;
 
     move-result-object v2
 
-    .line 1295
+    .line 1303
     const-string v3, "label"
 
     const-string v4, "id"
@@ -2281,7 +2323,7 @@
 
     move-result v1
 
-    .line 1297
+    .line 1305
     const/4 v2, 0x0
 
     if-eqz v0, :cond_2
@@ -2290,7 +2332,7 @@
 
     goto :goto_0
 
-    .line 1299
+    .line 1307
     :cond_0
     :try_start_0
     invoke-static {p0}, Landroid/view/LayoutInflater;->from(Landroid/content/Context;)Landroid/view/LayoutInflater;
@@ -2303,12 +2345,12 @@
 
     move-result-object p0
 
-    .line 1300
+    .line 1308
     invoke-virtual {p0, v1}, Landroid/view/View;->findViewById(I)Landroid/view/View;
 
     move-result-object p0
 
-    .line 1301
+    .line 1309
     instance-of v0, p0, Landroid/widget/TextView;
 
     if-eqz v0, :cond_1
@@ -2327,21 +2369,21 @@
 
     return-object p0
 
-    .line 1304
+    .line 1312
     :cond_1
     nop
 
-    .line 1305
+    .line 1313
     return-object v2
 
-    .line 1302
+    .line 1310
     :catchall_0
     move-exception p0
 
-    .line 1303
+    .line 1311
     return-object v2
 
-    .line 1297
+    .line 1305
     :cond_2
     :goto_0
     return-object v2
@@ -2350,7 +2392,7 @@
 .method private static cardColor(Landroid/content/Context;)I
     .locals 1
 
-    .line 1317
+    .line 1325
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->textColor(Landroid/content/Context;)I
 
     move-result p0
@@ -2367,7 +2409,7 @@
 .method private static cardSelectedColor(Landroid/content/Context;)I
     .locals 1
 
-    .line 1321
+    .line 1329
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->textColor(Landroid/content/Context;)I
 
     move-result p0
@@ -2384,28 +2426,28 @@
 .method private static commit(Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;)V
     .locals 3
 
-    .line 1067
+    .line 1063
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->service()Landroid/inputmethodservice/InputMethodService;
 
     move-result-object v0
 
-    .line 1068
+    .line 1064
     if-nez v0, :cond_0
 
     return-void
 
-    .line 1069
+    .line 1065
     :cond_0
     invoke-virtual {v0}, Landroid/inputmethodservice/InputMethodService;->getCurrentInputConnection()Landroid/view/inputmethod/InputConnection;
 
     move-result-object v0
 
-    .line 1070
+    .line 1066
     if-nez v0, :cond_1
 
     return-void
 
-    .line 1071
+    .line 1067
     :cond_1
     iget-object v1, p0, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;->text:Ljava/lang/String;
 
@@ -2413,7 +2455,7 @@
 
     invoke-interface {v0, v1, v2}, Landroid/view/inputmethod/InputConnection;->commitText(Ljava/lang/CharSequence;I)Z
 
-    .line 1072
+    .line 1068
     new-instance v0, Ljava/lang/StringBuilder;
 
     invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
@@ -2442,31 +2484,31 @@
 
     invoke-static {v0, p0}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
 
-    .line 1073
+    .line 1069
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->hide()Z
 
-    .line 1074
+    .line 1070
     return-void
 .end method
 
 .method private static defaultSoundVolume(Landroid/content/Context;)F
     .locals 1
 
-    .line 643
+    .line 645
     const-string v0, "pref_def_value_sound_volume_on_keypress"
 
     invoke-static {p0, v0}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->deviceOverride(Landroid/content/Context;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object p0
 
-    .line 644
+    .line 646
     const/high16 v0, -0x40800000    # -1.0f
 
     if-nez p0, :cond_0
 
     return v0
 
-    .line 646
+    .line 648
     :cond_0
     :try_start_0
     invoke-virtual {p0}, Ljava/lang/String;->trim()Ljava/lang/String;
@@ -2481,32 +2523,32 @@
 
     return p0
 
-    .line 647
+    .line 649
     :catch_0
     move-exception p0
 
-    .line 648
+    .line 650
     return v0
 .end method
 
 .method private static defaultVibrationDuration(Landroid/content/Context;)I
     .locals 1
 
-    .line 653
+    .line 655
     const-string v0, "pref_def_value_per_device_vibration_duration_on_keypress"
 
     invoke-static {p0, v0}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->deviceOverride(Landroid/content/Context;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object p0
 
-    .line 655
+    .line 657
     const/4 v0, -0x1
 
     if-nez p0, :cond_0
 
     return v0
 
-    .line 657
+    .line 659
     :cond_0
     :try_start_0
     invoke-virtual {p0}, Ljava/lang/String;->trim()Ljava/lang/String;
@@ -2521,23 +2563,23 @@
 
     return p0
 
-    .line 658
+    .line 660
     :catch_0
     move-exception p0
 
-    .line 659
+    .line 661
     return v0
 .end method
 
 .method private static deviceOverride(Landroid/content/Context;Ljava/lang/String;)Ljava/lang/String;
     .locals 6
 
-    .line 664
+    .line 666
     invoke-virtual {p0}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
 
     move-result-object v0
 
-    .line 665
+    .line 667
     const-string v1, "array"
 
     invoke-virtual {p0}, Landroid/content/Context;->getPackageName()Ljava/lang/String;
@@ -2548,18 +2590,18 @@
 
     move-result p0
 
-    .line 666
+    .line 668
     const/4 p1, 0x0
 
     if-nez p0, :cond_0
 
     return-object p1
 
-    .line 667
+    .line 669
     :cond_0
     nop
 
-    .line 668
+    .line 670
     invoke-virtual {v0, p0}, Landroid/content/res/Resources;->getStringArray(I)[Ljava/lang/String;
 
     move-result-object p0
@@ -2575,46 +2617,46 @@
 
     aget-object v3, p0, v2
 
-    .line 669
+    .line 671
     const/16 v4, 0x2c
 
     invoke-virtual {v3, v4}, Ljava/lang/String;->indexOf(I)I
 
     move-result v4
 
-    .line 670
+    .line 672
     if-gez v4, :cond_1
 
     goto :goto_1
 
-    .line 671
+    .line 673
     :cond_1
     invoke-virtual {v3, v1, v4}, Ljava/lang/String;->substring(II)Ljava/lang/String;
 
     move-result-object v5
 
-    .line 672
+    .line 674
     add-int/lit8 v4, v4, 0x1
 
     invoke-virtual {v3, v4}, Ljava/lang/String;->substring(I)Ljava/lang/String;
 
     move-result-object v3
 
-    .line 673
+    .line 675
     invoke-virtual {v5}, Ljava/lang/String;->isEmpty()Z
 
     move-result v4
 
     if-eqz v4, :cond_2
 
-    .line 674
+    .line 676
     if-nez p1, :cond_3
 
     move-object p1, v3
 
     goto :goto_1
 
-    .line 677
+    .line 679
     :cond_2
     invoke-static {v5}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->matchesConditions(Ljava/lang/String;)Z
 
@@ -2624,14 +2666,14 @@
 
     return-object v3
 
-    .line 668
+    .line 670
     :cond_3
     :goto_1
     add-int/lit8 v2, v2, 0x1
 
     goto :goto_0
 
-    .line 679
+    .line 681
     :cond_4
     return-object p1
 .end method
@@ -2639,7 +2681,7 @@
 .method private static dividerColor(Landroid/content/Context;)I
     .locals 1
 
-    .line 1313
+    .line 1321
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->textColor(Landroid/content/Context;)I
 
     move-result p0
@@ -2656,7 +2698,7 @@
 .method private static dp(Landroid/content/Context;F)I
     .locals 0
 
-    .line 1372
+    .line 1380
     invoke-virtual {p0}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
 
     move-result-object p0
@@ -2681,10 +2723,10 @@
 .method private static equalizeRow(Landroid/view/View;Landroid/view/View;I)V
     .locals 1
 
-    .line 929
+    .line 925
     nop
 
-    .line 930
+    .line 926
     const/4 v0, 0x1
 
     :try_start_0
@@ -2692,27 +2734,27 @@
 
     move-result p2
 
-    .line 929
+    .line 925
     const/high16 v0, 0x40000000    # 2.0f
 
     invoke-static {p2, v0}, Landroid/view/View$MeasureSpec;->makeMeasureSpec(II)I
 
     move-result p2
 
-    .line 931
+    .line 927
     const/4 v0, 0x0
 
     invoke-static {v0, v0}, Landroid/view/View$MeasureSpec;->makeMeasureSpec(II)I
 
     move-result v0
 
-    .line 932
+    .line 928
     invoke-virtual {p0, p2, v0}, Landroid/view/View;->measure(II)V
 
-    .line 933
+    .line 929
     invoke-virtual {p1, p2, v0}, Landroid/view/View;->measure(II)V
 
-    .line 934
+    .line 930
     invoke-virtual {p0}, Landroid/view/View;->getMeasuredHeight()I
 
     move-result p2
@@ -2725,22 +2767,22 @@
 
     move-result p2
 
-    .line 935
+    .line 931
     invoke-virtual {p0, p2}, Landroid/view/View;->setMinimumHeight(I)V
 
-    .line 936
+    .line 932
     invoke-virtual {p1, p2}, Landroid/view/View;->setMinimumHeight(I)V
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
-    .line 938
+    .line 934
     goto :goto_0
 
-    .line 937
+    .line 933
     :catchall_0
     move-exception p0
 
-    .line 939
+    .line 935
     :goto_0
     return-void
 .end method
@@ -2748,27 +2790,27 @@
 .method private static exitDeleteMode(Landroid/content/Context;)V
     .locals 1
 
-    .line 866
+    .line 862
     const/4 v0, 0x0
 
     sput-boolean v0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->deleteMode:Z
 
-    .line 867
+    .line 863
     sget-object v0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->selected:Ljava/util/Set;
 
     invoke-interface {v0}, Ljava/util/Set;->clear()V
 
-    .line 868
+    .line 864
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->refresh(Landroid/content/Context;)V
 
-    .line 869
+    .line 865
     return-void
 .end method
 
 .method private static findAutofillHost(Landroid/view/View;)Landroid/view/View;
     .locals 5
 
-    .line 337
+    .line 339
     instance-of v0, p0, Landroid/view/ViewGroup;
 
     const/4 v1, 0x0
@@ -2777,11 +2819,11 @@
 
     return-object v1
 
-    .line 338
+    .line 340
     :cond_0
     check-cast p0, Landroid/view/ViewGroup;
 
-    .line 339
+    .line 341
     const/4 v0, 0x0
 
     :goto_0
@@ -2791,12 +2833,12 @@
 
     if-ge v0, v2, :cond_3
 
-    .line 340
+    .line 342
     invoke-virtual {p0, v0}, Landroid/view/ViewGroup;->getChildAt(I)Landroid/view/View;
 
     move-result-object v2
 
-    .line 342
+    .line 344
     invoke-virtual {v2}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
 
     move-result-object v3
@@ -2813,27 +2855,27 @@
 
     if-eqz v3, :cond_1
 
-    .line 343
+    .line 345
     return-object v2
 
-    .line 345
+    .line 347
     :cond_1
     invoke-static {v2}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->findAutofillHost(Landroid/view/View;)Landroid/view/View;
 
     move-result-object v2
 
-    .line 346
+    .line 348
     if-eqz v2, :cond_2
 
     return-object v2
 
-    .line 339
+    .line 341
     :cond_2
     add-int/lit8 v0, v0, 0x1
 
     goto :goto_0
 
-    .line 348
+    .line 350
     :cond_3
     return-object v1
 .end method
@@ -2841,12 +2883,12 @@
 .method private static findKeyboardArea(Landroid/view/View;)Landroid/view/View;
     .locals 4
 
-    .line 1386
+    .line 1394
     invoke-virtual {p0}, Landroid/view/View;->getResources()Landroid/content/res/Resources;
 
     move-result-object v0
 
-    .line 1387
+    .line 1395
     invoke-virtual {p0}, Landroid/view/View;->getContext()Landroid/content/Context;
 
     move-result-object v1
@@ -2855,7 +2897,7 @@
 
     move-result-object v1
 
-    .line 1386
+    .line 1394
     const-string v2, "keyboard_area"
 
     const-string v3, "id"
@@ -2864,7 +2906,7 @@
 
     move-result v0
 
-    .line 1388
+    .line 1396
     if-nez v0, :cond_0
 
     const/4 p0, 0x0
@@ -2883,7 +2925,7 @@
 .method private static findKeyboardHolder(Landroid/view/View;)Landroid/view/View;
     .locals 5
 
-    .line 293
+    .line 295
     instance-of v0, p0, Landroid/view/ViewGroup;
 
     const/4 v1, 0x0
@@ -2892,13 +2934,13 @@
 
     return-object v1
 
-    .line 294
+    .line 296
     :cond_0
     invoke-virtual {p0}, Landroid/view/View;->getResources()Landroid/content/res/Resources;
 
     move-result-object v0
 
-    .line 295
+    .line 297
     invoke-virtual {p0}, Landroid/view/View;->getContext()Landroid/content/Context;
 
     move-result-object v2
@@ -2907,7 +2949,7 @@
 
     move-result-object v2
 
-    .line 294
+    .line 296
     const-string v3, "keyboard_holder"
 
     const-string v4, "id"
@@ -2916,15 +2958,15 @@
 
     move-result v0
 
-    .line 296
+    .line 298
     if-eqz v0, :cond_1
 
-    .line 297
+    .line 299
     invoke-virtual {p0, v0}, Landroid/view/View;->findViewById(I)Landroid/view/View;
 
     move-result-object v0
 
-    .line 298
+    .line 300
     if-eqz v0, :cond_1
 
     invoke-virtual {v0}, Landroid/view/View;->getParent()Landroid/view/ViewParent;
@@ -2935,11 +2977,11 @@
 
     return-object v0
 
-    .line 300
+    .line 302
     :cond_1
     check-cast p0, Landroid/view/ViewGroup;
 
-    .line 301
+    .line 303
     const/4 v0, 0x0
 
     :goto_0
@@ -2949,12 +2991,12 @@
 
     if-ge v0, v2, :cond_3
 
-    .line 302
+    .line 304
     invoke-virtual {p0, v0}, Landroid/view/ViewGroup;->getChildAt(I)Landroid/view/View;
 
     move-result-object v2
 
-    .line 303
+    .line 305
     invoke-virtual {v2}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
 
     move-result-object v3
@@ -2973,13 +3015,13 @@
 
     return-object v2
 
-    .line 301
+    .line 303
     :cond_2
     add-int/lit8 v0, v0, 0x1
 
     goto :goto_0
 
-    .line 305
+    .line 307
     :cond_3
     return-object v1
 .end method
@@ -2987,12 +3029,12 @@
 .method private static findRightColumnReference(Landroid/view/View;)Landroid/view/View;
     .locals 7
 
-    .line 747
+    .line 743
     invoke-virtual {p0}, Landroid/view/View;->getRootView()Landroid/view/View;
 
     move-result-object v0
 
-    .line 748
+    .line 744
     if-nez v0, :cond_0
 
     goto :goto_0
@@ -3000,7 +3042,7 @@
     :cond_0
     move-object p0, v0
 
-    .line 749
+    .line 745
     :goto_0
     const/4 v0, 0x4
 
@@ -3030,12 +3072,12 @@
 
     aput-object v2, v1, v4
 
-    .line 752
+    .line 748
     invoke-virtual {p0}, Landroid/view/View;->getResources()Landroid/content/res/Resources;
 
     move-result-object v2
 
-    .line 753
+    .line 749
     invoke-virtual {p0}, Landroid/view/View;->getContext()Landroid/content/Context;
 
     move-result-object v4
@@ -3044,7 +3086,7 @@
 
     move-result-object v4
 
-    .line 754
+    .line 750
     nop
 
     :goto_1
@@ -3052,25 +3094,25 @@
 
     aget-object v5, v1, v3
 
-    .line 755
+    .line 751
     const-string v6, "id"
 
     invoke-virtual {v2, v5, v6, v4}, Landroid/content/res/Resources;->getIdentifier(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)I
 
     move-result v5
 
-    .line 756
+    .line 752
     if-nez v5, :cond_1
 
     goto :goto_2
 
-    .line 757
+    .line 753
     :cond_1
     invoke-virtual {p0, v5}, Landroid/view/View;->findViewById(I)Landroid/view/View;
 
     move-result-object v5
 
-    .line 758
+    .line 754
     if-eqz v5, :cond_2
 
     invoke-virtual {v5}, Landroid/view/View;->isShown()Z
@@ -3085,17 +3127,17 @@
 
     if-lez v6, :cond_2
 
-    .line 759
+    .line 755
     return-object v5
 
-    .line 754
+    .line 750
     :cond_2
     :goto_2
     add-int/lit8 v3, v3, 0x1
 
     goto :goto_1
 
-    .line 762
+    .line 758
     :cond_3
     const/4 p0, 0x0
 
@@ -3105,29 +3147,29 @@
 .method private static formatted(Landroid/content/Context;Ljava/lang/String;I)Ljava/lang/String;
     .locals 3
 
-    .line 142
+    .line 144
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->localizedContext(Landroid/content/Context;)Landroid/content/Context;
 
     move-result-object p0
 
-    .line 143
+    .line 145
     invoke-virtual {p0}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
 
     move-result-object v0
 
-    .line 144
+    .line 146
     invoke-virtual {p0}, Landroid/content/Context;->getPackageName()Ljava/lang/String;
 
     move-result-object v1
 
-    .line 143
+    .line 145
     const-string v2, "string"
 
     invoke-virtual {v0, p1, v2, v1}, Landroid/content/res/Resources;->getIdentifier(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)I
 
     move-result v0
 
-    .line 145
+    .line 147
     if-eqz v0, :cond_0
 
     invoke-static {p2}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
@@ -3153,12 +3195,12 @@
 .method private static getBoolean(Landroid/content/SharedPreferences;Ljava/lang/String;Z)Z
     .locals 0
 
-    .line 611
+    .line 613
     if-nez p0, :cond_0
 
     return p2
 
-    .line 613
+    .line 615
     :cond_0
     :try_start_0
     invoke-interface {p0, p1, p2}, Landroid/content/SharedPreferences;->getBoolean(Ljava/lang/String;Z)Z
@@ -3169,18 +3211,18 @@
 
     return p0
 
-    .line 614
+    .line 616
     :catch_0
     move-exception p0
 
-    .line 615
+    .line 617
     return p2
 .end method
 
 .method public static handleBack()Z
     .locals 6
 
-    .line 235
+    .line 237
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->isShowing()Z
 
     move-result v0
@@ -3191,7 +3233,7 @@
 
     return v1
 
-    .line 236
+    .line 238
     :cond_0
     sget-boolean v0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->confirmingClear:Z
 
@@ -3199,10 +3241,10 @@
 
     if-eqz v0, :cond_1
 
-    .line 237
+    .line 239
     sput-boolean v1, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->confirmingClear:Z
 
-    .line 238
+    .line 240
     sget-object v0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->panel:Landroid/view/View;
 
     invoke-virtual {v0}, Landroid/view/View;->getContext()Landroid/content/Context;
@@ -3211,16 +3253,16 @@
 
     invoke-static {v0}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->refresh(Landroid/content/Context;)V
 
-    .line 239
+    .line 241
     return v2
 
-    .line 241
+    .line 243
     :cond_1
     sget-boolean v0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->deleteMode:Z
 
     if-eqz v0, :cond_2
 
-    .line 242
+    .line 244
     sget-object v0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->panel:Landroid/view/View;
 
     invoke-virtual {v0}, Landroid/view/View;->getContext()Landroid/content/Context;
@@ -3229,10 +3271,10 @@
 
     invoke-static {v0}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->exitDeleteMode(Landroid/content/Context;)V
 
-    .line 243
+    .line 245
     return v2
 
-    .line 245
+    .line 247
     :cond_2
     sget-wide v0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->menuEntryId:J
 
@@ -3242,10 +3284,10 @@
 
     if-eqz v5, :cond_3
 
-    .line 246
+    .line 248
     sput-wide v3, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->menuEntryId:J
 
-    .line 247
+    .line 249
     sget-object v0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->panel:Landroid/view/View;
 
     invoke-virtual {v0}, Landroid/view/View;->getContext()Landroid/content/Context;
@@ -3254,31 +3296,31 @@
 
     invoke-static {v0}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->refresh(Landroid/content/Context;)V
 
-    .line 248
+    .line 250
     return v2
 
-    .line 250
+    .line 252
     :cond_3
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->hide()Z
 
-    .line 251
+    .line 253
     return v2
 .end method
 
 .method private static headerHeight(Landroid/content/Context;)I
     .locals 4
 
-    .line 1376
+    .line 1384
     invoke-virtual {p0}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
 
     move-result-object v0
 
-    .line 1377
+    .line 1385
     invoke-virtual {p0}, Landroid/content/Context;->getPackageName()Ljava/lang/String;
 
     move-result-object v1
 
-    .line 1376
+    .line 1384
     const-string v2, "keyboard_header_height"
 
     const-string v3, "dimen"
@@ -3287,10 +3329,10 @@
 
     move-result v0
 
-    .line 1378
+    .line 1386
     if-eqz v0, :cond_0
 
-    .line 1379
+    .line 1387
     invoke-virtual {p0}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
 
     move-result-object v1
@@ -3299,12 +3341,12 @@
 
     move-result v0
 
-    .line 1380
+    .line 1388
     if-lez v0, :cond_0
 
     return v0
 
-    .line 1382
+    .line 1390
     :cond_0
     const/high16 v0, 0x42200000    # 40.0f
 
@@ -3318,22 +3360,22 @@
 .method private static headerText(Landroid/content/Context;Ljava/lang/String;I)Landroid/widget/TextView;
     .locals 3
 
-    .line 777
+    .line 773
     new-instance v0, Landroid/widget/TextView;
 
     invoke-direct {v0, p0}, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
 
-    .line 778
+    .line 774
     invoke-virtual {v0, p1}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
 
-    .line 779
+    .line 775
     const/4 p1, 0x2
 
     const/high16 v1, 0x41600000    # 14.0f
 
     invoke-virtual {v0, p1, v1}, Landroid/widget/TextView;->setTextSize(IF)V
 
-    .line 780
+    .line 776
     const-string p1, "sans-serif-medium"
 
     const/4 v1, 0x0
@@ -3344,10 +3386,10 @@
 
     invoke-virtual {v0, p1}, Landroid/widget/TextView;->setTypeface(Landroid/graphics/Typeface;)V
 
-    .line 781
+    .line 777
     invoke-virtual {v0, p2}, Landroid/widget/TextView;->setTextColor(I)V
 
-    .line 782
+    .line 778
     const/high16 p1, 0x41400000    # 12.0f
 
     invoke-static {p0, p1}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->dp(Landroid/content/Context;F)I
@@ -3370,29 +3412,29 @@
 
     invoke-virtual {v0, p2, v2, p1, p0}, Landroid/widget/TextView;->setPadding(IIII)V
 
-    .line 783
+    .line 779
     return-object v0
 .end method
 
 .method private static headerTitle(Landroid/content/Context;Ljava/lang/String;)Landroid/widget/TextView;
     .locals 2
 
-    .line 766
+    .line 762
     new-instance v0, Landroid/widget/TextView;
 
     invoke-direct {v0, p0}, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
 
-    .line 767
+    .line 763
     invoke-virtual {v0, p1}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
 
-    .line 768
+    .line 764
     const/4 p1, 0x2
 
     const/high16 v1, 0x41800000    # 16.0f
 
     invoke-virtual {v0, p1, v1}, Landroid/widget/TextView;->setTextSize(IF)V
 
-    .line 769
+    .line 765
     const-string p1, "sans-serif-medium"
 
     const/4 v1, 0x0
@@ -3403,17 +3445,17 @@
 
     invoke-virtual {v0, p1}, Landroid/widget/TextView;->setTypeface(Landroid/graphics/Typeface;)V
 
-    .line 770
+    .line 766
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->textColor(Landroid/content/Context;)I
 
     move-result p1
 
     invoke-virtual {v0, p1}, Landroid/widget/TextView;->setTextColor(I)V
 
-    .line 771
+    .line 767
     invoke-virtual {v0, v1}, Landroid/widget/TextView;->setIncludeFontPadding(Z)V
 
-    .line 772
+    .line 768
     const/high16 p1, 0x3f400000    # 0.75f
 
     invoke-static {p0, p1}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->dp(Landroid/content/Context;F)I
@@ -3426,33 +3468,33 @@
 
     invoke-virtual {v0, p0}, Landroid/widget/TextView;->setTranslationY(F)V
 
-    .line 773
+    .line 769
     return-object v0
 .end method
 
 .method public static hide()Z
     .locals 1
 
-    .line 222
+    .line 224
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->isShowing()Z
 
     move-result v0
 
     if-nez v0, :cond_0
 
-    .line 223
+    .line 225
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->removePanel()V
 
-    .line 224
+    .line 226
     const/4 v0, 0x0
 
     return v0
 
-    .line 226
+    .line 228
     :cond_0
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->removePanel()V
 
-    .line 227
+    .line 229
     const/4 v0, 0x1
 
     return v0
@@ -3461,31 +3503,31 @@
 .method private static iconButton(Landroid/content/Context;Ljava/lang/String;III)Landroid/widget/ImageButton;
     .locals 1
 
-    .line 1250
+    .line 1246
     new-instance p3, Landroid/widget/ImageButton;
 
     invoke-direct {p3, p0}, Landroid/widget/ImageButton;-><init>(Landroid/content/Context;)V
 
-    .line 1251
+    .line 1247
     invoke-static {p0, p1}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->iconRes(Landroid/content/Context;Ljava/lang/String;)I
 
     move-result p1
 
     invoke-virtual {p3, p1}, Landroid/widget/ImageButton;->setImageResource(I)V
 
-    .line 1252
+    .line 1248
     invoke-static {p2}, Landroid/content/res/ColorStateList;->valueOf(I)Landroid/content/res/ColorStateList;
 
     move-result-object p1
 
     invoke-virtual {p3, p1}, Landroid/widget/ImageButton;->setImageTintList(Landroid/content/res/ColorStateList;)V
 
-    .line 1253
+    .line 1249
     sget-object p1, Landroid/widget/ImageView$ScaleType;->FIT_CENTER:Landroid/widget/ImageView$ScaleType;
 
     invoke-virtual {p3, p1}, Landroid/widget/ImageButton;->setScaleType(Landroid/widget/ImageView$ScaleType;)V
 
-    .line 1254
+    .line 1250
     int-to-float p1, p4
 
     invoke-static {p0, p1}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->dp(Landroid/content/Context;F)I
@@ -3496,7 +3538,7 @@
 
     move-result p4
 
-    .line 1255
+    .line 1251
     invoke-static {p0, p1}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->dp(Landroid/content/Context;F)I
 
     move-result v0
@@ -3505,15 +3547,15 @@
 
     move-result p1
 
-    .line 1254
+    .line 1250
     invoke-virtual {p3, p2, p4, v0, p1}, Landroid/widget/ImageButton;->setPadding(IIII)V
 
-    .line 1256
+    .line 1252
     new-instance p1, Landroid/util/TypedValue;
 
     invoke-direct {p1}, Landroid/util/TypedValue;-><init>()V
 
-    .line 1257
+    .line 1253
     invoke-virtual {p0}, Landroid/content/Context;->getTheme()Landroid/content/res/Resources$Theme;
 
     move-result-object p0
@@ -3532,20 +3574,20 @@
 
     if-eqz p0, :cond_0
 
-    .line 1260
+    .line 1256
     iget p0, p1, Landroid/util/TypedValue;->resourceId:I
 
     invoke-virtual {p3, p0}, Landroid/widget/ImageButton;->setBackgroundResource(I)V
 
     goto :goto_0
 
-    .line 1262
+    .line 1258
     :cond_0
     const/4 p0, 0x0
 
     invoke-virtual {p3, p0}, Landroid/widget/ImageButton;->setBackgroundColor(I)V
 
-    .line 1264
+    .line 1260
     :goto_0
     return-object p3
 .end method
@@ -3553,7 +3595,7 @@
 .method private static iconRes(Landroid/content/Context;Ljava/lang/String;)I
     .locals 2
 
-    .line 1268
+    .line 1276
     invoke-virtual {p0}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
 
     move-result-object v0
@@ -3574,38 +3616,38 @@
 .method private static iconView(Landroid/content/Context;Ljava/lang/String;I)Landroid/widget/ImageView;
     .locals 1
 
-    .line 1241
+    .line 1237
     new-instance v0, Landroid/widget/ImageView;
 
     invoke-direct {v0, p0}, Landroid/widget/ImageView;-><init>(Landroid/content/Context;)V
 
-    .line 1242
+    .line 1238
     invoke-static {p0, p1}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->iconRes(Landroid/content/Context;Ljava/lang/String;)I
 
     move-result p0
 
     invoke-virtual {v0, p0}, Landroid/widget/ImageView;->setImageResource(I)V
 
-    .line 1243
+    .line 1239
     invoke-static {p2}, Landroid/content/res/ColorStateList;->valueOf(I)Landroid/content/res/ColorStateList;
 
     move-result-object p0
 
     invoke-virtual {v0, p0}, Landroid/widget/ImageView;->setImageTintList(Landroid/content/res/ColorStateList;)V
 
-    .line 1244
+    .line 1240
     sget-object p0, Landroid/widget/ImageView$ScaleType;->FIT_CENTER:Landroid/widget/ImageView$ScaleType;
 
     invoke-virtual {v0, p0}, Landroid/widget/ImageView;->setScaleType(Landroid/widget/ImageView$ScaleType;)V
 
-    .line 1245
+    .line 1241
     return-object v0
 .end method
 
 .method private static installDebugTrigger(Landroid/content/Context;)V
     .locals 5
 
-    .line 100
+    .line 102
     sget-boolean v0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->triggerInstalled:Z
 
     if-nez v0, :cond_3
@@ -3614,7 +3656,7 @@
 
     goto :goto_0
 
-    .line 101
+    .line 103
     :cond_0
     invoke-virtual {p0}, Landroid/content/Context;->getApplicationInfo()Landroid/content/pm/ApplicationInfo;
 
@@ -3630,20 +3672,20 @@
 
     return-void
 
-    .line 102
+    .line 104
     :cond_1
     new-instance v0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$1;
 
     invoke-direct {v0}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$1;-><init>()V
 
-    .line 107
+    .line 109
     new-instance v2, Landroid/content/IntentFilter;
 
     const-string v3, "com.google.android.inputmethod.pinyin.DEBUG_CLIPBOARD"
 
     invoke-direct {v2, v3}, Landroid/content/IntentFilter;-><init>(Ljava/lang/String;)V
 
-    .line 109
+    .line 111
     sget v3, Landroid/os/Build$VERSION;->SDK_INT:I
 
     const/16 v4, 0x21
@@ -3652,31 +3694,31 @@
 
     return-void
 
-    .line 110
+    .line 112
     :cond_2
     invoke-virtual {p0}, Landroid/content/Context;->getApplicationContext()Landroid/content/Context;
 
     move-result-object p0
 
-    .line 111
+    .line 113
     invoke-virtual {p0, v0, v2, v1}, Landroid/content/Context;->registerReceiver(Landroid/content/BroadcastReceiver;Landroid/content/IntentFilter;I)Landroid/content/Intent;
 
-    .line 112
+    .line 114
     const/4 p0, 0x1
 
     sput-boolean p0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->triggerInstalled:Z
 
-    .line 113
+    .line 115
     const-string p0, "ClipboardPanel"
 
     const-string v0, "debug trigger installed"
 
     invoke-static {p0, v0}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
 
-    .line 114
+    .line 116
     return-void
 
-    .line 100
+    .line 102
     :cond_3
     :goto_0
     return-void
@@ -3685,7 +3727,7 @@
 .method public static isShowing()Z
     .locals 2
 
-    .line 125
+    .line 127
     sget-object v0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->panel:Landroid/view/View;
 
     if-eqz v0, :cond_0
@@ -3706,7 +3748,7 @@
 
     sget-object v0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->panel:Landroid/view/View;
 
-    .line 126
+    .line 128
     invoke-virtual {v0}, Landroid/view/View;->getVisibility()I
 
     move-result v0
@@ -3723,7 +3765,7 @@
 
     sget-object v0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->host:Landroid/view/View;
 
-    .line 127
+    .line 129
     invoke-virtual {v0}, Landroid/view/View;->isAttachedToWindow()Z
 
     move-result v0
@@ -3737,7 +3779,7 @@
     :cond_0
     const/4 v0, 0x0
 
-    .line 125
+    .line 127
     :goto_0
     return v0
 .end method
@@ -3745,7 +3787,7 @@
 .method private static isUserLocked(Landroid/content/Context;)Z
     .locals 3
 
-    .line 700
+    .line 702
     sget v0, Landroid/os/Build$VERSION;->SDK_INT:I
 
     const/16 v1, 0x18
@@ -3756,7 +3798,7 @@
 
     return v2
 
-    .line 701
+    .line 703
     :cond_0
     const-class v0, Landroid/os/UserManager;
 
@@ -3766,7 +3808,7 @@
 
     check-cast p0, Landroid/os/UserManager;
 
-    .line 702
+    .line 704
     if-eqz p0, :cond_1
 
     invoke-virtual {p0}, Landroid/os/UserManager;->isUserUnlocked()Z
@@ -3781,10 +3823,70 @@
     return v2
 .end method
 
+.method private static keyFeedbackButton(Landroid/content/Context;Ljava/lang/String;I)Landroid/widget/ImageButton;
+    .locals 3
+
+    .line 1264
+    const/16 v0, 0x28
+
+    const/16 v1, 0xa
+
+    invoke-static {p0, p1, p2, v0, v1}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->iconButton(Landroid/content/Context;Ljava/lang/String;III)Landroid/widget/ImageButton;
+
+    move-result-object p1
+
+    .line 1267
+    new-instance p2, Landroid/graphics/drawable/StateListDrawable;
+
+    invoke-direct {p2}, Landroid/graphics/drawable/StateListDrawable;-><init>()V
+
+    .line 1268
+    const v0, 0x10100a7
+
+    filled-new-array {v0}, [I
+
+    move-result-object v0
+
+    new-instance v1, Landroid/graphics/drawable/ColorDrawable;
+
+    .line 1269
+    invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->textColor(Landroid/content/Context;)I
+
+    move-result p0
+
+    const v2, 0x3dcccccd    # 0.1f
+
+    invoke-static {p0, v2}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->withAlpha(IF)I
+
+    move-result p0
+
+    invoke-direct {v1, p0}, Landroid/graphics/drawable/ColorDrawable;-><init>(I)V
+
+    .line 1268
+    invoke-virtual {p2, v0, v1}, Landroid/graphics/drawable/StateListDrawable;->addState([ILandroid/graphics/drawable/Drawable;)V
+
+    .line 1270
+    const/4 p0, 0x0
+
+    new-array v0, p0, [I
+
+    new-instance v1, Landroid/graphics/drawable/ColorDrawable;
+
+    invoke-direct {v1, p0}, Landroid/graphics/drawable/ColorDrawable;-><init>(I)V
+
+    invoke-virtual {p2, v0, v1}, Landroid/graphics/drawable/StateListDrawable;->addState([ILandroid/graphics/drawable/Drawable;)V
+
+    .line 1271
+    invoke-virtual {p1, p2}, Landroid/widget/ImageButton;->setBackground(Landroid/graphics/drawable/Drawable;)V
+
+    .line 1272
+    return-object p1
+.end method
+
 .method private static localizedContext(Landroid/content/Context;)Landroid/content/Context;
     .locals 3
 
-    .line 352
+    .line 354
     sget v0, Landroid/os/Build$VERSION;->SDK_INT:I
 
     const/16 v1, 0x21
@@ -3795,29 +3897,29 @@
 
     goto :goto_0
 
-    .line 353
+    .line 355
     :cond_0
     const-class v0, Landroid/app/LocaleManager;
 
-    .line 354
+    .line 356
     invoke-virtual {p0, v0}, Landroid/content/Context;->getSystemService(Ljava/lang/Class;)Ljava/lang/Object;
 
     move-result-object v0
 
     check-cast v0, Landroid/app/LocaleManager;
 
-    .line 355
+    .line 357
     if-nez v0, :cond_1
 
     return-object p0
 
-    .line 356
+    .line 358
     :cond_1
     invoke-virtual {v0}, Landroid/app/LocaleManager;->getApplicationLocales()Landroid/os/LocaleList;
 
     move-result-object v0
 
-    .line 357
+    .line 359
     invoke-virtual {v0}, Landroid/os/LocaleList;->isEmpty()Z
 
     move-result v1
@@ -3826,11 +3928,11 @@
 
     return-object p0
 
-    .line 358
+    .line 360
     :cond_2
     new-instance v1, Landroid/content/res/Configuration;
 
-    .line 359
+    .line 361
     invoke-virtual {p0}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
 
     move-result-object v2
@@ -3841,17 +3943,17 @@
 
     invoke-direct {v1, v2}, Landroid/content/res/Configuration;-><init>(Landroid/content/res/Configuration;)V
 
-    .line 360
+    .line 362
     invoke-virtual {v1, v0}, Landroid/content/res/Configuration;->setLocales(Landroid/os/LocaleList;)V
 
-    .line 361
+    .line 363
     invoke-virtual {p0, v1}, Landroid/content/Context;->createConfigurationContext(Landroid/content/res/Configuration;)Landroid/content/Context;
 
     move-result-object p0
 
     return-object p0
 
-    .line 352
+    .line 354
     :cond_3
     :goto_0
     return-object p0
@@ -3860,7 +3962,7 @@
 .method private static matchesConditions(Ljava/lang/String;)Z
     .locals 6
 
-    .line 683
+    .line 685
     const-string v0, ":"
 
     invoke-virtual {p0, v0}, Ljava/lang/String;->split(Ljava/lang/String;)[Ljava/lang/String;
@@ -3878,32 +3980,32 @@
 
     aget-object v3, p0, v2
 
-    .line 684
+    .line 686
     const/16 v4, 0x3d
 
     invoke-virtual {v3, v4}, Ljava/lang/String;->indexOf(I)I
 
     move-result v4
 
-    .line 685
+    .line 687
     if-gez v4, :cond_0
 
     return v1
 
-    .line 686
+    .line 688
     :cond_0
     invoke-virtual {v3, v1, v4}, Ljava/lang/String;->substring(II)Ljava/lang/String;
 
     move-result-object v5
 
-    .line 687
+    .line 689
     add-int/lit8 v4, v4, 0x1
 
     invoke-virtual {v3, v4}, Ljava/lang/String;->substring(I)Ljava/lang/String;
 
     move-result-object v3
 
-    .line 689
+    .line 691
     const-string v4, "HARDWARE"
 
     invoke-virtual {v4, v5}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -3916,7 +4018,7 @@
 
     goto :goto_1
 
-    .line 690
+    .line 692
     :cond_1
     const-string v4, "MODEL"
 
@@ -3930,7 +4032,7 @@
 
     goto :goto_1
 
-    .line 691
+    .line 693
     :cond_2
     const-string v4, "BRAND"
 
@@ -3944,7 +4046,7 @@
 
     goto :goto_1
 
-    .line 692
+    .line 694
     :cond_3
     const-string v4, "MANUFACTURER"
 
@@ -3956,7 +4058,7 @@
 
     sget-object v4, Landroid/os/Build;->MANUFACTURER:Ljava/lang/String;
 
-    .line 694
+    .line 696
     :goto_1
     if-eqz v4, :cond_5
 
@@ -3968,22 +4070,22 @@
 
     goto :goto_2
 
-    .line 683
+    .line 685
     :cond_4
     add-int/lit8 v2, v2, 0x1
 
     goto :goto_0
 
-    .line 694
+    .line 696
     :cond_5
     :goto_2
     return v1
 
-    .line 693
+    .line 695
     :cond_6
     return v1
 
-    .line 696
+    .line 698
     :cond_7
     const/4 p0, 0x1
 
@@ -3993,7 +4095,7 @@
 .method public static onEditorChanged(Landroid/view/inputmethod/EditorInfo;)V
     .locals 1
 
-    .line 149
+    .line 151
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->service()Landroid/inputmethodservice/InputMethodService;
 
     move-result-object v0
@@ -4002,7 +4104,7 @@
 
     return-void
 
-    .line 150
+    .line 152
     :cond_0
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->isShowing()Z
 
@@ -4010,32 +4112,32 @@
 
     if-eqz v0, :cond_1
 
-    .line 151
+    .line 153
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->hide()Z
 
-    .line 152
+    .line 154
     return-void
 
-    .line 154
+    .line 156
     :cond_1
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/SensitiveClipboardCompat;->isPasswordEditor(Landroid/view/inputmethod/EditorInfo;)Z
 
     move-result p0
 
-    .line 155
+    .line 157
     sget-boolean v0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->masked:Z
 
     if-eq p0, v0, :cond_2
 
-    .line 156
+    .line 158
     sput-boolean p0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->masked:Z
 
-    .line 157
+    .line 159
     sget-object p0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->revealed:Ljava/util/Set;
 
     invoke-interface {p0}, Ljava/util/Set;->clear()V
 
-    .line 159
+    .line 161
     :cond_2
     return-void
 .end method
@@ -4043,29 +4145,29 @@
 .method private static performSystemTap(Landroid/view/View;)V
     .locals 2
 
-    .line 606
+    .line 608
     const/4 v0, 0x3
 
     const/4 v1, 0x1
 
     invoke-virtual {p0, v0, v1}, Landroid/view/View;->performHapticFeedback(II)Z
 
-    .line 608
+    .line 610
     return-void
 .end method
 
 .method private static playKeyFeedback(Landroid/view/View;)V
     .locals 6
 
-    .line 576
+    .line 578
     invoke-virtual {p0}, Landroid/view/View;->getContext()Landroid/content/Context;
 
     move-result-object v0
 
-    .line 577
+    .line 579
     nop
 
-    .line 578
+    .line 580
     invoke-static {v0}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->isUserLocked(Landroid/content/Context;)Z
 
     move-result v1
@@ -4074,12 +4176,12 @@
 
     if-nez v1, :cond_0
 
-    .line 579
+    .line 581
     new-instance v1, Ljava/lang/StringBuilder;
 
     invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
 
-    .line 580
+    .line 582
     invoke-virtual {v0}, Landroid/content/Context;->getPackageName()Ljava/lang/String;
 
     move-result-object v3
@@ -4098,18 +4200,18 @@
 
     move-result-object v1
 
-    .line 579
+    .line 581
     invoke-virtual {v0, v1, v2}, Landroid/content/Context;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
 
     move-result-object v1
 
     goto :goto_0
 
-    .line 578
+    .line 580
     :cond_0
     const/4 v1, 0x0
 
-    .line 582
+    .line 584
     :goto_0
     const-string v3, "enable_sound_on_keypress"
 
@@ -4119,7 +4221,7 @@
 
     if-eqz v3, :cond_1
 
-    .line 583
+    .line 585
     const-string v3, "audio"
 
     invoke-virtual {v0, v3}, Landroid/content/Context;->getSystemService(Ljava/lang/String;)Ljava/lang/Object;
@@ -4128,17 +4230,17 @@
 
     check-cast v3, Landroid/media/AudioManager;
 
-    .line 584
+    .line 586
     if-eqz v3, :cond_1
 
-    .line 585
+    .line 587
     invoke-static {v0, v1}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->soundVolume(Landroid/content/Context;Landroid/content/SharedPreferences;)F
 
     move-result v4
 
     invoke-virtual {v3, v2, v4}, Landroid/media/AudioManager;->playSoundEffect(IF)V
 
-    .line 588
+    .line 590
     :cond_1
     const-string v3, "enable_vibrate_on_keypress"
 
@@ -4152,23 +4254,23 @@
 
     return-void
 
-    .line 589
+    .line 591
     :cond_2
     invoke-static {v0}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->defaultVibrationDuration(Landroid/content/Context;)I
 
     move-result v3
 
-    .line 590
+    .line 592
     invoke-static {v0, v1, v3}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->vibrationDuration(Landroid/content/Context;Landroid/content/SharedPreferences;I)I
 
     move-result v1
 
-    .line 591
+    .line 593
     if-eq v1, v3, :cond_3
 
     const/4 v2, 0x1
 
-    .line 592
+    .line 594
     :cond_3
     sget v4, Landroid/os/Build$VERSION;->SDK_INT:I
 
@@ -4180,7 +4282,7 @@
 
     return-void
 
-    .line 593
+    .line 595
     :cond_4
     const-string v4, "vibrator"
 
@@ -4190,16 +4292,16 @@
 
     check-cast v0, Landroid/os/Vibrator;
 
-    .line 594
+    .line 596
     if-nez v0, :cond_5
 
-    .line 595
+    .line 597
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->performSystemTap(Landroid/view/View;)V
 
-    .line 596
+    .line 598
     return-void
 
-    .line 598
+    .line 600
     :cond_5
     const/4 v4, -0x1
 
@@ -4207,21 +4309,21 @@
 
     if-nez v2, :cond_6
 
-    .line 599
+    .line 601
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->performSystemTap(Landroid/view/View;)V
 
     goto :goto_1
 
-    .line 600
+    .line 602
     :cond_6
     if-lez v1, :cond_7
 
-    .line 601
+    .line 603
     int-to-long v1, v1
 
     invoke-virtual {v0, v1, v2}, Landroid/os/Vibrator;->vibrate(J)V
 
-    .line 603
+    .line 605
     :cond_7
     :goto_1
     return-void
@@ -4230,39 +4332,39 @@
 .method private static rebuildHeader(Landroid/content/Context;)V
     .locals 11
 
-    .line 439
+    .line 441
     sget-object v0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->header:Landroid/widget/FrameLayout;
 
     invoke-virtual {v0}, Landroid/widget/FrameLayout;->removeAllViews()V
 
-    .line 440
+    .line 442
     new-instance v0, Landroid/widget/LinearLayout;
 
     invoke-direct {v0, p0}, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
 
-    .line 441
+    .line 443
     const/4 v1, 0x0
 
     invoke-virtual {v0, v1}, Landroid/widget/LinearLayout;->setOrientation(I)V
 
-    .line 442
+    .line 444
     const/16 v2, 0x10
 
     invoke-virtual {v0, v2}, Landroid/widget/LinearLayout;->setGravity(I)V
 
-    .line 443
+    .line 445
     new-instance v3, Landroid/widget/FrameLayout$LayoutParams;
 
     const/4 v4, -0x2
 
     invoke-direct {v3, v4, v4}, Landroid/widget/FrameLayout$LayoutParams;-><init>(II)V
 
-    .line 445
+    .line 447
     const v5, 0x800013
 
     iput v5, v3, Landroid/widget/FrameLayout$LayoutParams;->gravity:I
 
-    .line 446
+    .line 448
     sget-boolean v5, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->deleteMode:Z
 
     if-eqz v5, :cond_0
@@ -4281,67 +4383,67 @@
 
     iput v5, v3, Landroid/widget/FrameLayout$LayoutParams;->leftMargin:I
 
-    .line 447
+    .line 449
     sget-object v5, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->header:Landroid/widget/FrameLayout;
 
     invoke-virtual {v5, v0, v3}, Landroid/widget/FrameLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 449
+    .line 451
     sget-boolean v3, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->deleteMode:Z
 
     const/high16 v5, 0x40c00000    # 6.0f
 
     const v6, 0x800015
 
-    const/16 v7, 0xa
-
-    const/16 v8, 0x28
-
-    const/high16 v9, 0x42200000    # 40.0f
+    const/high16 v7, 0x42200000    # 40.0f
 
     if-eqz v3, :cond_2
 
-    .line 450
+    .line 452
     nop
 
-    .line 451
+    .line 453
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->textColor(Landroid/content/Context;)I
 
     move-result v3
 
-    .line 450
-    const-string v10, "ic_clipboard_panel_back"
+    .line 452
+    const-string v8, "ic_clipboard_panel_back"
 
-    invoke-static {p0, v10, v3, v8, v7}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->iconButton(Landroid/content/Context;Ljava/lang/String;III)Landroid/widget/ImageButton;
+    const/16 v9, 0x28
+
+    const/16 v10, 0xa
+
+    invoke-static {p0, v8, v3, v9, v10}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->iconButton(Landroid/content/Context;Ljava/lang/String;III)Landroid/widget/ImageButton;
 
     move-result-object v3
 
-    .line 452
-    new-instance v7, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$5;
+    .line 454
+    new-instance v8, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$5;
 
-    invoke-direct {v7}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$5;-><init>()V
+    invoke-direct {v8}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$5;-><init>()V
 
-    invoke-static {v3, v7}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->bindClick(Landroid/view/View;Landroid/view/View$OnClickListener;)V
+    invoke-static {v3, v8}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->bindClick(Landroid/view/View;Landroid/view/View$OnClickListener;)V
 
-    .line 457
-    new-instance v7, Landroid/widget/LinearLayout$LayoutParams;
+    .line 459
+    new-instance v8, Landroid/widget/LinearLayout$LayoutParams;
 
-    invoke-static {p0, v9}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->dp(Landroid/content/Context;F)I
-
-    move-result v8
-
-    invoke-static {p0, v9}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->dp(Landroid/content/Context;F)I
+    invoke-static {p0, v7}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->dp(Landroid/content/Context;F)I
 
     move-result v9
 
-    invoke-direct {v7, v8, v9}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
+    invoke-static {p0, v7}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->dp(Landroid/content/Context;F)I
 
-    invoke-virtual {v0, v3, v7}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
+    move-result v7
 
-    .line 458
+    invoke-direct {v8, v9, v7}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
+
+    invoke-virtual {v0, v3, v8}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
+
+    .line 460
     sget-object v3, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->selected:Ljava/util/Set;
 
-    .line 459
+    .line 461
     invoke-interface {v3}, Ljava/util/Set;->size()I
 
     move-result v3
@@ -4352,69 +4454,69 @@
 
     move-result-object v3
 
-    .line 458
+    .line 460
     invoke-static {p0, v3}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->headerTitle(Landroid/content/Context;Ljava/lang/String;)Landroid/widget/TextView;
 
     move-result-object v3
 
     invoke-virtual {v0, v3}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
-    .line 461
+    .line 463
     new-instance v0, Landroid/widget/LinearLayout;
 
     invoke-direct {v0, p0}, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
 
-    .line 462
+    .line 464
     invoke-virtual {v0, v1}, Landroid/widget/LinearLayout;->setOrientation(I)V
 
-    .line 463
+    .line 465
     invoke-virtual {v0, v2}, Landroid/widget/LinearLayout;->setGravity(I)V
 
-    .line 465
+    .line 467
     const-string v1, "clipboard_panel_clear_all"
 
     invoke-static {p0, v1}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->text(Landroid/content/Context;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v1
 
-    .line 466
+    .line 468
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->secondaryColor(Landroid/content/Context;)I
 
     move-result v2
 
-    .line 465
+    .line 467
     invoke-static {p0, v1, v2}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->headerText(Landroid/content/Context;Ljava/lang/String;I)Landroid/widget/TextView;
 
     move-result-object v1
 
-    .line 467
+    .line 469
     new-instance v2, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$6;
 
     invoke-direct {v2}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$6;-><init>()V
 
     invoke-static {v1, v2}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->bindClick(Landroid/view/View;Landroid/view/View$OnClickListener;)V
 
-    .line 472
+    .line 474
     invoke-virtual {v0, v1}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
-    .line 474
+    .line 476
     const-string v1, "clipboard_panel_done"
 
     invoke-static {p0, v1}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->text(Landroid/content/Context;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v1
 
-    .line 475
+    .line 477
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->textColor(Landroid/content/Context;)I
 
     move-result v2
 
-    .line 474
+    .line 476
     invoke-static {p0, v1, v2}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->headerText(Landroid/content/Context;Ljava/lang/String;I)Landroid/widget/TextView;
 
     move-result-object v1
 
-    .line 476
+    .line 478
     sget-object v2, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->selected:Ljava/util/Set;
 
     invoke-interface {v2}, Ljava/util/Set;->isEmpty()Z
@@ -4425,7 +4527,7 @@
 
     invoke-virtual {v1, v2}, Landroid/widget/TextView;->setEnabled(Z)V
 
-    .line 477
+    .line 479
     sget-object v2, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->selected:Ljava/util/Set;
 
     invoke-interface {v2}, Ljava/util/Set;->isEmpty()Z
@@ -4444,40 +4546,40 @@
     :goto_1
     invoke-virtual {v1, v2}, Landroid/widget/TextView;->setAlpha(F)V
 
-    .line 478
+    .line 480
     new-instance v2, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$7;
 
     invoke-direct {v2}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$7;-><init>()V
 
     invoke-static {v1, v2}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->bindClick(Landroid/view/View;Landroid/view/View$OnClickListener;)V
 
-    .line 487
+    .line 489
     invoke-virtual {v0, v1}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
-    .line 489
+    .line 491
     new-instance v1, Landroid/widget/FrameLayout$LayoutParams;
 
     invoke-direct {v1, v4, v4}, Landroid/widget/FrameLayout$LayoutParams;-><init>(II)V
 
-    .line 491
+    .line 493
     iput v6, v1, Landroid/widget/FrameLayout$LayoutParams;->gravity:I
 
-    .line 492
+    .line 494
     invoke-static {p0, v5}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->dp(Landroid/content/Context;F)I
 
     move-result p0
 
     iput p0, v1, Landroid/widget/FrameLayout$LayoutParams;->rightMargin:I
 
-    .line 493
+    .line 495
     sget-object p0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->header:Landroid/widget/FrameLayout;
 
     invoke-virtual {p0, v0, v1}, Landroid/widget/FrameLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 494
+    .line 496
     return-void
 
-    .line 497
+    .line 499
     :cond_2
     const-string v1, "ic_access_point_clipboard"
 
@@ -4489,10 +4591,10 @@
 
     move-result-object v1
 
-    .line 498
+    .line 500
     new-instance v2, Landroid/widget/LinearLayout$LayoutParams;
 
-    .line 499
+    .line 501
     const/high16 v3, 0x41a00000    # 20.0f
 
     invoke-static {p0, v3}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->dp(Landroid/content/Context;F)I
@@ -4505,7 +4607,7 @@
 
     invoke-direct {v2, v4, v3}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
 
-    .line 500
+    .line 502
     const/high16 v3, 0x41200000    # 10.0f
 
     invoke-static {p0, v3}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->dp(Landroid/content/Context;F)I
@@ -4514,10 +4616,10 @@
 
     invoke-virtual {v2, v3}, Landroid/widget/LinearLayout$LayoutParams;->setMarginEnd(I)V
 
-    .line 501
+    .line 503
     invoke-virtual {v0, v1, v2}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 502
+    .line 504
     const-string v1, "clipboard_panel_title"
 
     invoke-static {p0, v1}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->text(Landroid/content/Context;Ljava/lang/String;)Ljava/lang/String;
@@ -4530,46 +4632,46 @@
 
     invoke-virtual {v0, v1}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
-    .line 504
+    .line 506
     nop
 
-    .line 505
+    .line 507
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->secondaryColor(Landroid/content/Context;)I
 
     move-result v0
 
-    .line 504
+    .line 506
     const-string v1, "ic_clipboard_panel_trash"
 
-    invoke-static {p0, v1, v0, v8, v7}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->iconButton(Landroid/content/Context;Ljava/lang/String;III)Landroid/widget/ImageButton;
+    invoke-static {p0, v1, v0}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->keyFeedbackButton(Landroid/content/Context;Ljava/lang/String;I)Landroid/widget/ImageButton;
 
     move-result-object v0
 
-    .line 506
+    .line 508
     new-instance v1, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$8;
 
     invoke-direct {v1}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$8;-><init>()V
 
     invoke-static {v0, v1}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->bindClick(Landroid/view/View;Landroid/view/View$OnClickListener;)V
 
-    .line 515
+    .line 517
     new-instance v1, Landroid/widget/FrameLayout$LayoutParams;
 
-    .line 516
-    invoke-static {p0, v9}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->dp(Landroid/content/Context;F)I
+    .line 518
+    invoke-static {p0, v7}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->dp(Landroid/content/Context;F)I
 
     move-result v2
 
-    invoke-static {p0, v9}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->dp(Landroid/content/Context;F)I
+    invoke-static {p0, v7}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->dp(Landroid/content/Context;F)I
 
     move-result v3
 
     invoke-direct {v1, v2, v3}, Landroid/widget/FrameLayout$LayoutParams;-><init>(II)V
 
-    .line 517
+    .line 519
     iput v6, v1, Landroid/widget/FrameLayout$LayoutParams;->gravity:I
 
-    .line 518
+    .line 520
     const/high16 v2, 0x42780000    # 62.0f
 
     invoke-static {p0, v2}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->dp(Landroid/content/Context;F)I
@@ -4578,73 +4680,73 @@
 
     iput v2, v1, Landroid/widget/FrameLayout$LayoutParams;->rightMargin:I
 
-    .line 519
+    .line 521
     sget-object v2, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->header:Landroid/widget/FrameLayout;
 
     invoke-virtual {v2, v0, v1}, Landroid/widget/FrameLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 521
+    .line 523
     nop
 
-    .line 522
+    .line 524
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->textColor(Landroid/content/Context;)I
 
     move-result v1
 
-    .line 521
+    .line 523
     const-string v2, "ic_clipboard_panel_close"
 
-    invoke-static {p0, v2, v1, v8, v7}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->iconButton(Landroid/content/Context;Ljava/lang/String;III)Landroid/widget/ImageButton;
+    invoke-static {p0, v2, v1}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->keyFeedbackButton(Landroid/content/Context;Ljava/lang/String;I)Landroid/widget/ImageButton;
 
     move-result-object v1
 
-    .line 523
+    .line 525
     new-instance v2, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$9;
 
     invoke-direct {v2}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$9;-><init>()V
 
     invoke-static {v1, v2}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->bindClick(Landroid/view/View;Landroid/view/View$OnClickListener;)V
 
-    .line 528
+    .line 530
     new-instance v2, Landroid/widget/FrameLayout$LayoutParams;
 
-    .line 529
-    invoke-static {p0, v9}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->dp(Landroid/content/Context;F)I
+    .line 531
+    invoke-static {p0, v7}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->dp(Landroid/content/Context;F)I
 
     move-result v3
 
-    invoke-static {p0, v9}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->dp(Landroid/content/Context;F)I
+    invoke-static {p0, v7}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->dp(Landroid/content/Context;F)I
 
     move-result v4
 
     invoke-direct {v2, v3, v4}, Landroid/widget/FrameLayout$LayoutParams;-><init>(II)V
 
-    .line 530
+    .line 532
     iput v6, v2, Landroid/widget/FrameLayout$LayoutParams;->gravity:I
 
-    .line 531
+    .line 533
     invoke-static {p0, v5}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->dp(Landroid/content/Context;F)I
 
     move-result p0
 
     iput p0, v2, Landroid/widget/FrameLayout$LayoutParams;->rightMargin:I
 
-    .line 532
+    .line 534
     sget-object p0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->header:Landroid/widget/FrameLayout;
 
     invoke-virtual {p0, v1, v2}, Landroid/widget/FrameLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 533
+    .line 535
     invoke-static {v1, v0}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->alignHeaderTrailing(Landroid/view/View;Landroid/view/View;)V
 
-    .line 534
+    .line 536
     return-void
 .end method
 
 .method private static refresh(Landroid/content/Context;)V
     .locals 8
 
-    .line 382
+    .line 384
     sget-object v0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->listContainer:Landroid/widget/LinearLayout;
 
     if-eqz v0, :cond_d
@@ -4659,58 +4761,58 @@
 
     goto/16 :goto_4
 
-    .line 383
+    .line 385
     :cond_0
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->service()Landroid/inputmethodservice/InputMethodService;
 
     move-result-object v0
 
-    .line 384
+    .line 386
     if-eqz v0, :cond_1
 
-    .line 385
+    .line 387
     nop
 
-    .line 386
+    .line 388
     invoke-virtual {v0}, Landroid/inputmethodservice/InputMethodService;->getCurrentInputEditorInfo()Landroid/view/inputmethod/EditorInfo;
 
     move-result-object v0
 
-    .line 385
+    .line 387
     invoke-static {v0}, Lcom/google/android/inputmethod/pinyin/SensitiveClipboardCompat;->isPasswordEditor(Landroid/view/inputmethod/EditorInfo;)Z
 
     move-result v0
 
-    .line 387
+    .line 389
     sget-boolean v1, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->masked:Z
 
     if-eq v0, v1, :cond_1
 
-    .line 388
+    .line 390
     sput-boolean v0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->masked:Z
 
-    .line 389
+    .line 391
     sget-object v0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->revealed:Ljava/util/Set;
 
     invoke-interface {v0}, Ljava/util/Set;->clear()V
 
-    .line 392
+    .line 394
     :cond_1
     const/4 v0, 0x0
 
     sput-boolean v0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->confirmingClear:Z
 
-    .line 393
+    .line 395
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->snapshot()Ljava/util/List;
 
     move-result-object v1
 
-    .line 394
+    .line 396
     new-instance v2, Ljava/util/HashSet;
 
     invoke-direct {v2}, Ljava/util/HashSet;-><init>()V
 
-    .line 395
+    .line 397
     invoke-interface {v1}, Ljava/util/List;->iterator()Ljava/util/Iterator;
 
     move-result-object v3
@@ -4738,18 +4840,18 @@
 
     goto :goto_0
 
-    .line 396
+    .line 398
     :cond_2
     sget-object v3, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->selected:Ljava/util/Set;
 
     invoke-interface {v3, v2}, Ljava/util/Set;->retainAll(Ljava/util/Collection;)Z
 
-    .line 397
+    .line 399
     sget-object v3, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->revealed:Ljava/util/Set;
 
     invoke-interface {v3, v2}, Ljava/util/Set;->retainAll(Ljava/util/Collection;)Z
 
-    .line 398
+    .line 400
     sget-wide v3, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->menuEntryId:J
 
     const-wide/16 v5, 0x0
@@ -4770,30 +4872,30 @@
 
     if-nez v2, :cond_3
 
-    .line 399
+    .line 401
     sput-wide v5, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->menuEntryId:J
 
-    .line 401
+    .line 403
     :cond_3
     invoke-interface {v1}, Ljava/util/List;->isEmpty()Z
 
     move-result v2
 
-    .line 402
+    .line 404
     if-eqz v2, :cond_4
 
-    .line 403
+    .line 405
     sput-boolean v0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->deleteMode:Z
 
-    .line 404
+    .line 406
     sget-object v3, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->selected:Ljava/util/Set;
 
     invoke-interface {v3}, Ljava/util/Set;->clear()V
 
-    .line 405
+    .line 407
     sput-wide v5, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->menuEntryId:J
 
-    .line 407
+    .line 409
     :cond_4
     sget-object v3, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->listScroll:Landroid/widget/ScrollView;
 
@@ -4810,11 +4912,11 @@
     :cond_5
     const/4 v3, 0x0
 
-    .line 408
+    .line 410
     :goto_1
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->rebuildHeader(Landroid/content/Context;)V
 
-    .line 409
+    .line 411
     sget-object v4, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->overlay:Landroid/widget/FrameLayout;
 
     if-eqz v4, :cond_6
@@ -4823,21 +4925,21 @@
 
     invoke-virtual {v4}, Landroid/widget/FrameLayout;->removeAllViews()V
 
-    .line 410
+    .line 412
     :cond_6
     const/4 v4, 0x0
 
     sput-object v4, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->pendingMenuAnchor:Landroid/view/View;
 
-    .line 411
+    .line 413
     sput-object v4, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->pendingMenuEntry:Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;
 
-    .line 412
+    .line 414
     sget-object v5, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->listContainer:Landroid/widget/LinearLayout;
 
     invoke-virtual {v5}, Landroid/widget/LinearLayout;->removeAllViews()V
 
-    .line 413
+    .line 415
     sget-object v5, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->listScroll:Landroid/widget/ScrollView;
 
     const/16 v6, 0x8
@@ -4858,7 +4960,7 @@
     :goto_2
     invoke-virtual {v5, v7}, Landroid/widget/ScrollView;->setVisibility(I)V
 
-    .line 414
+    .line 416
     :cond_8
     sget-object v5, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->emptyView:Landroid/view/View;
 
@@ -4872,23 +4974,23 @@
     :goto_3
     invoke-virtual {v5, v0}, Landroid/view/View;->setVisibility(I)V
 
-    .line 415
+    .line 417
     if-eqz v2, :cond_a
 
     return-void
 
-    .line 416
+    .line 418
     :cond_a
     invoke-static {p0, v1}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->buildSections(Landroid/content/Context;Ljava/util/List;)V
 
-    .line 417
+    .line 419
     sget-object v0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->listScroll:Landroid/widget/ScrollView;
 
     if-eqz v0, :cond_b
 
     if-lez v3, :cond_b
 
-    .line 418
+    .line 420
     sget-object v0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->listScroll:Landroid/widget/ScrollView;
 
     new-instance v1, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$3;
@@ -4897,20 +4999,20 @@
 
     invoke-virtual {v0, v1}, Landroid/widget/ScrollView;->post(Ljava/lang/Runnable;)Z
 
-    .line 424
+    .line 426
     :cond_b
     sget-object v0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->pendingMenuAnchor:Landroid/view/View;
 
-    .line 425
+    .line 427
     sget-object v1, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->pendingMenuEntry:Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;
 
-    .line 426
+    .line 428
     sput-object v4, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->pendingMenuAnchor:Landroid/view/View;
 
-    .line 427
+    .line 429
     sput-object v4, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->pendingMenuEntry:Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;
 
-    .line 428
+    .line 430
     if-eqz v0, :cond_c
 
     if-eqz v1, :cond_c
@@ -4919,21 +5021,21 @@
 
     if-nez v2, :cond_c
 
-    .line 429
+    .line 431
     nop
 
-    .line 430
+    .line 432
     new-instance v2, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$4;
 
     invoke-direct {v2, p0, v0, v1}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$4;-><init>(Landroid/content/Context;Landroid/view/View;Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;)V
 
     invoke-virtual {v0, v2}, Landroid/view/View;->post(Ljava/lang/Runnable;)Z
 
-    .line 436
+    .line 438
     :cond_c
     return-void
 
-    .line 382
+    .line 384
     :cond_d
     :goto_4
     return-void
@@ -4942,7 +5044,7 @@
 .method private static removePanel()V
     .locals 5
 
-    .line 255
+    .line 257
     sget-object v0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->trackedArea:Landroid/view/View;
 
     if-eqz v0, :cond_0
@@ -4951,20 +5053,20 @@
 
     if-eqz v0, :cond_0
 
-    .line 256
+    .line 258
     sget-object v0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->trackedArea:Landroid/view/View;
 
     sget-object v1, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->areaLayoutListener:Landroid/view/View$OnLayoutChangeListener;
 
     invoke-virtual {v0, v1}, Landroid/view/View;->removeOnLayoutChangeListener(Landroid/view/View$OnLayoutChangeListener;)V
 
-    .line 258
+    .line 260
     :cond_0
     const/4 v0, 0x0
 
     sput-object v0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->trackedArea:Landroid/view/View;
 
-    .line 259
+    .line 261
     sget-object v1, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->panel:Landroid/view/View;
 
     if-eqz v1, :cond_1
@@ -4983,7 +5085,7 @@
 
     if-ne v1, v2, :cond_1
 
-    .line 260
+    .line 262
     sget-object v1, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->host:Landroid/view/View;
 
     check-cast v1, Landroid/view/ViewGroup;
@@ -4992,63 +5094,63 @@
 
     invoke-virtual {v1, v2}, Landroid/view/ViewGroup;->removeView(Landroid/view/View;)V
 
-    .line 262
+    .line 264
     :cond_1
     sput-object v0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->panel:Landroid/view/View;
 
-    .line 263
+    .line 265
     sput-object v0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->host:Landroid/view/View;
 
-    .line 264
+    .line 266
     sput-object v0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->overlay:Landroid/widget/FrameLayout;
 
-    .line 265
+    .line 267
     sput-object v0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->header:Landroid/widget/FrameLayout;
 
-    .line 266
+    .line 268
     sput-object v0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->listContainer:Landroid/widget/LinearLayout;
 
-    .line 267
+    .line 269
     sput-object v0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->listScroll:Landroid/widget/ScrollView;
 
-    .line 268
+    .line 270
     sput-object v0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->emptyView:Landroid/view/View;
 
-    .line 269
+    .line 271
     const-wide/16 v1, 0x0
 
     sput-wide v1, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->menuEntryId:J
 
-    .line 270
+    .line 272
     const/4 v1, 0x0
 
     sput-boolean v1, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->deleteMode:Z
 
-    .line 271
+    .line 273
     sput-boolean v1, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->confirmingClear:Z
 
-    .line 272
+    .line 274
     sget-object v2, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->selected:Ljava/util/Set;
 
     invoke-interface {v2}, Ljava/util/Set;->clear()V
 
-    .line 273
+    .line 275
     sget-object v2, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->revealed:Ljava/util/Set;
 
     invoke-interface {v2}, Ljava/util/Set;->clear()V
 
-    .line 274
+    .line 276
     sput-object v0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->pendingMenuAnchor:Landroid/view/View;
 
-    .line 275
+    .line 277
     sput-object v0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->pendingMenuEntry:Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;
 
-    .line 276
+    .line 278
     sget-object v2, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->hiddenAutofillHost:Landroid/view/View;
 
     if-eqz v2, :cond_2
 
-    .line 278
+    .line 280
     :try_start_0
     sget-object v2, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->hiddenAutofillHost:Landroid/view/View;
 
@@ -5058,45 +5160,45 @@
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
-    .line 281
+    .line 283
     goto :goto_0
 
-    .line 279
+    .line 281
     :catchall_0
     move-exception v2
 
-    .line 280
+    .line 282
     const-string v3, "ClipboardPanel"
 
     const-string v4, "restore autofill host failed"
 
     invoke-static {v3, v4, v2}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
 
-    .line 282
+    .line 284
     :goto_0
     sput-object v0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->hiddenAutofillHost:Landroid/view/View;
 
-    .line 284
+    .line 286
     :cond_2
     sput-object v0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->colorContext:Landroid/content/Context;
 
-    .line 285
+    .line 287
     sput v1, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->cachedTextColor:I
 
-    .line 286
+    .line 288
     return-void
 .end method
 
 .method private static sampleSurface(Landroid/graphics/drawable/Drawable;I)I
     .locals 4
 
-    .line 1339
+    .line 1347
     :try_start_0
     instance-of v0, p0, Landroid/graphics/drawable/ColorDrawable;
 
     if-eqz v0, :cond_0
 
-    .line 1340
+    .line 1348
     check-cast p0, Landroid/graphics/drawable/ColorDrawable;
 
     invoke-virtual {p0}, Landroid/graphics/drawable/ColorDrawable;->getColor()I
@@ -5105,11 +5207,11 @@
 
     return p0
 
-    .line 1342
+    .line 1350
     :cond_0
     if-eqz p0, :cond_1
 
-    .line 1343
+    .line 1351
     sget-object v0, Landroid/graphics/Bitmap$Config;->ARGB_8888:Landroid/graphics/Bitmap$Config;
 
     const/4 v1, 0x4
@@ -5118,43 +5220,43 @@
 
     move-result-object v0
 
-    .line 1344
+    .line 1352
     new-instance v2, Landroid/graphics/Canvas;
 
     invoke-direct {v2, v0}, Landroid/graphics/Canvas;-><init>(Landroid/graphics/Bitmap;)V
 
-    .line 1345
+    .line 1353
     const/4 v3, 0x0
 
     invoke-virtual {p0, v3, v3, v1, v1}, Landroid/graphics/drawable/Drawable;->setBounds(IIII)V
 
-    .line 1346
+    .line 1354
     invoke-virtual {p0, v2}, Landroid/graphics/drawable/Drawable;->draw(Landroid/graphics/Canvas;)V
 
-    .line 1347
+    .line 1355
     const/4 p0, 0x2
 
     invoke-virtual {v0, p0, p0}, Landroid/graphics/Bitmap;->getPixel(II)I
 
     move-result p0
 
-    .line 1348
+    .line 1356
     invoke-virtual {v0}, Landroid/graphics/Bitmap;->recycle()V
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
-    .line 1349
+    .line 1357
     return p0
 
-    .line 1352
+    .line 1360
     :cond_1
     goto :goto_0
 
-    .line 1351
+    .line 1359
     :catchall_0
     move-exception p0
 
-    .line 1353
+    .line 1361
     :goto_0
     return p1
 .end method
@@ -5162,7 +5264,7 @@
 .method private static secondaryColor(Landroid/content/Context;)I
     .locals 1
 
-    .line 1309
+    .line 1317
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->textColor(Landroid/content/Context;)I
 
     move-result p0
@@ -5179,7 +5281,7 @@
 .method private static service()Landroid/inputmethodservice/InputMethodService;
     .locals 1
 
-    .line 131
+    .line 133
     sget-object v0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->serviceRef:Ljava/lang/ref/WeakReference;
 
     if-nez v0, :cond_0
@@ -5204,25 +5306,25 @@
 .method public static show()Z
     .locals 10
 
-    .line 162
+    .line 164
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->service()Landroid/inputmethodservice/InputMethodService;
 
     move-result-object v0
 
-    .line 163
+    .line 165
     const/4 v1, 0x0
 
     if-nez v0, :cond_0
 
     return v1
 
-    .line 164
+    .line 166
     :cond_0
     invoke-virtual {v0}, Landroid/inputmethodservice/InputMethodService;->getWindow()Landroid/app/Dialog;
 
     move-result-object v2
 
-    .line 165
+    .line 167
     if-eqz v2, :cond_c
 
     invoke-virtual {v2}, Landroid/app/Dialog;->getWindow()Landroid/view/Window;
@@ -5233,7 +5335,7 @@
 
     goto/16 :goto_4
 
-    .line 166
+    .line 168
     :cond_1
     invoke-virtual {v2}, Landroid/app/Dialog;->getWindow()Landroid/view/Window;
 
@@ -5243,18 +5345,18 @@
 
     move-result-object v2
 
-    .line 167
+    .line 169
     if-nez v2, :cond_2
 
     return v1
 
-    .line 168
+    .line 170
     :cond_2
     invoke-static {v2}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->findKeyboardArea(Landroid/view/View;)Landroid/view/View;
 
     move-result-object v3
 
-    .line 169
+    .line 171
     if-eqz v3, :cond_b
 
     instance-of v4, v3, Landroid/view/ViewGroup;
@@ -5263,13 +5365,13 @@
 
     goto/16 :goto_3
 
-    .line 170
+    .line 172
     :cond_3
     invoke-virtual {v0}, Landroid/inputmethodservice/InputMethodService;->getCurrentInputConnection()Landroid/view/inputmethod/InputConnection;
 
     move-result-object v4
 
-    .line 171
+    .line 173
     invoke-virtual {v0}, Landroid/inputmethodservice/InputMethodService;->getCurrentInputEditorInfo()Landroid/view/inputmethod/EditorInfo;
 
     move-result-object v5
@@ -5280,7 +5382,7 @@
 
     sput-boolean v5, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->masked:Z
 
-    .line 172
+    .line 174
     if-nez v4, :cond_4
 
     sget-boolean v4, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->masked:Z
@@ -5289,21 +5391,21 @@
 
     return v1
 
-    .line 173
+    .line 175
     :cond_4
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->removePanel()V
 
-    .line 174
+    .line 176
     invoke-static {v0}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->themedContext(Landroid/content/Context;)Landroid/content/Context;
 
     move-result-object v4
 
-    .line 175
+    .line 177
     invoke-static {v3}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->findKeyboardHolder(Landroid/view/View;)Landroid/view/View;
 
     move-result-object v5
 
-    .line 176
+    .line 178
     const/4 v6, 0x1
 
     if-eqz v5, :cond_5
@@ -5314,7 +5416,7 @@
 
     if-nez v7, :cond_5
 
-    .line 177
+    .line 179
     invoke-virtual {v5}, Landroid/view/View;->getWidth()I
 
     move-result v7
@@ -5346,11 +5448,11 @@
     :cond_5
     const/4 v7, 0x0
 
-    .line 179
+    .line 181
     :goto_0
     if-eqz v7, :cond_6
 
-    .line 180
+    .line 182
     new-instance v7, Landroid/widget/FrameLayout$LayoutParams;
 
     invoke-virtual {v5}, Landroid/view/View;->getWidth()I
@@ -5363,21 +5465,21 @@
 
     invoke-direct {v7, v8, v9}, Landroid/widget/FrameLayout$LayoutParams;-><init>(II)V
 
-    .line 181
+    .line 183
     invoke-virtual {v5}, Landroid/view/View;->getLeft()I
 
     move-result v8
 
     iput v8, v7, Landroid/widget/FrameLayout$LayoutParams;->leftMargin:I
 
-    .line 182
+    .line 184
     invoke-virtual {v5}, Landroid/view/View;->getTop()I
 
     move-result v8
 
     iput v8, v7, Landroid/widget/FrameLayout$LayoutParams;->topMargin:I
 
-    .line 183
+    .line 185
     invoke-virtual {v5}, Landroid/view/View;->getWidth()I
 
     move-result v5
@@ -5386,7 +5488,7 @@
 
     goto :goto_2
 
-    .line 185
+    .line 187
     :cond_6
     new-instance v7, Landroid/widget/FrameLayout$LayoutParams;
 
@@ -5394,7 +5496,7 @@
 
     invoke-direct {v7, v5, v5}, Landroid/widget/FrameLayout$LayoutParams;-><init>(II)V
 
-    .line 187
+    .line 189
     invoke-virtual {v3}, Landroid/view/View;->getWidth()I
 
     move-result v5
@@ -5407,7 +5509,7 @@
 
     goto :goto_1
 
-    .line 188
+    .line 190
     :cond_7
     invoke-virtual {v0}, Landroid/inputmethodservice/InputMethodService;->getResources()Landroid/content/res/Resources;
 
@@ -5422,60 +5524,60 @@
     :goto_1
     sput v5, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->panelWidth:I
 
-    .line 190
+    .line 192
     :goto_2
     invoke-static {v4, v3}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->buildPanel(Landroid/content/Context;Landroid/view/View;)Landroid/view/View;
 
     move-result-object v5
 
-    .line 191
+    .line 193
     move-object v8, v3
 
     check-cast v8, Landroid/view/ViewGroup;
 
-    .line 192
+    .line 194
     invoke-virtual {v8, v5, v7}, Landroid/view/ViewGroup;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 193
+    .line 195
     sput-object v3, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->host:Landroid/view/View;
 
-    .line 194
+    .line 196
     sput-object v5, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->panel:Landroid/view/View;
 
-    .line 195
+    .line 197
     sput-object v3, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->trackedArea:Landroid/view/View;
 
-    .line 196
+    .line 198
     sget-object v5, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->areaLayoutListener:Landroid/view/View$OnLayoutChangeListener;
 
     if-nez v5, :cond_8
 
-    .line 197
+    .line 199
     new-instance v5, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$2;
 
     invoke-direct {v5}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$2;-><init>()V
 
     sput-object v5, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->areaLayoutListener:Landroid/view/View$OnLayoutChangeListener;
 
-    .line 204
+    .line 206
     :cond_8
     sget-object v5, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->areaLayoutListener:Landroid/view/View$OnLayoutChangeListener;
 
     invoke-virtual {v3, v5}, Landroid/view/View;->addOnLayoutChangeListener(Landroid/view/View$OnLayoutChangeListener;)V
 
-    .line 207
+    .line 209
     invoke-static {v2}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->findAutofillHost(Landroid/view/View;)Landroid/view/View;
 
     move-result-object v2
 
     sput-object v2, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->hiddenAutofillHost:Landroid/view/View;
 
-    .line 208
+    .line 210
     sget-object v2, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->hiddenAutofillHost:Landroid/view/View;
 
     if-eqz v2, :cond_9
 
-    .line 209
+    .line 211
     sget-object v2, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->hiddenAutofillHost:Landroid/view/View;
 
     invoke-virtual {v2}, Landroid/view/View;->getVisibility()I
@@ -5484,18 +5586,18 @@
 
     sput v2, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->hiddenAutofillVisibility:I
 
-    .line 210
+    .line 212
     sget-object v2, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->hiddenAutofillHost:Landroid/view/View;
 
     const/4 v3, 0x4
 
     invoke-virtual {v2, v3}, Landroid/view/View;->setVisibility(I)V
 
-    .line 212
+    .line 214
     :cond_9
     invoke-static {v4}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->refresh(Landroid/content/Context;)V
 
-    .line 213
+    .line 215
     new-instance v2, Ljava/lang/StringBuilder;
 
     invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
@@ -5518,7 +5620,7 @@
 
     move-result-object v2
 
-    .line 214
+    .line 216
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat;->snapshot()Ljava/util/List;
 
     move-result-object v3
@@ -5552,7 +5654,7 @@
 
     move-result-object v0
 
-    .line 216
+    .line 218
     invoke-static {v4}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->textColor(Landroid/content/Context;)I
 
     move-result v1
@@ -5573,7 +5675,7 @@
 
     sget v1, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->surfaceColor:I
 
-    .line 217
+    .line 219
     invoke-static {v1}, Ljava/lang/Integer;->toHexString(I)Ljava/lang/String;
 
     move-result-object v1
@@ -5586,20 +5688,20 @@
 
     move-result-object v0
 
-    .line 213
+    .line 215
     const-string v1, "ClipboardPanel"
 
     invoke-static {v1, v0}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
 
-    .line 218
+    .line 220
     return v6
 
-    .line 169
+    .line 171
     :cond_b
     :goto_3
     return v1
 
-    .line 165
+    .line 167
     :cond_c
     :goto_4
     return v1
@@ -5608,45 +5710,45 @@
 .method private static showClearConfirm(Landroid/content/Context;)V
     .locals 6
 
-    .line 791
+    .line 787
     sget-object v0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->overlay:Landroid/widget/FrameLayout;
 
     if-nez v0, :cond_0
 
     return-void
 
-    .line 792
+    .line 788
     :cond_0
     const/4 v0, 0x1
 
     sput-boolean v0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->confirmingClear:Z
 
-    .line 793
+    .line 789
     sget-object v1, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->overlay:Landroid/widget/FrameLayout;
 
     invoke-virtual {v1}, Landroid/widget/FrameLayout;->removeAllViews()V
 
-    .line 794
+    .line 790
     new-instance v1, Landroid/view/View;
 
     invoke-direct {v1, p0}, Landroid/view/View;-><init>(Landroid/content/Context;)V
 
-    .line 795
+    .line 791
     const/high16 v2, 0x66000000
 
     invoke-virtual {v1, v2}, Landroid/view/View;->setBackgroundColor(I)V
 
-    .line 796
+    .line 792
     invoke-virtual {v1, v0}, Landroid/view/View;->setClickable(Z)V
 
-    .line 797
+    .line 793
     new-instance v2, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$11;
 
     invoke-direct {v2}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$11;-><init>()V
 
     invoke-static {v1, v2}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->bindClick(Landroid/view/View;Landroid/view/View$OnClickListener;)V
 
-    .line 803
+    .line 799
     sget-object v2, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->overlay:Landroid/widget/FrameLayout;
 
     new-instance v3, Landroid/widget/FrameLayout$LayoutParams;
@@ -5657,18 +5759,18 @@
 
     invoke-virtual {v2, v1, v3}, Landroid/widget/FrameLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 806
+    .line 802
     new-instance v1, Landroid/widget/LinearLayout;
 
     invoke-direct {v1, p0}, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
 
-    .line 807
+    .line 803
     invoke-virtual {v1, v0}, Landroid/widget/LinearLayout;->setOrientation(I)V
 
-    .line 808
+    .line 804
     invoke-virtual {v1, v0}, Landroid/widget/LinearLayout;->setClickable(Z)V
 
-    .line 809
+    .line 805
     const/high16 v0, 0x41a00000    # 20.0f
 
     invoke-static {p0, v0}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->dp(Landroid/content/Context;F)I
@@ -5693,12 +5795,12 @@
 
     invoke-virtual {v1, v2, v3, v0, v4}, Landroid/widget/LinearLayout;->setPadding(IIII)V
 
-    .line 810
+    .line 806
     new-instance v0, Landroid/graphics/drawable/GradientDrawable;
 
     invoke-direct {v0}, Landroid/graphics/drawable/GradientDrawable;-><init>()V
 
-    .line 811
+    .line 807
     const/high16 v2, 0x41800000    # 16.0f
 
     invoke-static {p0, v2}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->dp(Landroid/content/Context;F)I
@@ -5709,15 +5811,15 @@
 
     invoke-virtual {v0, v3}, Landroid/graphics/drawable/GradientDrawable;->setCornerRadius(F)V
 
-    .line 812
+    .line 808
     sget v3, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->surfaceColor:I
 
     invoke-virtual {v0, v3}, Landroid/graphics/drawable/GradientDrawable;->setColor(I)V
 
-    .line 813
+    .line 809
     invoke-virtual {v1, v0}, Landroid/widget/LinearLayout;->setBackground(Landroid/graphics/drawable/Drawable;)V
 
-    .line 814
+    .line 810
     const/high16 v0, 0x40c00000    # 6.0f
 
     invoke-static {p0, v0}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->dp(Landroid/content/Context;F)I
@@ -5728,12 +5830,12 @@
 
     invoke-virtual {v1, v3}, Landroid/widget/LinearLayout;->setElevation(F)V
 
-    .line 816
+    .line 812
     new-instance v3, Landroid/widget/TextView;
 
     invoke-direct {v3, p0}, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
 
-    .line 817
+    .line 813
     const-string v4, "clipboard_panel_clear_confirm_title"
 
     invoke-static {p0, v4}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->text(Landroid/content/Context;Ljava/lang/String;)Ljava/lang/String;
@@ -5742,12 +5844,12 @@
 
     invoke-virtual {v3, v4}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
 
-    .line 818
+    .line 814
     const/4 v4, 0x2
 
     invoke-virtual {v3, v4, v2}, Landroid/widget/TextView;->setTextSize(IF)V
 
-    .line 819
+    .line 815
     const-string v2, "sans-serif-medium"
 
     const/4 v5, 0x0
@@ -5758,22 +5860,22 @@
 
     invoke-virtual {v3, v2}, Landroid/widget/TextView;->setTypeface(Landroid/graphics/Typeface;)V
 
-    .line 820
+    .line 816
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->textColor(Landroid/content/Context;)I
 
     move-result v2
 
     invoke-virtual {v3, v2}, Landroid/widget/TextView;->setTextColor(I)V
 
-    .line 821
+    .line 817
     invoke-virtual {v1, v3}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
-    .line 823
+    .line 819
     new-instance v2, Landroid/widget/TextView;
 
     invoke-direct {v2, p0}, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
 
-    .line 824
+    .line 820
     const-string v3, "clipboard_panel_clear_confirm_message"
 
     invoke-static {p0, v3}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->text(Landroid/content/Context;Ljava/lang/String;)Ljava/lang/String;
@@ -5782,19 +5884,19 @@
 
     invoke-virtual {v2, v3}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
 
-    .line 825
+    .line 821
     const/high16 v3, 0x41600000    # 14.0f
 
     invoke-virtual {v2, v4, v3}, Landroid/widget/TextView;->setTextSize(IF)V
 
-    .line 826
+    .line 822
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->secondaryColor(Landroid/content/Context;)I
 
     move-result v3
 
     invoke-virtual {v2, v3}, Landroid/widget/TextView;->setTextColor(I)V
 
-    .line 827
+    .line 823
     invoke-static {p0, v0}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->dp(Landroid/content/Context;F)I
 
     move-result v0
@@ -5807,80 +5909,80 @@
 
     invoke-virtual {v2, v5, v0, v5, v3}, Landroid/widget/TextView;->setPadding(IIII)V
 
-    .line 828
+    .line 824
     invoke-virtual {v1, v2}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
-    .line 830
+    .line 826
     new-instance v0, Landroid/widget/LinearLayout;
 
     invoke-direct {v0, p0}, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
 
-    .line 831
+    .line 827
     invoke-virtual {v0, v5}, Landroid/widget/LinearLayout;->setOrientation(I)V
 
-    .line 832
+    .line 828
     const v2, 0x800015
 
     invoke-virtual {v0, v2}, Landroid/widget/LinearLayout;->setGravity(I)V
 
-    .line 833
+    .line 829
     const-string v2, "clipboard_panel_cancel"
 
     invoke-static {p0, v2}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->text(Landroid/content/Context;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v2
 
-    .line 834
+    .line 830
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->secondaryColor(Landroid/content/Context;)I
 
     move-result v3
 
-    .line 833
+    .line 829
     invoke-static {p0, v2, v3}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->headerText(Landroid/content/Context;Ljava/lang/String;I)Landroid/widget/TextView;
 
     move-result-object v2
 
-    .line 835
+    .line 831
     new-instance v3, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$12;
 
     invoke-direct {v3}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$12;-><init>()V
 
     invoke-static {v2, v3}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->bindClick(Landroid/view/View;Landroid/view/View$OnClickListener;)V
 
-    .line 841
+    .line 837
     invoke-virtual {v0, v2}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
-    .line 842
+    .line 838
     const-string v2, "clipboard_panel_clear"
 
     invoke-static {p0, v2}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->text(Landroid/content/Context;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v2
 
-    .line 843
+    .line 839
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->textColor(Landroid/content/Context;)I
 
     move-result v3
 
-    .line 842
+    .line 838
     invoke-static {p0, v2, v3}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->headerText(Landroid/content/Context;Ljava/lang/String;I)Landroid/widget/TextView;
 
     move-result-object v2
 
-    .line 844
+    .line 840
     new-instance v3, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$13;
 
     invoke-direct {v3}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$13;-><init>()V
 
     invoke-static {v2, v3}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->bindClick(Landroid/view/View;Landroid/view/View$OnClickListener;)V
 
-    .line 853
+    .line 849
     invoke-virtual {v0, v2}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
-    .line 854
+    .line 850
     invoke-virtual {v1, v0}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
-    .line 856
+    .line 852
     new-instance v0, Landroid/widget/FrameLayout$LayoutParams;
 
     const/16 v2, 0x11
@@ -5889,7 +5991,7 @@
 
     invoke-direct {v0, v3, v3, v2}, Landroid/widget/FrameLayout$LayoutParams;-><init>(III)V
 
-    .line 859
+    .line 855
     const/high16 v2, 0x42000000    # 32.0f
 
     invoke-static {p0, v2}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->dp(Landroid/content/Context;F)I
@@ -5898,33 +6000,33 @@
 
     iput v3, v0, Landroid/widget/FrameLayout$LayoutParams;->leftMargin:I
 
-    .line 860
+    .line 856
     invoke-static {p0, v2}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->dp(Landroid/content/Context;F)I
 
     move-result p0
 
     iput p0, v0, Landroid/widget/FrameLayout$LayoutParams;->rightMargin:I
 
-    .line 861
+    .line 857
     sget-object p0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->overlay:Landroid/widget/FrameLayout;
 
     invoke-virtual {p0, v1, v0}, Landroid/widget/FrameLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 862
+    .line 858
     const-string p0, "ClipboardPanel"
 
     const-string v0, "clear confirm shown"
 
     invoke-static {p0, v0}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
 
-    .line 863
+    .line 859
     return-void
 .end method
 
 .method private static showMenu(Landroid/content/Context;Landroid/view/View;Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;)V
     .locals 9
 
-    .line 1078
+    .line 1074
     sget-object v0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->overlay:Landroid/widget/FrameLayout;
 
     if-eqz v0, :cond_4
@@ -5933,28 +6035,28 @@
 
     goto/16 :goto_0
 
-    .line 1079
+    .line 1075
     :cond_0
     new-instance v0, Landroid/widget/LinearLayout;
 
     invoke-direct {v0, p0}, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
 
-    .line 1080
+    .line 1076
     const/4 v1, 0x0
 
     invoke-virtual {v0, v1}, Landroid/widget/LinearLayout;->setOrientation(I)V
 
-    .line 1081
+    .line 1077
     const/16 v2, 0x10
 
     invoke-virtual {v0, v2}, Landroid/widget/LinearLayout;->setGravity(I)V
 
-    .line 1082
+    .line 1078
     new-instance v2, Landroid/graphics/drawable/GradientDrawable;
 
     invoke-direct {v2}, Landroid/graphics/drawable/GradientDrawable;-><init>()V
 
-    .line 1083
+    .line 1079
     const/high16 v3, 0x41a00000    # 20.0f
 
     invoke-static {p0, v3}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->dp(Landroid/content/Context;F)I
@@ -5965,7 +6067,7 @@
 
     invoke-virtual {v2, v3}, Landroid/graphics/drawable/GradientDrawable;->setCornerRadius(F)V
 
-    .line 1084
+    .line 1080
     sget v3, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->surfaceColor:I
 
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->textColor(Landroid/content/Context;)I
@@ -5980,10 +6082,10 @@
 
     invoke-virtual {v2, v3}, Landroid/graphics/drawable/GradientDrawable;->setColor(I)V
 
-    .line 1085
+    .line 1081
     invoke-virtual {v0, v2}, Landroid/widget/LinearLayout;->setBackground(Landroid/graphics/drawable/Drawable;)V
 
-    .line 1086
+    .line 1082
     const/high16 v2, 0x40000000    # 2.0f
 
     invoke-static {p0, v2}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->dp(Landroid/content/Context;F)I
@@ -6004,7 +6106,7 @@
 
     invoke-virtual {v0, v3, v4, v5, v2}, Landroid/widget/LinearLayout;->setPadding(IIII)V
 
-    .line 1087
+    .line 1083
     const/high16 v2, 0x40800000    # 4.0f
 
     invoke-static {p0, v2}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->dp(Landroid/content/Context;F)I
@@ -6015,15 +6117,15 @@
 
     invoke-virtual {v0, v2}, Landroid/widget/LinearLayout;->setElevation(F)V
 
-    .line 1089
+    .line 1085
     nop
 
-    .line 1090
+    .line 1086
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->textColor(Landroid/content/Context;)I
 
     move-result v2
 
-    .line 1089
+    .line 1085
     const-string v3, "ic_clipboard_panel_pin"
 
     const/16 v4, 0x24
@@ -6034,14 +6136,14 @@
 
     move-result-object v2
 
-    .line 1091
+    .line 1087
     new-instance v3, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$17;
 
     invoke-direct {v3, p2}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$17;-><init>(Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;)V
 
     invoke-static {v2, v3}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->bindClick(Landroid/view/View;Landroid/view/View$OnClickListener;)V
 
-    .line 1098
+    .line 1094
     new-instance v3, Landroid/widget/LinearLayout$LayoutParams;
 
     const/high16 v6, 0x42100000    # 36.0f
@@ -6058,29 +6160,29 @@
 
     invoke-virtual {v0, v2, v3}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 1100
+    .line 1096
     nop
 
-    .line 1101
+    .line 1097
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->textColor(Landroid/content/Context;)I
 
     move-result v2
 
-    .line 1100
+    .line 1096
     const-string v3, "ic_clipboard_panel_trash"
 
     invoke-static {p0, v3, v2, v4, v5}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->iconButton(Landroid/content/Context;Ljava/lang/String;III)Landroid/widget/ImageButton;
 
     move-result-object v2
 
-    .line 1102
+    .line 1098
     new-instance v3, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$18;
 
     invoke-direct {v3, p2}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$18;-><init>(Lcom/google/android/inputmethod/pinyin/ClipboardHistoryCompat$Entry;)V
 
     invoke-static {v2, v3}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->bindClick(Landroid/view/View;Landroid/view/View$OnClickListener;)V
 
-    .line 1109
+    .line 1105
     new-instance p2, Landroid/widget/LinearLayout$LayoutParams;
 
     invoke-static {p0, v6}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->dp(Landroid/content/Context;F)I
@@ -6095,29 +6197,29 @@
 
     invoke-virtual {v0, v2, p2}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 1111
+    .line 1107
     nop
 
-    .line 1112
+    .line 1108
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->textColor(Landroid/content/Context;)I
 
     move-result p2
 
-    .line 1111
+    .line 1107
     const-string v2, "ic_clipboard_panel_close"
 
     invoke-static {p0, v2, p2, v4, v5}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->iconButton(Landroid/content/Context;Ljava/lang/String;III)Landroid/widget/ImageButton;
 
     move-result-object p2
 
-    .line 1113
+    .line 1109
     new-instance v2, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$19;
 
     invoke-direct {v2}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$19;-><init>()V
 
     invoke-static {p2, v2}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->bindClick(Landroid/view/View;Landroid/view/View$OnClickListener;)V
 
-    .line 1119
+    .line 1115
     new-instance v2, Landroid/widget/LinearLayout$LayoutParams;
 
     invoke-static {p0, v6}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->dp(Landroid/content/Context;F)I
@@ -6132,50 +6234,50 @@
 
     invoke-virtual {v0, p2, v2}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 1121
+    .line 1117
     const/4 p2, 0x2
 
     new-array v2, p2, [I
 
-    .line 1122
+    .line 1118
     new-array p2, p2, [I
 
-    .line 1123
+    .line 1119
     sget-object v3, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->overlay:Landroid/widget/FrameLayout;
 
     invoke-virtual {v3, v2}, Landroid/widget/FrameLayout;->getLocationInWindow([I)V
 
-    .line 1124
+    .line 1120
     invoke-virtual {p1, p2}, Landroid/view/View;->getLocationInWindow([I)V
 
-    .line 1125
+    .line 1121
     invoke-static {v1, v1}, Landroid/view/View$MeasureSpec;->makeMeasureSpec(II)I
 
     move-result v3
 
-    .line 1126
+    .line 1122
     invoke-static {v1, v1}, Landroid/view/View$MeasureSpec;->makeMeasureSpec(II)I
 
     move-result v4
 
-    .line 1125
+    .line 1121
     invoke-virtual {v0, v3, v4}, Landroid/widget/LinearLayout;->measure(II)V
 
-    .line 1127
+    .line 1123
     sget-object v3, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->overlay:Landroid/widget/FrameLayout;
 
     invoke-static {v3}, Lcom/google/android/inputmethod/pinyin/ClipboardDismissAlign;->accumulatedScaleX(Landroid/view/View;)F
 
     move-result v3
 
-    .line 1128
+    .line 1124
     sget-object v4, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->overlay:Landroid/widget/FrameLayout;
 
     invoke-static {v4}, Lcom/google/android/inputmethod/pinyin/ClipboardDismissAlign;->accumulatedScaleY(Landroid/view/View;)F
 
     move-result v4
 
-    .line 1129
+    .line 1125
     aget v5, p2, v1
 
     aget v1, v2, v1
@@ -6190,7 +6292,7 @@
 
     move-result v1
 
-    .line 1130
+    .line 1126
     const/4 v3, 0x1
 
     aget p2, p2, v3
@@ -6207,34 +6309,34 @@
 
     move-result p2
 
-    .line 1131
+    .line 1127
     invoke-virtual {v0}, Landroid/widget/LinearLayout;->getMeasuredWidth()I
 
     move-result v2
 
-    .line 1132
+    .line 1128
     invoke-virtual {v0}, Landroid/widget/LinearLayout;->getMeasuredHeight()I
 
     move-result v3
 
-    .line 1133
+    .line 1129
     const/high16 v4, 0x40c00000    # 6.0f
 
     invoke-static {p0, v4}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->dp(Landroid/content/Context;F)I
 
     move-result v4
 
-    .line 1134
+    .line 1130
     const/high16 v5, 0x41000000    # 8.0f
 
     invoke-static {p0, v5}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->dp(Landroid/content/Context;F)I
 
     move-result p0
 
-    .line 1135
+    .line 1131
     nop
 
-    .line 1136
+    .line 1132
     invoke-virtual {p1}, Landroid/view/View;->getHeight()I
 
     move-result p1
@@ -6243,7 +6345,7 @@
 
     add-int/2addr p1, v4
 
-    .line 1137
+    .line 1133
     sget-object v5, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->overlay:Landroid/widget/FrameLayout;
 
     invoke-virtual {v5}, Landroid/widget/FrameLayout;->getWidth()I
@@ -6258,18 +6360,18 @@
 
     move-result v2
 
-    .line 1138
+    .line 1134
     if-le v1, v2, :cond_1
 
     move v1, v2
 
-    .line 1139
+    .line 1135
     :cond_1
     if-ge v1, p0, :cond_2
 
     move v1, p0
 
-    .line 1140
+    .line 1136
     :cond_2
     sget-object v2, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->overlay:Landroid/widget/FrameLayout;
 
@@ -6277,7 +6379,7 @@
 
     move-result v2
 
-    .line 1141
+    .line 1137
     if-lez v2, :cond_3
 
     add-int v5, p1, v3
@@ -6286,7 +6388,7 @@
 
     if-le v5, v2, :cond_3
 
-    .line 1142
+    .line 1138
     sub-int/2addr p2, v4
 
     sub-int/2addr p2, v3
@@ -6295,7 +6397,7 @@
 
     move-result p1
 
-    .line 1144
+    .line 1140
     :cond_3
     new-instance p0, Landroid/widget/FrameLayout$LayoutParams;
 
@@ -6303,21 +6405,21 @@
 
     invoke-direct {p0, p2, p2}, Landroid/widget/FrameLayout$LayoutParams;-><init>(II)V
 
-    .line 1146
+    .line 1142
     iput v1, p0, Landroid/widget/FrameLayout$LayoutParams;->leftMargin:I
 
-    .line 1147
+    .line 1143
     iput p1, p0, Landroid/widget/FrameLayout$LayoutParams;->topMargin:I
 
-    .line 1148
+    .line 1144
     sget-object p1, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->overlay:Landroid/widget/FrameLayout;
 
     invoke-virtual {p1, v0, p0}, Landroid/widget/FrameLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 1149
+    .line 1145
     return-void
 
-    .line 1078
+    .line 1074
     :cond_4
     :goto_0
     return-void
@@ -6326,12 +6428,12 @@
 .method private static soundVolume(Landroid/content/Context;Landroid/content/SharedPreferences;)F
     .locals 2
 
-    .line 620
+    .line 622
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->defaultSoundVolume(Landroid/content/Context;)F
 
     move-result p0
 
-    .line 621
+    .line 623
     if-eqz p1, :cond_1
 
     const-string v0, "sound_volume"
@@ -6344,7 +6446,7 @@
 
     goto :goto_0
 
-    .line 623
+    .line 625
     :cond_0
     :try_start_0
     invoke-interface {p1, v0, p0}, Landroid/content/SharedPreferences;->getFloat(Ljava/lang/String;F)F
@@ -6355,14 +6457,14 @@
 
     return p0
 
-    .line 624
+    .line 626
     :catch_0
     move-exception p1
 
-    .line 625
+    .line 627
     return p0
 
-    .line 621
+    .line 623
     :cond_1
     :goto_0
     return p0
@@ -6371,7 +6473,7 @@
 .method private static spacer(Landroid/content/Context;)Landroid/view/View;
     .locals 1
 
-    .line 787
+    .line 783
     new-instance v0, Landroid/view/View;
 
     invoke-direct {v0, p0}, Landroid/view/View;-><init>(Landroid/content/Context;)V
@@ -6382,29 +6484,29 @@
 .method private static text(Landroid/content/Context;Ljava/lang/String;)Ljava/lang/String;
     .locals 3
 
-    .line 135
+    .line 137
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->localizedContext(Landroid/content/Context;)Landroid/content/Context;
 
     move-result-object p0
 
-    .line 136
+    .line 138
     invoke-virtual {p0}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
 
     move-result-object v0
 
-    .line 137
+    .line 139
     invoke-virtual {p0}, Landroid/content/Context;->getPackageName()Ljava/lang/String;
 
     move-result-object v1
 
-    .line 136
+    .line 138
     const-string v2, "string"
 
     invoke-virtual {v0, p1, v2, v1}, Landroid/content/res/Resources;->getIdentifier(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)I
 
     move-result v0
 
-    .line 138
+    .line 140
     if-eqz v0, :cond_0
 
     invoke-virtual {p0, v0}, Landroid/content/Context;->getString(I)Ljava/lang/String;
@@ -6418,7 +6520,7 @@
 .method private static textColor(Landroid/content/Context;)I
     .locals 2
 
-    .line 1272
+    .line 1280
     sget-object v0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->colorContext:Landroid/content/Context;
 
     if-ne p0, v0, :cond_0
@@ -6431,23 +6533,23 @@
 
     return p0
 
-    .line 1273
+    .line 1281
     :cond_0
     invoke-static {p0}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->candidateTextColor(Landroid/content/Context;)Ljava/lang/Integer;
 
     move-result-object v0
 
-    .line 1275
+    .line 1283
     if-eqz v0, :cond_1
 
-    .line 1276
+    .line 1284
     invoke-virtual {v0}, Ljava/lang/Integer;->intValue()I
 
     move-result v0
 
     goto :goto_1
 
-    .line 1278
+    .line 1286
     :cond_1
     invoke-virtual {p0}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
 
@@ -6472,7 +6574,7 @@
     :cond_2
     const/4 v0, 0x0
 
-    .line 1281
+    .line 1289
     :goto_0
     if-eqz v0, :cond_3
 
@@ -6483,21 +6585,21 @@
     :cond_3
     const v0, -0xe0e0e1
 
-    .line 1283
+    .line 1291
     :goto_1
     sput-object p0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->colorContext:Landroid/content/Context;
 
-    .line 1284
+    .line 1292
     sput v0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->cachedTextColor:I
 
-    .line 1285
+    .line 1293
     return v0
 .end method
 
 .method private static themeDrawable(Landroid/content/Context;Ljava/lang/String;)Landroid/graphics/drawable/Drawable;
     .locals 4
 
-    .line 1357
+    .line 1365
     invoke-virtual {p0}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
 
     move-result-object v0
@@ -6512,20 +6614,20 @@
 
     move-result p1
 
-    .line 1358
+    .line 1366
     const/4 v0, 0x0
 
     if-nez p1, :cond_0
 
     return-object v0
 
-    .line 1359
+    .line 1367
     :cond_0
     new-instance v1, Landroid/util/TypedValue;
 
     invoke-direct {v1}, Landroid/util/TypedValue;-><init>()V
 
-    .line 1360
+    .line 1368
     invoke-virtual {p0}, Landroid/content/Context;->getTheme()Landroid/content/res/Resources$Theme;
 
     move-result-object v2
@@ -6540,13 +6642,13 @@
 
     return-object v0
 
-    .line 1361
+    .line 1369
     :cond_1
     iget p1, v1, Landroid/util/TypedValue;->resourceId:I
 
     if-eqz p1, :cond_2
 
-    .line 1363
+    .line 1371
     :try_start_0
     invoke-virtual {p0}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
 
@@ -6566,14 +6668,14 @@
 
     return-object p0
 
-    .line 1364
+    .line 1372
     :catchall_0
     move-exception p0
 
-    .line 1365
+    .line 1373
     return-object v0
 
-    .line 1368
+    .line 1376
     :cond_2
     return-object v0
 .end method
@@ -6581,12 +6683,12 @@
 .method private static themedContext(Landroid/content/Context;)Landroid/content/Context;
     .locals 3
 
-    .line 369
+    .line 371
     instance-of v0, p0, Lcom/google/android/inputmethod/pinyin/PinyinIME;
 
     if-eqz v0, :cond_0
 
-    .line 370
+    .line 372
     move-object v0, p0
 
     check-cast v0, Lcom/google/android/inputmethod/pinyin/PinyinIME;
@@ -6595,17 +6697,17 @@
 
     move-result-object v0
 
-    .line 371
+    .line 373
     if-eqz v0, :cond_0
 
-    .line 372
+    .line 374
     new-instance v1, Landroid/view/ContextThemeWrapper;
 
     const/4 v2, 0x0
 
     invoke-direct {v1, p0, v2}, Landroid/view/ContextThemeWrapper;-><init>(Landroid/content/Context;I)V
 
-    .line 373
+    .line 375
     invoke-virtual {v1}, Landroid/view/ContextThemeWrapper;->getTheme()Landroid/content/res/Resources$Theme;
 
     move-result-object v2
@@ -6616,13 +6718,13 @@
 
     invoke-virtual {v2, p0}, Landroid/content/res/Resources$Theme;->setTo(Landroid/content/res/Resources$Theme;)V
 
-    .line 374
+    .line 376
     invoke-interface {v0, v1}, Lcom/google/android/apps/inputmethod/libs/framework/keyboard/IKeyboardTheme;->applyToContext(Landroid/content/Context;)V
 
-    .line 375
+    .line 377
     return-object v1
 
-    .line 378
+    .line 380
     :cond_0
     return-object p0
 .end method
@@ -6630,22 +6732,22 @@
 .method public static toggle()Z
     .locals 1
 
-    .line 117
+    .line 119
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->isShowing()Z
 
     move-result v0
 
     if-eqz v0, :cond_0
 
-    .line 118
+    .line 120
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->hide()Z
 
-    .line 119
+    .line 121
     const/4 v0, 0x1
 
     return v0
 
-    .line 121
+    .line 123
     :cond_0
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->show()Z
 
@@ -6657,7 +6759,7 @@
 .method private static vibrationDuration(Landroid/content/Context;Landroid/content/SharedPreferences;I)I
     .locals 1
 
-    .line 631
+    .line 633
     if-eqz p1, :cond_3
 
     const-string p0, "vibration_duration"
@@ -6670,7 +6772,7 @@
 
     goto :goto_1
 
-    .line 633
+    .line 635
     :cond_0
     const/4 v0, 0x0
 
@@ -6679,12 +6781,12 @@
 
     move-result-object p0
 
-    .line 634
+    .line 636
     if-nez p0, :cond_1
 
     return p2
 
-    .line 635
+    .line 637
     :cond_1
     invoke-virtual {p0}, Ljava/lang/String;->trim()Ljava/lang/String;
 
@@ -6696,7 +6798,7 @@
     :try_end_0
     .catch Ljava/lang/RuntimeException; {:try_start_0 .. :try_end_0} :catch_0
 
-    .line 636
+    .line 638
     if-nez p0, :cond_2
 
     const/4 p0, 0x0
@@ -6709,14 +6811,14 @@
     :goto_0
     return p0
 
-    .line 637
+    .line 639
     :catch_0
     move-exception p0
 
-    .line 638
+    .line 640
     return p2
 
-    .line 631
+    .line 633
     :cond_3
     :goto_1
     return p2
@@ -6725,7 +6827,7 @@
 .method private static withAlpha(IF)I
     .locals 1
 
-    .line 1325
+    .line 1333
     const/high16 v0, 0x437f0000    # 255.0f
 
     mul-float p1, p1, v0
@@ -6746,7 +6848,7 @@
 
     move-result p1
 
-    .line 1326
+    .line 1334
     shl-int/lit8 p1, p1, 0x18
 
     const v0, 0xffffff

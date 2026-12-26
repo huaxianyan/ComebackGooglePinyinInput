@@ -99,6 +99,13 @@ JOBS = [
         "classes": ["InlineAutofillCompat"],
     },
     {
+        "name": "tplus-mapping",
+        "generator": "generate_tplus_mapping_smali.py",
+        "sources": [PKG / "TPlusKeyMapping.java"],
+        "output_dir": OUT,
+        "classes": ["TPlusKeyMapping"],
+    },
+    {
         "name": "dictionary-patch",
         "generator": "generate_dictionary_patch_smali.py",
         "sources": [

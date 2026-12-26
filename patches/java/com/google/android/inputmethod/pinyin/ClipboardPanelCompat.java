@@ -15,6 +15,7 @@ import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
+import android.graphics.drawable.StateListDrawable;
 import android.inputmethodservice.InputMethodService;
 import android.media.AudioManager;
 import android.os.Build;
@@ -29,6 +30,7 @@ import android.view.HapticFeedbackConstants;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewTreeObserver;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputConnection;
 import android.widget.FrameLayout;
@@ -501,8 +503,8 @@ public final class ClipboardPanelCompat {
         titleRow.addView(brand, brandParams);
         titleRow.addView(headerTitle(context, text(context, "clipboard_panel_title")));
 
-        ImageButton trash = iconButton(context, "ic_clipboard_panel_trash",
-                secondaryColor(context), 40, 10);
+        ImageButton trash = keyFeedbackButton(context, "ic_clipboard_panel_trash",
+                secondaryColor(context));
         bindClick(trash, new View.OnClickListener() {
             @Override public void onClick(View view) {
                 if (ClipboardHistoryCompat.snapshot().isEmpty()) return;
@@ -518,8 +520,8 @@ public final class ClipboardPanelCompat {
         trashParams.rightMargin = dp(context, 6 + HEADER_TRAILING_SPACING_DP);
         header.addView(trash, trashParams);
 
-        ImageButton close = iconButton(context, "ic_clipboard_panel_close",
-                textColor(context), 40, 10);
+        ImageButton close = keyFeedbackButton(context, "ic_clipboard_panel_close",
+                textColor(context));
         bindClick(close, new View.OnClickListener() {
             @Override public void onClick(View view) {
                 hide();
@@ -709,35 +711,29 @@ public final class ClipboardPanelCompat {
     private static void alignHeaderTrailing(final View close, final View trash) {
         final FrameLayout bar = header;
         if (bar == null) return;
-        bar.post(new Runnable() {
-            @Override public void run() {
-                if (header != bar || close.getParent() != bar) return;
-                Context context = close.getContext();
-                FrameLayout.LayoutParams closeParams =
-                        (FrameLayout.LayoutParams) close.getLayoutParams();
-                FrameLayout.LayoutParams trashParams = trash != null && trash.getParent() == bar
-                        ? (FrameLayout.LayoutParams) trash.getLayoutParams() : null;
+        final Context context = close.getContext();
+        final FrameLayout.LayoutParams closeParams =
+                (FrameLayout.LayoutParams) close.getLayoutParams();
+        final FrameLayout.LayoutParams trashParams =
+                trash != null ? (FrameLayout.LayoutParams) trash.getLayoutParams() : null;
+        // Align before the first draw: a posted pass would render the default END placement first.
+        bar.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
+            @Override public boolean onPreDraw() {
+                ViewTreeObserver observer = bar.getViewTreeObserver();
+                if (observer.isAlive()) observer.removeOnPreDrawListener(this);
+                if (header != bar || close.getParent() != bar) return true;
                 View reference = findRightColumnReference(bar);
-                if (reference == null) {
-                    closeParams.gravity = Gravity.END | Gravity.CENTER_VERTICAL;
-                    closeParams.rightMargin = dp(context, 6);
-                    close.setLayoutParams(closeParams);
-                    if (trashParams != null) {
-                        trashParams.gravity = Gravity.END | Gravity.CENTER_VERTICAL;
-                        trashParams.rightMargin = dp(context, 6 + HEADER_TRAILING_SPACING_DP);
-                        trash.setLayoutParams(trashParams);
-                    }
-                    return;
-                }
+                if (reference == null) return true;
                 ClipboardDismissAlign.align(bar, close, reference);
                 closeParams.gravity = Gravity.LEFT | Gravity.CENTER_VERTICAL;
                 close.setLayoutParams(closeParams);
-                if (trashParams != null) {
+                if (trashParams != null && trash != null && trash.getParent() == bar) {
                     trashParams.gravity = Gravity.LEFT | Gravity.CENTER_VERTICAL;
                     trashParams.leftMargin = closeParams.leftMargin
                             - dp(context, HEADER_TRAILING_SPACING_DP);
                     trash.setLayoutParams(trashParams);
                 }
+                return false;
             }
         });
     }
@@ -1261,6 +1257,18 @@ public final class ClipboardPanelCompat {
         } else {
             button.setBackgroundColor(0x00000000);
         }
+        return button;
+    }
+
+    private static ImageButton keyFeedbackButton(Context context, String name, int tint) {
+        ImageButton button = iconButton(context, name, tint, 40, 10);
+        // Native keys fill their full bounds on touch down; a borderless ripple stays small on a
+        // short tap and only reaches the square while held.
+        StateListDrawable feedback = new StateListDrawable();
+        feedback.addState(new int[]{android.R.attr.state_pressed},
+                new ColorDrawable(withAlpha(textColor(context), 0.10f)));
+        feedback.addState(new int[0], new ColorDrawable(0x00000000));
+        button.setBackground(feedback);
         return button;
     }
 

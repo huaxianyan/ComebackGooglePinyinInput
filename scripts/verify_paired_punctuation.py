@@ -21,6 +21,7 @@ PREFERENCE_KEY = "enable_paired_punctuation_completion"
 PROCESSOR_XML = (
     "res/xml/processors_zh_cn_pinyin_qwerty.xml",
     "res/xml/processors_zh_cn_pinyin_9key.xml",
+    "res/xml/processors_zh_cn_pinyin_tplus.xml",
     "res/xml/processors_zh_cn_handwriting.xml",
     "res/xml/processors_zh_cn_stroke.xml",
 )

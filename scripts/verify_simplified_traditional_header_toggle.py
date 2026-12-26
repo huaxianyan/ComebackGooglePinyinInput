@@ -13,6 +13,7 @@ PREF_KEY = "show_simplified_traditional_header_toggle"
 CHINESE_KEYBOARDS = (
     "keyboard_zh_cn_pinyin_qwerty.xml",
     "keyboard_zh_cn_pinyin_9key.xml",
+    "keyboard_zh_cn_pinyin_tplus.xml",
     "keyboard_zh_cn_stroke.xml",
 )
 PIN_STRINGS = (
