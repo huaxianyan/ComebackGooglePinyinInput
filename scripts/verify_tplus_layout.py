@@ -588,10 +588,10 @@ def main() -> int:
     require_equal(m_labels["@id/label_sup"].tag, "TextView", "M secondary label view")
     require_equal(m_labels["@id/label_sup"].get("style"),
                   "@style/LabelSecondary.9Key", "M secondary label style")
-    require_equal(android_attr(m_labels["@id/label_sup"], "textSize"), "19.0dip",
-                  "M secondary label size")
-    require_equal(android_attr(m_labels["@id/label_sup"], "translationX"), "5.5dip",
-                  "M secondary label horizontal shift")
+    require(android_attr(m_labels["@id/label_sup"], "textSize") is None,
+            "M secondary label must keep the shared 9-key text size")
+    require(android_attr(m_labels["@id/label_sup"], "translationX") is None,
+            "M secondary label must keep the shared horizontal position")
     m_label_shift = android_attr(m_labels["@id/label_sup"], "translationY") or ""
     m_label_unit = "dip" if m_label_shift.endswith("dip") else "dp" if m_label_shift.endswith("dp") else ""
     require(m_label_shift.startswith("-") and bool(m_label_unit),
@@ -600,7 +600,7 @@ def main() -> int:
         m_label_offset = float(m_label_shift[:-len(m_label_unit)])
     except ValueError as exc:
         raise RuntimeError(f"Invalid M secondary label shift: {m_label_shift!r}") from exc
-    require(-14.0 <= m_label_offset <= -11.0,
+    require(-4.5 <= m_label_offset <= -3.5,
             f"M secondary label shift out of range: {m_label_shift!r}")
     standalone = {
         element.get("id"): element for element in softkeys.iter()
