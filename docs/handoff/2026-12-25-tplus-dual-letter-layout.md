@@ -69,17 +69,19 @@
 Issue #18 报告者确认双拼布局可用后提出三点细节：L、M 键上的辅助符号影响居中；M 键逗号位置偏低；双键模式下数字和特殊符号只能长按输入，不能上划输入。维护者要求处理并在真机验收后提交成果。实施中发现 M 键逗号此前沿用参考布局的 ASCII `,`，中文模式下统一改为中文逗号 `，`。
 
 - `patches/res/xml/softkeys_input_zh_cn_pinyin_tplus.xml`：L、M 常规与大写键的主标签和内容描述去掉 `-`、`'`，由原生 `AutoCenteredLabelView` 居中。L 右滑 `-` 移除；M 右滑 `'` 保留并继续以 `APOSTROPHE`/`DECODE` 提供微软、紫光双拼分音分隔符。
-- 新增 `patches/res/layout/` 下 M 键专用布局（`softkey_9key_tplus_m.xml`），仅对 `label_sup` 设置 `translationY="-4.0dip"`；共享 `softkey_9key.xml` 不变。M 键角标、长按列表和上划提交统一使用中文逗号 `，`。
+- 新增 `patches/res/layout/` 下 M 键专用布局（`softkey_9key_tplus_m.xml`），仅对 `label_sup` 设置中文逗号专用显示参数；共享 `softkey_9key.xml` 不变。M 键角标、长按列表和上划提交统一使用中文逗号 `，`。
+- 首版 `9dip` 字号下全角逗号墨迹仅约 `4×8` 像素，显示仍像英文逗号；最终将 M 键 `label_sup` 改为 `textSize="19.0dip"`、`translationX="5.5dip"`、`translationY="-12.5dip"`，使中文逗号弧形可见，墨迹包围盒中心与相邻 `BN` 的 `?` 齐平、右边距一致。
 - 两个双字母模板与 L、M 独立软键均新增 `SLIDE_UP`，使用 `PLAIN_TEXT` + `COMMIT` 提交各自右上角内容：`1`–`9`、`0`、`@`、`！`、`？`、`，`。长按弹窗保留。
 - 门禁 `scripts/verify_tplus_layout.py` 补齐模板五类动作字段、长按意图与弹窗、左右滑与上划参数、M 布局偏移范围、M 分音右滑、中文逗号、键位映射状态集合及 `--require-public` 最终公开资源检查；`.github/workflows/build-release.yml` 调用最终解码树校验时传入 `--require-public`。
 - 四路独立只读审查发现 M 键右滑分音入口不能随显示符号删除，已恢复；其余建议已纳入门禁或说明，更新后再次由审查路线确认通过。
 
 ## 2026-12-26 真机验证
 
-- 隔离包：`work/tplus-feedback-final/ComebackGooglePinyinInput-arm64-v8a-2.2.4.5.apk`，SHA-256 `46ba30146ba6c771772901bea821f1617afa5b90ee9e355bc0760ac8b26c721f`，包名 `com.google.android.inputmethod.pinyin.floatingtest`，versionName `2.2.4.5`、versionCode `4520438`，targetSdk 37，debuggable 隔离审计签名 `CN=Settings Transfer Isolated Audit`，16 KiB 对齐与 v1/v2/v3 验签通过。
+- 隔离包：`work/tplus-feedback-final/ComebackGooglePinyinInput-arm64-v8a-2.2.4.5.apk`，SHA-256 `622bd87f1e287ee74817a2a5d1ec65cab03a2ad9d65375fac97eb9fcfe03ec12`，包名 `com.google.android.inputmethod.pinyin.floatingtest`，versionName `2.2.4.5`、versionCode `4520438`，targetSdk 37，debuggable 隔离审计签名 `CN=Settings Transfer Isolated Audit`，16 KiB 对齐与 v1/v2/v3 验签通过。
 - 静态门禁：`verify_tplus_layout.py` 在补丁后解码树与最终解码树（`--require-public`）通过；`verify_stable_resource_ids.py` 验证 6,633 个旧公开 ID；`verify_generated_sources.py`、`verify_paired_punctuation.py`、`verify_simplified_traditional_header_toggle.py`、`verify_universal_keyboard_header.py`、`verify_native_contracts.py`、`verify_target37.py`、`test_provider_observer_compat.py`、`test_tplus_key_mapping.py`、`verify_comment_language.py`、`verify_chinese_copywriting.py` 通过。
 - 真机 Pixel 10 Pro（Android 17 / SDK 37，测试页 `com.google.android.inputmethod.pinyin.floatingcardfixture`）：测试滑动前关闭 `enable_gesture_input` 与 `enable_scrub_move`。确认 L、M 居中与 M 中文逗号上移；14 键上划依次提交 `1234567890@！？，`；长按 `QW` 弹出 `1 q w Q W`，长按 `M` 弹出 `M`、`，`、`m`；`BN` 右滑 `n` 与 `UI` 右滑 `i` 组成 `ni` 并显示候选「你 / 尼 / 泥 / 拟 / 腻 / 逆」；`M` 右滑继续输出分音分隔符 `'`；Shift 后上划 `QW` 提交 `1` 并清除 Shift；微软、紫光方案 `m;` 首候选仍为「明」。
 - 截图：`work/tplus-feedback/final/01-keyboard-cn-comma.png`、`02-crop-LM-centered-comma.png`、`03-swipe-up-all-keys.png`、`04-swipe-up-text-crop.png`、`05-longpress-QW.png`、`06-slide-right-ni.png`、`07-shift-on.png`、`08-shift-swipe-up.png`、`09-M-slide-right-separator.png`、`10-longpress-M-cn-comma.png`、`11-ziguang-m-semicolon.png`、`12-ms-m-semicolon.png`。
+- 第二次显示复核（同日）：真机 1080×2410、420dpi 下实测中文逗号包围盒为 `11×19` 像素，与相邻 `?` 的 `12×23` 像素同级；调节前中心比 `?` 高约 13 像素、右缘偏左约 15 像素，改为 `textSize="19.0dip"`、`translationX="5.5dip"`、`translationY="-12.5dip"` 后中心与右边距均对齐。上划 M 提交显示为中文逗号 `，`，长按弹窗继续显示 `M`、`，`、`m`。复核截图保存在 `work/tplus-feedback/final/retest-03-tuned.png`、`retest-03-tuned-m-zoom.png`、`retest-04-field-crop.png`、`retest-05-longpress-m-crop.png`。
 - 收尾已恢复默认输入法 `com.google.android.inputmethod.pinyin.compat/com.google.android.inputmethod.pinyin.PinyinIME`，卸载隔离包与测试页，未覆盖正式包或改动用户数据。
 
 ## 边界与后续

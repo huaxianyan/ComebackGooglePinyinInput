@@ -573,7 +573,8 @@ def main() -> int:
     check_pair_softkeys(softkeys, "upper", TEMPLATE_UPPER, True, softkeys_path)
     m_layout_path = layout_dir / "softkey_9key_tplus_m.xml"
     require(m_layout_path.is_file(), f"Missing M label layout: {m_layout_path}")
-    require("translationY" not in (layout_dir / "softkey_9key.xml").read_text(encoding="utf-8"),
+    shared_layout_text = (layout_dir / "softkey_9key.xml").read_text(encoding="utf-8")
+    require("translationY" not in shared_layout_text and "translationX" not in shared_layout_text,
             "shared 9-key layout must not shift secondary labels")
     m_layout = parse(m_layout_path)
     require_equal(m_layout.tag, "merge", "M label layout root")
@@ -587,6 +588,10 @@ def main() -> int:
     require_equal(m_labels["@id/label_sup"].tag, "TextView", "M secondary label view")
     require_equal(m_labels["@id/label_sup"].get("style"),
                   "@style/LabelSecondary.9Key", "M secondary label style")
+    require_equal(android_attr(m_labels["@id/label_sup"], "textSize"), "19.0dip",
+                  "M secondary label size")
+    require_equal(android_attr(m_labels["@id/label_sup"], "translationX"), "5.5dip",
+                  "M secondary label horizontal shift")
     m_label_shift = android_attr(m_labels["@id/label_sup"], "translationY") or ""
     m_label_unit = "dip" if m_label_shift.endswith("dip") else "dp" if m_label_shift.endswith("dp") else ""
     require(m_label_shift.startswith("-") and bool(m_label_unit),
@@ -595,7 +600,7 @@ def main() -> int:
         m_label_offset = float(m_label_shift[:-len(m_label_unit)])
     except ValueError as exc:
         raise RuntimeError(f"Invalid M secondary label shift: {m_label_shift!r}") from exc
-    require(-4.0 <= m_label_offset < 0,
+    require(-14.0 <= m_label_offset <= -11.0,
             f"M secondary label shift out of range: {m_label_shift!r}")
     standalone = {
         element.get("id"): element for element in softkeys.iter()
