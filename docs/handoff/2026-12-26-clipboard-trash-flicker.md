@@ -24,7 +24,10 @@
 - `python scripts/verify_chinese_copywriting.py`：236 个跟踪文件通过。
 - `python scripts/verify_tplus_layout.py work/clipboard-flicker-check --require-public`：通过。
 - 本地隔离构建：`work/clipboard-flicker-build/ComebackGooglePinyinInput-arm64-v8a-2.2.4.5.apk`，SHA-256 `7dafd518e9227af0e2cf9d7925f601e16a9627e1be3332fb05a5621137da5c08`，隔离审计签名、16 KiB 对齐与 v1/v2/v3 验签通过。
-- 设备当前未连接 ADB，真机录屏复核待重新连接后补做；本次未覆盖正式包、未改版本号、未打标签或发布 Release。
+- Pixel 10 Pro（Android 17，1080×2410）隔离包真机复测：
+  - 启用 `access_point_clipboard` 并保留一条测试剪贴条目后录屏首次打开（`work/clipboard-flicker/record-1.mp4`）。过渡帧间隔约 7–17 ms，面板出现的第一帧（`frame-005.png`）已完整绘制，垃圾桶图标包围盒 `(837,1577)-(867,1615)`、中心 `(852,1596)`，与后续所有帧一致；没有出现默认 `END` 位置中间帧。表头帧拼图见 `work/clipboard-flicker/record-1-header-sheet.png`。
+  - 连续开合三次录屏（`work/clipboard-flicker/record-2.mp4`）的三段面板帧区间 `1–5`、`43–62`、`101–118` 中，垃圾桶包围盒均为 `(837,1577)-(867,1615)`，关闭图标包围盒均为 `(985,1582)-(1013,1610)`，各段内无位移。
+  - 测试后已恢复默认输入法 `com.google.android.inputmethod.pinyin.compat`，卸载 `com.google.android.inputmethod.pinyin.floatingtest` 与 `com.google.android.inputmethod.pinyin.floatingcardfixture`，设备临时录屏文件已删除；本次未覆盖正式包、未改版本号、未打标签或发布 Release。
 
 ## 边界
 
