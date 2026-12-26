@@ -27,4 +27,4 @@
 ## 范围与状态
 
 - 未覆盖正式包、未改版本号、未创建标签或发布 Release。
-- 隔离测试包与测试页保留在设备上，便于用户手动核对两种反馈；确认后再恢复正式输入法并卸载。
+- 用户确认效果后，设备已恢复默认输入法 `com.google.android.inputmethod.pinyin.compat`，卸载 `com.google.android.inputmethod.pinyin.floatingtest` 与 `com.google.android.inputmethod.pinyin.floatingcardfixture`，设备侧无临时录屏文件，桌面恢复正常。
