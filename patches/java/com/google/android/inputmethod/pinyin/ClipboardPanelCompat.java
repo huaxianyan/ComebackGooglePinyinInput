@@ -29,6 +29,7 @@ import android.view.HapticFeedbackConstants;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewTreeObserver;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputConnection;
 import android.widget.FrameLayout;
@@ -709,35 +710,29 @@ public final class ClipboardPanelCompat {
     private static void alignHeaderTrailing(final View close, final View trash) {
         final FrameLayout bar = header;
         if (bar == null) return;
-        bar.post(new Runnable() {
-            @Override public void run() {
-                if (header != bar || close.getParent() != bar) return;
-                Context context = close.getContext();
-                FrameLayout.LayoutParams closeParams =
-                        (FrameLayout.LayoutParams) close.getLayoutParams();
-                FrameLayout.LayoutParams trashParams = trash != null && trash.getParent() == bar
-                        ? (FrameLayout.LayoutParams) trash.getLayoutParams() : null;
+        final Context context = close.getContext();
+        final FrameLayout.LayoutParams closeParams =
+                (FrameLayout.LayoutParams) close.getLayoutParams();
+        final FrameLayout.LayoutParams trashParams =
+                trash != null ? (FrameLayout.LayoutParams) trash.getLayoutParams() : null;
+        // Align before the first draw: a posted pass would render the default END placement first.
+        bar.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
+            @Override public boolean onPreDraw() {
+                ViewTreeObserver observer = bar.getViewTreeObserver();
+                if (observer.isAlive()) observer.removeOnPreDrawListener(this);
+                if (header != bar || close.getParent() != bar) return true;
                 View reference = findRightColumnReference(bar);
-                if (reference == null) {
-                    closeParams.gravity = Gravity.END | Gravity.CENTER_VERTICAL;
-                    closeParams.rightMargin = dp(context, 6);
-                    close.setLayoutParams(closeParams);
-                    if (trashParams != null) {
-                        trashParams.gravity = Gravity.END | Gravity.CENTER_VERTICAL;
-                        trashParams.rightMargin = dp(context, 6 + HEADER_TRAILING_SPACING_DP);
-                        trash.setLayoutParams(trashParams);
-                    }
-                    return;
-                }
+                if (reference == null) return true;
                 ClipboardDismissAlign.align(bar, close, reference);
                 closeParams.gravity = Gravity.LEFT | Gravity.CENTER_VERTICAL;
                 close.setLayoutParams(closeParams);
-                if (trashParams != null) {
+                if (trashParams != null && trash != null && trash.getParent() == bar) {
                     trashParams.gravity = Gravity.LEFT | Gravity.CENTER_VERTICAL;
                     trashParams.leftMargin = closeParams.leftMargin
                             - dp(context, HEADER_TRAILING_SPACING_DP);
                     trash.setLayoutParams(trashParams);
                 }
+                return false;
             }
         });
     }

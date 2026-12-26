@@ -25,20 +25,20 @@
 .method private constructor <init>(Landroid/view/View$OnClickListener;)V
     .locals 0
 
-    .line 551
+    .line 552
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    .line 552
+    .line 553
     iput-object p1, p0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$FeedbackClickListener;->delegate:Landroid/view/View$OnClickListener;
 
-    .line 553
+    .line 554
     return-void
 .end method
 
 .method synthetic constructor <init>(Landroid/view/View$OnClickListener;Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$1;)V
     .locals 0
 
-    .line 548
+    .line 549
     invoke-direct {p0, p1}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$FeedbackClickListener;-><init>(Landroid/view/View$OnClickListener;)V
 
     return-void
@@ -49,14 +49,14 @@
 .method public onClick(Landroid/view/View;)V
     .locals 1
 
-    .line 556
+    .line 557
     invoke-static {p1}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->access$1100(Landroid/view/View;)V
 
-    .line 557
+    .line 558
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$FeedbackClickListener;->delegate:Landroid/view/View$OnClickListener;
 
     invoke-interface {v0, p1}, Landroid/view/View$OnClickListener;->onClick(Landroid/view/View;)V
 
-    .line 558
+    .line 559
     return-void
 .end method

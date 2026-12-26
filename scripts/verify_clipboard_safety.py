@@ -194,9 +194,12 @@ def check_sensitive_rules(
         "if (ClipboardHistoryCompat.snapshot().isEmpty()) return;",
         '"key_pos_header_voice", "softkey_hide_keyboard", "key_pos_del", "key_pos_move_cursor"',
         '"keyboard_header_height", "dimen"',
+        "bar.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener()",
     ):
         if fragment not in panel:
             problems.append(f"ClipboardPanelCompat header layout or empty trash guard regressed: {fragment}")
+    if "bar.post(new Runnable()" in panel:
+        problems.append("ClipboardPanelCompat defers header alignment past the first draw")
     if "clipboard_panel_sensitive_content_desc" not in panel:
         problems.append("ClipboardPanelCompat lost the generic content description for masked cards")
     if re.search(r"[\u4e00-\u9fff]", panel):
