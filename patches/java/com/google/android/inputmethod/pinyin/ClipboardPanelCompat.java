@@ -15,6 +15,7 @@ import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
+import android.graphics.drawable.StateListDrawable;
 import android.inputmethodservice.InputMethodService;
 import android.media.AudioManager;
 import android.os.Build;
@@ -502,8 +503,8 @@ public final class ClipboardPanelCompat {
         titleRow.addView(brand, brandParams);
         titleRow.addView(headerTitle(context, text(context, "clipboard_panel_title")));
 
-        ImageButton trash = iconButton(context, "ic_clipboard_panel_trash",
-                secondaryColor(context), 40, 10);
+        ImageButton trash = keyFeedbackButton(context, "ic_clipboard_panel_trash",
+                secondaryColor(context));
         bindClick(trash, new View.OnClickListener() {
             @Override public void onClick(View view) {
                 if (ClipboardHistoryCompat.snapshot().isEmpty()) return;
@@ -519,8 +520,8 @@ public final class ClipboardPanelCompat {
         trashParams.rightMargin = dp(context, 6 + HEADER_TRAILING_SPACING_DP);
         header.addView(trash, trashParams);
 
-        ImageButton close = iconButton(context, "ic_clipboard_panel_close",
-                textColor(context), 40, 10);
+        ImageButton close = keyFeedbackButton(context, "ic_clipboard_panel_close",
+                textColor(context));
         bindClick(close, new View.OnClickListener() {
             @Override public void onClick(View view) {
                 hide();
@@ -1256,6 +1257,18 @@ public final class ClipboardPanelCompat {
         } else {
             button.setBackgroundColor(0x00000000);
         }
+        return button;
+    }
+
+    private static ImageButton keyFeedbackButton(Context context, String name, int tint) {
+        ImageButton button = iconButton(context, name, tint, 40, 10);
+        // Native keys fill their full bounds on touch down; a borderless ripple stays small on a
+        // short tap and only reaches the square while held.
+        StateListDrawable feedback = new StateListDrawable();
+        feedback.addState(new int[]{android.R.attr.state_pressed},
+                new ColorDrawable(withAlpha(textColor(context), 0.10f)));
+        feedback.addState(new int[0], new ColorDrawable(0x00000000));
+        button.setBackground(feedback);
         return button;
     }
 

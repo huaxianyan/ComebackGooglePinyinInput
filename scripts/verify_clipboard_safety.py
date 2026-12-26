@@ -200,6 +200,22 @@ def check_sensitive_rules(
             problems.append(f"ClipboardPanelCompat header layout or empty trash guard regressed: {fragment}")
     if "bar.post(new Runnable()" in panel:
         problems.append("ClipboardPanelCompat defers header alignment past the first draw")
+    if (
+        panel.count('keyFeedbackButton(context, "ic_clipboard_panel_trash"') != 1
+        or panel.count('keyFeedbackButton(context, "ic_clipboard_panel_close"') != 1
+    ):
+        problems.append("ClipboardPanelCompat header buttons lost full-bounds key feedback")
+    for fragment in (
+        "private static ImageButton keyFeedbackButton(Context context, String name, int tint)",
+        "StateListDrawable feedback = new StateListDrawable()",
+        "new int[]{android.R.attr.state_pressed}",
+        "new ColorDrawable(withAlpha(textColor(context), 0.10f))",
+        "new ColorDrawable(0x00000000)",
+    ):
+        if fragment not in panel:
+            problems.append(f"ClipboardPanelCompat key feedback regressed: {fragment}")
+    if "android.R.attr.selectableItemBackgroundBorderless" not in panel:
+        problems.append("ClipboardPanelCompat lost borderless feedback for non-header controls")
     if "clipboard_panel_sensitive_content_desc" not in panel:
         problems.append("ClipboardPanelCompat lost the generic content description for masked cards")
     if re.search(r"[\u4e00-\u9fff]", panel):

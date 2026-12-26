@@ -40,7 +40,7 @@
         }
     .end annotation
 
-    .line 719
+    .line 720
     iput-object p1, p0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$10;->val$bar:Landroid/widget/FrameLayout;
 
     iput-object p2, p0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$10;->val$close:Landroid/view/View;
@@ -63,14 +63,14 @@
 .method public onPreDraw()Z
     .locals 4
 
-    .line 721
+    .line 722
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$10;->val$bar:Landroid/widget/FrameLayout;
 
     invoke-virtual {v0}, Landroid/widget/FrameLayout;->getViewTreeObserver()Landroid/view/ViewTreeObserver;
 
     move-result-object v0
 
-    .line 722
+    .line 723
     invoke-virtual {v0}, Landroid/view/ViewTreeObserver;->isAlive()Z
 
     move-result v1
@@ -79,7 +79,7 @@
 
     invoke-virtual {v0, p0}, Landroid/view/ViewTreeObserver;->removeOnPreDrawListener(Landroid/view/ViewTreeObserver$OnPreDrawListener;)V
 
-    .line 723
+    .line 724
     :cond_0
     invoke-static {}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->access$1200()Landroid/widget/FrameLayout;
 
@@ -103,7 +103,7 @@
 
     goto :goto_0
 
-    .line 724
+    .line 725
     :cond_1
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$10;->val$bar:Landroid/widget/FrameLayout;
 
@@ -111,12 +111,12 @@
 
     move-result-object v0
 
-    .line 725
+    .line 726
     if-nez v0, :cond_2
 
     return v2
 
-    .line 726
+    .line 727
     :cond_2
     iget-object v1, p0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$10;->val$bar:Landroid/widget/FrameLayout;
 
@@ -124,21 +124,21 @@
 
     invoke-static {v1, v2, v0}, Lcom/google/android/inputmethod/pinyin/ClipboardDismissAlign;->align(Landroid/view/View;Landroid/view/View;Landroid/view/View;)V
 
-    .line 727
+    .line 728
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$10;->val$closeParams:Landroid/widget/FrameLayout$LayoutParams;
 
     const/16 v1, 0x13
 
     iput v1, v0, Landroid/widget/FrameLayout$LayoutParams;->gravity:I
 
-    .line 728
+    .line 729
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$10;->val$close:Landroid/view/View;
 
     iget-object v2, p0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$10;->val$closeParams:Landroid/widget/FrameLayout$LayoutParams;
 
     invoke-virtual {v0, v2}, Landroid/view/View;->setLayoutParams(Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 729
+    .line 730
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$10;->val$trashParams:Landroid/widget/FrameLayout$LayoutParams;
 
     if-eqz v0, :cond_3
@@ -157,12 +157,12 @@
 
     if-ne v0, v2, :cond_3
 
-    .line 730
+    .line 731
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$10;->val$trashParams:Landroid/widget/FrameLayout$LayoutParams;
 
     iput v1, v0, Landroid/widget/FrameLayout$LayoutParams;->gravity:I
 
-    .line 731
+    .line 732
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$10;->val$trashParams:Landroid/widget/FrameLayout$LayoutParams;
 
     iget-object v1, p0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$10;->val$closeParams:Landroid/widget/FrameLayout$LayoutParams;
@@ -171,7 +171,7 @@
 
     iget-object v2, p0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$10;->val$context:Landroid/content/Context;
 
-    .line 732
+    .line 733
     const/high16 v3, 0x42600000    # 56.0f
 
     invoke-static {v2, v3}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->access$1400(Landroid/content/Context;F)I
@@ -182,20 +182,20 @@
 
     iput v1, v0, Landroid/widget/FrameLayout$LayoutParams;->leftMargin:I
 
-    .line 733
+    .line 734
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$10;->val$trash:Landroid/view/View;
 
     iget-object v1, p0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$10;->val$trashParams:Landroid/widget/FrameLayout$LayoutParams;
 
     invoke-virtual {v0, v1}, Landroid/view/View;->setLayoutParams(Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 735
+    .line 736
     :cond_3
     const/4 v0, 0x0
 
     return v0
 
-    .line 723
+    .line 724
     :cond_4
     :goto_0
     return v2

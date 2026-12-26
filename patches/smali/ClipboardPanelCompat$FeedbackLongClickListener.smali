@@ -25,20 +25,20 @@
 .method private constructor <init>(Landroid/view/View$OnLongClickListener;)V
     .locals 0
 
-    .line 565
+    .line 566
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    .line 566
+    .line 567
     iput-object p1, p0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$FeedbackLongClickListener;->delegate:Landroid/view/View$OnLongClickListener;
 
-    .line 567
+    .line 568
     return-void
 .end method
 
 .method synthetic constructor <init>(Landroid/view/View$OnLongClickListener;Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$1;)V
     .locals 0
 
-    .line 562
+    .line 563
     invoke-direct {p0, p1}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$FeedbackLongClickListener;-><init>(Landroid/view/View$OnLongClickListener;)V
 
     return-void
@@ -49,10 +49,10 @@
 .method public onLongClick(Landroid/view/View;)Z
     .locals 1
 
-    .line 570
+    .line 571
     invoke-static {p1}, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat;->access$1100(Landroid/view/View;)V
 
-    .line 571
+    .line 572
     iget-object v0, p0, Lcom/google/android/inputmethod/pinyin/ClipboardPanelCompat$FeedbackLongClickListener;->delegate:Landroid/view/View$OnLongClickListener;
 
     invoke-interface {v0, p1}, Landroid/view/View$OnLongClickListener;->onLongClick(Landroid/view/View;)Z
