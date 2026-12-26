@@ -45,6 +45,7 @@ target SDK:     37
 
 - 中文软键盘模式按按键数分为 9 键（九宫格）、14 键和 26 键（全键盘），模式名称统一用于界面与文档。
 - 14 键布局支持全拼与小鹤、自然码、微软、智能 ABC、加加、紫光六套双拼方案，双字母键支持点选、侧滑、上划数字与符号以及长按选择，不包含笔画布局。
+- 14 键布局的键位与接线参考社区分支 [Tback-google-pinyin-input](https://github.com/JunperoH/Tback-google-pinyin-input) 的公开方案，键位依据 York University 2013 研究 Figure 4，实现按本项目原生 T9 解码接口独立完成。未复制参考仓库的源码或资源，不包含参考仓库的笔画布局与跨键滑行纠错排序。
 
 ### 统一 Header、简繁切换、剪贴板与 Autofill
 
