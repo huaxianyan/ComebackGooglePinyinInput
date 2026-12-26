@@ -19,8 +19,9 @@
 ## Issue 反馈与提交引用
 
 - 涉及 issue 反馈的修复或功能更新，commit 信息必须引用对应 issue 编号，例如 `Refs #18` 或 `(#18)`。不要使用 `Fixes` 等会自动关闭 issue 的关键字，除非用户明确要求关闭。
-- 对应正式 Release 的 `docs/releases/v$VERSION_NAME.md` 与 `CHANGELOG.md` 条目必须包含该 issue 编号或完整链接。没有对应 issue 的纯内部改动不强行附加编号。
-- 2026-12-25 用户明确要求，后续改动与发布均按此执行。
+- 对应正式 Release 的 `docs/releases/v$VERSION_NAME.md` 与 `CHANGELOG.md` 条目必须在条目末尾以括号形式标注 `（Issue #N）`，不写「详见」式链接或句内说明。没有对应 issue 的纯内部改动不强行附加编号。
+- 同一 issue 可在多个相关条目重复标注；与 issue 无关的顺手改动不标注 issue 编号。
+- 2026-12-25 用户明确要求提交与发布引用规则，2026-12-26 明确括号标注格式。
 
 ## 助手私有目录与交接
 

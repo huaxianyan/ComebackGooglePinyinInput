@@ -34,6 +34,8 @@ IDENTITY_HEADINGS = ("## 版本信息", "## 构建信息")
 DEFAULT_LINK_PATTERN = r"/blob/v[^/\s]+/"
 DEFAULT_NOTES_DIR = "docs/releases"
 DEFAULT_MAX_LINES = 40
+ISSUE_MENTION_RE = re.compile(r"Issue\s*#\d+|\[#\d+\]\([^)]*\)|https?://[^)\s]*/issues/\d+|(?<![\w/])#\d+")
+ISSUE_TAG_RE = re.compile(r"（Issue #\d+）[。.]?$")
 
 
 def without_fenced_code(lines):
@@ -77,6 +79,26 @@ def section_body(lines, headings):
                     body.append(stripped)
             return body
     return None
+
+
+def check_issue_references(path, lines):
+    errors = []
+    for line in lines:
+        if not ISSUE_MENTION_RE.search(line):
+            continue
+        stripped = line.rstrip()
+        tag = ISSUE_TAG_RE.search(stripped)
+        if not tag or "详见" in stripped:
+            errors.append(
+                "%s: issue reference must use （Issue #N） at the end of the entry without 详见: %s"
+                % (path, stripped))
+            continue
+        residual = stripped[:tag.start()] + stripped[tag.end():]
+        if ISSUE_MENTION_RE.search(residual):
+            errors.append(
+                "%s: issue reference must use a single （Issue #N） at the end of the entry: %s"
+                % (path, stripped))
+    return errors
 
 
 def check(path, feature_headings, fix_headings, forbidden, identity, link_re, max_lines):
@@ -126,6 +148,7 @@ def check(path, feature_headings, fix_headings, forbidden, identity, link_re, ma
     if not link_re.search(text):
         errors.append(
             "%s: missing a link to the detailed record (expected a /blob/v<tag>/ URL)" % path)
+    errors.extend(check_issue_references(path, lines))
     if line_count > max_lines:
         errors.append(
             "%s: %d lines exceeds the %d-line brevity limit" % (path, line_count, max_lines))

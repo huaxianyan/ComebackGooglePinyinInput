@@ -64,6 +64,19 @@ class ReleaseNotesTests(unittest.TestCase):
             with self.subTest(text=text):
                 self.check_text(text, True)
 
+    def test_issue_reference_format(self):
+        prefix = "Summary.\n\n## 问题修复\n\n"
+        suffix = "\n\n" + LINK
+        self.check_text(prefix + "- **Crash**: fixed（Issue #18）。" + suffix, False)
+        for line in (
+            "- **Crash**: fixed。详见 [#18](https://github.com/o/r/issues/18)。",
+            "- **Crash**: fixed (Issue #18)。",
+            "- **Crash**: fixed（Issue #18）：more text。",
+            "- **Crash**: fixed（Issue #18）（Issue #19）。",
+        ):
+            with self.subTest(line=line):
+                self.check_text(prefix + line + suffix, True)
+
     def test_cli_custom_headings_and_directory(self):
         script = str(Path(verifier.__file__).resolve())
         with tempfile.TemporaryDirectory() as directory:
