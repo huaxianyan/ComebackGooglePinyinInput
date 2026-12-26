@@ -600,7 +600,7 @@ def main() -> int:
         m_label_offset = float(m_label_shift[:-len(m_label_unit)])
     except ValueError as exc:
         raise RuntimeError(f"Invalid M secondary label shift: {m_label_shift!r}") from exc
-    require(-1.5 <= m_label_offset <= -0.5,
+    require(-2.5 <= m_label_offset <= -1.5,
             f"M secondary label shift out of range: {m_label_shift!r}")
     standalone = {
         element.get("id"): element for element in softkeys.iter()

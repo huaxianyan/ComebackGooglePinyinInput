@@ -2,5 +2,5 @@
 <merge
   xmlns:android="http://schemas.android.com/apk/res/android">
     <com.google.android.apps.inputmethod.libs.framework.keyboard.widget.AutoCenteredLabelView android:id="@id/label" style="@style/Label.9Key" />
-    <TextView android:id="@id/label_sup" style="@style/LabelSecondary.9Key" android:translationY="-1.0dip" />
+    <TextView android:id="@id/label_sup" style="@style/LabelSecondary.9Key" android:translationY="-2.0dip" />
 </merge>
