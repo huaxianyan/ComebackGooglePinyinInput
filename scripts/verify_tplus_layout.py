@@ -335,16 +335,31 @@ def main() -> int:
                 f"{directory}/{name}: expected one string value, found {len(matches)}")
         return matches[0]
 
-    require_equal(string_value("values", "pinyin_tplus_ime_label"),
-                  "Double Pinyin layout", "Double Pinyin English label")
-    localized = {
-        "values-zh": "双拼布局",
-        "values-zh-rHK": "雙拼佈局",
-        "values-zh-rTW": "雙拼佈局",
+    mode_labels = {
+        "values": {
+            "pinyin_9key_ime_label": "Pinyin 9-key (grid)",
+            "pinyin_tplus_ime_label": "Pinyin 14-key",
+            "pinyin_qwerty_ime_label": "Pinyin 26-key (full keyboard)",
+        },
+        "values-zh": {
+            "pinyin_9key_ime_label": "9 键（九宫格）",
+            "pinyin_tplus_ime_label": "14 键",
+            "pinyin_qwerty_ime_label": "26 键（全键盘）",
+        },
+        "values-zh-rTW": {
+            "pinyin_9key_ime_label": "9 鍵（九宮格）",
+            "pinyin_tplus_ime_label": "14 鍵",
+            "pinyin_qwerty_ime_label": "26 鍵（全鍵盤）",
+        },
+        "values-zh-rHK": {
+            "pinyin_9key_ime_label": "9 鍵（九宮格）",
+            "pinyin_tplus_ime_label": "14 鍵",
+            "pinyin_qwerty_ime_label": "26 鍵（全鍵盤）",
+        },
     }
-    for directory, expected in localized.items():
-        require_equal(string_value(directory, "pinyin_tplus_ime_label"), expected,
-                      f"{directory} label")
+    for directory, expected_labels in mode_labels.items():
+        for name, expected in expected_labels.items():
+            require_equal(string_value(directory, name), expected, f"{directory}/{name}")
 
     expected_ids = ["keyboard_zh_cn_pinyin_tplus", TEMPLATE_PAIR, TEMPLATE_UPPER]
     expected_ids += [f"key_pos_tplus_{suffix}" for suffix in ALL_SUFFIXES]
@@ -704,7 +719,7 @@ def main() -> int:
             "T+ decode processor must filter DECODE events before T+ mapping")
     require("StrokeFilter" not in processor, "T+ decode processor must not include stroke filtering")
 
-    print("Double Pinyin layout and both-Pinyin bindings verified")
+    print("9/14/26-key mode labels and both-Pinyin bindings verified")
     return 0
 
 

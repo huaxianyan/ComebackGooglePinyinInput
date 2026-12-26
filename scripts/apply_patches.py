@@ -462,6 +462,33 @@ def apply(
             raise RuntimeError(f"Refusing to overwrite resource: {destination}")
         shutil.copyfile(source, destination)
 
+    label_overrides = {
+        "values": {
+            "pinyin_9key_ime_label": ("Pinyin nine key keyboard", "Pinyin 9-key (grid)"),
+            "pinyin_qwerty_ime_label": ("Pinyin keyboard", "Pinyin 26-key (full keyboard)"),
+        },
+        "values-zh": {
+            "pinyin_9key_ime_label": ("拼音9键键盘", "9 键（九宫格）"),
+            "pinyin_qwerty_ime_label": ("拼音键盘", "26 键（全键盘）"),
+        },
+        "values-zh-rTW": {
+            "pinyin_9key_ime_label": ("拼音九鍵鍵盤", "9 鍵（九宮格）"),
+            "pinyin_qwerty_ime_label": ("拼音鍵盤", "26 鍵（全鍵盤）"),
+        },
+        "values-zh-rHK": {
+            "pinyin_9key_ime_label": ("9 鍵拼音鍵盤", "9 鍵（九宮格）"),
+            "pinyin_qwerty_ime_label": ("拼音鍵盤", "26 鍵（全鍵盤）"),
+        },
+    }
+    for directory, values in label_overrides.items():
+        strings = decoded / "res" / directory / "strings.xml"
+        for name, (old, new) in values.items():
+            replace_once(
+                strings,
+                f'<string name="{name}">{old}</string>',
+                f'<string name="{name}">{new}</string>',
+            )
+
     replace_once(
         decoded / "res/xml/framework_chinese_soft.xml",
         '    <include href="@xml/ime_zh_cn_pinyin_9key" />\n',
