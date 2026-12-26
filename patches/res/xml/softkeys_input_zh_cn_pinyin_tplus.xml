@@ -5,6 +5,7 @@
             <softkey_template id="@id/softkey_template_tplus_pair" layout="@layout/softkey_9key" slide_sensitivity="LESS" popup_timing="ON_GESTURE" multi_touch="false" content_description="$key_text$">
                 <action type="PRESS" data="$press_data$" keycode="$keycode_press$" intention="DECODE" />
                 <action type="LONG_PRESS" data="$long_press_data$" keycode="PLAIN_TEXT" intention="COMMIT" popup_label="$long_press_data$" popup_layout="@attr/PopupBubbleRectangularLayout" />
+                <action type="SLIDE_UP" data="$alternate_data$" keycode="PLAIN_TEXT" intention="COMMIT" popup_label="$alternate_data$" />
                 <action type="SLIDE_LEFT" data="$left_data$" keycode="$keycode_left$" intention="DECODE" popup_label="$left_data$" />
                 <action type="SLIDE_RIGHT" data="$right_data$" keycode="$keycode_right$" intention="DECODE" popup_label="$right_data$" />
                 <label location="@id/label" value="$key_text$" />
@@ -30,6 +31,7 @@
             <softkey_template id="@id/softkey_template_tplus_pair_upper" layout="@layout/softkey_9key" slide_sensitivity="LESS" popup_timing="ON_GESTURE" multi_touch="false" content_description="$key_text$">
                 <action type="PRESS" data="$press_data$" keycode="$keycode_press$" intention="DECODE" />
                 <action type="LONG_PRESS" data="$long_press_data$" keycode="PLAIN_TEXT" intention="COMMIT" popup_label="$long_press_data$" popup_layout="@attr/PopupBubbleRectangularLayout" />
+                <action type="SLIDE_UP" data="$alternate_data$" keycode="PLAIN_TEXT" intention="COMMIT" popup_label="$alternate_data$" />
                 <action type="SLIDE_LEFT" data="$left_data$" keycode="$keycode_left$" intention="DECODE" popup_label="$left_data$" />
                 <action type="SLIDE_RIGHT" data="$right_data$" keycode="$keycode_right$" intention="DECODE" popup_label="$right_data$" />
                 <label location="@id/label" value="$key_text$" />
@@ -52,33 +54,35 @@
         </softkey_list>
 
         <softkey_list splitter=" ">
-            <softkey id="@id/softkey_tplus_l" layout="@layout/softkey_9key" slide_sensitivity="LESS" popup_timing="ON_GESTURE" multi_touch="false" content_description="L -">
+            <softkey id="@id/softkey_tplus_l" layout="@layout/softkey_9key" slide_sensitivity="LESS" popup_timing="ON_GESTURE" multi_touch="false" content_description="L">
                 <action type="PRESS" data="l" keycode="L" intention="DECODE" />
                 <action type="LONG_PRESS" data="0 l L" keycode="PLAIN_TEXT" intention="COMMIT" popup_label="0 l L" popup_layout="@attr/PopupBubbleRectangularLayout" />
-                <action type="SLIDE_RIGHT" data="-" keycode="MINUS" intention="COMMIT" popup_label="-" />
-                <label location="@id/label" value="L -" />
+                <action type="SLIDE_UP" data="0" keycode="PLAIN_TEXT" intention="COMMIT" popup_label="0" />
+                <label location="@id/label" value="L" />
                 <label location="@id/label_sup" value="0" />
             </softkey>
-            <softkey id="@id/softkey_tplus_m" layout="@layout/softkey_9key" slide_sensitivity="LESS" popup_timing="ON_GESTURE" multi_touch="false" content_description="M '">
+            <softkey id="@id/softkey_tplus_m" layout="@layout/softkey_9key_tplus_m" slide_sensitivity="LESS" popup_timing="ON_GESTURE" multi_touch="false" content_description="M">
                 <action type="PRESS" data="m" keycode="M" intention="DECODE" />
-                <action type="LONG_PRESS" data=", m M" keycode="PLAIN_TEXT" intention="COMMIT" popup_label=", m M" popup_layout="@attr/PopupBubbleRectangularLayout" />
+                <action type="LONG_PRESS" data="， m M" keycode="PLAIN_TEXT" intention="COMMIT" popup_label="， m M" popup_layout="@attr/PopupBubbleRectangularLayout" />
+                <action type="SLIDE_UP" data="，" keycode="PLAIN_TEXT" intention="COMMIT" popup_label="，" />
                 <action type="SLIDE_RIGHT" data="'" keycode="APOSTROPHE" intention="DECODE" popup_label="'" />
-                <label location="@id/label" value="M '" />
-                <label location="@id/label_sup" value="," />
+                <label location="@id/label" value="M" />
+                <label location="@id/label_sup" value="，" />
             </softkey>
-            <softkey id="@id/softkey_tplus_up_l" layout="@layout/softkey_9key" slide_sensitivity="LESS" popup_timing="ON_GESTURE" multi_touch="false" content_description="L -">
+            <softkey id="@id/softkey_tplus_up_l" layout="@layout/softkey_9key" slide_sensitivity="LESS" popup_timing="ON_GESTURE" multi_touch="false" content_description="L">
                 <action type="PRESS" data="L" keycode="L" intention="DECODE" />
                 <action type="LONG_PRESS" data="0 l L" keycode="PLAIN_TEXT" intention="COMMIT" popup_label="0 l L" popup_layout="@attr/PopupBubbleRectangularLayout" />
-                <action type="SLIDE_RIGHT" data="-" keycode="MINUS" intention="COMMIT" popup_label="-" />
-                <label location="@id/label" value="L -" />
+                <action type="SLIDE_UP" data="0" keycode="PLAIN_TEXT" intention="COMMIT" popup_label="0" />
+                <label location="@id/label" value="L" />
                 <label location="@id/label_sup" value="0" />
             </softkey>
-            <softkey id="@id/softkey_tplus_up_m" layout="@layout/softkey_9key" slide_sensitivity="LESS" popup_timing="ON_GESTURE" multi_touch="false" content_description="M '">
+            <softkey id="@id/softkey_tplus_up_m" layout="@layout/softkey_9key_tplus_m" slide_sensitivity="LESS" popup_timing="ON_GESTURE" multi_touch="false" content_description="M">
                 <action type="PRESS" data="M" keycode="M" intention="DECODE" />
-                <action type="LONG_PRESS" data=", m M" keycode="PLAIN_TEXT" intention="COMMIT" popup_label=", m M" popup_layout="@attr/PopupBubbleRectangularLayout" />
+                <action type="LONG_PRESS" data="， m M" keycode="PLAIN_TEXT" intention="COMMIT" popup_label="， m M" popup_layout="@attr/PopupBubbleRectangularLayout" />
+                <action type="SLIDE_UP" data="，" keycode="PLAIN_TEXT" intention="COMMIT" popup_label="，" />
                 <action type="SLIDE_RIGHT" data="'" keycode="APOSTROPHE" intention="DECODE" popup_label="'" />
-                <label location="@id/label" value="M '" />
-                <label location="@id/label_sup" value="," />
+                <label location="@id/label" value="M" />
+                <label location="@id/label_sup" value="，" />
             </softkey>
         </softkey_list>
 

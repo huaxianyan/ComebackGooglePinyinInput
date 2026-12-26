@@ -21,7 +21,14 @@ PAIRS = (
     ("cv", "CV"),
     ("bn", "BN"),
 )
-SINGLES = (("l", "L", "L -"), ("m", "M", "M '"))
+SINGLES = (("l", "L", "L"), ("m", "M", "M"))
+PAIR_ALTERNATES = {
+    "qw": "1", "er": "2", "ty": "3", "ui": "4", "op": "5",
+    "as": "6", "df": "7", "gh": "8", "jk": "9",
+    "zx": "@", "cv": "！", "bn": "？",
+}
+SINGLE_LAYOUTS = {"l": "@layout/softkey_9key", "m": "@layout/softkey_9key_tplus_m"}
+SINGLE_SLIDE_RIGHTS = {"l": None, "m": ("'", "APOSTROPHE", "DECODE")}
 PAIR_SUFFIXES = [pair[0] for pair in PAIRS]
 SINGLE_SUFFIXES = [single[0] for single in SINGLES]
 ALL_SUFFIXES = PAIR_SUFFIXES + SINGLE_SUFFIXES
@@ -110,11 +117,16 @@ def check_pair_softkeys(
                       f"{path}: {expected_id} left keycode")
         require_equal(entry.get("keycode_right"), second_char.upper(),
                       f"{path}: {expected_id} right keycode")
+        alternate = PAIR_ALTERNATES[lower_pair]
         require_equal(entry.get("key_text"), text, f"{path}: {expected_id} text")
-        require(
-            lower_pair[0] in (entry.get("long_press_data") or "")
-            and lower_pair[1] in (entry.get("long_press_data") or ""),
-            f"{path}: {expected_id} long press lacks letters",
+        alternate_value = (entry.get("alternate_data") or "").replace("\\@", "@")
+        require_equal(alternate_value, alternate,
+                      f"{path}: {expected_id} alternate")
+        long_press_value = (entry.get("long_press_data") or "").replace("\\@", "@")
+        require_equal(
+            long_press_value,
+            f"{alternate} {lower_pair[0]} {lower_pair[1]} {lower_pair[0].upper()} {lower_pair[1].upper()}",
+            f"{path}: {expected_id} long press data",
         )
 
 
@@ -123,31 +135,55 @@ def check_single_softkey(
     softkey_id: str,
     press_data: str,
     keycode: str,
-    slide_data: str,
-    slide_keycode: str,
-    slide_intention: str,
     long_press: str,
     label: str,
     secondary: str,
+    slide_right: tuple[str, str, str] | None,
+    layout: str,
     upper: bool,
     path: Path,
 ) -> None:
     entry = by_id.get(f"@id/{softkey_id}")
     require(entry is not None, f"{path}: missing {softkey_id}")
+    require_equal(entry.get("layout"), layout, f"{path}: {softkey_id} layout")
+    require_equal(entry.get("content_description"), label,
+                  f"{path}: {softkey_id} content description")
     actions = children(entry, "action")
     press = [action for action in actions if action.get("type") == "PRESS"]
-    slide = [action for action in actions if action.get("type") == "SLIDE_RIGHT"]
+    slide_up = [action for action in actions if action.get("type") == "SLIDE_UP"]
     long = [action for action in actions if action.get("type") == "LONG_PRESS"]
-    require(len(press) == 1 and len(slide) == 1 and len(long) == 1,
+    right = [action for action in actions if action.get("type") == "SLIDE_RIGHT"]
+    expected_actions = 4 if slide_right is not None else 3
+    require(len(press) == 1 and len(slide_up) == 1 and len(long) == 1
+            and len(right) == (1 if slide_right is not None else 0)
+            and len(actions) == expected_actions,
             f"{path}: {softkey_id} action shape")
     require_equal(press[0].get("data"), press_data, f"{path}: {softkey_id} press data")
     require_equal(press[0].get("keycode"), keycode, f"{path}: {softkey_id} press keycode")
     require_equal(press[0].get("intention"), "DECODE", f"{path}: {softkey_id} press intention")
-    require_equal(slide[0].get("data"), slide_data, f"{path}: {softkey_id} slide data")
-    require_equal(slide[0].get("keycode"), slide_keycode, f"{path}: {softkey_id} slide keycode")
-    require_equal(slide[0].get("intention"), slide_intention, f"{path}: {softkey_id} slide intention")
+    require_equal(slide_up[0].get("data"), secondary, f"{path}: {softkey_id} slide up data")
+    require_equal(slide_up[0].get("keycode"), "PLAIN_TEXT",
+                  f"{path}: {softkey_id} slide up keycode")
+    require_equal(slide_up[0].get("intention"), "COMMIT",
+                  f"{path}: {softkey_id} slide up intention")
+    require_equal(slide_up[0].get("popup_label"), secondary,
+                  f"{path}: {softkey_id} slide up popup label")
+    if slide_right is not None:
+        right_data, right_keycode, right_intention = slide_right
+        require_equal(right[0].get("data"), right_data, f"{path}: {softkey_id} slide right data")
+        require_equal(right[0].get("keycode"), right_keycode,
+                      f"{path}: {softkey_id} slide right keycode")
+        require_equal(right[0].get("intention"), right_intention,
+                      f"{path}: {softkey_id} slide right intention")
+        require_equal(right[0].get("popup_label"), right_data,
+                      f"{path}: {softkey_id} slide right popup label")
     require_equal(long[0].get("data"), long_press, f"{path}: {softkey_id} long press")
     require_equal(long[0].get("keycode"), "PLAIN_TEXT", f"{path}: {softkey_id} long press keycode")
+    require_equal(long[0].get("intention"), "COMMIT", f"{path}: {softkey_id} long press intention")
+    require_equal(long[0].get("popup_label"), long_press,
+                  f"{path}: {softkey_id} long press popup label")
+    require_equal(long[0].get("popup_layout"), "@attr/PopupBubbleRectangularLayout",
+                  f"{path}: {softkey_id} long press popup layout")
     labels = {label.attrib.get("location"): label.attrib.get("value") for label in children(entry, "label")}
     require_equal(labels.get("@id/label"), label, f"{path}: {softkey_id} label")
     require_equal(labels.get("@id/label_sup"), secondary, f"{path}: {softkey_id} secondary label")
@@ -158,6 +194,8 @@ def check_single_softkey(
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("decoded", type=Path)
+    parser.add_argument("--require-public", action="store_true",
+                        help="require T+ resources to be present in public.xml")
     args = parser.parse_args()
     decoded = args.decoded.resolve()
     resources = decoded / "res"
@@ -331,29 +369,35 @@ def main() -> int:
     require_equal(tplus_ids, sorted(expected_ids), "T+ id declarations")
 
     public_path = resources / "values/public.xml"
+    public_entries = set()
     if public_path.is_file():
         public_entries = {
             (node.get("type"), node.get("name"))
             for node in parse(public_path).findall("public")
         }
-        if ("id", "key_pos_tplus_qw") in public_entries:
-            expected_public = {("id", name) for name in expected_ids}
-            expected_public.add(("string", "pinyin_tplus_ime_label"))
-            expected_public.update(("layout", name) for name in (
-                "keyboard_tplus_body_inner",
-                "keyboard_tplus_chinese_body",
-                "keyboard_tplus_input_area",
-            ))
-            expected_public.update(("xml", name) for name in (
-                "ime_zh_cn_pinyin_tplus",
-                "keyboard_zh_cn_pinyin_tplus",
-                "keymapping_body_zh_cn_pinyin_tplus",
-                "processors_zh_cn_pinyin_tplus",
-                "softkeys_input_zh_cn_pinyin_tplus",
-            ))
-            missing_public = sorted(expected_public - public_entries)
-            require(not missing_public,
-                    f"final public.xml lacks T+ resources: {missing_public}")
+    if args.require_public:
+        require(public_path.is_file(), f"Missing public.xml: {public_path}")
+        require(("id", "key_pos_tplus_qw") in public_entries,
+                "T+ resources are absent from public.xml")
+    if public_path.is_file() and ("id", "key_pos_tplus_qw") in public_entries:
+        expected_public = {("id", name) for name in expected_ids}
+        expected_public.add(("string", "pinyin_tplus_ime_label"))
+        expected_public.update(("layout", name) for name in (
+            "keyboard_tplus_body_inner",
+            "keyboard_tplus_chinese_body",
+            "keyboard_tplus_input_area",
+            "softkey_9key_tplus_m",
+        ))
+        expected_public.update(("xml", name) for name in (
+            "ime_zh_cn_pinyin_tplus",
+            "keyboard_zh_cn_pinyin_tplus",
+            "keymapping_body_zh_cn_pinyin_tplus",
+            "processors_zh_cn_pinyin_tplus",
+            "softkeys_input_zh_cn_pinyin_tplus",
+        ))
+        missing_public = sorted(expected_public - public_entries)
+        require(not missing_public,
+                f"final public.xml lacks T+ resources: {missing_public}")
 
     strings_root = parse(resources / "values/strings.xml")
     strings = {
@@ -454,6 +498,15 @@ def main() -> int:
     expected_base = {f"key_pos_tplus_{suffix}": f"softkey_tplus_{suffix}" for suffix in ALL_SUFFIXES}
     expected_base["key_pos_del"] = "softkey_del"
     require_equal(mappings.get(None), expected_base, "T+ base mapping")
+    require_equal(set(mappings), {
+        None,
+        "SHIFT",
+        "SHIFT_LOCK",
+        "COMPOSING",
+        "COMPOSING+SHIFT_LOCK",
+        "COMPOSING+SHUANGPIN_MS_ZIGUANG",
+        "COMPOSING+SHUANGPIN_MS_ZIGUANG+SHIFT_LOCK",
+    }, "T+ body mapping states")
     expected_shift = {f"key_pos_tplus_{suffix}": f"softkey_tplus_up_{suffix}" for suffix in ALL_SUFFIXES}
     require_equal(mappings.get("SHIFT"), expected_shift, "T+ SHIFT mapping")
     require_equal(mappings.get("SHIFT_LOCK"), expected_shift, "T+ SHIFT_LOCK mapping")
@@ -483,13 +536,67 @@ def main() -> int:
     for template_id in (TEMPLATE_PAIR, TEMPLATE_UPPER):
         template = templates[f"@id/{template_id}"]
         require_equal(template.get("layout"), "@layout/softkey_9key", f"{template_id} layout")
-        action_shapes = [action.get("type") for action in children(template, "action")]
-        require_equal(action_shapes, ["PRESS", "LONG_PRESS", "SLIDE_LEFT", "SLIDE_RIGHT"],
+        require_equal(template.get("content_description"), "$key_text$",
+                      f"{template_id} content description")
+        template_actions = children(template, "action")
+        action_shapes = [action.get("type") for action in template_actions]
+        require_equal(action_shapes, ["PRESS", "LONG_PRESS", "SLIDE_UP", "SLIDE_LEFT", "SLIDE_RIGHT"],
                       f"{template_id} actions")
-        require_equal([label.get("location") for label in children(template, "label")],
-                      ["@id/label", "@id/label_sup"], f"{template_id} labels")
+        press_action, long_action, slide_up_action, left_action, right_action = template_actions
+        require_equal((press_action.get("data"), press_action.get("keycode"),
+                       press_action.get("intention")),
+                      ("$press_data$", "$keycode_press$", "DECODE"),
+                      f"{template_id} press action")
+        require_equal((long_action.get("data"), long_action.get("keycode"),
+                       long_action.get("intention"), long_action.get("popup_label"),
+                       long_action.get("popup_layout")),
+                      ("$long_press_data$", "PLAIN_TEXT", "COMMIT", "$long_press_data$",
+                       "@attr/PopupBubbleRectangularLayout"),
+                      f"{template_id} long press action")
+        require_equal((slide_up_action.get("data"), slide_up_action.get("keycode"),
+                       slide_up_action.get("intention"), slide_up_action.get("popup_label")),
+                      ("$alternate_data$", "PLAIN_TEXT", "COMMIT", "$alternate_data$"),
+                      f"{template_id} slide up action")
+        require_equal((left_action.get("data"), left_action.get("keycode"),
+                       left_action.get("intention"), left_action.get("popup_label")),
+                      ("$left_data$", "$keycode_left$", "DECODE", "$left_data$"),
+                      f"{template_id} slide left action")
+        require_equal((right_action.get("data"), right_action.get("keycode"),
+                       right_action.get("intention"), right_action.get("popup_label")),
+                      ("$right_data$", "$keycode_right$", "DECODE", "$right_data$"),
+                      f"{template_id} slide right action")
+        require_equal([(label.get("location"), label.get("value"))
+                       for label in children(template, "label")],
+                      [("@id/label", "$key_text$"), ("@id/label_sup", "$alternate_data$")],
+                      f"{template_id} labels")
     check_pair_softkeys(softkeys, "lower", TEMPLATE_PAIR, False, softkeys_path)
     check_pair_softkeys(softkeys, "upper", TEMPLATE_UPPER, True, softkeys_path)
+    m_layout_path = layout_dir / "softkey_9key_tplus_m.xml"
+    require(m_layout_path.is_file(), f"Missing M label layout: {m_layout_path}")
+    require("translationY" not in (layout_dir / "softkey_9key.xml").read_text(encoding="utf-8"),
+            "shared 9-key layout must not shift secondary labels")
+    m_layout = parse(m_layout_path)
+    require_equal(m_layout.tag, "merge", "M label layout root")
+    m_labels = {android_attr(child, "id"): child for child in list(m_layout)}
+    require_equal(set(m_labels), {"@id/label", "@id/label_sup"}, "M label layout ids")
+    require_equal(m_labels["@id/label"].tag,
+                  "com.google.android.apps.inputmethod.libs.framework.keyboard.widget.AutoCenteredLabelView",
+                  "M main label view")
+    require_equal(m_labels["@id/label"].get("style"), "@style/Label.9Key",
+                  "M main label style")
+    require_equal(m_labels["@id/label_sup"].tag, "TextView", "M secondary label view")
+    require_equal(m_labels["@id/label_sup"].get("style"),
+                  "@style/LabelSecondary.9Key", "M secondary label style")
+    m_label_shift = android_attr(m_labels["@id/label_sup"], "translationY") or ""
+    m_label_unit = "dip" if m_label_shift.endswith("dip") else "dp" if m_label_shift.endswith("dp") else ""
+    require(m_label_shift.startswith("-") and bool(m_label_unit),
+            f"M secondary label must shift upward: {m_label_shift!r}")
+    try:
+        m_label_offset = float(m_label_shift[:-len(m_label_unit)])
+    except ValueError as exc:
+        raise RuntimeError(f"Invalid M secondary label shift: {m_label_shift!r}") from exc
+    require(-4.0 <= m_label_offset < 0,
+            f"M secondary label shift out of range: {m_label_shift!r}")
     standalone = {
         element.get("id"): element for element in softkeys.iter()
         if local(element.tag) == "softkey"
@@ -498,17 +605,14 @@ def main() -> int:
         lower_char = suffix
         lower_id = f"softkey_tplus_{suffix}"
         upper_id = f"softkey_tplus_up_{suffix}"
-        slide_data = "-" if suffix == "l" else "'"
-        slide_keycode = "MINUS" if suffix == "l" else "APOSTROPHE"
-        slide_intention = "COMMIT" if suffix == "l" else "DECODE"
-        long_press = "0 l L" if suffix == "l" else ", m M"
-        secondary = "0" if suffix == "l" else ","
-        check_single_softkey(standalone, lower_id, lower_char, upper_char, slide_data,
-                             slide_keycode, slide_intention, long_press, key_text,
-                             secondary, False, softkeys_path)
-        check_single_softkey(standalone, upper_id, upper_char, upper_char, slide_data,
-                             slide_keycode, slide_intention, long_press, key_text,
-                             secondary, True, softkeys_path)
+        long_press = "0 l L" if suffix == "l" else "， m M"
+        secondary = "0" if suffix == "l" else "，"
+        check_single_softkey(standalone, lower_id, lower_char, upper_char, long_press,
+                             key_text, secondary, SINGLE_SLIDE_RIGHTS[suffix],
+                             SINGLE_LAYOUTS[suffix], False, softkeys_path)
+        check_single_softkey(standalone, upper_id, upper_char, upper_char, long_press,
+                             key_text, secondary, SINGLE_SLIDE_RIGHTS[suffix],
+                             SINGLE_LAYOUTS[suffix], True, softkeys_path)
     semicolon = standalone.get(f"@id/{SEMICOLON}")
     require(semicolon is not None, f"{softkeys_path}: missing semicolon key")
     require_equal(semicolon.get("layout"), "@layout/softkey_label_medium",
@@ -534,6 +638,7 @@ def main() -> int:
         body_layout_path.read_text(encoding="utf-8"),
         inner_path.read_text(encoding="utf-8"),
         input_path.read_text(encoding="utf-8"),
+        m_layout_path.read_text(encoding="utf-8"),
     ]
     combined = "\n".join(resource_texts)
     require("StrokeFilter" not in combined, "T+ resources must not include stroke filtering")
