@@ -178,6 +178,8 @@
 
 ## 已知坑与结论
 
+- 通用 Header 补丁把数字、电话与日期时间键盘提升为 `PrimeKeyboard` 后，基础与各资源限定符的 body 布局都必须带 `softkey_holder_more_candidates`；只补 `layout/keyboard_number_body.xml` 会漏掉 `layout-sw600dp-v13` 变体，平板打开数字键盘时在 `asq.onKeyboardViewCreated` 触发 NPE（Issue #19）。布局补丁与门禁均须遍历全部 `res/layout*/` 变体。
+
 - 英文 IME 定义里的 `extra_value_latin_enable_suspend_prediction_on_backspace` 不能改成 `false`。`adw.a(JLchw;)Z` 里 `cgp.h == false` 会**无条件**进入挂起分支，改 `false` 会让候选缺失的退格全部被吞，问题加重。详见 [英文符号引发后续建议与首次退格被吞的调研](../symbol-backspace-swallow-research.md)。
 - 符号后第一次退格被吞由各语言的 `symbols_word_separators` 决定，与符号自身无关。会结束词的符号，其后退格被解码器挂起。同上。
 - 「只让符号不引发预测、保留字母的下一词预测」在补全钩子里做不到：清空联想容器的 `azh.b()V` 是私有方法，框架侧可达的 `textCandidatesUpdated` 与 `finishComposingText` 都只是向外通知。同上。
