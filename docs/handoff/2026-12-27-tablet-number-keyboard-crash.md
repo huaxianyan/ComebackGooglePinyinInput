@@ -37,4 +37,12 @@ on a null object reference
 - `work/issue19/test-decoded` 上 `verify_native_contracts.py` 通过。
 - `test_header_platform.py`（带 `--android-jar`、`--jdk` 与 patch 后解码树）通过；`verify_generated_sources.py` 确认 9 个生成器与源码同步；`verify_chinese_copywriting.py` 与 `verify_comment_language.py` 通过。
 - `verify_version_identity.py` 输出 `2.2.5.2`、`4520439`、`isInternal=true`；`version.properties` 与基线 `v2.2.5` 一致，不创建标签或 Release。
-- 本机没有可用模拟器或平板，尚未在真实 Lenovo TB323FU 上复测；当前只完成静态复现与门禁验证，未制作或安装测试包。
+- 本机没有可用模拟器或平板，尚未在真实 Lenovo TB323FU 上复测。
+
+## Actions 测试包
+
+- 2026-12-27 从分支 `fix/tablet-number-keyboard-crash`（提交 `94f9d37d`）通过 `workflow_dispatch` 构建隔离测试包，Actions run `52047966297` 全部通过。
+- 构建参数：`operation=build`、`application_id=com.google.android.inputmethod.pinyin.floatingtest`、`artifact_name=issue19-tablet-number-crash`、`audit_label=2.2.5.2 平板测试`、`debuggable=false`。
+- 下载产物到 `work/issue19/actions/ComebackGooglePinyinInput-issue19-tablet-number-crash-pt-94f9d37d/`：APK 为 28,496,022 字节，文件名为 `ComebackGooglePinyinInput-arm64-v8a-2.2.5.2-pt-94f9d37d.apk`，SHA-256 为 `e9f43996e1808764d94be1e02dea4f223de275fb1770e4338333e9ecff230d25`，同名 `.sha256` 校验通过。
+- `aapt2` 核对包名 `com.google.android.inputmethod.pinyin.floatingtest`、versionName `2.2.5.2-pt-94f9d37d`、versionCode `4520439`、minSdk 23、targetSdk 37、仅 `arm64-v8a`、无 `debuggable`；`zipalign -c -P 16 4` 通过，`apksigner` 验证 v1/v2/v3 签名通过，证书为 `CN=Google Pinyin Compatibility Test`（SHA-256 `985cbf84…`）。
+- 解码测试 APK 后 `verify_universal_keyboard_header.py` 通过，`res/layout-sw600dp/keyboard_number_body.xml` 包含 `keyboard_candidates_body_inner_no_deletable_label`。
