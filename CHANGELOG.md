@@ -1,5 +1,20 @@
 # Changelog
 
+## [2.2.6] - 2026-12-29
+
+本版本修复平板设备在数字、电话与日期时间键盘上的启动崩溃。原生输入、候选、学习权重、词典格式和其他兼容行为保持不变。
+
+### Fixed
+
+- 修复平板 `sw600dp` 布局下数字、电话与日期时间键盘缺少 `PageableCandidatesHolder` 导致的启动空指针崩溃：`scripts/apply_patches.py` 为所有 `res/layout*/keyboard_number_body.xml` 与 `keyboard_number_password_body.xml` 变体补入候选持有者，`verify_universal_keyboard_header.py` 校验全部资源变体并强制要求存在 `sw600dp` 变体（Issue #19）
+
+### 验证与边界
+
+- Issue #19 报告者在 Lenovo TB323FU（Android 16 / API 36）上使用 Actions 隔离测试包 `94f9d37d` 复测：原先崩溃的数字与电话输入框未再崩溃，普通文本输入框正常（Issue #19）
+- 日期时间键盘与正式包覆盖安装未单独做真机验收；平板布局门禁在隔离测试 APK 解码树和正式构建解码树中复核
+- `verify_native_contracts.py`、`test_header_platform.py`、`verify_generated_sources.py`、`verify_chinese_copywriting.py`、`verify_comment_language.py` 与版本身份校验通过
+- 版本为 `2.2.6` / `4520439`，target SDK 保持 `37`，沿用迁移签名策略：SDK 23～32 使用旧证书，SDK 33 起使用新证书
+
 ## [2.2.5] - 2026-12-26
 
 本版本新增 14 键中文键盘布局并统一中文软键盘模式命名，同时修复 Android 17 缺少用户词典提供者时的启动崩溃、Rime 同步恢复与墓碑删除以及剪贴板面板显示问题。原生输入、候选排序、学习权重、词典格式和现有兼容行为保持不变。

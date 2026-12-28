@@ -47,3 +47,7 @@ on a null object reference
 - `aapt2` 核对包名 `com.google.android.inputmethod.pinyin.floatingtest`、versionName `2.2.5.2-pt-94f9d37d`、versionCode `4520439`、minSdk 23、targetSdk 37、仅 `arm64-v8a`、无 `debuggable`；`zipalign -c -P 16 4` 通过，`apksigner` 验证 v1/v2/v3 签名通过，证书为 `CN=Google Pinyin Compatibility Test`（SHA-256 `985cbf84…`）。
 - 解码测试 APK 后 `verify_universal_keyboard_header.py` 通过，`res/layout-sw600dp/keyboard_number_body.xml` 包含 `keyboard_candidates_body_inner_no_deletable_label`。
 - 2026-12-27 按维护者临时授权以 AI 代为回复名义在 Issue #19 发布测试包与验证说明：[issuecomment-8110680760](https://github.com/huaxianyan/ComebackGooglePinyinInput/issues/19#issuecomment-8110680760)；未关闭 issue。
+
+## 用户复测
+
+- 2026-12-28 Issue #19 报告者 `bearpool` 回复：测试包在原来发生故障的位置，数字、电话未出现崩溃，普通文本输入框也正常。日期时间键盘未单独反馈验证。
