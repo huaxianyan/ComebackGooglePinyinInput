@@ -663,17 +663,25 @@ def apply(
         '    <include layout="@layout/'
         'keyboard_candidates_body_inner_no_deletable_label" />\n'
     )
-    for body_name in ("keyboard_number_body.xml", "keyboard_number_password_body.xml"):
-        body_layout = decoded / "res/layout" / body_name
-        closing_tag = (
-            "</com.google.android.apps.inputmethod.libs.framework.keyboard."
-            "SoftKeyboardView>"
-        )
-        replace_once(
-            body_layout,
-            closing_tag,
-            candidate_body_include + closing_tag,
-        )
+    closing_tag = (
+        "</com.google.android.apps.inputmethod.libs.framework.keyboard."
+        "SoftKeyboardView>"
+    )
+    for pattern in (
+        "res/layout*/keyboard_number_body.xml",
+        "res/layout*/keyboard_number_password_body.xml",
+    ):
+        body_layouts = sorted(decoded.glob(pattern))
+        if not body_layouts:
+            raise RuntimeError(f"Missing layout variants: {pattern}")
+        for body_layout in body_layouts:
+            if candidate_body_include in body_layout.read_text(encoding="utf-8"):
+                continue
+            replace_once(
+                body_layout,
+                closing_tag,
+                candidate_body_include + closing_tag,
+            )
 
     headerless_keyboards = {
         "res/xml/keyboard_number.xml": ("@layout/keyboard_number_body", True),

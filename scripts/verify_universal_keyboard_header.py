@@ -111,11 +111,22 @@ def main() -> None:
         "Password QWERTY and bottom rows do not preserve their accepted geometry",
     )
     candidate_body_include = '@layout/keyboard_candidates_body_inner_no_deletable_label'
-    for body_layout in (
-        password_body_layout,
-        decoded / "res/layout/keyboard_number_body.xml",
-        decoded / "res/layout/keyboard_number_password_body.xml",
+    candidate_body_layouts = [password_body_layout]
+    for pattern in (
+        "res/layout*/keyboard_number_body.xml",
+        "res/layout*/keyboard_number_password_body.xml",
     ):
+        matches = sorted(decoded.glob(pattern))
+        require(matches, f"Missing layout variants: {pattern}")
+        candidate_body_layouts.extend(matches)
+    require(
+        any(
+            "sw600dp" in body_layout.parent.name
+            for body_layout in candidate_body_layouts
+        ),
+        "Tablet number layout variant is missing",
+    )
+    for body_layout in candidate_body_layouts:
         require(
             candidate_body_include in body_layout.read_text(encoding="utf-8"),
             f"Prime candidate controller has no pageable body holder: {body_layout}",
