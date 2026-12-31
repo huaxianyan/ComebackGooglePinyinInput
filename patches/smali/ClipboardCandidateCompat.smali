@@ -719,6 +719,20 @@
 
     move-result v2
 
+    # Preserve per-keyboard candidate_text_size_ratio scaling applied by SoftKeyView.
+    invoke-virtual {p0}, Lcom/google/android/apps/inputmethod/libs/framework/keyboard/SoftKeyView;->compatCandidateTextScale()F
+
+    move-result v4
+
+    const/high16 v7, 0x3f800000    # 1.0f
+
+    cmpl-float v7, v4, v7
+
+    if-ltz v7, :compat_candidate_text_size_ready
+
+    mul-float/2addr v2, v4
+
+    :compat_candidate_text_size_ready
     invoke-virtual {v0, v1, v2}, Landroid/widget/TextView;->setTextSize(IF)V
 
     invoke-virtual {v0, v1}, Landroid/widget/TextView;->setTag(Ljava/lang/Object;)V
@@ -797,6 +811,21 @@
     const-string v3, "compat_clipboard_candidate"
 
     invoke-virtual {v0, v3}, Landroid/widget/TextView;->setTag(Ljava/lang/Object;)V
+
+    # Clipboard chips keep the original 21sp candidate size regardless of keyboard ratio.
+    invoke-virtual {p0}, Lcom/google/android/apps/inputmethod/libs/framework/keyboard/SoftKeyView;->getResources()Landroid/content/res/Resources;
+
+    move-result-object v3
+
+    const v4, 0x7f0d0214
+
+    invoke-virtual {v3, v4}, Landroid/content/res/Resources;->getDimension(I)F
+
+    move-result v3
+
+    const/4 v4, 0x0
+
+    invoke-virtual {v0, v4, v3}, Landroid/widget/TextView;->setTextSize(IF)V
 
     sget-object v3, Landroid/text/TextUtils$TruncateAt;->END:Landroid/text/TextUtils$TruncateAt;
 

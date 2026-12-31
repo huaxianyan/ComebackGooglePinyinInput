@@ -113,6 +113,17 @@ def patch_dynamic_key_binding(decoded: Path) -> None:
         + "    invoke-static {v0, v7}, Lcom/google/android/inputmethod/pinyin/SimplifiedTraditionalToggleKeyView;->applyNativeHeaderLabel(Landroid/widget/TextView;I)V\n"
         + "    :compat_header_label_bound\n",
     )
+    anchor = "\n# virtual methods\n"
+    replace_once(
+        path,
+        anchor,
+        "\n.method public final compatCandidateTextScale()F\n"
+        "    .locals 1\n\n"
+        "    iget v0, p0, Lcom/google/android/apps/inputmethod/libs/framework/keyboard/SoftKeyView;->a:F\n\n"
+        "    return v0\n"
+        ".end method\n"
+        + anchor,
+    )
 
 
 def apply(
