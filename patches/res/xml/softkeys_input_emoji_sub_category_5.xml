@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<framework>
+    <include href="@xml/softkeys_input_emoji_templates" />
+    <softkeys>
+        <softkey content_description="@string/smiley_category_food_drink_content_desc" id="@id/softkey_sub_category_separator">
+            <action data="SUB_CATEGORY_5" keycode="UNKNOWN" type="PRESS" />
+        </softkey>
+        <include href="@xml/softkeys_input_emoji_category_food_drink" />
+    </softkeys>
+</framework>

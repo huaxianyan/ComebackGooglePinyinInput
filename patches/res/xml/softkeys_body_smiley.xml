@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<framework>
+    <softkeys href="@xml/softkeys_input_emoji_sub_category_1" id="@id/softkeys_input_emoji_sub_category_1" />
+    <softkeys href="@xml/softkeys_input_emoji_sub_category_2" id="@id/softkeys_input_emoji_sub_category_2" />
+    <softkeys href="@xml/softkeys_input_emoji_sub_category_3" id="@id/softkeys_input_emoji_sub_category_3" />
+    <softkeys href="@xml/softkeys_input_emoji_sub_category_4" id="@id/softkeys_input_emoji_sub_category_4" />
+    <softkeys href="@xml/softkeys_input_emoji_sub_category_5" id="@id/softkeys_input_emoji_sub_category_5" />
+    <softkeys href="@xml/softkeys_input_emoji_sub_category_6" id="@id/softkeys_input_emoji_sub_category_6" />
+    <softkeys href="@xml/softkeys_input_emoji_sub_category_7" id="@id/softkeys_input_emoji_sub_category_7" />
+    <softkeys href="@xml/softkeys_input_emoji_sub_category_8" id="@id/softkeys_input_emoji_sub_category_8" />
+    <softkeys href="@xml/softkeys_input_emoji_sub_category_9" id="@id/softkeys_input_emoji_sub_category_9" />
+    <softkeys href="@xml/softkeys_input_emoji_sub_category_10" id="@id/softkeys_input_emoji_sub_category_10" />
+</framework>

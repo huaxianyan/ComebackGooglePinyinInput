@@ -451,16 +451,45 @@ def apply(
             "keyboard_hard_header.xml",
             "keyboard_hard_header_no_deletable_label.xml",
             "keyboard_handwriting_header.xml",
+            "keyboard_non_prime_header_sub_category.xml",
             "keyboard_prime_header.xml",
             "keyboard_prime_header_inner.xml",
             "keyboard_prime_header_no_deletable_label.xml",
             "keyboard_password_body.xml",
+            "keymapping_body_smiley.xml",
+            "keymapping_header_smiley.xml",
             "method.xml",
             "softkey_candidate.xml",
+            "softkeys_body_smiley.xml",
+            "softkeys_input_emoji_category_activity.xml",
+            "softkeys_input_emoji_category_animals_nature.xml",
+            "softkeys_input_emoji_category_flags.xml",
+            "softkeys_input_emoji_category_food_drink.xml",
+            "softkeys_input_emoji_category_objects.xml",
+            "softkeys_input_emoji_category_smiley_people.xml",
+            "softkeys_input_emoji_category_symbols.xml",
+            "softkeys_input_emoji_category_travel_places.xml",
+            "softkeys_input_emoji_sub_category_1.xml",
+            "softkeys_input_emoji_sub_category_2.xml",
+            "softkeys_input_emoji_sub_category_3.xml",
+            "softkeys_input_emoji_sub_category_4.xml",
+            "softkeys_input_emoji_sub_category_5.xml",
+            "softkeys_input_emoji_sub_category_6.xml",
+            "softkeys_input_emoji_sub_category_7.xml",
+            "softkeys_input_emoji_sub_category_8.xml",
+            "softkeys_input_emoji_sub_category_9.xml",
+            "softkeys_non_prime_smiley_sub_category.xml",
         }
         if destination.exists() and source.name not in overwritten_layouts:
             raise RuntimeError(f"Refusing to overwrite resource: {destination}")
         shutil.copyfile(source, destination)
+
+    # Align the 6-tone emoji long-press grid rows cleanly when using Emoji 18.0 alternates.
+    replace_once(
+        decoded / "res/values/integers.xml",
+        '<integer name="popup_bubble_rectangular_label_small_max_item_per_row">5</integer>',
+        '<integer name="popup_bubble_rectangular_label_small_max_item_per_row">6</integer>',
+    )
 
     label_overrides = {
         "values": {
