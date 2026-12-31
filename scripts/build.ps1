@@ -8,7 +8,8 @@ param(
     [string]$StorePasswordEnv = "MODERN_SETTINGS_KS_PASS",
     [string]$KeyPasswordEnv = "MODERN_SETTINGS_KEY_PASS",
     [string]$ApplicationId = "com.google.android.inputmethod.pinyin.compat",
-    [switch]$Debuggable
+    [switch]$Debuggable,
+    [bool]$OverrideEmoji = $true
 )
 
 $ErrorActionPreference = "Stop"
@@ -50,6 +51,11 @@ $PatchArguments = @($WorkDir, "--application-id", $ApplicationId,
     "--version-name", $Version.VERSION_NAME, "--version-code", $Version.VERSION_CODE)
 if ($Debuggable) {
     $PatchArguments += "--debuggable"
+}
+if ($OverrideEmoji) {
+    $PatchArguments += "--override-emoji"
+} else {
+    $PatchArguments += "--no-override-emoji"
 }
 & python (Join-Path $PSScriptRoot "apply_patches.py") @PatchArguments
 if ($LASTEXITCODE -ne 0) { throw "patching failed" }

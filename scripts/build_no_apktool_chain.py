@@ -98,6 +98,12 @@ def main() -> int:
     parser.add_argument("--key-alias", required=True)
     parser.add_argument("--ks-pass-env", default="NO_APKTOOL_KS_PASS")
     parser.add_argument("--key-pass-env", default="NO_APKTOOL_KEY_PASS")
+    parser.add_argument(
+        "--override-emoji",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="override stock emoji XML resources with patches/emoji/res (default: enabled)",
+    )
     args = parser.parse_args()
 
     # Same guard as build_modern_settings_host: stale Smali means stale code.
@@ -133,7 +139,8 @@ def main() -> int:
     run([sys.executable, str(ROOT / "scripts/apply_patches.py"), str(decoded),
          "--application-id", args.application_id,
          "--version-name", args.version_name,
-         "--version-code", str(args.version_code)])
+         "--version-code", str(args.version_code),
+         "--override-emoji" if args.override_emoji else "--no-override-emoji"])
 
     print("[3/7] prepare host resources and manifest", flush=True)
     run([sys.executable, str(ROOT / "scripts/prepare_legacy_resources_for_compose.py"), str(decoded)])

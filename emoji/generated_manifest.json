@@ -1,0 +1,123 @@
+{
+  "metadata_source": "D:\\Desktop\\coding\\pinyinime\\ComebackGooglePinyinInput\\emoji\\emoji_18_0_ordering.json",
+  "split_people": true,
+  "tab_count": 10,
+  "dedupe": false,
+  "max_alternates": 0,
+  "total_xml_files": 39,
+  "categories": [
+    {
+      "tab": 2,
+      "state": "SUB_CATEGORY_2",
+      "metadata_group": "Smileys and emotions",
+      "xml_file": "softkeys_input_emoji_category_smiley_people.xml",
+      "primary_keys": 253,
+      "longpress_variants": 326
+    },
+    {
+      "tab": 3,
+      "state": "SUB_CATEGORY_3",
+      "metadata_group": "People",
+      "xml_file": "softkeys_input_emoji_category_people.xml",
+      "primary_keys": 116,
+      "longpress_variants": 2052
+    },
+    {
+      "tab": 4,
+      "state": "SUB_CATEGORY_4",
+      "metadata_group": "Animals and nature",
+      "xml_file": "softkeys_input_emoji_category_animals_nature.xml",
+      "primary_keys": 227,
+      "longpress_variants": 0
+    },
+    {
+      "tab": 5,
+      "state": "SUB_CATEGORY_5",
+      "metadata_group": "Food and drink",
+      "xml_file": "softkeys_input_emoji_category_food_drink.xml",
+      "primary_keys": 134,
+      "longpress_variants": 0
+    },
+    {
+      "tab": 6,
+      "state": "SUB_CATEGORY_6",
+      "metadata_group": "Travel and places",
+      "xml_file": "softkeys_input_emoji_category_travel_places.xml",
+      "primary_keys": 123,
+      "longpress_variants": 0
+    },
+    {
+      "tab": 7,
+      "state": "SUB_CATEGORY_7",
+      "metadata_group": "Activities and events",
+      "xml_file": "softkeys_input_emoji_category_activity.xml",
+      "primary_keys": 119,
+      "longpress_variants": 0
+    },
+    {
+      "tab": 8,
+      "state": "SUB_CATEGORY_8",
+      "metadata_group": "Objects",
+      "xml_file": "softkeys_input_emoji_category_objects.xml",
+      "primary_keys": 271,
+      "longpress_variants": 0
+    },
+    {
+      "tab": 9,
+      "state": "SUB_CATEGORY_9",
+      "metadata_group": "Symbols",
+      "xml_file": "softkeys_input_emoji_category_symbols.xml",
+      "primary_keys": 244,
+      "longpress_variants": 0
+    },
+    {
+      "tab": 10,
+      "state": "SUB_CATEGORY_10",
+      "metadata_group": "Flags",
+      "xml_file": "softkeys_input_emoji_category_flags.xml",
+      "primary_keys": 270,
+      "longpress_variants": 0
+    }
+  ],
+  "generated_files": [
+    "drawable/ic_key_sub_category_smiley_people_dark_theme.xml",
+    "layout-sw600dp-v13/keyboard_non_prime_header_sub_category.xml",
+    "layout/keyboard_non_prime_header_sub_category.xml",
+    "values-zh-rHK/emoji_category_split.xml",
+    "values-zh-rTW/emoji_category_split.xml",
+    "values-zh/emoji_category_split.xml",
+    "values/emoji_category_split.xml",
+    "xml-v25/softkeys_input_emoji_category_activity.xml",
+    "xml-v25/softkeys_input_emoji_category_animals_nature.xml",
+    "xml-v25/softkeys_input_emoji_category_flags.xml",
+    "xml-v25/softkeys_input_emoji_category_food_drink.xml",
+    "xml-v25/softkeys_input_emoji_category_objects.xml",
+    "xml-v25/softkeys_input_emoji_category_people.xml",
+    "xml-v25/softkeys_input_emoji_category_smiley_people.xml",
+    "xml-v25/softkeys_input_emoji_category_symbols.xml",
+    "xml-v25/softkeys_input_emoji_category_travel_places.xml",
+    "xml/keymapping_body_smiley.xml",
+    "xml/keymapping_header_smiley.xml",
+    "xml/softkeys_body_smiley.xml",
+    "xml/softkeys_input_emoji_category_activity.xml",
+    "xml/softkeys_input_emoji_category_animals_nature.xml",
+    "xml/softkeys_input_emoji_category_flags.xml",
+    "xml/softkeys_input_emoji_category_food_drink.xml",
+    "xml/softkeys_input_emoji_category_objects.xml",
+    "xml/softkeys_input_emoji_category_people.xml",
+    "xml/softkeys_input_emoji_category_smiley_people.xml",
+    "xml/softkeys_input_emoji_category_symbols.xml",
+    "xml/softkeys_input_emoji_category_travel_places.xml",
+    "xml/softkeys_input_emoji_sub_category_1.xml",
+    "xml/softkeys_input_emoji_sub_category_10.xml",
+    "xml/softkeys_input_emoji_sub_category_2.xml",
+    "xml/softkeys_input_emoji_sub_category_3.xml",
+    "xml/softkeys_input_emoji_sub_category_4.xml",
+    "xml/softkeys_input_emoji_sub_category_5.xml",
+    "xml/softkeys_input_emoji_sub_category_6.xml",
+    "xml/softkeys_input_emoji_sub_category_7.xml",
+    "xml/softkeys_input_emoji_sub_category_8.xml",
+    "xml/softkeys_input_emoji_sub_category_9.xml",
+    "xml/softkeys_non_prime_smiley_sub_category.xml"
+  ]
+}

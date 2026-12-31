@@ -125,6 +125,13 @@ target SDK:     37
 - 开关关闭时，`handle`、联想、自动纠错和标点候选全部交回原版 `English9KeyIme`，原版行为不变。
 - 英文输入法本身不写入用户词典，多击不会污染英文词库。
 
+### Emoji（绘文字）更新版本、表情与独立人物分类
+
+- 表情面板基于 Google `emoji-metadata` 的 `emoji_18_0_ordering.json` 更新至 2026 年 Unicode Emoji 18.0，并通过原生 `rendering_filter` 自动隐藏当前系统字体不支持的字形，不显示豆腐块。
+- 原版合并的「表情与人物」拆分为两个独立分类标签，表情顶部栏由 9 格扩展为 10 格（最近、表情与情绪、人物、动物与自然、食物与饮料、旅行与地点、活动、物品、符号、旗帜），人物标签使用随主题自动着色的 24 dp 矢量图标，不改动颜文字与符号键盘。
+- 表情长按弹窗每行上限由 5 调整为 6，以对齐 6 档肤色变体排列。
+- 表情覆盖资源独立存放在 `patches/emoji/res/`，通过 `emoji/generate_emoji_assets.py` 从元数据重新生成并同步。所有补丁与构建脚本默认开启 `--override-emoji`，也可传入 `--no-override-emoji`（`build.ps1` 使用 `-OverrideEmoji:$false`，GitHub Actions 设为 `override_emoji: false`）回退至原版 4.5.2 表情布局。
+
 完整版本变化见 [CHANGELOG.md](CHANGELOG.md)。设计、研究和验收记录见 [docs/](docs/)。
 
 ## 截图
@@ -202,7 +209,8 @@ Rime 同步在全部受支持版本的现代设置页配置，继续使用原有
 
 ```text
 original/        已校验的 Google 拼音 4.5.2 arm64-v8a 原始 APK
-patches/         Java 源码、生成 Smali 和兼容资源
+emoji/           Emoji 元数据与表情 XML 资源生成脚本
+patches/         Java 源码、生成 Smali、兼容资源与 Emoji 覆盖资源
 modern-settings/ API 23+ Compose Material 3 设置运行时
 scripts/         补丁、构建和静态验证脚本
 docs/            设计、研究、验收和兼容边界

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<framework>
+    <softkeys>
+        <softkey content_description="@string/nonprime_recent_content_desc" id="@id/softkey_sub_category_separator_sticky">
+            <action data="SUB_CATEGORY_1" keycode="UNKNOWN" type="PRESS" />
+        </softkey>
+    </softkeys>
+</framework>
