@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="smiley_category_smiley_emotions_content_desc">Smileys and emotions</string>
     <string name="smiley_category_people_content_desc">People</string>
 
     <item type="id" name="key_pos_non_prime_sub_category_10" />

@@ -4,7 +4,7 @@
     <softkeys>
         <softkey_list template_id="@id/softkey_template_sub_category_active">
             <softkey desc="@string/nonprime_recent_content_desc" id="@id/softkey_non_prime_smiley_sub_category_1_active" param_icon="@attr/IconRecent" />
-            <softkey desc="@string/smiley_category_smiley_people_content_desc" id="@id/softkey_non_prime_smiley_sub_category_2_active" param_icon="@attr/IconSubCategorySmileySmileyPeople" />
+            <softkey desc="@string/smiley_category_smiley_emotions_content_desc" id="@id/softkey_non_prime_smiley_sub_category_2_active" param_icon="@attr/IconSubCategorySmileySmileyPeople" />
             <softkey desc="@string/smiley_category_people_content_desc" id="@id/softkey_non_prime_smiley_sub_category_3_active" param_icon="@drawable/ic_key_sub_category_smiley_people_dark_theme" />
             <softkey desc="@string/smiley_category_animals_nature_content_desc" id="@id/softkey_non_prime_smiley_sub_category_4_active" param_icon="@attr/IconSubCategorySmileyAnimalsNature" />
             <softkey desc="@string/smiley_category_food_drink_content_desc" id="@id/softkey_non_prime_smiley_sub_category_5_active" param_icon="@attr/IconSubCategorySmileyFoodDrink" />
@@ -16,7 +16,7 @@
         </softkey_list>
         <softkey_list template_id="@id/softkey_template_sub_category_deactive">
             <softkey desc="@string/nonprime_recent_content_desc" id="@id/softkey_non_prime_smiley_sub_category_1_deactive" param_data="SUB_CATEGORY_1" param_icon="@attr/IconRecent" />
-            <softkey desc="@string/smiley_category_smiley_people_content_desc" id="@id/softkey_non_prime_smiley_sub_category_2_deactive" param_data="SUB_CATEGORY_2" param_icon="@attr/IconSubCategorySmileySmileyPeople" />
+            <softkey desc="@string/smiley_category_smiley_emotions_content_desc" id="@id/softkey_non_prime_smiley_sub_category_2_deactive" param_data="SUB_CATEGORY_2" param_icon="@attr/IconSubCategorySmileySmileyPeople" />
             <softkey desc="@string/smiley_category_people_content_desc" id="@id/softkey_non_prime_smiley_sub_category_3_deactive" param_data="SUB_CATEGORY_3" param_icon="@drawable/ic_key_sub_category_smiley_people_dark_theme" />
             <softkey desc="@string/smiley_category_animals_nature_content_desc" id="@id/softkey_non_prime_smiley_sub_category_4_deactive" param_data="SUB_CATEGORY_4" param_icon="@attr/IconSubCategorySmileyAnimalsNature" />
             <softkey desc="@string/smiley_category_food_drink_content_desc" id="@id/softkey_non_prime_smiley_sub_category_5_deactive" param_data="SUB_CATEGORY_5" param_icon="@attr/IconSubCategorySmileyFoodDrink" />

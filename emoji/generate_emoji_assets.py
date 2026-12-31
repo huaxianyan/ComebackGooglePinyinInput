@@ -7,8 +7,10 @@ Default output layout (under ComebackGooglePinyinInput/emoji/res):
 - res/xml-v25/ and res/xml/ category softkey lists
 - res/xml/ sub-category wrappers, body/header keymappings, and tab softkeys
 - res/layout/ and res/layout-sw600dp-v13/ 10-slot sub-category header layouts
+- res/layout/ Emoji-only 6-column long-press popup layout
 - res/drawable/ 24dp Material vector icon for the split People tab
 - res/values*/ new IDs and localized content descriptions (no duplicate resource overrides)
+- a deterministic generated_manifest.json recording source hashes and output files
 
 Emoticon XML assets are intentionally left untouched.
 """
@@ -16,6 +18,7 @@ Emoticon XML assets are intentionally left untouched.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import shutil
 import sys
@@ -37,7 +40,7 @@ SPLIT_CATEGORIES: tuple[CategorySpec, ...] = (
     CategorySpec(
         metadata_group="Smileys and emotions",
         xml_basename="softkeys_input_emoji_category_smiley_people",
-        desc_string="@string/smiley_category_smiley_people_content_desc",
+        desc_string="@string/smiley_category_smiley_emotions_content_desc",
         icon_ref="@attr/IconSubCategorySmileySmileyPeople",
     ),
     CategorySpec(
@@ -107,16 +110,53 @@ PEOPLE_ICON_VECTOR_XML = """<?xml version="1.0" encoding="utf-8"?>
 </vector>
 """
 
-LOCALIZED_PEOPLE_LABELS: dict[str, str] = {
-    "values": "People",
-    "values-zh": "人物",
-    "values-zh-rTW": "人物",
-    "values-zh-rHK": "人物",
+# Emoji long-press uses a separate 6-column layout so the shared popup integer
+# stays at 5 for punctuation and bottom-line popups.
+POPUP_KEEP_ORDER_LAYOUT_XML = """<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.apps.inputmethod.libs.framework.keyboard.widget.MaterialRectangularPopupView android:id="@id/popup_bubble" app:CoversSoftKey="?PopupBubbleRectangularCoversSoftKey" app:SoftKeyInsetBottom="@dimen/softkey_bg_inset_bottom" style="@style/MaterialPopupView"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <ImageView android:id="@id/popup_handle" style="@style/MaterialRectangularPopupHandle" />
+    <com.google.android.apps.inputmethod.libs.framework.keyboard.widget.RectangularPopupView android:id="@id/popup_content" style="@style/MaterialRectangularPopupContent" balanced_placement="false" first_key_as_default="false" max_item_per_row="6" text_view="@layout/popup_small_label_view" />
+</com.google.android.apps.inputmethod.libs.framework.keyboard.widget.MaterialRectangularPopupView>
+"""
+
+LOCALIZED_SPLIT_LABELS: dict[str, dict[str, str]] = {
+    "values": {
+        "smiley_category_smiley_emotions_content_desc": "Smileys and emotions",
+        "smiley_category_people_content_desc": "People",
+    },
+    "values-zh": {
+        "smiley_category_smiley_emotions_content_desc": "表情与情绪",
+        "smiley_category_people_content_desc": "人物",
+    },
+    "values-zh-rTW": {
+        "smiley_category_smiley_emotions_content_desc": "表情與情緒",
+        "smiley_category_people_content_desc": "人物",
+    },
+    "values-zh-rHK": {
+        "smiley_category_smiley_emotions_content_desc": "表情與情緒",
+        "smiley_category_people_content_desc": "人物",
+    },
 }
 
 
 def format_codepoints(codepoints: Iterable[int]) -> str:
     return "".join(f"U+{cp:04X}" for cp in codepoints)
+
+
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(65536), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def repo_relative_source(path: Path, script_dir: Path) -> str:
+    try:
+        return path.resolve().relative_to(script_dir.parent.resolve()).as_posix()
+    except ValueError:
+        return path.name
 
 
 def default_metadata_path(script_dir: Path) -> Path:
@@ -325,9 +365,18 @@ def render_header_layout_tablet_xml(tab_count: int) -> str:
     return "\n".join(lines) + "\n"
 
 
-def render_values_split_xml(locale_dir: str, label: str) -> str:
+def render_values_split_xml(locale_dir: str, labels: dict[str, str]) -> str:
     lines = ['<?xml version="1.0" encoding="utf-8"?>', "<resources>"]
-    lines.append(f'    <string name="smiley_category_people_content_desc">{label}</string>')
+    lines.append(
+        '    <string name="smiley_category_smiley_emotions_content_desc">'
+        + labels["smiley_category_smiley_emotions_content_desc"]
+        + "</string>"
+    )
+    lines.append(
+        '    <string name="smiley_category_people_content_desc">'
+        + labels["smiley_category_people_content_desc"]
+        + "</string>"
+    )
     if locale_dir == "values":
         lines.append("")
         lines.append('    <item type="id" name="key_pos_non_prime_sub_category_10" />')
@@ -346,7 +395,7 @@ def validate_xml_tree(out_res: Path) -> int:
     return count
 
 
-def apply_to_decoded_dir(out_res: Path, decoded_dir: Path, popup_cols: int | None) -> int:
+def apply_to_decoded_dir(out_res: Path, decoded_dir: Path) -> int:
     target_res = decoded_dir / "res"
     if not target_res.is_dir():
         raise FileNotFoundError(f"Decoded res/ directory not found: {target_res}")
@@ -364,16 +413,6 @@ def apply_to_decoded_dir(out_res: Path, decoded_dir: Path, popup_cols: int | Non
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(src, dst)
         copied += 1
-
-    if popup_cols is not None:
-        integers_xml = target_res / "values" / "integers.xml"
-        if integers_xml.is_file():
-            text = integers_xml.read_text(encoding="utf-8")
-            old = '<integer name="popup_bubble_rectangular_label_small_max_item_per_row">5</integer>'
-            new = f'<integer name="popup_bubble_rectangular_label_small_max_item_per_row">{popup_cols}</integer>'
-            if old in text:
-                integers_xml.write_text(text.replace(old, new, 1), encoding="utf-8", newline="\n")
-                print(f"Updated popup_bubble_rectangular_label_small_max_item_per_row -> {popup_cols}")
 
     return copied
 
@@ -464,19 +503,31 @@ def main() -> int:
         help="Optionally copy generated assets into an apktool-decoded directory",
     )
     parser.add_argument(
-        "--popup-cols",
-        type=int,
+        "--supplement",
+        type=Path,
+        default=script_dir / "legacy_emoji_supplement.json",
+        help="Path to the legacy emoji supplement JSON merged into metadata groups",
+    )
+    parser.add_argument(
+        "--manifest",
+        type=Path,
         default=None,
-        help="When --apply-decoded is used, set popup_bubble_rectangular_label_small_max_item_per_row (e.g. 6)",
+        help="Path to write generated_manifest.json (default: emoji/generated_manifest.json)",
     )
     args = parser.parse_args()
 
     if not args.metadata.is_file():
         print(f"Error: metadata JSON not found: {args.metadata}", file=sys.stderr)
         return 1
+    if not args.supplement.is_file():
+        print(f"Error: supplement JSON not found: {args.supplement}", file=sys.stderr)
+        return 1
 
     raw_groups = json.loads(args.metadata.read_text(encoding="utf-8"))
-    by_group: dict[str, list[dict]] = {g["group"]: g["emoji"] for g in raw_groups}
+    by_group: dict[str, list[dict]] = {g["group"]: list(g["emoji"]) for g in raw_groups}
+    supplement_groups = json.loads(args.supplement.read_text(encoding="utf-8"))
+    for supplement_group in supplement_groups:
+        by_group.setdefault(supplement_group["group"], []).extend(supplement_group["emoji"])
 
     split_people = not args.no_split_people
     categories = SPLIT_CATEGORIES if split_people else MERGED_CATEGORIES
@@ -524,6 +575,11 @@ def main() -> int:
             "longpress_variants": lp_cnt,
         })
 
+    # Emoji-only popup layout is needed for the 6-column long-press grid.
+    popup_layout_rel = "layout/popup_bubble_rectangular_label_small_material_keep_order.xml"
+    write_text(args.out_dir / popup_layout_rel, POPUP_KEEP_ORDER_LAYOUT_XML)
+    generated_files.append(popup_layout_rel)
+
     # 2. Generate split-tab wiring, layouts, icon, and new IDs/strings (only needed when splitting into 10 tabs)
     if split_people:
         # Sub-category wrappers 1..10
@@ -552,15 +608,15 @@ def main() -> int:
             generated_files.append(rel_str)
 
         # New resource IDs & localized strings (separate file to avoid AAPT2 duplicate-resource errors)
-        for locale_dir, label in LOCALIZED_PEOPLE_LABELS.items():
+        for locale_dir, labels in LOCALIZED_SPLIT_LABELS.items():
             rel_str = f"{locale_dir}/emoji_category_split.xml"
             out_path = args.out_dir / rel_str
-            write_text(out_path, render_values_split_xml(locale_dir, label))
+            write_text(out_path, render_values_split_xml(locale_dir, labels))
             generated_files.append(rel_str)
 
     xml_count = validate_xml_tree(args.out_dir)
 
-    manifest_path = script_dir / "generated_manifest.json"
+    manifest_path = args.manifest if args.manifest is not None else script_dir / "generated_manifest.json"
     previous_files: list[str] = []
     if manifest_path.is_file():
         try:
@@ -569,7 +625,10 @@ def main() -> int:
             previous_files = []
 
     manifest = {
-        "metadata_source": str(args.metadata),
+        "metadata_source": repo_relative_source(args.metadata, script_dir),
+        "metadata_sha256": sha256_file(args.metadata),
+        "supplement_source": repo_relative_source(args.supplement, script_dir),
+        "supplement_sha256": sha256_file(args.supplement),
         "split_people": split_people,
         "tab_count": tab_count,
         "dedupe": args.dedupe,
@@ -598,7 +657,7 @@ def main() -> int:
         print(f"Synced {synced} files into {args.patches_res}")
 
     if args.apply_decoded is not None:
-        copied = apply_to_decoded_dir(args.out_dir, args.apply_decoded, args.popup_cols)
+        copied = apply_to_decoded_dir(args.out_dir, args.apply_decoded)
         print(f"Applied {copied} files into {args.apply_decoded}")
 
     return 0

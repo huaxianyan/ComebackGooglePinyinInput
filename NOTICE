@@ -37,6 +37,8 @@ project-authored and copyrightable:
   `modern-settings/compose-runtime/src/test/kotlin/`;
 - project-authored Java source files under
   `patches/java/com/google/android/inputmethod/pinyin/headerplatform/`;
+- project-authored Emoji generator and legacy supplement files
+  (`emoji/generate_emoji_assets.py`, `emoji/legacy_emoji_supplement.json`);
 - `README.md`, `CHANGELOG.md`, and project-authored Markdown documents
   under `docs/`, including `docs/releases/`.
 
@@ -65,8 +67,9 @@ MPL-2.0 grant:
   Google-derived program code, bytecode, Smali, resources, dictionaries,
   language models, artwork, binaries, names, logos, and trademarks;
 - everything under `original/`;
-- everything under `patches/smali/` and `patches/res/`, including
-  generated Smali and copied or modified resources;
+- everything under `patches/smali/`, `patches/res/`, and
+  `patches/emoji/res/`, including generated Smali and copied, generated,
+  or modified resources;
 - project patch files or source files outside the explicit Section 2
   paths where authorship, derivation, or ownership is mixed or not
   sufficiently clear;
@@ -93,6 +96,11 @@ are granted or implied.
 Third-party material remains governed by its own license, terms, and
 applicable law. If a third-party notice conflicts with this NOTICE for
 that third-party material, the third-party notice controls.
+
+`emoji/emoji_18_0_ordering.json` is copied from the Google
+`googlefonts/emoji-metadata` repository and is licensed under the Apache
+License, Version 2.0. The unmodified license text is provided in
+`emoji/LICENSE`.
 
 MPL-2.0 permits commercial use of Covered Software subject to its
 conditions, including its source-code and notice requirements. It does

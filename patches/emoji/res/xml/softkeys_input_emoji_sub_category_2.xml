@@ -2,7 +2,7 @@
 <framework>
     <include href="@xml/softkeys_input_emoji_templates" />
     <softkeys>
-        <softkey content_description="@string/smiley_category_smiley_people_content_desc" id="@id/softkey_sub_category_separator">
+        <softkey content_description="@string/smiley_category_smiley_emotions_content_desc" id="@id/softkey_sub_category_separator">
             <action data="SUB_CATEGORY_2" keycode="UNKNOWN" type="PRESS" />
         </softkey>
         <include href="@xml/softkeys_input_emoji_category_smiley_people" />
