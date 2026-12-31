@@ -13,10 +13,7 @@
 ## 截图
 
 <p align="center">
-  <img src="images/settings-theme.png" width="23%" alt="现代设置中的主题页面">
-  <img src="images/keyboard-tplus.png" width="23%" alt="14 键键盘与候选栏">
-  <img src="images/emoji-panel.png" width="23%" alt="Emoji 18.0 人物分类面板">
-  <img src="images/clipboard-panel.png" width="23%" alt="剪贴板历史面板">
+  <img src="images/feature-overview.png" width="100%" alt="Google 拼音输入法功能总览：悬浮键盘、内联自动填充、快捷粘贴、彩色主题、词库状态、剪贴板历史、快捷工具栏置顶与 Emoji 18.0">
 </p>
 
 ## 主要功能
