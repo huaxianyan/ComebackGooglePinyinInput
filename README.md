@@ -14,7 +14,6 @@
 
 <p align="center">
   <img src="images/material3-settings.png" width="32%" alt="Compose Material 3 设置首页">
-  <img src="images/dictionary-and-backup.png" width="32%" alt="词典健康状态、Rime 同步与自动备份设置">
   <img src="images/inline-autofill-login.png" width="32%" alt="登录页面中的 Inline Autofill 建议">
   <img src="images/clipboard-verification-code.png" width="32%" alt="短信验证码剪贴板候选">
 </p>
