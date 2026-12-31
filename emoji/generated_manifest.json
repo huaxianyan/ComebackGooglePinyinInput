@@ -1,10 +1,13 @@
 {
-  "metadata_source": "D:\\Desktop\\coding\\pinyinime\\ComebackGooglePinyinInput\\emoji\\emoji_18_0_ordering.json",
+  "metadata_source": "emoji/emoji_18_0_ordering.json",
+  "metadata_sha256": "90b5212a08e14c6e1584e7f4b84ee8a0a071a089672ad2d62daf30635ccc3c40",
+  "supplement_source": "emoji/legacy_emoji_supplement.json",
+  "supplement_sha256": "b3b53dfd157745b188e2a55b3dbeb4dbafe0d1810bd2c2d4e6cf377aac34787b",
   "split_people": true,
   "tab_count": 10,
   "dedupe": false,
   "max_alternates": 0,
-  "total_xml_files": 39,
+  "total_xml_files": 40,
   "categories": [
     {
       "tab": 2,
@@ -19,7 +22,7 @@
       "state": "SUB_CATEGORY_3",
       "metadata_group": "People",
       "xml_file": "softkeys_input_emoji_category_people.xml",
-      "primary_keys": 116,
+      "primary_keys": 131,
       "longpress_variants": 2052
     },
     {
@@ -83,6 +86,7 @@
     "drawable/ic_key_sub_category_smiley_people_dark_theme.xml",
     "layout-sw600dp-v13/keyboard_non_prime_header_sub_category.xml",
     "layout/keyboard_non_prime_header_sub_category.xml",
+    "layout/popup_bubble_rectangular_label_small_material_keep_order.xml",
     "values-zh-rHK/emoji_category_split.xml",
     "values-zh-rTW/emoji_category_split.xml",
     "values-zh/emoji_category_split.xml",

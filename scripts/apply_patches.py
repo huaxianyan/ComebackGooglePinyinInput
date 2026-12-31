@@ -122,7 +122,7 @@ def apply(
     version_name: str = "2.0.0",
     version_code: int = 4520385,
     research: bool = False,
-    override_emoji: bool = True,
+    override_emoji: bool = False,
 ) -> None:
     if not (decoded / "apktool.yml").is_file():
         raise RuntimeError(f"Not an apktool output directory: {decoded}")
@@ -477,6 +477,7 @@ def apply(
             "softkeys_input_emoji_category_flags.xml",
             "softkeys_input_emoji_category_food_drink.xml",
             "softkeys_input_emoji_category_objects.xml",
+            "softkeys_input_emoji_category_people.xml",
             "softkeys_input_emoji_category_smiley_people.xml",
             "softkeys_input_emoji_category_symbols.xml",
             "softkeys_input_emoji_category_travel_places.xml",
@@ -490,6 +491,7 @@ def apply(
             "softkeys_input_emoji_sub_category_8.xml",
             "softkeys_input_emoji_sub_category_9.xml",
             "softkeys_non_prime_smiley_sub_category.xml",
+            "popup_bubble_rectangular_label_small_material_keep_order.xml",
         }
         copied_emoji_files = 0
         for source in sorted(emoji_patches.rglob("*")):
@@ -503,13 +505,6 @@ def apply(
             copied_emoji_files += 1
         if copied_emoji_files == 0:
             raise RuntimeError(f"No emoji override resources found under: {emoji_patches}")
-
-        # Align the 6-tone emoji long-press grid rows cleanly when using Emoji 18.0 alternates.
-        replace_once(
-            decoded / "res/values/integers.xml",
-            '<integer name="popup_bubble_rectangular_label_small_max_item_per_row">5</integer>',
-            '<integer name="popup_bubble_rectangular_label_small_max_item_per_row">6</integer>',
-        )
 
     label_overrides = {
         "values": {
@@ -4038,8 +4033,8 @@ def main() -> None:
     parser.add_argument(
         "--override-emoji",
         action=argparse.BooleanOptionalAction,
-        default=True,
-        help="override stock emoji XML resources with patches/emoji/res (default: enabled)",
+        default=False,
+        help="override stock emoji XML resources with patches/emoji/res (default: disabled)",
     )
     parser.add_argument("--version-name", default="2.0.2")
     parser.add_argument("--version-code", type=int, default=4520387)

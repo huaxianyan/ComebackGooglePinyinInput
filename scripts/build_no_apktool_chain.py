@@ -101,8 +101,8 @@ def main() -> int:
     parser.add_argument(
         "--override-emoji",
         action=argparse.BooleanOptionalAction,
-        default=True,
-        help="override stock emoji XML resources with patches/emoji/res (default: enabled)",
+        default=False,
+        help="override stock emoji XML resources with patches/emoji/res (default: disabled)",
     )
     args = parser.parse_args()
 
