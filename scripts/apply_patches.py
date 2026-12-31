@@ -133,7 +133,7 @@ def apply(
     version_name: str = "2.0.0",
     version_code: int = 4520385,
     research: bool = False,
-    override_emoji: bool = False,
+    override_emoji: bool = True,
 ) -> None:
     if not (decoded / "apktool.yml").is_file():
         raise RuntimeError(f"Not an apktool output directory: {decoded}")
@@ -4044,8 +4044,8 @@ def main() -> None:
     parser.add_argument(
         "--override-emoji",
         action=argparse.BooleanOptionalAction,
-        default=False,
-        help="override stock emoji XML resources with patches/emoji/res (default: disabled)",
+        default=True,
+        help="override stock emoji XML resources with patches/emoji/res (default: enabled)",
     )
     parser.add_argument("--version-name", default="2.0.2")
     parser.add_argument("--version-code", type=int, default=4520387)

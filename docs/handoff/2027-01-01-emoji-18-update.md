@@ -13,9 +13,9 @@
 - 为 `Smileys and emotions` 分类新增独立描述 `smiley_category_smiley_emotions_content_desc`，补充 `values`、`values-zh`、`values-zh-rTW`、`values-zh-rHK`，不再复用原版「表情符号和人物」描述。
 - 新增 `emoji/legacy_emoji_supplement.json`，补回原版 15 个标准家庭表情序列（14 个旧式 ZWJ 家庭组合与 `1F46A`）。`1F93B` 及其 5 档肤色、`1F946` 不在 Unicode `emoji-test 16.0` 中，未补回。
 - `emoji/generated_manifest.json` 改存相对 POSIX 路径、SHA-256 与生成文件列表；哈希按统一 LF 换行计算，避免 Windows CRLF 检出与 CI 不一致。
-- `override_emoji` 改为构建期默认关闭。启用方式为 `--override-emoji`、`build.ps1 -OverrideEmoji:$true` 或 Actions `override_emoji: true`；默认构建保持原版 4.5.2 的 9 个分类。该参数不增加运行期设置。
+- `override_emoji` 在隔离验收阶段曾默认关闭。2027-01-01 最终真机验收通过并准备 2.2.7 发布后改为默认开启，后续构建与标签发布默认包含 Emoji 18.0；需要原版 9 个分类时传入 `--no-override-emoji`、`build.ps1 -OverrideEmoji:$false` 或 Actions `override_emoji: false`。该参数不增加运行期设置。
 - `NOTICE` 补充 `patches/emoji/res/` 排除项与 `emoji/` 维护者文件范围；新增 `emoji/LICENSE` 作为 `googlefonts/emoji-metadata` 的 Apache License 2.0 文本。
-- 新增 `scripts/verify_emoji_assets.py` 并接入 `build-release.yml` 的 `$gates`，检查生成复现、清单路径与哈希、15 个家庭序列、默认关闭与启用两条路径、最终解码树资源与引用、全局弹窗整数保持 5。
+- 新增 `scripts/verify_emoji_assets.py` 并接入 `build-release.yml` 的 `$gates`，检查生成复现、清单路径与哈希、15 个家庭序列、默认启用与显式关闭两条路径、最终解码树资源与引用、全局弹窗整数保持 5。
 - 更新 `verify_release_notes.py`：Release 说明与 `CHANGELOG.md` 的 PR 引用与 issue 一样，条目末尾使用 `（PR #N）`；提交信息使用 `(#N)` 或 `Refs #N`，不使用会自动关闭的 `Fixes`。项目约定与私有归档已同步。
 
 ## 验证结果

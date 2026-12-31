@@ -48,7 +48,7 @@
 - Java 补丁生成链为 `patches/java/` → 对应 `generate_*_smali.py` → `patches/smali/` → `apply_patches.py`。生成的 Smali 入库，自动应用未调用的生成器需按变更手动执行。
   改完 `patches/java/` 下任何文件，构建前必须跑对应生成器：`apply_patches.py` 复制的是入库的 Smali，不重新编译源码，漏跑会得到「源码改了、行为没变」的产物，而且构建照样成功、没有任何提示。验证方式是 grep 生成的 Smali 里有没有新符号。
 - 新资源显式登记 `public.xml` 并保持原始资源 ID。反射混淆方法需要匹配返回类型，相关断言沿用现有门禁。
-- Emoji 覆盖资源由 `emoji/generate_emoji_assets.py` 从 `emoji/emoji_18_0_ordering.json` 与 `emoji/legacy_emoji_supplement.json` 生成到 `patches/emoji/res/`，默认关闭。启用构建使用 `--override-emoji`、`-OverrideEmoji:$true` 或 Actions `override_emoji: true`。`scripts/verify_emoji_assets.py` 验证生成复现、默认关闭与启用两条路径以及最终解码树引用。不得修改全局 `popup_bubble_rectangular_label_small_max_item_per_row`，Emoji 长按列数由专用布局控制。
+- Emoji 覆盖资源由 `emoji/generate_emoji_assets.py` 从 `emoji/emoji_18_0_ordering.json` 与 `emoji/legacy_emoji_supplement.json` 生成到 `patches/emoji/res/`，默认启用。标签发布和默认构建使用 `--override-emoji`，需要原版布局时使用 `--no-override-emoji`、`-OverrideEmoji:$false` 或 Actions `override_emoji: false`。`scripts/verify_emoji_assets.py` 验证生成复现、默认启用与显式关闭两条路径以及最终解码树引用。不得修改全局 `popup_bubble_rectangular_label_small_max_item_per_row`，Emoji 长按列数由专用布局控制。
 - 原生库保留 `packaging.jniLibs.useLegacyPackaging = true`，低 API 安装、实际加载与对齐分别验证。
 - CI 门禁有几个容易白跑一轮的前置：`docs/releases/v<版本>.md` 必须存在，缺了会停在「Prepare versioned release body」。`test_rime_sync_protocol.py --decoded` 必须是刚从原始 APK 解码并应用补丁的目录，对旧的补丁后目录重复 `apply_patches.py` 会在 `theme_header_styles` 抛「Native menu background reference changed」。
 - 修改实现后按影响范围执行对应门禁和构建。仅整理文档不重跑历史产品验收。

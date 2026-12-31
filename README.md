@@ -130,7 +130,7 @@ target SDK:     37
 - 表情面板基于 Google `emoji-metadata` 的 `emoji_18_0_ordering.json` 更新至 2026 年 Unicode Emoji 18.0，并通过原生 `rendering_filter` 自动隐藏当前系统字体不支持的字形，不显示豆腐块。
 - 原版合并的「表情与人物」拆分为两个独立分类标签，表情顶部栏由 9 格扩展为 10 格（最近、表情与情绪、人物、动物与自然、食物与饮料、旅行与地点、活动、物品、符号、旗帜），人物标签使用随主题自动着色的 24 dp 矢量图标，不改动颜文字与符号键盘。
 - 表情长按弹窗使用独立布局，每行上限为 6，以对齐 6 档肤色变体排列。中文标点和底行等其他弹窗保持原版 5 列。生成器同时合并显式的家庭序列补充清单，保留原版 15 个标准家庭表情序列。
-- 表情覆盖资源独立存放在 `patches/emoji/res/`，通过 `emoji/generate_emoji_assets.py` 从元数据重新生成并同步。所有补丁与构建脚本默认关闭 `--override-emoji`，默认输出保持原版 4.5.2 的 9 个分类表情布局。需要启用时传入 `--override-emoji`（`build.ps1` 使用 `-OverrideEmoji:$true`，GitHub Actions 设为 `override_emoji: true`）。
+- 表情覆盖资源独立存放在 `patches/emoji/res/`，通过 `emoji/generate_emoji_assets.py` 从元数据重新生成并同步。补丁与构建脚本默认启用 `--override-emoji`，构建和发布产物默认包含 Emoji 18.0 表情布局。需要保留原版 4.5.2 的 9 个分类时传入 `--no-override-emoji`（`build.ps1` 使用 `-OverrideEmoji:$false`，GitHub Actions 设为 `override_emoji: false`）。
 
 完整版本变化见 [CHANGELOG.md](CHANGELOG.md)。设计、研究和验收记录见 [docs/](docs/)。
 

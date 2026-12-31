@@ -149,23 +149,25 @@ def verify_generated_sources() -> list[str]:
         errors.append("Smileys and emotions wrapper must use its own content description")
 
     apply_text = (ROOT / "scripts" / "apply_patches.py").read_text(encoding="utf-8")
-    if "override_emoji: bool = False" not in apply_text:
-        errors.append("apply_patches.py must default override_emoji to False")
-    if re.search(r'"--override-emoji",\s*action=argparse\.BooleanOptionalAction,\s*default=False', apply_text) is None:
-        errors.append("apply_patches.py --override-emoji must default to False")
+    if "override_emoji: bool = True" not in apply_text:
+        errors.append("apply_patches.py must default override_emoji to True")
+    if re.search(r'"--override-emoji",\s*action=argparse\.BooleanOptionalAction,\s*default=True', apply_text) is None:
+        errors.append("apply_patches.py --override-emoji must default to True")
     if "popup_bubble_rectangular_label_small_max_item_per_row" in apply_text:
         errors.append("apply_patches.py must not modify the shared popup integer")
     if '"popup_bubble_rectangular_label_small_material_keep_order.xml"' not in apply_text:
         errors.append("apply_patches.py must allow the Emoji popup layout override")
-    if "[bool]$OverrideEmoji = $false" not in normalized_text(ROOT / "scripts" / "build.ps1"):
-        errors.append("build.ps1 must default OverrideEmoji to False")
+    if "[bool]$OverrideEmoji = $true" not in normalized_text(ROOT / "scripts" / "build.ps1"):
+        errors.append("build.ps1 must default OverrideEmoji to True")
     for script_name in ("build_modern_settings_host.py", "build_no_apktool_chain.py"):
         script_text = normalized_text(ROOT / "scripts" / script_name)
-        if re.search(r'"--override-emoji",\s*action=argparse\.BooleanOptionalAction,\s*default=False', script_text) is None:
-            errors.append(f"{script_name} must default --override-emoji to False")
+        if re.search(r'"--override-emoji",\s*action=argparse\.BooleanOptionalAction,\s*default=True', script_text) is None:
+            errors.append(f"{script_name} must default --override-emoji to True")
     workflow_text = normalized_text(ROOT / ".github" / "workflows" / "build-release.yml")
-    if re.search(r'override_emoji:\s*\n(?:\s+.*\n)*?\s+default: false', workflow_text) is None:
-        errors.append("build-release.yml override_emoji input must default to false")
+    if re.search(r'override_emoji:\s*\n(?:\s+.*\n)*?\s+default: true', workflow_text) is None:
+        errors.append("build-release.yml override_emoji input must default to true")
+    if "OVERRIDE_EMOJI: ${{ inputs.override_emoji || (github.event_name != 'workflow_dispatch' && 'true') || 'false' }}" not in workflow_text:
+        errors.append("build-release.yml must default OVERRIDE_EMOJI to true on tags and keep workflow_dispatch false override")
     if 'if ($env:OVERRIDE_EMOJI -eq "true") { $arguments += "--override-emoji" }' not in workflow_text:
         errors.append("build-release.yml must enable emoji only when OVERRIDE_EMOJI is true")
     return errors

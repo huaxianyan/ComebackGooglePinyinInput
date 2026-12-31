@@ -43,7 +43,7 @@ on:
       override_emoji:
         description: Override stock emoji XML resources with patches/emoji/res
         required: false
-        default: false
+        default: true
         type: boolean
 
 permissions:
@@ -77,7 +77,7 @@ jobs:
       ARTIFACT_LABEL: ${{ inputs.artifact_name || github.sha }}
       AUDIT_LABEL: ${{ inputs.audit_label || 'Settings Audit' }}
       DEBUGGABLE: ${{ inputs.debuggable || 'false' }}
-      OVERRIDE_EMOJI: ${{ inputs.override_emoji || 'false' }}
+      OVERRIDE_EMOJI: ${{ inputs.override_emoji || (github.event_name != 'workflow_dispatch' && 'true') || 'false' }}
       MODERN_SETTINGS_KS_PASS: ${{ secrets.ANDROID_SIGNING_STORE_PASSWORD }}
       MODERN_SETTINGS_KEY_PASS: ${{ secrets.ANDROID_SIGNING_KEY_PASSWORD }}
 

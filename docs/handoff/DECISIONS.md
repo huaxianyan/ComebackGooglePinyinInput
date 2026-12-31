@@ -175,9 +175,10 @@
 ## Emoji 18.0（PR #21）
 
 - 2027-01-01 PR #21 由维护者集成分支 `feat/emoji-18` 处理，保留 `NightFurySL2001` 的三个原始提交。修复、门禁与 handoff 由维护者补充，不要求贡献者补文档。
-- `override_emoji` 是构建期开关，默认关闭。真机验收后决定是否改为默认开启，或在发布构建显式开启。运行期不新增用户设置。
+- `override_emoji` 是构建期开关。处理阶段默认关闭，2027-01-01 最终真机验收通过后，2.2.7 发布准备将默认值改为开启；后续默认构建与标签发布包含 Emoji 18.0，`--no-override-emoji` 保留原版布局用于回归。运行期不新增用户设置。
 - Emoji 长按弹窗使用独立布局保持 6 列，不改全局 `popup_bubble_rectangular_label_small_max_item_per_row`。补回 15 个标准家庭序列，`1F93B` 及其肤色变体与 `1F946` 不补回。
 - `emoji/emoji_18_0_ordering.json` 来自 `googlefonts/emoji-metadata`，采用 Apache License 2.0，许可文本保存在 `emoji/LICENSE`，`NOTICE` 已补充归属说明。
+- 2027-01-01 最终隔离包真机验收通过：表情顶栏 10 个分类、People 图标、36 变体 6 列弹窗、中文标点 5 列；英文候选主栏与展开列表同原版 4.5.2 逐像素一致。
 
 ## 验证边界
 
