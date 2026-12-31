@@ -149,7 +149,11 @@ def main() -> int:
         for value in candidate_required:
             if value not in candidate_text:
                 raise RuntimeError(f"Final clipboard candidate is missing: {value}")
-        if "if-gez v7, :compat_candidate_text_size_ready" not in candidate_text:
+        if (
+            "cmpl-float v7, v4, v7" not in candidate_text
+            or "if-gez v7" not in candidate_text
+            or "mul-float/2addr v2, v4" not in candidate_text
+        ):
             raise RuntimeError("Final candidate text scale branch is inverted")
         if (
             'const-string v3, "粘贴敏感剪贴板内容"' not in candidate_text
