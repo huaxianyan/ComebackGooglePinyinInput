@@ -2,16 +2,16 @@
 
 ## 问题
 
-- Issue #20（2026-12-31，报告者 `NightFurySL2001`）：英文候选词比原版输入法更大，显示的词汇量减少；主候选栏英文候选比展开“更多”后的候选字也更大。
+- Issue #20（2026-12-31，报告者 `NightFurySL2001`）：英文候选词比原版输入法更大，显示的词汇量减少；主候选栏英文候选比展开「更多」后的候选字也更大。
 - 英文键盘资源（`res/xml/keyboard_en_qwerty.xml` 等）声明 `candidate_text_size_ratio="0.8"`。原版在初始化候选布局时由 `SoftKeyView` 将 `21dip` 候选字号按 `0.8` 缩放为 `16.8dip`。
-- 剪贴板兼容补丁在 `FixedSizeCandidatesHolderView.appendCandidates` 绑定候选后调用 `ClipboardCandidateCompat.decorateView`。该方法为清理回收视图样式，无条件执行 `setTextSize(PX, getDimension(text_size_candidate))`，把主候选栏字号重置回 `21dip`，覆盖了英文键盘的 `0.8` 比例；展开“更多”走 `PageableCandidatesHolderView`，没有该钩子，仍保持 `16.8dip`，因此出现报告中主栏大于展开列表的现象。
+- 剪贴板兼容补丁在 `FixedSizeCandidatesHolderView.appendCandidates` 绑定候选后调用 `ClipboardCandidateCompat.decorateView`。该方法为清理回收视图样式，无条件执行 `setTextSize(PX, getDimension(text_size_candidate))`，把主候选栏字号重置回 `21dip`，覆盖了英文键盘的 `0.8` 比例；展开「更多」走 `PageableCandidatesHolderView`，没有该钩子，仍保持 `16.8dip`，因此出现报告中主栏大于展开列表的现象。
 
 ## 修复
 
 - `scripts/apply_patches.py` 在 `SoftKeyView` 中注入只读访问器 `compatCandidateTextScale()F`，返回原生已保存的缩放系数。
-- `patches/smali/ClipboardCandidateCompat.smali` 的 `decorateView` 恢复候选样式时读取该系数；系数小于 `1.0` 时按比例乘以 `text_size_candidate` 作为标签字号，普通候选保留各键盘原生比例。
+- `patches/smali/ClipboardCandidateCompat.smali` 的 `decorateView` 恢复候选样式时读取该系数；系数小于 `1.0` 时按比例乘以 `text_size_candidate` 作为标签字号，普通候选保留各键盘原生比例。缩放分支的条件跳转使用 `if-gez`（`cmpl-float` 在比例小于 `1.0` 时返回负值，取反后跳过缩放会复现原缺陷）。
 - 剪贴板候选分支保留原有 `text_size_candidate`（`21dip`）字号设计：在套用省略、最大宽度和禁用横向缩放前显式恢复该字号，后续普通候选仍可恢复原生比例。
-- `scripts/test_sensitive_clipboard_compat.py` 增加静态契约：`decorateView` 必须调用 `compatCandidateTextScale()F`，`text_size_candidate` 资源在普通候选与剪贴板分支各使用一次，最终解码树的 `SoftKeyView` 必须包含该访问器。
+- `scripts/test_sensitive_clipboard_compat.py` 增加静态契约：`decorateView` 必须调用 `compatCandidateTextScale()F`，`text_size_candidate` 资源在普通候选与剪贴板分支各使用一次，缩放分支必须包含 `cmpl-float`、`if-gez` 与 `mul-float` 且最终解码树的 `SoftKeyView` 包含该访问器。
 
 ## 验证
 
@@ -22,6 +22,8 @@
 
 ## 边界与后续
 
-- 本轮未进行真机复核，未在真机上用英文键盘复核主栏与展开“更多”的实际像素字号，也未制作 Actions 隔离测试包。
-- 中文候选仍为 `21dip`；剪贴板候选继续使用 `21dip`；展开“更多”使用的 `PageableCandidatesHolderView` 路径未修改。
+- 使用本机 Pixel 10 Pro（Android 17 / API 37）与隔离包 `com.google.android.inputmethod.pinyin.floatingtest`（2.2.6.2 / 4520440，Debug，隔离审计签名）复核：修复前英文主候选栏字母上伸高度约 41 px，展开「更多」列表约 33 px；修正 `if-gez` 后主栏为 33 px，与展开列表一致。
+- 中文键盘主候选栏与展开列表均保持约 52 px / 51 px（21dip，未受缩放分支影响）；验证结束后已恢复正式包为默认输入法并卸载隔离包与本项目测试页 `com.google.android.inputmethod.pinyin.floatingcardtest`。
+- 本轮未制作 Actions 隔离测试包。
+- 中文候选仍为 `21dip`；剪贴板候选继续使用 `21dip`；展开「更多」使用的 `PageableCandidatesHolderView` 路径未修改。
 - Issue #20 仍为 OPEN，未回复或关闭；需维护者确认是否需要构建隔离测试包交给报告者验证。

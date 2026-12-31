@@ -728,7 +728,7 @@
 
     cmpl-float v7, v4, v7
 
-    if-ltz v7, :compat_candidate_text_size_ready
+    if-gez v7, :compat_candidate_text_size_ready
 
     mul-float/2addr v2, v4
 

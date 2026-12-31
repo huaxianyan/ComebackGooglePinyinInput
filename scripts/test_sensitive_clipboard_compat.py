@@ -106,6 +106,12 @@ def main() -> int:
         raise RuntimeError(
             "Clipboard candidate does not separate native scaled size from clipboard size"
         )
+    if (
+        "cmpl-float v7, v4, v7" not in candidate_source
+        or "if-gez v7, :compat_candidate_text_size_ready" not in candidate_source
+        or "mul-float/2addr v2, v4" not in candidate_source
+    ):
+        raise RuntimeError("Candidate text scale must apply when ratio is below 1.0")
     if "Replace the fixed 24dp Candidate-cell" not in candidate_source:
         raise RuntimeError("Clipboard divider replacement contract is missing")
     if "HeaderActionSlot;->syncClipboardDividers" not in candidate_source:
@@ -143,6 +149,8 @@ def main() -> int:
         for value in candidate_required:
             if value not in candidate_text:
                 raise RuntimeError(f"Final clipboard candidate is missing: {value}")
+        if "if-gez v7, :compat_candidate_text_size_ready" not in candidate_text:
+            raise RuntimeError("Final candidate text scale branch is inverted")
         if (
             'const-string v3, "粘贴敏感剪贴板内容"' not in candidate_text
             and 'const-string v3, "\\u7c98\\u8d34\\u654f\\u611f\\u526a\\u8d34\\u677f\\u5185\\u5bb9"'
