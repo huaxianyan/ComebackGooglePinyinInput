@@ -3,8 +3,9 @@
 ## 来源与分支
 
 - PR #21 由 `NightFurySL2001` 提交，原始提交为 `b5250775`、`5a38f130`、`0f7d56ab`，基于 `master` 的 `436923b3`。
-- 按用户要求在独立分支 `feat/emoji-18` 处理，未直接合入 `master`。分支用 `git merge --no-ff` 保留贡献者的三个原始提交，作者信息不变；后续修复、门禁和 handoff 均由维护者补充，不要求贡献者补文档。
-- 当前分支提交包括 `8e122f72`（合入基础）、`e54e4984`（生成资源与家庭序列）、`84c1fbde`（默认开关）、`da3d1788`（门禁与 PR 引用规范）、`e1840ec2`（元数据哈希换行归一）。
+- 在独立分支 `feat/emoji-18` 处理，用 `git merge --no-ff` 保留贡献者的三个原始提交，作者信息不变。后续修复、门禁和 handoff 均由维护者补充，不要求贡献者补文档。
+- 分支提交包括 `8e122f72`（合入基础）、`e54e4984`（生成资源与家庭序列）、`84c1fbde`（默认开关）、`da3d1788`（门禁与 PR 引用规范）、`e1840ec2`（元数据哈希换行归一）、`ebe956d1`（交接记录）。
+- 合并结果：`70bf49b8` 将 PR #21 的贡献者提交合入 `master`，`7d4dcaba` 将维护者修复与门禁合入 `master`，GitHub 上 PR #21 状态为 `MERGED`。合并后已删除本地与远端的 `feat/emoji-18`、`feature/tplus-dual-letter-layout`、`fix/tablet-number-keyboard-crash` 分支，保留未合入的 `fix/english-candidate-text-size`。
 
 ## 已处理的问题
 
@@ -51,4 +52,4 @@
 - 没有 Lenovo TB323FU 平板或可用模拟器，`layout-sw600dp-v13/keyboard_non_prime_header_sub_category.xml` 的平板 10 格顶栏仅通过构建和门禁，未做设备验收。
 - 未发布正式版本，未修改 `version.properties`、`CHANGELOG.md` 或 `docs/releases/`。正式发布前按当时版本号另行准备发布说明与 PR 标注。
 - Issue #20 分支 `fix/english-candidate-text-size` 仍等待报告者反馈，未合并；`master` 保持 `2.2.6.1` 内部迭代状态。
-- PR #21 尚未在 GitHub 上合并或关闭，外部回复由仓库主本人处理。
+- PR #21 已合并，外部回复由仓库主本人处理。
