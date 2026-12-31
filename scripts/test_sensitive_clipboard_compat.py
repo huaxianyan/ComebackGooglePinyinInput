@@ -85,6 +85,7 @@ def main() -> int:
         "SensitiveClipboardCompat;->makeOpaqueKey",
         'const-string v0, "compat_clipboard:sensitive"',
         "->candidatePayload:Ljava/lang/String;",
+        "SoftKeyView;->compatCandidateTextScale()F",
     )
     missing = [value for value in candidate_required if value not in candidate_source]
     if missing:
@@ -101,6 +102,16 @@ def main() -> int:
         line = next((value for value in candidate_layout.splitlines() if marker in value), None)
         if line is None or 'style="@style/SoftKeyCandidateBarShowMoreCandidateSeparator"' not in line:
             raise RuntimeError(f"Clipboard rail does not match Autofill divider geometry: {tag}")
+    if candidate_source.count("0x7f0d0214") < 2:
+        raise RuntimeError(
+            "Clipboard candidate does not separate native scaled size from clipboard size"
+        )
+    if (
+        "cmpl-float v7, v4, v7" not in candidate_source
+        or "if-gez v7, :compat_candidate_text_size_ready" not in candidate_source
+        or "mul-float/2addr v2, v4" not in candidate_source
+    ):
+        raise RuntimeError("Candidate text scale must apply when ratio is below 1.0")
     if "Replace the fixed 24dp Candidate-cell" not in candidate_source:
         raise RuntimeError("Clipboard divider replacement contract is missing")
     if "HeaderActionSlot;->syncClipboardDividers" not in candidate_source:
@@ -128,9 +139,22 @@ def main() -> int:
                 raise FileNotFoundError(path)
         candidate_text = candidate.read_text(encoding="utf-8")
         helper_text = helper.read_text(encoding="utf-8")
+        key_path = decoded / (
+            "smali/com/google/android/apps/inputmethod/libs/framework/keyboard/"
+            "SoftKeyView.smali"
+        )
+        key_text = key_path.read_text(encoding="utf-8")
+        if ".method public final compatCandidateTextScale()F" not in key_text:
+            raise RuntimeError("Final SoftKeyView is missing candidate scale accessor")
         for value in candidate_required:
             if value not in candidate_text:
                 raise RuntimeError(f"Final clipboard candidate is missing: {value}")
+        if (
+            "cmpl-float v7, v4, v7" not in candidate_text
+            or "if-gez v7" not in candidate_text
+            or "mul-float/2addr v2, v4" not in candidate_text
+        ):
+            raise RuntimeError("Final candidate text scale branch is inverted")
         if (
             'const-string v3, "粘贴敏感剪贴板内容"' not in candidate_text
             and 'const-string v3, "\\u7c98\\u8d34\\u654f\\u611f\\u526a\\u8d34\\u677f\\u5185\\u5bb9"'
