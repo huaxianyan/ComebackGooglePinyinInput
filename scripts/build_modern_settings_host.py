@@ -121,6 +121,12 @@ def main() -> int:
         action="store_true",
         help="include the research probes; never pass this for a release build",
     )
+    parser.add_argument(
+        "--override-emoji",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="override stock emoji XML resources with patches/emoji/res (default: enabled)",
+    )
     args = parser.parse_args()
 
     formal_application_id = "com.google.android.inputmethod.pinyin.compat"
@@ -208,6 +214,7 @@ def main() -> int:
             str(args.version_code),
             *(["--debuggable"] if args.debuggable else []),
             *(["--research"] if args.research else []),
+            "--override-emoji" if args.override_emoji else "--no-override-emoji",
         ]
     )
     # Build once before AGP-specific normalization to obtain the patched legacy

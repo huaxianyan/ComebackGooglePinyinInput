@@ -379,7 +379,7 @@ def apply_to_decoded_dir(out_res: Path, decoded_dir: Path, popup_cols: int | Non
 
 
 def sync_to_patches_res(out_res: Path, patches_res: Path, previous_files: list[str] | None = None) -> int:
-    """Copy generated XML assets into ComebackGooglePinyinInput/patches/res/."""
+    """Copy generated XML assets into ComebackGooglePinyinInput/patches/emoji/res/."""
     new_rel_paths: set[str] = set()
     copied = 0
     for src in sorted(out_res.rglob("*")):
@@ -449,13 +449,13 @@ def main() -> int:
     parser.add_argument(
         "--patches-res",
         type=Path,
-        default=script_dir.parent / "patches" / "res",
-        help="Target patches/res directory to sync generated assets into",
+        default=script_dir.parent / "patches" / "emoji" / "res",
+        help="Target patches/emoji/res directory to sync generated assets into",
     )
     parser.add_argument(
         "--no-sync-patches",
         action="store_true",
-        help="Only write to --out-dir without copying into patches/res",
+        help="Only write to --out-dir without copying into patches/emoji/res",
     )
     parser.add_argument(
         "--apply-decoded",

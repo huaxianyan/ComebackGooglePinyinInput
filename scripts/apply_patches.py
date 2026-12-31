@@ -122,6 +122,7 @@ def apply(
     version_name: str = "2.0.0",
     version_code: int = 4520385,
     research: bool = False,
+    override_emoji: bool = True,
 ) -> None:
     if not (decoded / "apktool.yml").is_file():
         raise RuntimeError(f"Not an apktool output directory: {decoded}")
@@ -451,15 +452,25 @@ def apply(
             "keyboard_hard_header.xml",
             "keyboard_hard_header_no_deletable_label.xml",
             "keyboard_handwriting_header.xml",
-            "keyboard_non_prime_header_sub_category.xml",
             "keyboard_prime_header.xml",
             "keyboard_prime_header_inner.xml",
             "keyboard_prime_header_no_deletable_label.xml",
             "keyboard_password_body.xml",
-            "keymapping_body_smiley.xml",
-            "keymapping_header_smiley.xml",
             "method.xml",
             "softkey_candidate.xml",
+        }
+        if destination.exists() and source.name not in overwritten_layouts:
+            raise RuntimeError(f"Refusing to overwrite resource: {destination}")
+        shutil.copyfile(source, destination)
+
+    if override_emoji:
+        emoji_patches = ROOT / "patches/emoji/res"
+        if not emoji_patches.is_dir():
+            raise RuntimeError(f"Missing emoji override resources under: {emoji_patches}")
+        overwritten_emoji_resources = {
+            "keyboard_non_prime_header_sub_category.xml",
+            "keymapping_body_smiley.xml",
+            "keymapping_header_smiley.xml",
             "softkeys_body_smiley.xml",
             "softkeys_input_emoji_category_activity.xml",
             "softkeys_input_emoji_category_animals_nature.xml",
@@ -480,16 +491,25 @@ def apply(
             "softkeys_input_emoji_sub_category_9.xml",
             "softkeys_non_prime_smiley_sub_category.xml",
         }
-        if destination.exists() and source.name not in overwritten_layouts:
-            raise RuntimeError(f"Refusing to overwrite resource: {destination}")
-        shutil.copyfile(source, destination)
+        copied_emoji_files = 0
+        for source in sorted(emoji_patches.rglob("*")):
+            if not source.is_file():
+                continue
+            destination = decoded / "res" / source.relative_to(emoji_patches)
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            if destination.exists() and source.name not in overwritten_emoji_resources:
+                raise RuntimeError(f"Refusing to overwrite emoji resource: {destination}")
+            shutil.copyfile(source, destination)
+            copied_emoji_files += 1
+        if copied_emoji_files == 0:
+            raise RuntimeError(f"No emoji override resources found under: {emoji_patches}")
 
-    # Align the 6-tone emoji long-press grid rows cleanly when using Emoji 18.0 alternates.
-    replace_once(
-        decoded / "res/values/integers.xml",
-        '<integer name="popup_bubble_rectangular_label_small_max_item_per_row">5</integer>',
-        '<integer name="popup_bubble_rectangular_label_small_max_item_per_row">6</integer>',
-    )
+        # Align the 6-tone emoji long-press grid rows cleanly when using Emoji 18.0 alternates.
+        replace_once(
+            decoded / "res/values/integers.xml",
+            '<integer name="popup_bubble_rectangular_label_small_max_item_per_row">5</integer>',
+            '<integer name="popup_bubble_rectangular_label_small_max_item_per_row">6</integer>',
+        )
 
     label_overrides = {
         "values": {
@@ -3990,9 +4010,10 @@ def apply(
     shutil.copyfile(candidate_src, candidate_dst)
 
     mode = "debuggable audit" if debuggable else "release-like"
+    emoji_suffix = ", override-emoji" if override_emoji else ""
     print(
         f"Applied Google Pinyin compatibility 4.5.2 to {decoded} "
-        f"({application_id}, {mode})"
+        f"({application_id}, {mode}{emoji_suffix})"
     )
 
 
@@ -4014,6 +4035,12 @@ def main() -> None:
         action="store_true",
         help="also deploy the research probes; never use this for a release",
     )
+    parser.add_argument(
+        "--override-emoji",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="override stock emoji XML resources with patches/emoji/res (default: enabled)",
+    )
     parser.add_argument("--version-name", default="2.0.2")
     parser.add_argument("--version-code", type=int, default=4520387)
     args = parser.parse_args()
@@ -4024,6 +4051,7 @@ def main() -> None:
         args.version_name,
         args.version_code,
         args.research,
+        args.override_emoji,
     )
 
 
