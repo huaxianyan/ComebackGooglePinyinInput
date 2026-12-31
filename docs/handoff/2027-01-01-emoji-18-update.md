@@ -51,5 +51,5 @@
 - 未在真机验证暗色主题下的键盘外观，本次真机截图覆盖当前浅色外观。
 - 没有 Lenovo TB323FU 平板或可用模拟器，`layout-sw600dp-v13/keyboard_non_prime_header_sub_category.xml` 的平板 10 格顶栏仅通过构建和门禁，未做设备验收。
 - 未发布正式版本，未修改 `version.properties`、`CHANGELOG.md` 或 `docs/releases/`。正式发布前按当时版本号另行准备发布说明与 PR 标注。
-- Issue #20 分支 `fix/english-candidate-text-size` 仍等待报告者反馈，未合并；`master` 保持 `2.2.6.1` 内部迭代状态。
+- Issue #20 已由报告者确认并合并，版本推进到 `2.2.6.2`；相关分支已删除，当前本地与远端只保留 `master` 主分支。
 - PR #21 已合并，外部回复由仓库主本人处理。
