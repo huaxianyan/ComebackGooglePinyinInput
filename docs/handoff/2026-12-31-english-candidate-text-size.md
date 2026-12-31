@@ -21,6 +21,8 @@
 - 原版对照：在 Pixel 10 Pro 上临时安装原始 `original/google-pinyin-input-4.5.2.193126728-arm64-v8a.apk`（包名 `com.google.android.inputmethod.pinyin`，Google 签名），与隔离包同样只输入 `hello`。主候选列表均为 `jello / hello / help / hell / hellos / he'll`，候选栏区域（`work/issue20/original-device/05-english-typed.png` 对 `work/issue20/device/14-fixed-sameword.png`）与展开列表区域（`work/issue20/original-device/06-english-more.png` 对 `work/issue20/device/15-fixed-sameword-more.png`）逐像素比对差异均为 0；主候选栏与展开列表的字母上伸高度均为 33 px、x-height 均为 23 px。对照结束后已卸载原版包、隔离包与测试页并恢复正式包。
 - 分支 `fix/english-candidate-text-size` 基于 `master` 的 `2.2.6.1` 创建，尚未合入 `master`。
 
+- Actions 隔离测试包：run `52992675948`（分支 `fix/english-candidate-text-size`，提交 `b125ac80`，参数 `operation=build`、`application_id=com.google.android.inputmethod.pinyin.floatingtest`、`artifact_name=issue20-english-candidate-size`、`audit_label=2.2.6.2 英文候选测试`、`debuggable=false`）成功。产物 `ComebackGooglePinyinInput-arm64-v8a-2.2.6.2-pt-b125ac80.apk`（28,496,022 字节），SHA-256 `c5d6f0002b10c5824cc4a2b4767ffc4ea516ce9b7bf8aa393c47235ce9102e18`，包名 `com.google.android.inputmethod.pinyin.floatingtest`，versionName `2.2.6.2-pt-b125ac80`，versionCode `4520440`，仅 `arm64-v8a`，非 Debug，v1/v2/v3 验签通过（证书 `CN=Google Pinyin Compatibility Test`，SHA-256 `985cbf84…`），`zipalign -c -P 16 4` 通过；本地副本在 `work/issue20/actions/`。
+
 ## 边界与后续
 
 - 使用本机 Pixel 10 Pro（Android 17 / API 37）与隔离包 `com.google.android.inputmethod.pinyin.floatingtest`（2.2.6.2 / 4520440，Debug，隔离审计签名）复核：修复前英文主候选栏字母上伸高度约 41 px，展开「更多」列表约 33 px；修正 `if-gez` 后主栏为 33 px，与展开列表一致。
