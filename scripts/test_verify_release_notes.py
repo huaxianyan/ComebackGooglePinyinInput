@@ -77,6 +77,20 @@ class ReleaseNotesTests(unittest.TestCase):
             with self.subTest(line=line):
                 self.check_text(prefix + line + suffix, True)
 
+    def test_pr_reference_format(self):
+        prefix = "Summary.\n\n## 新功能\n\n"
+        suffix = "\n\n" + LINK
+        self.check_text(prefix + "- **Emoji**: updated（PR #21）。" + suffix, False)
+        for line in (
+            "- **Emoji**: updated。详见 [#21](https://github.com/o/r/pull/21)。",
+            "- **Emoji**: updated (PR #21)。",
+            "- **Emoji**: updated（PR #21）：more text。",
+            "- **Emoji**: updated（PR #21）（PR #22）。",
+            "- **Emoji**: updated（Issue #18）（PR #21）。",
+        ):
+            with self.subTest(line=line):
+                self.check_text(prefix + line + suffix, True)
+
     def test_cli_custom_headings_and_directory(self):
         script = str(Path(verifier.__file__).resolve())
         with tempfile.TemporaryDirectory() as directory:
