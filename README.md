@@ -13,12 +13,11 @@
 ## 截图
 
 <p align="center">
-  <img src="images/material3-settings.png" width="32%" alt="Compose Material 3 设置首页">
-  <img src="images/inline-autofill-login.png" width="32%" alt="登录页面中的 Inline Autofill 建议">
-  <img src="images/clipboard-verification-code.png" width="32%" alt="短信验证码剪贴板候选">
+  <img src="images/settings-theme.png" width="23%" alt="现代设置中的主题页面">
+  <img src="images/keyboard-tplus.png" width="23%" alt="14 键键盘与候选栏">
+  <img src="images/emoji-panel.png" width="23%" alt="Emoji 18.0 人物分类面板">
+  <img src="images/clipboard-panel.png" width="23%" alt="剪贴板历史面板">
 </p>
-
-> Chrome 截图中的地址栏文字已遮挡。
 
 ## 主要功能
 
