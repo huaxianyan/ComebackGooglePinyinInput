@@ -9,7 +9,7 @@ param(
     [string]$KeyPasswordEnv = "MODERN_SETTINGS_KEY_PASS",
     [string]$ApplicationId = "com.google.android.inputmethod.pinyin.compat",
     [switch]$Debuggable,
-    [bool]$OverrideEmoji = $true
+    [bool]$OverrideEmoji = $false
 )
 
 $ErrorActionPreference = "Stop"

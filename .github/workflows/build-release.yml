@@ -43,7 +43,7 @@ on:
       override_emoji:
         description: Override stock emoji XML resources with patches/emoji/res
         required: false
-        default: true
+        default: false
         type: boolean
 
 permissions:
@@ -77,7 +77,7 @@ jobs:
       ARTIFACT_LABEL: ${{ inputs.artifact_name || github.sha }}
       AUDIT_LABEL: ${{ inputs.audit_label || 'Settings Audit' }}
       DEBUGGABLE: ${{ inputs.debuggable || 'false' }}
-      OVERRIDE_EMOJI: ${{ inputs.override_emoji }}
+      OVERRIDE_EMOJI: ${{ inputs.override_emoji || 'false' }}
       MODERN_SETTINGS_KS_PASS: ${{ secrets.ANDROID_SIGNING_STORE_PASSWORD }}
       MODERN_SETTINGS_KEY_PASS: ${{ secrets.ANDROID_SIGNING_KEY_PASSWORD }}
 
@@ -419,7 +419,7 @@ jobs:
             $arguments += @("--audit-launcher", "--launcher-label", $env:AUDIT_LABEL, "--ime-label", $env:AUDIT_LABEL)
           }
           if ($env:DEBUGGABLE -eq "true") { $arguments += "--debuggable" }
-          if ($env:OVERRIDE_EMOJI -eq "false") { $arguments += "--no-override-emoji" } else { $arguments += "--override-emoji" }
+          if ($env:OVERRIDE_EMOJI -eq "true") { $arguments += "--override-emoji" } else { $arguments += "--no-override-emoji" }
           if ($env:SIGNING_MODE -eq "migration") {
             $config = Get-Content signing/signing-materials.json -Raw | ConvertFrom-Json
             $arguments += @("--rotation-lineage", (Join-Path signing $config.lineage),
@@ -461,6 +461,7 @@ jobs:
           # gate cannot be added without also being enforced.
           $androidJar = "$env:ANDROID_SDK_ROOT\platforms\android-36\android.jar"
           $apk = "dist/$env:RELEASE_APK_NAME"
+          $emojiGateMode = if ($env:OVERRIDE_EMOJI -eq "true") { "--override-emoji" } else { "--no-override-emoji" }
           $gates = @(
             @("scripts/verify_modern_settings_runtime.py",
               "--project", "modern-settings", "--decoded", "work/final-decoded",
@@ -481,6 +482,7 @@ jobs:
             @("scripts/verify_universal_keyboard_header.py", "work/final-decoded"),
             @("scripts/verify_simplified_traditional_header_toggle.py", "work/final-decoded"),
             @("scripts/verify_tplus_layout.py", "work/final-decoded", "--require-public"),
+            @("scripts/verify_emoji_assets.py", "work/final-decoded", $emojiGateMode),
             @("scripts/verify_english_t9_multitap.py", "work/final-decoded"),
             @("scripts/verify_paired_punctuation.py", "work/final-decoded"),
             @("scripts/verify_rime_legacy_settings.py", "work/final-decoded"),
