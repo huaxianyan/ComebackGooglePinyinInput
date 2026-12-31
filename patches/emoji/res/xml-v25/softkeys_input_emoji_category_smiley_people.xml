@@ -1,0 +1,258 @@
+<?xml version="1.0" encoding="utf-8"?>
+<framework>
+    <softkey_list rendering_filter="true" splitter=" " template_id="@id/softkey_template_light_emoji">
+        <softkey param_data="U+1F600" />
+        <softkey param_data="U+1F603" />
+        <softkey param_data="U+1F604" />
+        <softkey param_data="U+1F601" />
+        <softkey param_data="U+1F606" />
+        <softkey param_data="U+1F605" />
+        <softkey param_data="U+1F602" />
+        <softkey param_data="U+1F923" />
+        <softkey param_data="U+1F62D" />
+        <softkey param_data="U+1F979" />
+        <softkey param_data="U+1F97A" />
+        <softkey param_data="U+1F617" />
+        <softkey param_data="U+1F619" />
+        <softkey param_data="U+1F61A" />
+        <softkey param_data="U+1F618" />
+        <softkey param_data="U+1F970" />
+        <softkey param_data="U+1F60D" />
+        <softkey param_data="U+1F929" />
+        <softkey param_data="U+1F609" />
+        <softkey param_data="U+1F972" />
+        <softkey param_data="U+1F642" />
+        <softkey param_data="U+1F643" />
+        <softkey param_data="U+1FAE0" />
+        <softkey param_data="U+1FAEB" />
+        <softkey param_data="U+1F60B" />
+        <softkey param_data="U+1F61B" />
+        <softkey param_data="U+1F61D" />
+        <softkey param_data="U+1F61C" />
+        <softkey param_data="U+1F92A" />
+        <softkey param_data="U+1FAEA" />
+        <softkey param_data="U+1F633" />
+        <softkey param_data="U+1F644" />
+        <softkey param_data="U+1F60A" />
+        <softkey param_data="U+263AU+FE0F" />
+        <softkey param_data="U+1F60C" />
+        <softkey param_data="U+1F642U+200DU+2195U+FE0F" />
+        <softkey param_data="U+1F642U+200DU+2194U+FE0F" />
+        <softkey param_data="U+1F60F" />
+        <softkey param_data="U+1F612" />
+        <softkey param_data="U+1F62C" />
+        <softkey param_data="U+1F611" />
+        <softkey param_data="U+1F610" />
+        <softkey param_data="U+1F636" />
+        <softkey param_data="U+1F636U+200DU+1F32BU+FE0F" />
+        <softkey param_data="U+1FAE5" />
+        <softkey param_data="U+1F910" />
+        <softkey param_data="U+1F92B" />
+        <softkey param_data="U+1FAE1" />
+        <softkey param_data="U+1F914" />
+        <softkey param_data="U+1FAE2" />
+        <softkey param_data="U+1F92D" />
+        <softkey param_data="U+1F971" />
+        <softkey param_data="U+1F917" />
+        <softkey param_data="U+1FAE3" />
+        <softkey param_data="U+1F631" />
+        <softkey param_data="U+1F928" />
+        <softkey param_data="U+1F9D0" />
+        <softkey param_data="U+1F62EU+200DU+1F4A8" />
+        <softkey param_data="U+1F624" />
+        <softkey param_data="U+1F620" />
+        <softkey param_data="U+1F621" />
+        <softkey param_data="U+1F92C" />
+        <softkey param_data="U+1F614" />
+        <softkey param_data="U+1F61E" />
+        <softkey param_data="U+1F613" />
+        <softkey param_data="U+1F61F" />
+        <softkey param_data="U+1F625" />
+        <softkey param_data="U+1F622" />
+        <softkey param_data="U+2639U+FE0F" />
+        <softkey param_data="U+1F641" />
+        <softkey param_data="U+1FAE4" />
+        <softkey param_data="U+1F615" />
+        <softkey param_data="U+1F630" />
+        <softkey param_data="U+1F628" />
+        <softkey param_data="U+1F627" />
+        <softkey param_data="U+1F626" />
+        <softkey param_data="U+1F62E" />
+        <softkey param_data="U+1F62F" />
+        <softkey param_data="U+1F632" />
+        <softkey param_data="U+1F616" />
+        <softkey param_data="U+1F623" />
+        <softkey param_data="U+1F629" />
+        <softkey param_data="U+1F62B" />
+        <softkey param_data="U+1F635" />
+        <softkey param_data="U+1F635U+200DU+1F4AB" />
+        <softkey param_data="U+1FAE8" />
+        <softkey param_data="U+1F92F" />
+        <softkey param_data="U+1F974" />
+        <softkey param_data="U+1F975" />
+        <softkey param_data="U+1F976" />
+        <softkey param_data="U+1F922" />
+        <softkey param_data="U+1F92E" />
+        <softkey param_data="U+1FAE9" />
+        <softkey param_data="U+1F634" />
+        <softkey param_data="U+1F62A" />
+        <softkey param_data="U+1F924" />
+        <softkey param_data="U+1F927" />
+        <softkey param_data="U+1F912" />
+        <softkey param_data="U+1F915" />
+        <softkey param_data="U+1F637" />
+        <softkey param_data="U+1F925" />
+        <softkey param_data="U+1F911" />
+        <softkey param_data="U+1F607" />
+        <softkey param_data="U+1F920" />
+        <softkey param_data="U+1F973" />
+        <softkey param_data="U+1F913" />
+        <softkey param_data="U+1F60E" />
+        <softkey param_data="U+1F978" />
+        <softkey param_data="U+1F921" />
+        <softkey param_data="U+1F4A9" />
+        <softkey param_data="U+1F608" />
+        <softkey param_data="U+1F47F" />
+        <softkey param_data="U+1F47B" />
+        <softkey param_data="U+1F480" />
+        <softkey param_data="U+2620U+FE0F" />
+        <softkey param_data="U+1F916" />
+        <softkey param_data="U+1F479" />
+        <softkey param_data="U+1F47A" />
+        <softkey param_data="U+2603U+FE0F" />
+        <softkey param_data="U+26C4" />
+        <softkey param_data="U+1F47D" />
+        <softkey param_data="U+1F47E" />
+        <softkey param_data="U+1F31A" />
+        <softkey param_data="U+1F31D" />
+        <softkey param_data="U+1F31E" />
+        <softkey param_data="U+1F31B" />
+        <softkey param_data="U+1F31C" />
+        <softkey param_data="U+1F63A" />
+        <softkey param_data="U+1F638" />
+        <softkey param_data="U+1F639" />
+        <softkey param_data="U+1F63B" />
+        <softkey param_data="U+1F63C" />
+        <softkey param_data="U+1F63D" />
+        <softkey param_data="U+1F640" />
+        <softkey param_data="U+1F63F" />
+        <softkey param_data="U+1F63E" />
+        <softkey param_data="U+1F648" />
+        <softkey param_data="U+1F649" />
+        <softkey param_data="U+1F64A" />
+        <softkey param_data="U+1F4AB" />
+        <softkey param_data="U+2B50" />
+        <softkey param_data="U+1F31F" />
+        <softkey param_data="U+2728" />
+        <softkey param_data="U+26A1" />
+        <softkey param_data="U+1F4A5" />
+        <softkey param_data="U+1FAEF" />
+        <softkey param_data="U+1F4A2" />
+        <softkey param_data="U+1F4A8" />
+        <softkey param_data="U+1F4A4" />
+        <softkey param_data="U+1F573U+FE0F" />
+        <softkey param_data="U+1F525" />
+        <softkey param_data="U+1F4AF" />
+        <softkey param_data="U+1F389" />
+        <softkey param_data="U+1F38A" />
+        <softkey param_data="U+2764U+FE0F" />
+        <softkey param_data="U+1F9E1" />
+        <softkey param_data="U+1F49B" />
+        <softkey param_data="U+1F49A" />
+        <softkey param_data="U+1FA75" />
+        <softkey param_data="U+1F499" />
+        <softkey param_data="U+1F49C" />
+        <softkey param_data="U+1F90E" />
+        <softkey param_data="U+1F5A4" />
+        <softkey param_data="U+1FA76" />
+        <softkey param_data="U+1F90D" />
+        <softkey param_data="U+1FA77" />
+        <softkey param_data="U+1F498" />
+        <softkey param_data="U+1F49D" />
+        <softkey param_data="U+1F496" />
+        <softkey param_data="U+1F497" />
+        <softkey param_data="U+1F493" />
+        <softkey param_data="U+1F49E" />
+        <softkey param_data="U+1F495" />
+        <softkey param_data="U+1F48C" />
+        <softkey param_data="U+1F49F" />
+        <softkey param_data="U+2665U+FE0F" />
+        <softkey param_data="U+2763U+FE0F" />
+        <softkey param_data="U+2764U+FE0FU+200DU+1FA79" />
+        <softkey param_data="U+1F494" />
+        <softkey param_data="U+2764U+FE0FU+200DU+1F525" />
+        <softkey param_data="U+1F48B" />
+        <softkey param_data="U+1FAC2" />
+        <softkey param_data="U+1F465" />
+        <softkey param_data="U+1F464" />
+        <softkey param_data="U+1F5E3U+FE0F" />
+        <softkey param_data="U+1F463" />
+        <softkey param_data="U+1FAC6" />
+        <softkey param_data="U+1F4A6" />
+        <softkey param_data="U+1F9E0" />
+        <softkey param_data="U+1FAC0" />
+        <softkey param_data="U+1FAC1" />
+        <softkey param_data="U+1FA78" />
+        <softkey param_data="U+1F9A0" />
+        <softkey param_data="U+1F9B7" />
+        <softkey param_data="U+1F9B4" />
+        <softkey param_data="U+1F440" />
+        <softkey param_data="U+1F441U+FE0F" />
+        <softkey param_data="U+1F444" />
+        <softkey param_data="U+1FAE6" />
+        <softkey param_data="U+1F445" />
+        <softkey param_data="U+1F443" param_longpress_data="U+1F443 U+1F443U+1F3FB U+1F443U+1F3FC U+1F443U+1F3FD U+1F443U+1F3FE U+1F443U+1F3FF" />
+        <softkey param_data="U+1F442" param_longpress_data="U+1F442 U+1F442U+1F3FB U+1F442U+1F3FC U+1F442U+1F3FD U+1F442U+1F3FE U+1F442U+1F3FF" />
+        <softkey param_data="U+1F9BB" param_longpress_data="U+1F9BB U+1F9BBU+1F3FB U+1F9BBU+1F3FC U+1F9BBU+1F3FD U+1F9BBU+1F3FE U+1F9BBU+1F3FF" />
+        <softkey param_data="U+1F9B6" param_longpress_data="U+1F9B6 U+1F9B6U+1F3FB U+1F9B6U+1F3FC U+1F9B6U+1F3FD U+1F9B6U+1F3FE U+1F9B6U+1F3FF" />
+        <softkey param_data="U+1F9B5" param_longpress_data="U+1F9B5 U+1F9B5U+1F3FB U+1F9B5U+1F3FC U+1F9B5U+1F3FD U+1F9B5U+1F3FE U+1F9B5U+1F3FF" />
+        <softkey param_data="U+1F9BF" />
+        <softkey param_data="U+1F9BE" />
+        <softkey param_data="U+1F4AA" param_longpress_data="U+1F4AA U+1F4AAU+1F3FB U+1F4AAU+1F3FC U+1F4AAU+1F3FD U+1F4AAU+1F3FE U+1F4AAU+1F3FF" />
+        <softkey param_data="U+1F44F" param_longpress_data="U+1F44F U+1F44FU+1F3FB U+1F44FU+1F3FC U+1F44FU+1F3FD U+1F44FU+1F3FE U+1F44FU+1F3FF" />
+        <softkey param_data="U+1F44D" param_longpress_data="U+1F44D U+1F44DU+1F3FB U+1F44DU+1F3FC U+1F44DU+1F3FD U+1F44DU+1F3FE U+1F44DU+1F3FF" />
+        <softkey param_data="U+1FAFA" param_longpress_data="U+1FAFA U+1FAFAU+1F3FB U+1FAFAU+1F3FC U+1FAFAU+1F3FD U+1FAFAU+1F3FE U+1FAFAU+1F3FF" />
+        <softkey param_data="U+1F44E" param_longpress_data="U+1F44E U+1F44EU+1F3FB U+1F44EU+1F3FC U+1F44EU+1F3FD U+1F44EU+1F3FE U+1F44EU+1F3FF" />
+        <softkey param_data="U+1FAF9" param_longpress_data="U+1FAF9 U+1FAF9U+1F3FB U+1FAF9U+1F3FC U+1FAF9U+1F3FD U+1FAF9U+1F3FE U+1FAF9U+1F3FF" />
+        <softkey param_data="U+1FAF6" param_longpress_data="U+1FAF6 U+1FAF6U+1F3FB U+1FAF6U+1F3FC U+1FAF6U+1F3FD U+1FAF6U+1F3FE U+1FAF6U+1F3FF" />
+        <softkey param_data="U+1F64C" param_longpress_data="U+1F64C U+1F64CU+1F3FB U+1F64CU+1F3FC U+1F64CU+1F3FD U+1F64CU+1F3FE U+1F64CU+1F3FF" />
+        <softkey param_data="U+1F450" param_longpress_data="U+1F450 U+1F450U+1F3FB U+1F450U+1F3FC U+1F450U+1F3FD U+1F450U+1F3FE U+1F450U+1F3FF" />
+        <softkey param_data="U+1F932" param_longpress_data="U+1F932 U+1F932U+1F3FB U+1F932U+1F3FC U+1F932U+1F3FD U+1F932U+1F3FE U+1F932U+1F3FF" />
+        <softkey param_data="U+1F91C" param_longpress_data="U+1F91C U+1F91CU+1F3FB U+1F91CU+1F3FC U+1F91CU+1F3FD U+1F91CU+1F3FE U+1F91CU+1F3FF" />
+        <softkey param_data="U+1F91B" param_longpress_data="U+1F91B U+1F91BU+1F3FB U+1F91BU+1F3FC U+1F91BU+1F3FD U+1F91BU+1F3FE U+1F91BU+1F3FF" />
+        <softkey param_data="U+270A" param_longpress_data="U+270A U+270AU+1F3FB U+270AU+1F3FC U+270AU+1F3FD U+270AU+1F3FE U+270AU+1F3FF" />
+        <softkey param_data="U+1F44A" param_longpress_data="U+1F44A U+1F44AU+1F3FB U+1F44AU+1F3FC U+1F44AU+1F3FD U+1F44AU+1F3FE U+1F44AU+1F3FF" />
+        <softkey param_data="U+1FAF3" param_longpress_data="U+1FAF3 U+1FAF3U+1F3FB U+1FAF3U+1F3FC U+1FAF3U+1F3FD U+1FAF3U+1F3FE U+1FAF3U+1F3FF" />
+        <softkey param_data="U+1FAF4" param_longpress_data="U+1FAF4 U+1FAF4U+1F3FB U+1FAF4U+1F3FC U+1FAF4U+1F3FD U+1FAF4U+1F3FE U+1FAF4U+1F3FF" />
+        <softkey param_data="U+1FAF1" param_longpress_data="U+1FAF1 U+1FAF1U+1F3FB U+1FAF1U+1F3FC U+1FAF1U+1F3FD U+1FAF1U+1F3FE U+1FAF1U+1F3FF" />
+        <softkey param_data="U+1FAF2" param_longpress_data="U+1FAF2 U+1FAF2U+1F3FB U+1FAF2U+1F3FC U+1FAF2U+1F3FD U+1FAF2U+1F3FE U+1FAF2U+1F3FF" />
+        <softkey param_data="U+1FAF8" param_longpress_data="U+1FAF8 U+1FAF8U+1F3FB U+1FAF8U+1F3FC U+1FAF8U+1F3FD U+1FAF8U+1F3FE U+1FAF8U+1F3FF" />
+        <softkey param_data="U+1FAF7" param_longpress_data="U+1FAF7 U+1FAF7U+1F3FB U+1FAF7U+1F3FC U+1FAF7U+1F3FD U+1FAF7U+1F3FE U+1FAF7U+1F3FF" />
+        <softkey param_data="U+1F44B" param_longpress_data="U+1F44B U+1F44BU+1F3FB U+1F44BU+1F3FC U+1F44BU+1F3FD U+1F44BU+1F3FE U+1F44BU+1F3FF" />
+        <softkey param_data="U+1F91A" param_longpress_data="U+1F91A U+1F91AU+1F3FB U+1F91AU+1F3FC U+1F91AU+1F3FD U+1F91AU+1F3FE U+1F91AU+1F3FF" />
+        <softkey param_data="U+1F590U+FE0F" param_longpress_data="U+1F590U+FE0F U+1F590U+1F3FB U+1F590U+1F3FC U+1F590U+1F3FD U+1F590U+1F3FE U+1F590U+1F3FF" />
+        <softkey param_data="U+270B" param_longpress_data="U+270B U+270BU+1F3FB U+270BU+1F3FC U+270BU+1F3FD U+270BU+1F3FE U+270BU+1F3FF" />
+        <softkey param_data="U+1F596" param_longpress_data="U+1F596 U+1F596U+1F3FB U+1F596U+1F3FC U+1F596U+1F3FD U+1F596U+1F3FE U+1F596U+1F3FF" />
+        <softkey param_data="U+1F91F" param_longpress_data="U+1F91F U+1F91FU+1F3FB U+1F91FU+1F3FC U+1F91FU+1F3FD U+1F91FU+1F3FE U+1F91FU+1F3FF" />
+        <softkey param_data="U+1F918" param_longpress_data="U+1F918 U+1F918U+1F3FB U+1F918U+1F3FC U+1F918U+1F3FD U+1F918U+1F3FE U+1F918U+1F3FF" />
+        <softkey param_data="U+270CU+FE0F" param_longpress_data="U+270CU+FE0F U+270CU+1F3FB U+270CU+1F3FC U+270CU+1F3FD U+270CU+1F3FE U+270CU+1F3FF" />
+        <softkey param_data="U+1F91E" param_longpress_data="U+1F91E U+1F91EU+1F3FB U+1F91EU+1F3FC U+1F91EU+1F3FD U+1F91EU+1F3FE U+1F91EU+1F3FF" />
+        <softkey param_data="U+1FAF0" param_longpress_data="U+1FAF0 U+1FAF0U+1F3FB U+1FAF0U+1F3FC U+1FAF0U+1F3FD U+1FAF0U+1F3FE U+1FAF0U+1F3FF" />
+        <softkey param_data="U+1F919" param_longpress_data="U+1F919 U+1F919U+1F3FB U+1F919U+1F3FC U+1F919U+1F3FD U+1F919U+1F3FE U+1F919U+1F3FF" />
+        <softkey param_data="U+1F90C" param_longpress_data="U+1F90C U+1F90CU+1F3FB U+1F90CU+1F3FC U+1F90CU+1F3FD U+1F90CU+1F3FE U+1F90CU+1F3FF" />
+        <softkey param_data="U+1F90F" param_longpress_data="U+1F90F U+1F90FU+1F3FB U+1F90FU+1F3FC U+1F90FU+1F3FD U+1F90FU+1F3FE U+1F90FU+1F3FF" />
+        <softkey param_data="U+1F44C" param_longpress_data="U+1F44C U+1F44CU+1F3FB U+1F44CU+1F3FC U+1F44CU+1F3FD U+1F44CU+1F3FE U+1F44CU+1F3FF" />
+        <softkey param_data="U+1FAF5" param_longpress_data="U+1FAF5 U+1FAF5U+1F3FB U+1FAF5U+1F3FC U+1FAF5U+1F3FD U+1FAF5U+1F3FE U+1FAF5U+1F3FF" />
+        <softkey param_data="U+1F449" param_longpress_data="U+1F449 U+1F449U+1F3FB U+1F449U+1F3FC U+1F449U+1F3FD U+1F449U+1F3FE U+1F449U+1F3FF" />
+        <softkey param_data="U+1F448" param_longpress_data="U+1F448 U+1F448U+1F3FB U+1F448U+1F3FC U+1F448U+1F3FD U+1F448U+1F3FE U+1F448U+1F3FF" />
+        <softkey param_data="U+261DU+FE0F" param_longpress_data="U+261DU+FE0F U+261DU+1F3FB U+261DU+1F3FC U+261DU+1F3FD U+261DU+1F3FE U+261DU+1F3FF" />
+        <softkey param_data="U+1F446" param_longpress_data="U+1F446 U+1F446U+1F3FB U+1F446U+1F3FC U+1F446U+1F3FD U+1F446U+1F3FE U+1F446U+1F3FF" />
+        <softkey param_data="U+1F447" param_longpress_data="U+1F447 U+1F447U+1F3FB U+1F447U+1F3FC U+1F447U+1F3FD U+1F447U+1F3FE U+1F447U+1F3FF" />
+        <softkey param_data="U+1F595" param_longpress_data="U+1F595 U+1F595U+1F3FB U+1F595U+1F3FC U+1F595U+1F3FD U+1F595U+1F3FE U+1F595U+1F3FF" />
+        <softkey param_data="U+270DU+FE0F" param_longpress_data="U+270DU+FE0F U+270DU+1F3FB U+270DU+1F3FC U+270DU+1F3FD U+270DU+1F3FE U+270DU+1F3FF" />
+        <softkey param_data="U+1F933" param_longpress_data="U+1F933 U+1F933U+1F3FB U+1F933U+1F3FC U+1F933U+1F3FD U+1F933U+1F3FE U+1F933U+1F3FF" />
+        <softkey param_data="U+1F64F" param_longpress_data="U+1F64F U+1F64FU+1F3FB U+1F64FU+1F3FC U+1F64FU+1F3FD U+1F64FU+1F3FE U+1F64FU+1F3FF" />
+        <softkey param_data="U+1F485" param_longpress_data="U+1F485 U+1F485U+1F3FB U+1F485U+1F3FC U+1F485U+1F3FD U+1F485U+1F3FE U+1F485U+1F3FF" />
+        <softkey param_data="U+1F91D" param_longpress_data="U+1F91D U+1F91DU+1F3FB U+1FAF1U+1F3FBU+200DU+1FAF2U+1F3FC U+1FAF1U+1F3FBU+200DU+1FAF2U+1F3FD U+1FAF1U+1F3FBU+200DU+1FAF2U+1F3FE U+1FAF1U+1F3FBU+200DU+1FAF2U+1F3FF U+1FAF1U+1F3FCU+200DU+1FAF2U+1F3FB U+1F91DU+1F3FC U+1FAF1U+1F3FCU+200DU+1FAF2U+1F3FD U+1FAF1U+1F3FCU+200DU+1FAF2U+1F3FE U+1FAF1U+1F3FCU+200DU+1FAF2U+1F3FF U+1FAF1U+1F3FDU+200DU+1FAF2U+1F3FB U+1FAF1U+1F3FDU+200DU+1FAF2U+1F3FC U+1F91DU+1F3FD U+1FAF1U+1F3FDU+200DU+1FAF2U+1F3FE U+1FAF1U+1F3FDU+200DU+1FAF2U+1F3FF U+1FAF1U+1F3FEU+200DU+1FAF2U+1F3FB U+1FAF1U+1F3FEU+200DU+1FAF2U+1F3FC U+1FAF1U+1F3FEU+200DU+1FAF2U+1F3FD U+1F91DU+1F3FE U+1FAF1U+1F3FEU+200DU+1FAF2U+1F3FF U+1FAF1U+1F3FFU+200DU+1FAF2U+1F3FB U+1FAF1U+1F3FFU+200DU+1FAF2U+1F3FC U+1FAF1U+1F3FFU+200DU+1FAF2U+1F3FD U+1FAF1U+1F3FFU+200DU+1FAF2U+1F3FE U+1F91DU+1F3FF" />
+    </softkey_list>
+</framework>

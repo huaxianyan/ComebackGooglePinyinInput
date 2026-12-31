@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="smiley_category_people_content_desc">People</string>
+
+    <item type="id" name="key_pos_non_prime_sub_category_10" />
+    <item type="id" name="softkeys_input_emoji_sub_category_10" />
+    <item type="id" name="softkey_non_prime_smiley_sub_category_10_active" />
+    <item type="id" name="softkey_non_prime_smiley_sub_category_10_deactive" />
+</resources>
