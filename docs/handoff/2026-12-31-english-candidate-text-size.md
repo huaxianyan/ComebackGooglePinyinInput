@@ -18,6 +18,7 @@
 - 从原始 APK 解码副本重新应用补丁到 `work/issue20/test-decoded`，补丁应用无错误；`java -jar work/tools/apktool.jar b` 组装 `work/issue20/test-build.apk` 成功。
 - 通过 `test_sensitive_clipboard_compat.py --decoded`（宿主机契约与最终解码树检查）、`verify_native_contracts.py`、`test_header_platform.py --decoded`、`verify_generated_sources.py`、`verify_chinese_copywriting.py`、`verify_comment_language.py` 与 `git diff --check`。
 - 版本身份校验输出 `2.2.6.2` / `4520440` / `isInternal=true`，基准标签 `v2.2.6`（`4520439`）。
+- 原版对照：在 Pixel 10 Pro 上临时安装原始 `original/google-pinyin-input-4.5.2.193126728-arm64-v8a.apk`（包名 `com.google.android.inputmethod.pinyin`，Google 签名），与隔离包同样只输入 `hello`。主候选列表均为 `jello / hello / help / hell / hellos / he'll`，候选栏区域（`work/issue20/original-device/05-english-typed.png` 对 `work/issue20/device/14-fixed-sameword.png`）与展开列表区域（`work/issue20/original-device/06-english-more.png` 对 `work/issue20/device/15-fixed-sameword-more.png`）逐像素比对差异均为 0；主候选栏与展开列表的字母上伸高度均为 33 px、x-height 均为 23 px。对照结束后已卸载原版包、隔离包与测试页并恢复正式包。
 - 分支 `fix/english-candidate-text-size` 基于 `master` 的 `2.2.6.1` 创建，尚未合入 `master`。
 
 ## 边界与后续
