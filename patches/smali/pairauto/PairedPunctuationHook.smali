@@ -342,6 +342,8 @@
 
     move-result-object v2
 
+    invoke-interface {p1}, Lcom/google/android/apps/inputmethod/libs/framework/core/IImeDelegate;->finishComposingText()V
+
     const/4 v3, 0x0
 
     const/4 v4, 0x1

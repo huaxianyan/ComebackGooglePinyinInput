@@ -193,6 +193,54 @@ def main() -> int:
     if target is None or "KeyData$a;" not in target.group(1)[:300]:
         fail("composing DEL must continue through the native intent fallback")
 
+    # Regression: entering an opening symbol while pinyin was pending committed
+    # the pair directly and replaced the composition. The opening key must go
+    # back through the native decoder first, then the closing half is appended.
+    opener_path = process.split(
+        "IImeContextDelegate;->getTextAfterCursor(II)Ljava/lang/CharSequence;", 1
+    )[-1]
+    if "IImeDecodeProcessor;->isComposing()Z" not in opener_path:
+        fail("opening completion must yield to pending decoder composition")
+    if not re.search(
+        r"IImeDecodeProcessor;->isComposing\(\)Z\s+move-result (v\d+)\s+if-eqz \1,",
+        opener_path,
+    ):
+        fail("opening completion must continue when the decoder is not composing")
+    forwarded = (
+        "ProcessMessage;->a(Lcom/google/android/apps/inputmethod/libs/"
+        "framework/core/Event;Ljava/lang/Object;)Lcom/google/android/apps/inputmethod/"
+        "libs/framework/ime/ProcessMessage;"
+    )
+    if forwarded not in opener_path:
+        fail("pending composition must commit by forwarding the opening key")
+    if (
+        "ProcessMessage;->a(Ljava/lang/CharSequence;Lcom/google/android/apps/inputmethod/"
+        "libs/framework/ime/ProcessMessage$a;ZILjava/lang/Object;)"
+        not in opener_path[opener_path.index(forwarded):]
+    ):
+        fail("pending composition must still append the closing half")
+    composing_offset = opener_path.index("IImeDecodeProcessor;->isComposing()Z")
+    prefix_lines = opener_path[:composing_offset].splitlines()
+    labels = [
+        line.strip()
+        for line in prefix_lines
+        if re.fullmatch(r"\s*:[A-Za-z0-9_]+\s*", line)
+    ]
+    if not labels:
+        fail("pending composition branch must be reachable from the opener path")
+    entry = labels[-1]
+    entry_index = max(
+        index for index, line in enumerate(prefix_lines) if line.strip() == entry
+    )
+    targets = {
+        match.group(1)
+        for line in prefix_lines[:entry_index]
+        for match in [re.search(r",\s*(:[A-Za-z0-9_]+)\s*$", line)]
+        if match
+    }
+    if entry not in targets:
+        fail("pending composition branch must be reachable from the opener path")
+
     # Registration must be present and must precede the existing processors.
     for relative in PROCESSOR_XML:
         path = decoded / relative
@@ -308,6 +356,18 @@ def main() -> int:
         fail("the English 9-key IME class does not override selectTextCandidate")
     if f"L{hook_class};->a(Ljava/lang/CharSequence;)Ljava/lang/String;" not in ninth_text:
         fail("the English 9-key candidate path does not ask the shared hook")
+    hook_source = decoded / f"smali/{hook_class}.smali"
+    if not hook_source.is_file():
+        fail("missing the shared English paired punctuation hook")
+    hook_text = hook_source.read_text(encoding="utf-8")
+    finish_call = "IImeDelegate;->finishComposingText()V"
+    pair_commit = "IImeDelegate;->commitText(Ljava/lang/CharSequence;ZI)V"
+    if (
+        finish_call not in hook_text
+        or pair_commit not in hook_text
+        or hook_text.index(finish_call) > hook_text.index(pair_commit)
+    ):
+        fail("English paired completion must finish composing text before committing the pair")
     if "offsetSelection(II)V" not in ninth_text:
         fail("the English 9-key candidate path does not move the caret between the symbols")
     # The symbol strip offers its candidates whatever the multi-tap option says,
