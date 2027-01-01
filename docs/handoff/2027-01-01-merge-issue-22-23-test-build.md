@@ -28,7 +28,7 @@
 - 包名 `com.google.android.inputmethod.pinyin.compat`，versionName `2.2.7.2`，versionCode `4520441`，targetSdk 37，仅 `arm64-v8a`，非 Debug（清单无 `debuggable` 属性）。
 - 签名验证：v1、v2、v3、v3.1 通过（v4 为 false）；旧证书 SHA-256 `985cbf843a362169b129aeac5e153d13095f0923231936d1486a20c8332cde2f`（SDK 24～32），轮换证书 SHA-256 `7e258bb029ff14ae24771d21cba9d5b0c9b0fd303d3787c6705e121122b2ace0`（SDK 33 起）。
 - `zipalign -c -P 16 4` 通过；从下载的 APK 重新解码到 `work/issue22-23-actions/final-decoded`，`verify_paired_punctuation.py` 与 `verify_dashboard_pager_offset.py` 通过。
-- 该测试包同时包含 Issue #22 与 Issue #23 的修复，重新覆盖正式包前保留设备上的正式版数据；未在真机覆盖安装正式包，也未执行正式发布。
+- 该测试包同时包含 Issue #22 与 Issue #23 的修复，覆盖安装前保留设备上的正式版数据；构建阶段未执行正式发布，下载后的真机复测见下一节。
 
 ## 正式签名包真机复测（2027-01-01）
 
