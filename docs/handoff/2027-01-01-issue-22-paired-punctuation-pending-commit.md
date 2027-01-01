@@ -40,6 +40,15 @@
 - 从最终签名 APK 重新解码后运行 `scripts/verify_paired_punctuation.py` 通过。
 - `verify_generated_sources.py`、`verify_comment_language.py`、`verify_chinese_copywriting.py`、`git diff --check` 通过。
 
+## Actions 正式包名体验包
+
+- `workflow_dispatch` run `53099144950`，分支 `fix/paired-punctuation-pending-commit`，源码提交 `00c748d1`。
+- 参数：`operation=build`、`application_id=com.google.android.inputmethod.pinyin.compat`、`artifact_name=issue22-formal-test`、`debuggable=false`、`override_emoji=true`。
+- 产物 `ComebackGooglePinyinInput-arm64-v8a-2.2.7.1.apk`，28,529,183 字节，SHA-256 `8b2fd7a5766560e5f6a206aa3e4e332b3487dc5348918c0661196b1a49f38aed`。
+- 包名 `com.google.android.inputmethod.pinyin.compat`，versionName `2.2.7.1`，versionCode `4520441`，非 Debug。
+- 正式签名：SDK 33 起证书 `7e258bb029ff14ae24771d21cba9d5b0c9b0fd303d3787c6705e121122b2ace0`，旧证书 `985cbf843a362169b129aeac5e153d13095f0923231936d1486a20c8332cde2f`。
+- v1、v2、v3、v3.1 验签通过，16 KiB `zipalign` 通过；未创建标签或 Release，本地副本在 `work/issue22-actions/`。
+
 ## 真机验收（2027-01-01）
 
 - 设备 Pixel 10 Pro，Android 17，隔离测试包，未覆盖正式包。
