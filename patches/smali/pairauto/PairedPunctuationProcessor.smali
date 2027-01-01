@@ -687,6 +687,72 @@
     return v6
 
     :cond_build
+    # While the decoder is composing, committing the pair directly would
+    # replace the pending composition. Send the opening key through the native
+    # decoder first so the pending candidate commits, then append the closing
+    # half and move the caret between the two symbols.
+    iget-object v4, p0, Lcom/google/android/inputmethod/pinyin/pairauto/PairedPunctuationProcessor;->a:Lcom/google/android/apps/inputmethod/libs/framework/ime/IImeProcessorDelegate;
+
+    check-cast v4, Lard;
+
+    iget-object v4, v4, Lard;->a:Lcom/google/android/apps/inputmethod/libs/framework/ime/IImeDecodeProcessor;
+
+    if-eqz v4, :cond_build_normal
+
+    invoke-interface {v4}, Lcom/google/android/apps/inputmethod/libs/framework/ime/IImeDecodeProcessor;->isComposing()Z
+
+    move-result v4
+
+    if-eqz v4, :cond_build_normal
+
+    iget-object v4, p1, Lcom/google/android/apps/inputmethod/libs/framework/ime/ProcessMessage;->a:Lcom/google/android/apps/inputmethod/libs/framework/core/Event;
+
+    invoke-static {v4, p0}, Lcom/google/android/apps/inputmethod/libs/framework/ime/ProcessMessage;->a(Lcom/google/android/apps/inputmethod/libs/framework/core/Event;Ljava/lang/Object;)Lcom/google/android/apps/inputmethod/libs/framework/ime/ProcessMessage;
+
+    move-result-object v4
+
+    iget-object v5, p0, Lcom/google/android/inputmethod/pinyin/pairauto/PairedPunctuationProcessor;->a:Lcom/google/android/apps/inputmethod/libs/framework/ime/IImeProcessorDelegate;
+
+    invoke-interface {v5, v4}, Lcom/google/android/apps/inputmethod/libs/framework/ime/IImeProcessorDelegate;->processMessage(Lcom/google/android/apps/inputmethod/libs/framework/ime/ProcessMessage;)Z
+
+    move-result v4
+
+    if-eqz v4, :cond_decoder_declined
+
+    iget-object v4, p0, Lcom/google/android/inputmethod/pinyin/pairauto/PairedPunctuationProcessor;->a:Lcom/google/android/apps/inputmethod/libs/framework/ime/IImeProcessorDelegate;
+
+    sget-object v5, Lcom/google/android/apps/inputmethod/libs/framework/ime/ProcessMessage$a;->NONE:Lcom/google/android/apps/inputmethod/libs/framework/ime/ProcessMessage$a;
+
+    const/4 v7, 0x0
+
+    const/4 v8, 0x1
+
+    invoke-static {v3, v5, v7, v8, p0}, Lcom/google/android/apps/inputmethod/libs/framework/ime/ProcessMessage;->a(Ljava/lang/CharSequence;Lcom/google/android/apps/inputmethod/libs/framework/ime/ProcessMessage$a;ZILjava/lang/Object;)Lcom/google/android/apps/inputmethod/libs/framework/ime/ProcessMessage;
+
+    move-result-object v3
+
+    invoke-interface {v4, v3}, Lcom/google/android/apps/inputmethod/libs/framework/ime/IImeProcessorDelegate;->processMessage(Lcom/google/android/apps/inputmethod/libs/framework/ime/ProcessMessage;)Z
+
+    iget-object v3, p0, Lcom/google/android/inputmethod/pinyin/pairauto/PairedPunctuationProcessor;->a:Lcom/google/android/apps/inputmethod/libs/framework/ime/IImeProcessorDelegate;
+
+    const/4 v4, -0x1
+
+    const/4 v5, -0x1
+
+    invoke-static {v4, v5, p0}, Lcom/google/android/apps/inputmethod/libs/framework/ime/ProcessMessage;->a(IILjava/lang/Object;)Lcom/google/android/apps/inputmethod/libs/framework/ime/ProcessMessage;
+
+    move-result-object v4
+
+    invoke-interface {v3, v4}, Lcom/google/android/apps/inputmethod/libs/framework/ime/IImeProcessorDelegate;->processMessage(Lcom/google/android/apps/inputmethod/libs/framework/ime/ProcessMessage;)Z
+
+    const/4 v0, 0x1
+
+    return v0
+
+    :cond_decoder_declined
+    return v6
+
+    :cond_build_normal
     new-instance v4, Ljava/lang/StringBuilder;
 
     invoke-direct {v4}, Ljava/lang/StringBuilder;-><init>()V

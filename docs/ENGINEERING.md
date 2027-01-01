@@ -65,6 +65,8 @@
 ## 成对标点自动补全（2.1.x，log 迁入）
 
 - 一个开关管中英两边：中文走处理器链（`PairedPunctuationProcessor`），英文在 IME 自己的 `handle()` 里调共用 helper（`PairedPunctuationHook`）。配对表只有一份（处理器里那份，`public static` 共用），两语不会漂移；改表必须同步 `scripts/verify_paired_punctuation.py` 钉住的清单。
+- 中文组合期间按左半括号时，处理器不能直接提交左右两半；必须把原始按键事件重新派发给后续处理器，由解码器先提交待选候选并插入左半，再补右半并左移光标。直接提交会替换编辑器的组合文本，候选不会上屏。
+- 英文组合期间按左半括号时，英文路径在提交左右两半前先调用 `finishComposingText()`，否则正在组合的英文词会被 `commitText` 直接替换。英文九键符号候选路径由父类先结束组合。
 - 表里 31 对：半角/全角括号、书名号及其变体、弯引号与直角引号、直引号 `"`，以及符号键盘「括号」页的装饰括号/引号与竖排形式（U+FE35..U+FE42 等）。**`'` 故意不在表里**：它在英文里同时是撇号，`don't` 会被补成 `don''t`。
 - **中文九键左侧的引号键是特例，不要介入**：它是全树唯一 `DECODE` 意图的标点软键，按一次左弯引号、再按一次右弯引号，这个交替来自 Google 自带的中文标点转换，处理器看不到它。要接管就得把意图改成 `COMMIT`，那会同时关掉中文全角转换与交替——不要动。英文九键同名键用 `COMMIT`，会正常补全。
 - **英文不能走处理器链**：全 APK 只有 `ProcessorBasedIme` 读 `<processors>`，`LatinIme` 对它引用数为 0，给英文 `<ime>` 加 include 会被静默忽略。且 `AbstractIme.mContext` 在英文路径的 `handle()` 里运行时是 null，两个英文 IME 必须各自覆盖 `initialize()` 把 Context 存进 helper 的静态字段。
