@@ -1745,6 +1745,44 @@ def apply(
         "    if-nez p2, :cond_0",
     )
 
+    # Dashboard pager pages are recreated with POSITION_NONE while the pager
+    # keeps its current page. If that current page is not zero, its offset is
+    # requested before page zero has populated the remaining offsets. Fall
+    # back to the fixed page capacity instead of taking SparseIntArray's
+    # default zero and duplicating the first page's keys. This assumes every
+    # earlier page holds the fixed capacity, as dashboard pages do.
+    pageable_soft_keys_adapter = decoded / (
+        "smali/com/google/android/apps/inputmethod/libs/framework/keyboard/widget/"
+        "PageableSoftKeyListHolderView$b.smali"
+    )
+    replace_once(
+        pageable_soft_keys_adapter,
+        "    .line 17\n"
+        "    iget-object v3, v2, Lcom/google/android/apps/inputmethod/libs/framework/"
+        "keyboard/widget/PageableSoftKeyListHolderView;->a:Landroid/util/SparseIntArray;\n\n"
+        "    invoke-virtual {v3, p2}, Landroid/util/SparseIntArray;->get(I)I\n\n"
+        "    move-result v3\n\n"
+        "    .line 19\n",
+        "    .line 17\n"
+        "    iget-object v3, v2, Lcom/google/android/apps/inputmethod/libs/framework/"
+        "keyboard/widget/PageableSoftKeyListHolderView;->a:Landroid/util/SparseIntArray;\n\n"
+        "    invoke-virtual {v3, p2}, Landroid/util/SparseIntArray;->indexOfKey(I)I\n\n"
+        "    move-result v4\n\n"
+        "    if-ltz v4, :cond_page_offset_missing\n\n"
+        "    invoke-virtual {v3, p2}, Landroid/util/SparseIntArray;->get(I)I\n\n"
+        "    move-result v3\n\n"
+        "    goto :cond_page_offset_loaded\n\n"
+        "    :cond_page_offset_missing\n"
+        "    invoke-interface {v0}, Lcom/google/android/apps/inputmethod/libs/framework/"
+        "keyboard/widget/ISoftKeyViewsPage;->getMaxItemCountPerPage()I\n\n"
+        "    move-result v4\n\n"
+        "    mul-int/2addr v4, p2\n\n"
+        "    invoke-virtual {v3, p2, v4}, Landroid/util/SparseIntArray;->append(II)V\n\n"
+        "    move v3, v4\n\n"
+        "    :cond_page_offset_loaded\n\n"
+        "    .line 19\n",
+    )
+
     # Let the scrolling child receive each original event first. Once it has
     # crossed touch slop, cancel only the outer custom key pipeline so it does
     # not synthesize a new DOWN and break the child's touch target.

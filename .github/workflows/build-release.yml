@@ -492,6 +492,7 @@ jobs:
             @("scripts/verify_symbol_pager_frame_rate.py", "work/final-decoded"),
             @("scripts/verify_symbol_pager_settle.py", "work/final-decoded"),
             @("scripts/verify_scroll_touch_compat.py", "work/final-decoded"),
+            @("scripts/verify_dashboard_pager_offset.py", "work/final-decoded"),
             @("scripts/verify_keyboard_switch_animation.py", "work/final-decoded"),
             @("scripts/verify_inline_autofill.py", "work/final-decoded",
               "--android-jar", $androidJar, "--jdk", $env:JAVA_HOME),
