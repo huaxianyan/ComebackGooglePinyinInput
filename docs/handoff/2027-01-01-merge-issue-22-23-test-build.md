@@ -30,6 +30,15 @@
 - `zipalign -c -P 16 4` 通过；从下载的 APK 重新解码到 `work/issue22-23-actions/final-decoded`，`verify_paired_punctuation.py` 与 `verify_dashboard_pager_offset.py` 通过。
 - 该测试包同时包含 Issue #22 与 Issue #23 的修复，重新覆盖正式包前保留设备上的正式版数据；未在真机覆盖安装正式包，也未执行正式发布。
 
+## 正式签名包真机复测（2027-01-01）
+
+- 设备 Pixel 10 Pro（Android 17），将下载的 `E:\Dev\ComebackGooglePinyinInput\work\issue22-23-actions\ComebackGooglePinyinInput-arm64-v8a-2.2.7.2.apk` 用 `adb install -r` 覆盖安装到正式包，保留原有数据与默认输入法；安装后 `dumpsys package` 显示 versionName `2.2.7.2`、versionCode `4520441`。
+- 使用项目自建测试页 `com.google.android.inputmethod.pinyin.floatingcardtest` 与字符输入隔离流程；为了打开面板，临时切换到 26 键并开启「显示语言切换键」，测试后已恢复原九宫格布局、关闭该设置并卸载测试页。
+- Issue #22 中文 26 键：输入 `le` 待选后下滑 `k` 键，编辑框得到 `了（|）`，候选栏清空，光标位于括号中间；截图 `work/formal-2.2.7.2-device/10-le-pending.png` 与 `work/formal-2.2.7.2-device/11-paired-pending.png`。
+- Issue #22 英文：空输入下滑 `k` 键得到 `()`；组合 `aek` 后下滑 `k` 键得到 `aek()`，再输入 `x` 得到 `aek(x)`，确认先提交组合词且光标位于括号内；截图 `work/formal-2.2.7.2-device/20-en-pair-empty.png`、`work/formal-2.2.7.2-device/21-en-composing.png`、`work/formal-2.2.7.2-device/22-en-composing-paired.png` 与 `work/formal-2.2.7.2-device/23-en-cursor-inside.png`。
+- Issue #23：面板第一页为 26 键、9 键、14 键与笔画 4 个入口，滑到第二页只显示手写入口；选择手写后重新打开面板，第二页仍为手写入口；切回 26 键后从第一页面板滑到第二页，点击手写可以返回手写输入；截图 `work/formal-2.2.7.2-device/12-dash-p1.png`、`work/formal-2.2.7.2-device/13-dash-p2.png`、`work/formal-2.2.7.2-device/14-handwriting.png`、`work/formal-2.2.7.2-device/15-reopen-dash.png`、`work/formal-2.2.7.2-device/17-dash-p2-again.png` 与 `work/formal-2.2.7.2-device/18-hw-return.png`。
+- 复测未发现异常；测试结束后确认默认输入法仍为 `com.google.android.inputmethod.pinyin.compat/com.google.android.inputmethod.pinyin.PinyinIME`，`pm list packages | grep pinyin` 仅保留正式包，测试页已卸载。设备当前保留已覆盖安装的正式签名 `2.2.7.2`。
+
 ## 后续
 
 - 等待报告者对 `2.2.7.2` 正式签名测试包的反馈。
